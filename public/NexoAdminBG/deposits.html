@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoAdminBG — طلبات الإيداع</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="admin-sidebar"></aside>
+    <main class="main-content">
+      <h2 style="margin-bottom:16px;">💰 مراجعة طلبات الإيداع (Fiat & Crypto)</h2>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>اللاعب</th><th>الوسيلة</th><th>المبلغ</th><th>المكافئ بالدولار</th><th>التفاصيل / TxID</th><th>إيصال الدفع</th><th>الحالة</th><th>إجراء</th></tr></thead>
+          <tbody id="deposits-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
+  <script>
+    renderAdminShell('deposits.html');
+    async function loadDeposits() {
+      const res = await adminApi('/api/nexoadmin/deposits');
+      if (!res) return;
+      document.getElementById('deposits-tbody').innerHTML = res.deposits.map(d => `
+        <tr>
+          <td>#${d.id}</td>
+          <td><strong>${d.username}</strong><br/><small>${d.email}</small></td>
+          <td>${d.method_name}</td>
+          <td><strong>${d.amount} ${d.currency}</strong></td>
+          <td style="color:var(--accent);">$${d.usd_equivalent}</td>
+          <td>${d.method_type === 'fiat' ? `البنك: ${d.bank_selected}<br/>المرسل: ${d.sender_name}` : `TxID: <code>${d.tx_id}</code>`}</td>
+          <td>${d.screenshot_url ? `<a href="${d.screenshot_url}" target="_blank" class="btn btn-dark btn-sm">🖼️ عرض الإيصال</a>` : '-'}</td>
+          <td><strong>${d.status}</strong></td>
+          <td>
+            ${d.status === 'pending' ? `
+              <button class="btn btn-accent btn-sm" onclick="reviewDep(${d.id}, 'approved')">✅ قبول</button>
+              <button class="btn btn-danger btn-sm" onclick="reviewDep(${d.id}, 'rejected')">✕ رفض</button>
+            ` : '-'}
+          </td>
+        </tr>
+      `).join('');
+    }
+    async function reviewDep(deposit_id, action) {
+      await adminApi('/api/nexoadmin/deposits/review', 'POST', { deposit_id, action });
+      adminToast(action === 'approved' ? '✅ تم قبول الإيداع وإضافة الرصيد' : 'تم رفض الإيداع');
+      loadDeposits();
+    }
+    loadDeposits();
+  </script>
+</body>
+</html>

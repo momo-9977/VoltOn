@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoAdminBG — تسجيل دخول الإدارة</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
+  <div class="card" style="width:100%;max-width:420px;padding:28px;border-color:var(--accent);">
+    <div style="text-align:center;margin-bottom:20px;">
+      <span class="logo-badge" style="font-size:24px;">⚡</span>
+      <h2 style="margin-top:10px;">لوحة تحكم VoltOn</h2>
+      <p style="font-size:12.5px;color:var(--text-secondary);">بوابة الإدارة المحمية NexoAdminBG</p>
+    </div>
+    <form onsubmit="adminLogin(event)">
+      <div style="margin-bottom:12px;">
+        <label>اسم المشرف</label>
+        <input type="text" id="adm-user" value="NexoAdmin" required />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>كلمة المرور</label>
+        <input type="password" id="adm-pass" placeholder="VoltOn@2026!" required />
+      </div>
+      <button type="submit" class="btn btn-accent btn-block">دخول لوحة التحكم</button>
+    </form>
+  </div>
+  <script>
+    async function adminLogin(e) {
+      e.preventDefault();
+      const res = await fetch('/api/nexoadmin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('adm-user').value,
+          password: document.getElementById('adm-pass').value
+        })
+      }).then(r => r.json());
+      if (res.error) return alert('بيانات الدخول غير صحيحة');
+      localStorage.setItem('nexoadmin_token', res.token);
+      window.location.href = '/NexoAdminBG/dashboard.html';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltOn — Crypto & Fiat Casino, Slots & Sportsbook</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <!-- TOP NAVBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" onclick="toggleSidebar()" title="Menu">☰</button>
+      <a class="logo" onclick="navigate('home')">
+        <span class="logo-badge">⚡</span>
+        <span>Volt<span style="color:var(--accent)">On</span></span>
+      </a>
+    </div>
+
+    <!-- Guest Controls -->
+    <div id="guest-controls" style="display:flex;align-items:center;gap:10px;">
+      <button class="icon-btn" onclick="openSearchModal()" title="Rechercher">🔍</button>
+      <button class="btn btn-dark" onclick="openAuthModal('login')" data-i18n="login">Connexion</button>
+      <button class="btn btn-accent" onclick="openAuthModal('register')" data-i18n="register">S'inscrire</button>
+    </div>
+
+    <!-- Authenticated Controls -->
+    <div id="auth-controls" style="display:none;align-items:center;gap:10px;">
+      <div class="wallet-pill">
+        <button class="wallet-balance-btn" onclick="openCurrencyModal()">
+          <span id="active-currency-badge" style="color:var(--accent);font-weight:800;">USDT</span>
+          <span id="active-balance-display">$0.00</span>
+          <span style="font-size:11px;color:var(--text-secondary);">▼</span>
+        </button>
+        <button class="wallet-deposit-btn" onclick="openWalletModal('deposit')">
+          <span>+</span> <span data-i18n="deposit">Dépôt</span>
+        </button>
+      </div>
+
+      <button class="icon-btn" onclick="openSearchModal()" title="Explorer">🔍</button>
+      <button class="icon-btn" onclick="openEliteBenefitsModal()" title="Avantages Elite Club">🎁</button>
+      <button class="icon-btn" onclick="toggleDrawer('chat-drawer')" title="Chat Communautaire">💬</button>
+      <button class="icon-btn" onclick="toggleDrawer('betslip-drawer')" title="Coupon de pari">
+        🎫 <span id="betslip-count" style="position:absolute;top:-4px;right:-4px;background:var(--accent);color:#000;font-size:10px;font-weight:900;padding:1px 5px;border-radius:99px;">0</span>
+      </button>
+
+      <!-- User Profile Dropdown -->
+      <div class="dropdown-wrap">
+        <button class="icon-btn" onclick="toggleProfileMenu()" style="border-color:var(--accent);">👤</button>
+        <div class="profile-menu" id="profile-menu">
+          <div class="vip-mini-card">
+            <div style="display:flex;justify-content:space-between;font-size:12px;">
+              <strong id="menu-username">Joueur</strong>
+              <span id="menu-vip-tier" style="color:var(--accent);font-weight:800;">Bronze I</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="menu-vip-bar" style="width:10%"></div></div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;" id="menu-vip-pct">0% vers le niveau suivant</div>
+          </div>
+
+          <div style="padding:6px 10px;font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;">
+            <span data-i18n="total_balance">Solde total</span>
+            <strong id="menu-total-balance" style="color:var(--text-primary);">$0.00</strong>
+          </div>
+
+          <div class="menu-link" onclick="openWalletModal('deposit')">💳 <span data-i18n="deposit">Dépôt</span></div>
+          <div class="menu-link" onclick="openWithdrawModal()">💸 <span data-i18n="withdraw">Retirer</span></div>
+          <div class="menu-link" onclick="openWalletModal('tip')">🎁 <span data-i18n="tips">Pourboires</span></div>
+          <div class="menu-link" onclick="openVaultModal()">🔐 <span data-i18n="vault">Coffre-fort</span></div>
+          <div class="menu-link" onclick="openWalletModal('exchange')">🔄 <span data-i18n="exchange_crypto">Échanger des cryptos</span></div>
+          <div class="menu-link" onclick="navigate('transactions')">📜 <span data-i18n="transactions">Transactions</span></div>
+          <div class="menu-link" onclick="navigate('my-bets')">🎲 <span data-i18n="my_bets">Mes mises</span></div>
+          <div class="menu-link" onclick="openCurrencyModal()">💱 <span data-i18n="display_currency">Devise affichée</span></div>
+          <div class="menu-link" onclick="openSettingsModal()">⚙️ <span data-i18n="settings">Paramètres</span></div>
+          <div class="menu-link" onclick="openStatsModal()">📊 <span data-i18n="my_stats">Mes statistiques</span></div>
+          <div class="menu-link" onclick="handleAffiliateClick()">🤝 <span data-i18n="affiliate">Affilié</span></div>
+          <hr style="border-color:var(--border-color);margin:6px 0;" />
+          <div class="menu-link danger" onclick="openLogoutConfirmModal()">🚪 <span data-i18n="logout">Se déconnecter</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="nav-section">
+        <div class="nav-item" onclick="navigate('promotions')">
+          <div class="nav-item-left">🏆 <span data-i18n="promotions">Promotions</span></div>
+        </div>
+        <div id="auth-sidebar-links" style="display:none;">
+          <div class="nav-item" onclick="navigate('home', 'recent')">
+            <div class="nav-item-left">🕒 <span data-i18n="recent_played">Derniers Joués</span></div>
+          </div>
+          <div class="nav-item" onclick="navigate('home', 'popular')">
+            <div class="nav-item-left">⭐ <span data-i18n="for_you">Pour vous</span></div>
+          </div>
+        </div>
+        <div class="nav-item" onclick="navigate('rewards')">
+          <div class="nav-item-left">🎁 <span data-i18n="rewards">Récompenses</span></div>
+        </div>
+        <div id="auth-mybets-link" style="display:none;">
+          <div class="nav-item" onclick="navigate('my-bets')">
+            <div class="nav-item-left">🧾 <span data-i18n="my_bets">Mes mises</span></div>
+          </div>
+        </div>
+        <div class="nav-item" onclick="navigate('elite-club')">
+          <div class="nav-item-left">👑 <span data-i18n="elite_club">VoltOn Elite Club</span></div>
+        </div>
+      </div>
+
+      <!-- Casino Expandable -->
+      <div class="nav-section">
+        <div class="nav-item" onclick="toggleSubmenu('casino-sub')">
+          <div class="nav-item-left">🎰 <span data-i18n="casino">Casino</span></div>
+          <span>▾</span>
+        </div>
+        <div class="nav-sub open" id="casino-sub">
+          <div class="nav-item" onclick="filterCasino('popular')" data-i18n="popular_games">Jeux populaires</div>
+          <div class="nav-item" onclick="filterCasino('new')" data-i18n="new_games">Nouveaux jeux</div>
+          <div class="nav-item" onclick="filterCasino('slots')" data-i18n="slots">Machines à sous</div>
+          <div class="nav-item" onclick="filterCasino('crash')" data-i18n="crash_games">Jeux de Crash</div>
+          <div class="nav-item" onclick="filterCasino('live')" data-i18n="live_casino">Casino en direct</div>
+          <div class="nav-item" onclick="filterCasino('gameshow')" data-i18n="game_shows">Jeu télévisé</div>
+          <div class="nav-item" onclick="filterCasino('blackjack')" data-i18n="blackjack">Blackjack</div>
+          <div class="nav-item" onclick="filterCasino('roulette')" data-i18n="roulette">Roulette</div>
+          <div class="nav-item" onclick="filterCasino('baccarat')" data-i18n="baccarat">Baccara</div>
+          <div class="nav-item" onclick="filterCasino('bonus_buy')" data-i18n="bonus_buy">Achat de Bonus</div>
+        </div>
+      </div>
+
+      <!-- Sports Expandable -->
+      <div class="nav-section">
+        <div class="nav-item" onclick="toggleSubmenu('sports-sub')">
+          <div class="nav-item-left">⚽ <span data-i18n="sports">Sports</span></div>
+          <span>▾</span>
+        </div>
+        <div class="nav-sub open" id="sports-sub">
+          <div class="nav-item" onclick="navigate('sports', 'football')">⚽ <span data-i18n="football">Football</span></div>
+          <div class="nav-item" onclick="navigate('sports', 'tennis')">🎾 <span data-i18n="tennis">Tennis</span></div>
+        </div>
+      </div>
+
+      <!-- Actions & Socials -->
+      <div class="nav-section">
+        <div class="nav-item" onclick="navigate('rewards')">
+          <div class="nav-item-left">🎟️ <span data-i18n="promo_code">Code de Réduction</span></div>
+        </div>
+        <div class="nav-item" onclick="navigate('referrals')">
+          <div class="nav-item-left">👥 <span data-i18n="refer_friend">Parrainer un Ami</span></div>
+        </div>
+        <a class="nav-item" id="sidebar-telegram" href="https://t.me/volton_official" target="_blank">
+          <div class="nav-item-left">✈️ Telegram</div>
+        </a>
+        <a class="nav-item" id="sidebar-app" href="#download" onclick="showToast('Téléchargement de VoltOn APK démarré...')">
+          <div class="nav-item-left">📲 <span data-i18n="download_app">Télécharger l'App</span></div>
+        </a>
+        <div class="nav-item" id="sidebar-sponsoring" style="display:none;" onclick="navigate('sponsors')">
+          <div class="nav-item-left">🤝 <span data-i18n="sponsoring">Sponsoring</span></div>
+        </div>
+      </div>
+
+      <!-- Support & Language Switcher -->
+      <div>
+        <div class="nav-item" onclick="openSupportModal()">
+          <div class="nav-item-left">🎧 <span data-i18n="live_support">Assistance en direct</span></div>
+        </div>
+        <div style="padding:10px 12px;">
+          <label data-i18n="language">Langue</label>
+          <select id="sidebar-lang-select" onchange="changeLanguage(this.value)">
+            <option value="fr">🇫🇷 Français</option>
+            <option value="ar">🇲🇦 العربية</option>
+            <option value="en">🇬🇧 English</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="main-content" id="main-view"></main>
+  </div>
+
+  <!-- RIGHT DRAWER: COMMUNITY CHAT -->
+  <aside class="right-drawer" id="chat-drawer">
+    <div style="padding:14px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm btn-accent" id="chat-room-global" onclick="switchChatRoom('Global')">Global</button>
+        <button class="btn btn-sm btn-dark" id="chat-room-sport" onclick="switchChatRoom('Sport')">Sport</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm btn-dark" onclick="openRainModal()" title="Faire pleuvoir">🌧️ Rain</button>
+        <button class="modal-close" onclick="toggleDrawer('chat-drawer')">✕</button>
+      </div>
+    </div>
+    <div class="chat-messages" id="chat-messages-list"></div>
+    <form onsubmit="sendChatMessage(event)" style="padding:12px;border-top:1px solid var(--border-color);display:flex;gap:8px;">
+      <input type="text" id="chat-input" placeholder="Écrire un message..." />
+      <button type="submit" class="btn btn-accent btn-sm">➤</button>
+    </form>
+  </aside>
+
+  <!-- RIGHT DRAWER: SPORTS BET SLIP -->
+  <aside class="right-drawer" id="betslip-drawer">
+    <div style="padding:14px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
+      <strong data-i18n="bet_slip">Coupon de pari</strong>
+      <button class="modal-close" onclick="toggleDrawer('betslip-drawer')">✕</button>
+    </div>
+    <div id="betslip-items" style="flex:1;overflow-y:auto;padding:12px;"></div>
+    <div style="padding:14px;border-top:1px solid var(--border-color);background:var(--bg-card);">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+        <span>Cote totale</span>
+        <strong id="betslip-total-odds" style="color:var(--accent);">1.00</strong>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label>Mise (<span id="betslip-cur">USDT</span>)</label>
+        <input type="number" step="0.1" id="betslip-stake" value="5" oninput="renderBetSlip()" />
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;">
+        <span>Gain potentiel</span>
+        <strong id="betslip-potential" style="color:var(--success);">$5.00</strong>
+      </div>
+      <button class="btn btn-accent btn-block" onclick="submitSportsBet()" data-i18n="place_bet">Placer le pari</button>
+    </div>
+  </aside>
+
+  <!-- MODAL: AUTH (LOGIN / REGISTER) -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="auth-modal-title">Connexion à VoltOn</h3>
+        <button class="modal-close" onclick="closeModal('auth-modal')">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-login" onclick="switchAuthTab('login')" data-i18n="login">Connexion</button>
+        <button class="tab-btn" id="tab-register" onclick="switchAuthTab('register')" data-i18n="register">S'inscrire</button>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div style="margin-bottom:12px;">
+          <label>E-mail / Nom d'utilisateur / Téléphone</label>
+          <input type="text" id="login-identifier" required placeholder="exemple@email.com" />
+        </div>
+        <div style="margin-bottom:14px;">
+          <label>Mot de passe</label>
+          <input type="password" id="login-password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-accent btn-block" data-i18n="login">Connexion</button>
+      </form>
+
+      <form id="register-form" style="display:none;" onsubmit="handleRegister(event)">
+        <div style="margin-bottom:12px;">
+          <label>Nom d'utilisateur</label>
+          <input type="text" id="reg-username" required placeholder="VoltPlayer" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label>Adresse e-mail</label>
+          <input type="email" id="reg-email" required placeholder="vous@exemple.com" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label>Mot de passe</label>
+          <input type="password" id="reg-password" required placeholder="Minimum 6 caractères" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label>Code de parrainage (Optionnel)</label>
+          <input type="text" id="reg-ref" placeholder="VOLT-XXXXXX" />
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:12px;color:var(--text-secondary);">
+          <input type="checkbox" required style="width:auto;" checked />
+          <span>J'ai plus de 18 ans et j'accepte les conditions d'utilisation de VoltOn.</span>
+        </div>
+        <button type="submit" class="btn btn-accent btn-block" data-i18n="register">S'inscrire</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CURRENCY & DISPLAY CURRENCY -->
+  <div class="modal-backdrop" id="currency-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 data-i18n="select_currency">Sélectionner une devise</h3>
+        <button class="modal-close" onclick="closeModal('currency-modal')">✕</button>
+      </div>
+      <div style="margin-bottom:12px;">
+        <input type="text" id="currency-search" placeholder="Rechercher une devise (USDT, BTC, SOL...)" oninput="renderCurrencyList()" />
+      </div>
+      <div id="currency-list" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--bg-input);border-radius:8px;margin-bottom:12px;">
+        <span style="font-size:13px;" data-i18n="hide_zero">Masquer soldes nuls</span>
+        <input type="checkbox" id="hide-zero-toggle" style="width:auto;" onchange="renderCurrencyList()" />
+      </div>
+
+      <div>
+        <label data-i18n="display_currency">Affichage de la devise (Conversion visuelle)</label>
+        <select id="display-currency-select" onchange="updateDisplayCurrency(this.value)">
+          <option value="USD">USD ($)</option>
+          <option value="MAD">MAD (DH)</option>
+          <option value="ARS">ARS ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="AUCUN">Aucun (Crypto brut)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WALLET (DÉPÔT / ACHETER / POURBOIRE / ÉCHANGE) -->
+  <div class="modal-backdrop" id="wallet-modal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3>Portefeuille VoltOn</h3>
+        <button class="modal-close" onclick="closeModal('wallet-modal')">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" id="wtab-deposit" onclick="switchWalletTab('deposit')" data-i18n="deposit">Dépôt</button>
+        <button class="tab-btn" id="wtab-buy" onclick="switchWalletTab('buy')" data-i18n="buy">Acheter</button>
+        <button class="tab-btn" id="wtab-tip" onclick="switchWalletTab('tip')" data-i18n="tip">Pourboire</button>
+        <button class="tab-btn" id="wtab-exchange" onclick="switchWalletTab('exchange')" data-i18n="exchange">Échange</button>
+      </div>
+      <div id="wallet-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: WITHDRAW (GATED BY EMAIL VERIFICATION + 100% DEPOSIT WAGERING) -->
+  <div class="modal-backdrop" id="withdraw-modal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3 data-i18n="withdraw">Retirer des fonds</h3>
+        <button class="modal-close" onclick="closeModal('withdraw-modal')">✕</button>
+      </div>
+      <div id="withdraw-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: VAULT (COFFRE-FORT) -->
+  <div class="modal-backdrop" id="vault-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🔐 <span data-i18n="vault">Coffre-fort VoltOn</span></h3>
+        <button class="modal-close" onclick="closeModal('vault-modal')">✕</button>
+      </div>
+      <div id="vault-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS (GÉNÉRAL & SÉCURITÉ) -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3>⚙️ <span data-i18n="settings">Paramètres du compte</span></h3>
+        <button class="modal-close" onclick="closeModal('settings-modal')">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" id="stab-general" onclick="switchSettingsTab('general')">Général</button>
+        <button class="tab-btn" id="stab-security" onclick="switchSettingsTab('security')">Sécurité</button>
+      </div>
+      <div id="settings-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: MY STATISTICS -->
+  <div class="modal-backdrop" id="stats-modal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3>📊 <span data-i18n="my_stats">Mes statistiques</span></h3>
+        <button class="modal-close" onclick="closeModal('stats-modal')">✕</button>
+      </div>
+      <div id="stats-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: LOGOUT CONFIRMATION -->
+  <div class="modal-backdrop" id="logout-modal">
+    <div class="modal-box" style="max-width:400px;text-align:center;">
+      <div style="font-size:42px;margin-bottom:10px;">🚪</div>
+      <h3 style="margin-bottom:8px;" data-i18n="logout_confirm_title">Confirmation de déconnexion</h3>
+      <p style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;" data-i18n="logout_confirm_msg">Êtes-vous sûr de vouloir vous déconnecter ?</p>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-dark btn-block" onclick="closeModal('logout-modal')" data-i18n="cancel">Annuler</button>
+        <button class="btn btn-danger btn-block" onclick="confirmLogout()" data-i18n="yes_confirm">Oui, confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AFFILIATE CONFIRMATION -->
+  <div class="modal-backdrop" id="affiliate-modal">
+    <div class="modal-box" style="max-width:440px;text-align:center;">
+      <div style="font-size:44px;margin-bottom:10px;">🤝</div>
+      <h3 style="margin-bottom:8px;">VoltOn Partners Program</h3>
+      <p id="affiliate-modal-text" style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;" data-i18n="partner_confirm_msg">
+        Êtes-vous sûr de vouloir devenir l'un de nos partenaires affiliés ?
+      </p>
+      <div id="affiliate-modal-actions" style="display:flex;gap:10px;">
+        <button class="btn btn-dark btn-block" onclick="closeModal('affiliate-modal')" data-i18n="cancel">Annuler</button>
+        <button class="btn btn-accent btn-block" onclick="submitPartnerRequest()" data-i18n="yes_confirm">Oui, confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PLAYABLE GAME ARENA -->
+  <div class="modal-backdrop" id="game-modal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3 id="game-modal-title">VoltOn Game</h3>
+        <button class="modal-close" onclick="closeModal('game-modal')">✕</button>
+      </div>
+      <div id="game-arena-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: GENERIC INFO / CELEBRATION / SEARCH / SUPPORT -->
+  <div class="modal-backdrop" id="generic-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="generic-modal-title">Info</h3>
+        <button class="modal-close" onclick="closeModal('generic-modal')">✕</button>
+      </div>
+      <div id="generic-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/games.js"></script>
+  <script src="/js/sports.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoAdminBG — طلبات الشركاء</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="admin-sidebar"></aside>
+    <main class="main-content">
+      <h2 style="margin-bottom:16px;">🤝 إدارة طلبات بوابة الشركاء (Affiliés / Partners)</h2>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>المستخدم</th><th>البريد الإلكتروني</th><th>الحالة</th><th>نسبة العمولة %</th><th>الأرباح الكلية</th><th>التحكم بالصلاحية</th></tr></thead>
+          <tbody id="partners-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
+  <script>
+    renderAdminShell('partners-requests.html');
+    async function loadPartners() {
+      const res = await adminApi('/api/nexoadmin/partners');
+      if (!res) return;
+      document.getElementById('partners-tbody').innerHTML = res.partners.length === 0
+        ? '<tr><td colspan="6">لا توجد طلبات شراكة حالياً.</td></tr>'
+        : res.partners.map(p => `
+          <tr>
+            <td><strong>${p.username}</strong></td>
+            <td>${p.email}</td>
+            <td><span style="color:${p.partner_status === 'approved' ? 'var(--success)' : 'var(--warning)'};font-weight:700;">${p.partner_status.toUpperCase()}</span></td>
+            <td><input type="number" id="comm-${p.id}" value="${p.partner_commission}" style="width:80px;" /> %</td>
+            <td>$${Number(p.partner_total_earned).toFixed(2)}</td>
+            <td style="display:flex;gap:6px;">
+              <button class="btn btn-accent btn-sm" onclick="setPartnerStatus(${p.id}, 'approved')">✅ منح صلاحية الدخول</button>
+              <button class="btn btn-danger btn-sm" onclick="setPartnerStatus(${p.id}, 'revoked')">🚫 سحب الصلاحية</button>
+            </td>
+          </tr>
+        `).join('');
+    }
+    async function setPartnerStatus(user_id, status) {
+      const commission = document.getElementById('comm-' + user_id).value;
+      await adminApi('/api/nexoadmin/partners/status', 'POST', { user_id, status, commission });
+      adminToast('تم تحديث صلاحية الشريك بنجاح');
+      loadPartners();
+    }
+    loadPartners();
+  </script>
+</body>
+</html>

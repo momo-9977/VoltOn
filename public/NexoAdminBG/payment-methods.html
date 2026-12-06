@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoAdminBG — البنوك والعملات والرسوم</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="admin-sidebar"></aside>
+    <main class="main-content">
+      <h2 style="margin-bottom:16px;">🏦 إدارة وسائل الدفع، البنوك، عناوين الكريبتو والرسوم</h2>
+
+      <div class="card">
+        <h3>🎁 الحد الأدنى لتحويل الإكراميات (Pourboire)</h3>
+        <div style="display:flex;gap:10px;margin-top:8px;max-width:360px;">
+          <input type="number" id="min-tip-input" value="10" />
+          <button class="btn btn-accent" onclick="saveMinTip()">حفظ ($ USD)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🏦 الحسابات البنكية للإيداع (CIH, BMCE, Attijariwafa...)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0;">
+          <input type="text" id="bank-name" placeholder="اسم البنك (مثلاً: CIH Bank)" />
+          <input type="text" id="bank-ben" placeholder="الاسم الكامل للمستفيد" />
+          <input type="text" id="bank-rib" placeholder="رقم الحساب (RIB)" />
+          <button class="btn btn-accent" onclick="addBank()">+ إضافة بنك</button>
+        </div>
+        <table>
+          <thead><tr><th>البنك</th><th>المستفيد</th><th>رقم الحساب RIB</th><th>حذف</th></tr></thead>
+          <tbody id="banks-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>💳 طرق الإيداع التقليدية (Fiat Methods)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0;">
+          <input type="text" id="fm-name" placeholder="اسم الوسيلة (مثلاً: CashPlus)" />
+          <input type="text" id="fm-logo" placeholder="نص الشعار (CASHPLUS)" />
+          <input type="number" id="fm-min" placeholder="الحد الأدنى (100)" />
+          <input type="number" id="fm-max" placeholder="الحد الأقصى (20000)" />
+          <button class="btn btn-accent" onclick="addFiatMethod()">+ إضافة وسيلة</button>
+        </div>
+        <table>
+          <thead><tr><th>الوسيلة</th><th>الحد الأدنى</th><th>الحد الأقصى</th><th>حذف</th></tr></thead>
+          <tbody id="fm-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card table-wrap">
+        <h3>🪙 إعدادات العملات الرقمية (الحد الأدنى للسحب، الرسوم 0 = مجانا، وعناوين الإيداع)</h3>
+        <table>
+          <thead><tr><th>العملة</th><th>الحد الأدنى للسحب</th><th>رسوم السحب (0 = مجانا)</th><th>عناوين الشبكات (JSON)</th><th>حفظ</th></tr></thead>
+          <tbody id="crypto-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
+  <script>
+    renderAdminShell('payment-methods.html');
+    async function loadPayConfig() {
+      const res = await adminApi('/api/nexoadmin/payments-config');
+      if (!res) return;
+      document.getElementById('min-tip-input').value = res.min_tip_usd;
+      document.getElementById('banks-tbody').innerHTML = res.fiatBanks.map(b => `
+        <tr><td><strong>${b.bank_name}</strong></td><td>${b.beneficiary_name}</td><td><code>${b.rib_number}</code></td><td><button class="btn btn-danger btn-sm" onclick="delEntity('fiat_bank', ${b.id})">حذف</button></td></tr>
+      `).join('');
+      document.getElementById('fm-tbody').innerHTML = res.fiatMethods.map(m => `
+        <tr><td><strong>${m.name}</strong></td><td>${m.min_amount}</td><td>${m.max_amount}</td><td><button class="btn btn-danger btn-sm" onclick="delEntity('fiat_method', ${m.id})">حذف</button></td></tr>
+      `).join('');
+      document.getElementById('crypto-tbody').innerHTML = res.cryptos.map(c => `
+        <tr>
+          <td><strong>${c.currency}</strong></td>
+          <td><input type="number" step="0.0001" id="cmin-${c.currency}" value="${c.min_withdraw}" style="width:100px;" /></td>
+          <td><input type="number" step="0.0001" id="cfee-${c.currency}" value="${c.withdraw_fee}" style="width:100px;" /></td>
+          <td><textarea id="caddr-${c.currency}" rows="2" style="font-family:monospace;font-size:11px;">${c.addresses_json}</textarea></td>
+          <td><button class="btn btn-accent btn-sm" onclick="saveCrypto('${c.currency}')">حفظ</button></td>
+        </tr>
+      `).join('');
+    }
+    async function saveMinTip() {
+      await adminApi('/api/nexoadmin/payments-config', 'POST', { entity: 'min_tip', data: { min_tip_usd: document.getElementById('min-tip-input').value } });
+      adminToast('تم حفظ الحد الأدنى للإكرامية');
+    }
+    async function addBank() {
+      await adminApi('/api/nexoadmin/payments-config', 'POST', {
+        entity: 'fiat_bank', action: 'create',
+        data: { bank_name: document.getElementById('bank-name').value, beneficiary_name: document.getElementById('bank-ben').value, rib_number: document.getElementById('bank-rib').value }
+      });
+      adminToast('تمت إضافة البنك'); loadPayConfig();
+    }
+    async function addFiatMethod() {
+      await adminApi('/api/nexoadmin/payments-config', 'POST', {
+        entity: 'fiat_method', action: 'create',
+        data: { name: document.getElementById('fm-name').value, logo_text: document.getElementById('fm-logo').value, min_amount: document.getElementById('fm-min').value, max_amount: document.getElementById('fm-max').value }
+      });
+      adminToast('تمت إضافة الوسيلة'); loadPayConfig();
+    }
+    async function delEntity(entity, id) {
+      await adminApi('/api/nexoadmin/payments-config', 'POST', { entity, action: 'delete', data: { id } });
+      loadPayConfig();
+    }
+    async function saveCrypto(currency) {
+      await adminApi('/api/nexoadmin/payments-config', 'POST', {
+        entity: 'crypto',
+        data: {
+          currency,
+          min_withdraw: document.getElementById('cmin-' + currency).value,
+          withdraw_fee: document.getElementById('cfee-' + currency).value,
+          addresses: JSON.parse(document.getElementById('caddr-' + currency).value)
+        }
+      });
+      adminToast('تم تحديث إعدادات ' + currency);
+    }
+    loadPayConfig();
+  </script>
+</body>
+</html>

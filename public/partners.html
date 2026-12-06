@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltOn Partners — Affiliate Portal</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="/"><span class="logo-badge">⚡</span><span>Volt<span style="color:var(--accent)">On</span> PARTNERS</span></a>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <a href="/" class="btn btn-dark btn-sm">← Retour au Casino</a>
+      <button class="btn btn-accent btn-sm" onclick="accessPartnerPortal()">Accéder au Dashboard</button>
+    </div>
+  </header>
+
+  <main style="max-width:1120px;margin:90px auto 60px;padding:0 20px;">
+    <div class="hero-banner">
+      <div>
+        <div style="color:var(--accent);font-weight:800;font-size:13px;margin-bottom:6px;">PROGRAMME D'AFFILIATION OFFICIEL</div>
+        <div class="hero-title">COMMENCEZ À <span>25%</span> MONTEZ JUSQU'À <span>35%</span> !</div>
+        <p style="color:var(--text-secondary);max-width:560px;margin-bottom:18px;">
+          Gagnez des commissions à vie sur chaque joueur que vous invitez sur VoltOn Casino & Sportsbook. Retraits instantanés vers votre compte principal.
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:540px;margin-bottom:18px;">
+          <div class="card" style="padding:10px;text-align:center;margin:0;"><strong style="color:var(--accent);">25%</strong><div style="font-size:10px;">BRONZE</div></div>
+          <div class="card" style="padding:10px;text-align:center;margin:0;"><strong style="color:var(--accent);">27%</strong><div style="font-size:10px;">SILVER</div></div>
+          <div class="card" style="padding:10px;text-align:center;margin:0;"><strong style="color:var(--accent);">29%</strong><div style="font-size:10px;">GOLD</div></div>
+          <div class="card" style="padding:10px;text-align:center;margin:0;"><strong style="color:var(--accent);">31%</strong><div style="font-size:10px;">PLATINUM</div></div>
+          <div class="card" style="padding:10px;text-align:center;margin:0;"><strong style="color:var(--accent);">33%</strong><div style="font-size:10px;">DIAMOND</div></div>
+          <div class="card" style="padding:10px;text-align:center;margin:0;"><strong style="color:var(--accent);">35%</strong><div style="font-size:10px;">OBSIDIAN</div></div>
+        </div>
+        <button class="btn btn-accent" onclick="accessPartnerPortal()">REJOINDRE MAINTENANT</button>
+      </div>
+      <div style="font-size:84px;">👑⚡</div>
+    </div>
+
+    <h3 style="text-align:center;margin:28px 0 16px;">Maximisez vos revenus quel que soit votre trafic</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:30px;">
+      <div class="card"><h4>🌐 SEO Publishers</h4><p style="font-size:13px;color:var(--text-secondary);">Monétisez vos sites comparatifs et blogs casino avec des taux de conversion élevés.</p></div>
+      <div class="card"><h4>📣 PPC & Media Buyers</h4><p style="font-size:13px;color:var(--text-secondary);">Campagnes optimisées avec suivi des clics, inscriptions et FTD en temps réel.</p></div>
+      <div class="card"><h4>🎥 Content Creators & Streamers</h4><p style="font-size:13px;color:var(--text-secondary);">Partagez vos liens personnalisés avec votre communauté Kick, YouTube, TikTok & Telegram.</p></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">Questions Fréquentes (FAQ)</h3>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;"><strong>• Comment fonctionne l'accès Partenaire ?</strong><br/>Connectez-vous avec votre compte VoltOn unifié et envoyez votre demande d'adhésion. Dès validation par l'administration, votre portail Partenaire est débloqué.</p>
+      <p style="font-size:13px;color:var(--text-secondary);"><strong>• Comment retirer mes commissions ?</strong><br/>Depuis l'onglet Payments de votre dashboard Partenaire, transférez vos gains directement vers votre solde VoltOn principal en 1 clic.</p>
+    </div>
+  </main>
+
+  <script>
+    async function accessPartnerPortal() {
+      const token = localStorage.getItem('volton_token');
+      if (!token) {
+        alert('Veuillez d\'abord vous connecter ou créer un compte sur VoltOn.');
+        window.location.href = '/';
+        return;
+      }
+      const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json());
+      if (res?.user?.partner_status === 'approved') {
+        window.location.href = '/partners-dashboard.html';
+      } else if (res?.user?.partner_status === 'pending') {
+        alert('Votre demande de partenariat est en cours de validation par l\'administrateur.');
+      } else {
+        if (confirm('Voulez-vous envoyer une demande pour devenir Partenaire VoltOn ?')) {
+          await fetch('/api/partners/request', { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+          alert('Demande envoyée ! Vous aurez accès dès validation par l\'administration.');
+        }
+      }
+    }
+  </script>
+</body>
+</html>

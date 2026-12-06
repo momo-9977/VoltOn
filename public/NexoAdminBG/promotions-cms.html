@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoAdminBG — العروض والرعاة والروابط</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="admin-sidebar"></aside>
+    <main class="main-content">
+      <h2 style="margin-bottom:16px;">🏆 إدارة السحوبات الترويجية، الرعاة (Sponsoring) وروابط المنصة</h2>
+
+      <div class="card">
+        <h3>🔗 روابط التواصل والتطبيق</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0;">
+          <div><label>Telegram URL</label><input type="text" id="lnk-tg" /></div>
+          <div><label>WhatsApp Channel URL</label><input type="text" id="lnk-wa" /></div>
+          <div><label>App Download URL</label><input type="text" id="lnk-app" /></div>
+        </div>
+        <button class="btn btn-accent" onclick="saveLinks()">حفظ الروابط</button>
+      </div>
+
+      <div class="card">
+        <h3>🤝 إدارة الرعاة (يظهر قسم Sponsoring في الموقع تلقائياً عند إضافة راعٍ)</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin:10px 0;">
+          <input type="text" id="sp-name" placeholder="اسم الراعي الرسمي" />
+          <input type="text" id="sp-sub" placeholder="وصف الشراكة" />
+          <button class="btn btn-accent" onclick="addSponsor()">+ إضافة راعٍ</button>
+        </div>
+        <div id="sponsors-list"></div>
+      </div>
+
+      <div class="card">
+        <h3>🎁 إدارة السحوبات والعروض (Promotions)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0;">
+          <select id="cms-cat">
+            <option value="tirage_en_cours">Tirage en cours</option>
+            <option value="tirage_mega">Tirage au sort de mégas</option>
+            <option value="gagnants">Gagnants précédents</option>
+            <option value="details">Détails du tirage</option>
+          </select>
+          <input type="text" id="cms-title" placeholder="العنوان" />
+          <input type="text" id="cms-prize" placeholder="الجائزة ($50,000)" />
+          <input type="text" id="cms-desc" placeholder="الوصف" />
+          <button class="btn btn-accent" onclick="addPromoCms()">+ إضافة عرض</button>
+        </div>
+        <div id="cms-promos-list"></div>
+      </div>
+    </main>
+  </div>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
+  <script>
+    renderAdminShell('promotions-cms.html');
+    async function loadCms() {
+      const res = await adminApi('/api/nexoadmin/cms');
+      if (!res) return;
+      document.getElementById('lnk-tg').value = res.links.telegram_url || '';
+      document.getElementById('lnk-wa').value = res.links.whatsapp_url || '';
+      document.getElementById('lnk-app').value = res.links.app_download_url || '';
+      document.getElementById('sponsors-list').innerHTML = res.sponsors.map(s => `
+        <div style="display:flex;justify-content:space-between;padding:8px;background:var(--bg-input);border-radius:8px;margin-bottom:6px;">
+          <span><strong>${s.name}</strong> — ${s.subtitle}</span>
+          <button class="btn btn-danger btn-sm" onclick="delCms('sponsor', ${s.id})">حذف</button>
+        </div>
+      `).join('');
+      document.getElementById('cms-promos-list').innerHTML = res.promotions.map(p => `
+        <div style="display:flex;justify-content:space-between;padding:8px;background:var(--bg-input);border-radius:8px;margin-bottom:6px;">
+          <span><strong>[${p.category}] ${p.title}</strong> (${p.prize_pool})</span>
+          <button class="btn btn-danger btn-sm" onclick="delCms('promotion', ${p.id})">حذف</button>
+        </div>
+      `).join('');
+    }
+    async function saveLinks() {
+      await adminApi('/api/nexoadmin/cms', 'POST', {
+        entity: 'links',
+        data: { telegram_url: document.getElementById('lnk-tg').value, whatsapp_url: document.getElementById('lnk-wa').value, app_download_url: document.getElementById('lnk-app').value }
+      });
+      adminToast('تم حفظ الروابط');
+    }
+    async function addSponsor() {
+      await adminApi('/api/nexoadmin/cms', 'POST', { entity: 'sponsor', action: 'create', data: { name: document.getElementById('sp-name').value, subtitle: document.getElementById('sp-sub').value } });
+      loadCms();
+    }
+    async function addPromoCms() {
+      await adminApi('/api/nexoadmin/cms', 'POST', {
+        entity: 'promotion', action: 'create',
+        data: { category: document.getElementById('cms-cat').value, title: document.getElementById('cms-title').value, prize_pool: document.getElementById('cms-prize').value, description: document.getElementById('cms-desc').value }
+      });
+      loadCms();
+    }
+    async function delCms(entity, id) {
+      await adminApi('/api/nexoadmin/cms', 'POST', { entity, action: 'delete', data: { id } });
+      loadCms();
+    }
+    loadCms();
+  </script>
+</body>
+</html>

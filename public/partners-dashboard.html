@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltOn Partners — Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="logo" href="/"><span class="logo-badge">⚡</span><span>Volt<span style="color:var(--accent)">On</span> PARTNERS</span></a>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:16px;">
+        <button class="btn btn-sm btn-accent" id="ptab-dashboard" onclick="switchPartnerTab('dashboard')">Dashboard</button>
+        <button class="btn btn-sm btn-dark" id="ptab-datacenter" onclick="switchPartnerTab('datacenter')">Data Center</button>
+        <button class="btn btn-sm btn-dark" id="ptab-players" onclick="switchPartnerTab('players')">My Players</button>
+        <button class="btn btn-sm btn-dark" id="ptab-affiliates" onclick="switchPartnerTab('affiliates')">My Affiliates</button>
+        <button class="btn btn-sm btn-dark" id="ptab-campaign" onclick="switchPartnerTab('campaign')">My Campaign</button>
+        <button class="btn btn-sm btn-dark" id="ptab-payments" onclick="switchPartnerTab('payments')">Payments</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <span id="partner-badge-name" style="font-size:13px;color:var(--accent);font-weight:700;"></span>
+      <a href="/" class="btn btn-dark btn-sm">Compte Joueur</a>
+    </div>
+  </header>
+
+  <main style="max-width:1180px;margin:86px auto 60px;padding:0 20px;" id="partner-main"></main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const token = localStorage.getItem('volton_token');
+    let pData = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3500);
+    }
+
+    async function loadPartnerData() {
+      if (!token) { window.location.href = '/partners.html'; return; }
+      const res = await fetch('/api/partners/dashboard', { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json());
+      if (res.error) {
+        alert('Accès refusé : votre compte partenaire n\'est pas encore approuvé par l\'administrateur.');
+        window.location.href = '/';
+        return;
+      }
+      pData = res;
+      document.getElementById('partner-badge-name').textContent = `${res.partner.username} (${res.partner.commission_rate}%)`;
+      switchPartnerTab('dashboard');
+    }
+
+    function switchPartnerTab(tab) {
+      ['dashboard', 'datacenter', 'players', 'affiliates', 'campaign', 'payments'].forEach(t => {
+        document.getElementById('ptab-' + t).className = `btn btn-sm ${t === tab ? 'btn-accent' : 'btn-dark'}`;
+      });
+      const main = document.getElementById('partner-main');
+
+      if (tab === 'dashboard') {
+        main.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:18px;">
+            <div class="card">
+              <div style="font-size:12px;color:var(--text-secondary);">My Earnings (Total)</div>
+              <div style="font-size:30px;font-weight:900;color:var(--accent);margin-top:6px;">$${pData.partner.total_earned.toFixed(2)}</div>
+            </div>
+            <div class="card">
+              <div style="font-size:12px;color:var(--text-secondary);">Balance Disponible</div>
+              <div style="font-size:30px;font-weight:900;color:var(--success);margin-top:6px;">$${pData.partner.balance.toFixed(2)}</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <h3>My Campaign</h3>
+              <button class="btn btn-accent btn-sm" onclick="switchPartnerTab('campaign')">🔗 Get links</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+              <div class="card" style="background:var(--bg-input);margin:0;"><div style="font-size:12px;color:var(--text-secondary);">Clicks</div><strong style="font-size:22px;">${pData.summary.clicks}</strong></div>
+              <div class="card" style="background:var(--bg-input);margin:0;"><div style="font-size:12px;color:var(--text-secondary);">Sign-ups</div><strong style="font-size:22px;">${pData.summary.signups}</strong></div>
+              <div class="card" style="background:var(--bg-input);margin:0;"><div style="font-size:12px;color:var(--text-secondary);">FTDs</div><strong style="font-size:22px;">${pData.summary.ftds}</strong></div>
+              <div class="card" style="background:var(--bg-input);margin:0;"><div style="font-size:12px;color:var(--text-secondary);">Earnings</div><strong style="font-size:22px;color:var(--accent);">$${pData.partner.total_earned.toFixed(2)}</strong></div>
+            </div>
+          </div>
+        `;
+      } else if (tab === 'datacenter') {
+        main.innerHTML = `
+          <h2 style="margin-bottom:14px;">Data Center — Performance Summary</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px;">
+            <div class="card"><div style="font-size:12px;color:var(--text-secondary);">Clicks</div><strong style="font-size:22px;">${pData.summary.clicks}</strong></div>
+            <div class="card"><div style="font-size:12px;color:var(--text-secondary);">Sign-ups</div><strong style="font-size:22px;">${pData.summary.signups}</strong></div>
+            <div class="card"><div style="font-size:12px;color:var(--text-secondary);">FTD #</div><strong style="font-size:22px;">${pData.summary.ftds}</strong></div>
+            <div class="card"><div style="font-size:12px;color:var(--text-secondary);">Deposits Amt</div><strong style="font-size:22px;color:var(--success);">$${pData.summary.deposits_amount.toFixed(2)}</strong></div>
+            <div class="card"><div style="font-size:12px;color:var(--text-secondary);">Click to Signup</div><strong style="font-size:22px;color:var(--accent);">${pData.summary.conversion_rate}%</strong></div>
+          </div>
+          <div class="card table-wrap">
+            <h3 style="margin-bottom:10px;">Performance Breakdown</h3>
+            <table>
+              <thead><tr><th>Campagne</th><th>Lien</th><th>Clicks</th><th>Inscriptions</th><th>Commission</th></tr></thead>
+              <tbody>
+                ${pData.links.map(l => `
+                  <tr>
+                    <td><strong>${l.campaign_name}</strong></td>
+                    <td><code>${window.location.origin}/r/${l.slug}</code></td>
+                    <td>${l.clicks}</td>
+                    <td>${l.signups}</td>
+                    <td style="color:var(--accent);">${pData.partner.commission_rate}%</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (tab === 'players') {
+        // Privacy rule: Nickname & financial stats ONLY (NO email addresses!)
+        main.innerHTML = `
+          <h2 style="margin-bottom:14px;">My Players (${pData.players.length})</h2>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>Nom d'utilisateur (Nickname)</th><th>Niveau VIP</th><th>Total Dépôts</th><th>Total Misé</th><th>Date d'inscription</th></tr></thead>
+              <tbody>
+                ${pData.players.length === 0 ? '<tr><td colspan="5">Aucun joueur invité pour le moment.</td></tr>' : pData.players.map(pl => `
+                  <tr>
+                    <td><strong>${pl.username}</strong></td>
+                    <td>${pl.vip_tier}</td>
+                    <td style="color:var(--success);font-weight:700;">$${Number(pl.total_deposits).toFixed(2)}</td>
+                    <td>$${Number(pl.total_wagered).toFixed(2)}</td>
+                    <td>${new Date(pl.created_at).toLocaleDateString()}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (tab === 'affiliates') {
+        main.innerHTML = `
+          <h2 style="margin-bottom:14px;">My Sub-Affiliates (${pData.subAffiliates.length})</h2>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>Partenaire</th><th>Statut</th><th>Gains générés</th><th>Date</th></tr></thead>
+              <tbody>
+                ${pData.subAffiliates.length === 0 ? '<tr><td colspan="4">Aucun sous-affilié actif.</td></tr>' : pData.subAffiliates.map(sa => `
+                  <tr>
+                    <td><strong>${sa.username}</strong></td>
+                    <td>${sa.partner_status}</td>
+                    <td style="color:var(--accent);">$${Number(sa.partner_total_earned).toFixed(2)}</td>
+                    <td>${new Date(sa.created_at).toLocaleDateString()}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (tab === 'campaign') {
+        main.innerHTML = `
+          <h2 style="margin-bottom:14px;">My Campaign & Tracking Links</h2>
+          <div class="card">
+            <h4 style="margin-bottom:10px;">Créer un nouveau lien de suivi (Create Link)</h4>
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;">
+              <input type="text" id="new-camp-name" placeholder="Nom de campagne (Ex: TikTok Maroc)" />
+              <input type="text" id="new-camp-slug" placeholder="Slug personnalisé (Ex: simo21)" />
+              <button class="btn btn-accent" onclick="createPartnerLink()">+ Create Link</button>
+            </div>
+          </div>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>Campagne</th><th>URL d'affiliation</th><th>Clicks</th><th>Action</th></tr></thead>
+              <tbody>
+                ${pData.links.map(l => {
+                  const fullUrl = `${window.location.origin}/r/${l.slug}`;
+                  return `
+                    <tr>
+                      <td><strong>${l.campaign_name}</strong></td>
+                      <td><code>${fullUrl}</code></td>
+                      <td><strong style="color:var(--accent);font-size:16px;">${l.clicks}</strong></td>
+                      <td><button class="btn btn-dark btn-sm" onclick="navigator.clipboard.writeText('${fullUrl}');showToast('Lien copié !')">Copier</button></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (tab === 'payments') {
+        main.innerHTML = `
+          <h2 style="margin-bottom:14px;">Payments & Withdrawals</h2>
+          <div class="card" style="text-align:center;padding:24px;">
+            <div style="font-size:13px;color:var(--text-secondary);">Available Balance</div>
+            <div style="font-size:38px;font-weight:900;color:var(--accent);margin:8px 0;">$${pData.partner.balance.toFixed(2)}</div>
+            <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">Les fonds retirés sont crédités instantanément sur votre solde principal VoltOn (USDT).</p>
+            <button class="btn btn-accent" onclick="withdrawPartnerFunds()">Withdraw vers mon compte principal</button>
+          </div>
+          <div class="card table-wrap">
+            <h3 style="margin-bottom:10px;">Payment Requests History</h3>
+            <table>
+              <thead><tr><th>Réf</th><th>Montant</th><th>Détails</th><th>Statut</th><th>Date</th></tr></thead>
+              <tbody>
+                ${pData.payments.length === 0 ? '<tr><td colspan="5">Aucun retrait effectué.</td></tr>' : pData.payments.map(p => `
+                  <tr>
+                    <td><strong>${p.reference_id}</strong></td>
+                    <td style="color:var(--success);font-weight:700;">+$${Number(p.amount).toFixed(2)}</td>
+                    <td>${p.details}</td>
+                    <td>${p.status}</td>
+                    <td>${new Date(p.created_at).toLocaleString()}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    async function createPartnerLink() {
+      const campaign_name = document.getElementById('new-camp-name').value;
+      const custom_slug = document.getElementById('new-camp-slug').value;
+      const res = await fetch('/api/partners/links', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ campaign_name, custom_slug })
+      }).then(r => r.json());
+      if (res.error) return showToast(res.error);
+      showToast('🔗 Nouveau lien créé !');
+      await loadPartnerData();
+      switchPartnerTab('campaign');
+    }
+
+    async function withdrawPartnerFunds() {
+      const res = await fetch('/api/partners/withdraw', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token }
+      }).then(r => r.json());
+      if (res.error) return showToast(res.error);
+      showToast(`✅ $${res.transferred.toFixed(2)} transférés vers votre solde principal !`);
+      await loadPartnerData();
+      switchPartnerTab('payments');
+    }
+
+    loadPartnerData();
+  </script>
+</body>
+</html>

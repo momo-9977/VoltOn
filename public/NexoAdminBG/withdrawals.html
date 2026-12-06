@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoAdminBG — طلبات السحب</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="admin-sidebar"></aside>
+    <main class="main-content">
+      <h2 style="margin-bottom:16px;">💸 إدارة طلبات السحب (Withdrawals)</h2>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>اللاعب</th><th>الطريقة</th><th>المبلغ</th><th>الرسوم</th><th>العنوان / IBAN</th><th>الحالة</th><th>إجراء</th></tr></thead>
+          <tbody id="withdrawals-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
+  <script>
+    renderAdminShell('withdrawals.html');
+    async function loadWithdrawals() {
+      const res = await adminApi('/api/nexoadmin/withdrawals');
+      if (!res) return;
+      document.getElementById('withdrawals-tbody').innerHTML = res.withdrawals.map(w => `
+        <tr>
+          <td>#${w.id}</td>
+          <td><strong>${w.username}</strong></td>
+          <td>${w.method_name} (${w.network || 'USD'})</td>
+          <td style="color:var(--accent);font-weight:700;">${w.amount} ${w.currency}</td>
+          <td>${w.fee}</td>
+          <td><code>${w.destination}</code></td>
+          <td><strong>${w.status}</strong></td>
+          <td>
+            ${w.status === 'pending' ? `
+              <button class="btn btn-accent btn-sm" onclick="reviewWdr(${w.id}, 'approved')">✅ تأكيد الدفع</button>
+              <button class="btn btn-danger btn-sm" onclick="reviewWdr(${w.id}, 'rejected')">✕ رفض وإرجاع</button>
+            ` : '-'}
+          </td>
+        </tr>
+      `).join('');
+    }
+    async function reviewWdr(withdrawal_id, action) {
+      await adminApi('/api/nexoadmin/withdrawals/review', 'POST', { withdrawal_id, action });
+      adminToast('تم تحديث حالة السحب');
+      loadWithdrawals();
+    }
+    loadWithdrawals();
+  </script>
+</body>
+</html>

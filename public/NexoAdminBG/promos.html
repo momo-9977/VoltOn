@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoAdminBG — أكواد البرومو والفري سبين</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="admin-sidebar"></aside>
+    <main class="main-content">
+      <h2 style="margin-bottom:16px;">🎟️ إنشاء أكواد البرومو، الفري سبين (Free Spins) وبونص الإيداع</h2>
+
+      <div class="card" style="border-color:var(--accent);">
+        <h3 style="margin-bottom:12px;">+ إنشاء كود برومو أو بونص جديد</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+          <div><label>الكود (مثلاً: VOLT10FREE)</label><input type="text" id="p-code" required /></div>
+          <div><label>العنوان</label><input type="text" id="p-title" placeholder="5 لفات مجانية على Gates of Volt" required /></div>
+          <div>
+            <label>نوع المكافأة</label>
+            <select id="p-type">
+              <option value="free_spins">فري سبين على سلوت محدد (Free Spins)</option>
+              <option value="bonus_cash">رصيد بونص مباشر ($ Bonus Cash)</option>
+              <option value="deposit_bonus">بونص عند الإيداع (Deposit Match %)</option>
+            </select>
+          </div>
+          <div>
+            <label>لعبة السلوت المحددة (للفري سبين)</label>
+            <select id="p-game">
+              <option value="gates-of-volt">GATES OF VOLT</option>
+              <option value="sweet-volt-1000">SWEET VOLT 1000</option>
+              <option value="sugar-volt-rush">SUGAR VOLT RUSH</option>
+            </select>
+          </div>
+          <div><label>عدد الفري سبين (Free Spins)</label><input type="number" id="p-spins" value="5" /></div>
+          <div><label>قيمة الرصيد ($) أو نسبة الإيداع %</label><input type="number" id="p-amt" value="10" /></div>
+          <div><label>شرط التدوير (Wager x50 / x100)</label><input type="number" id="p-wager" value="50" /></div>
+          <div><label>الحد الأقصى للربح القابل للسحب ($ Max Win)</label><input type="number" id="p-cap" value="10" /></div>
+          <div>
+            <label>الفئة المستهدفة</label>
+            <select id="p-aud">
+              <option value="all">جميع اللاعبين</option>
+              <option value="depositors">المودعون فقط</option>
+              <option value="non_depositors">الجدد (غير المودعين)</option>
+            </select>
+          </div>
+          <div><label>مدة الصلاحية (بالساعات)</label><input type="number" id="p-hours" value="72" /></div>
+        </div>
+        <button class="btn btn-accent" style="margin-top:14px;" onclick="createPromo()">🚀 نشر الكود / البونص</button>
+      </div>
+
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>الكود</th><th>العنوان</th><th>النوع</th><th>اللعبة / القيمة</th><th>شرط التدوير</th><th>Max Win</th><th>الاستخدام</th><th>حذف</th></tr></thead>
+          <tbody id="promos-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
+  <script>
+    renderAdminShell('promos.html');
+    async function loadPromos() {
+      const res = await adminApi('/api/nexoadmin/promos');
+      if (!res) return;
+      document.getElementById('promos-tbody').innerHTML = res.promos.map(p => `
+        <tr>
+          <td><strong style="color:var(--accent);">${p.code}</strong></td>
+          <td>${p.title}</td>
+          <td>${p.reward_type}</td>
+          <td>${p.reward_type === 'free_spins' ? `${p.free_spins_count} Spins (${p.game_slug})` : `$${p.bonus_amount} / ${p.bonus_percent}%`}</td>
+          <td>x${p.wagering_multiplier}</td>
+          <td>$${p.max_win_cap}</td>
+          <td>${p.used_count} / ${p.max_uses}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deletePromo(${p.id})">حذف</button></td>
+        </tr>
+      `).join('');
+    }
+    async function createPromo() {
+      const type = document.getElementById('p-type').value;
+      const val = parseFloat(document.getElementById('p-amt').value) || 0;
+      await adminApi('/api/nexoadmin/promos', 'POST', {
+        code: document.getElementById('p-code').value,
+        title: document.getElementById('p-title').value,
+        reward_type: type,
+        game_slug: document.getElementById('p-game').value,
+        free_spins_count: document.getElementById('p-spins').value,
+        bonus_amount: type === 'bonus_cash' ? val : 0,
+        bonus_percent: type === 'deposit_bonus' ? val : 0,
+        wagering_multiplier: document.getElementById('p-wager').value,
+        max_win_cap: document.getElementById('p-cap').value,
+        target_audience: document.getElementById('p-aud').value,
+        duration_hours: document.getElementById('p-hours').value
+      });
+      adminToast('✅ تم إنشاء كود البرومو بنجاح');
+      loadPromos();
+    }
+    async function deletePromo(id) {
+      await adminApi('/api/nexoadmin/promos', 'POST', { action: 'delete', id });
+      loadPromos();
+    }
+    loadPromos();
+  </script>
+</body>
+</html>

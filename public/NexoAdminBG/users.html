@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoAdminBG — إدارة المستخدمين</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="admin-sidebar"></aside>
+    <main class="main-content">
+      <h2 style="margin-bottom:16px;">👥 إدارة المستخدمين والأرصدة وإرسال البونص</h2>
+
+      <div class="card" style="border-color:var(--accent);">
+        <h3 style="margin-bottom:10px;">🎁 إرسال بونص لجميع الحسابات بنقرة واحدة أو لحساب محدد</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+          <div><label>عنوان البونص</label><input type="text" id="b-title" value="مكافأة خاصة من الإدارة" /></div>
+          <div><label>قيمة البونص ($)</label><input type="number" id="b-amt" value="10" /></div>
+          <div><label>شرط التدوير (Wager x)</label><input type="number" id="b-mult" value="50" /></div>
+          <div><label>الحد الأقصى للسحب ($ Max Win)</label><input type="number" id="b-cap" value="10" /></div>
+          <div><label>ID المستخدم (اتركه فارغاً للجميع)</label><input type="number" id="b-uid" placeholder="الكل" /></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px;">
+          <button class="btn btn-accent" onclick="sendBonus()">🚀 إرسال البونص الآن</button>
+        </div>
+      </div>
+
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>اسم المستخدم</th><th>البريد</th><th>التوثيق</th><th>رصيد USDT</th><th>بونص USDT</th><th>شرط الإيداع</th><th>إجراءات</th></tr></thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
+  <script>
+    renderAdminShell('users.html');
+    async function loadUsers() {
+      const res = await adminApi('/api/nexoadmin/users');
+      if (!res) return;
+      document.getElementById('users-tbody').innerHTML = res.users.map(u => `
+        <tr>
+          <td>#${u.id}</td>
+          <td><strong>${u.username}</strong> ${u.is_banned ? '<span style="color:var(--danger);">(محظور)</span>' : ''}</td>
+          <td>${u.email}</td>
+          <td>${u.email_verified ? '✅ موثق' : '⚠️ غير موثق'}</td>
+          <td style="color:var(--success);font-weight:700;">$${Number(u.usdt_balance).toFixed(2)}</td>
+          <td style="color:var(--accent);">$${Number(u.usdt_bonus).toFixed(2)}</td>
+          <td>$${Number(u.deposit_wagered).toFixed(1)} / $${Number(u.deposit_wager_required).toFixed(1)}</td>
+          <td style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="btn btn-dark btn-sm" onclick="userAction('adjust_balance', ${u.id}, prompt('أدخل المبلغ (+ للإضافة أو - للخصم):', '50'))">± رصيد</button>
+            ${!u.email_verified ? `<button class="btn btn-accent btn-sm" onclick="userAction('verify_email', ${u.id})">توثيق الإيميل</button>` : ''}
+            <button class="btn btn-dark btn-sm" onclick="userAction('reset_wager', ${u.id})">تصفير شرط الإيداع</button>
+            <button class="btn btn-danger btn-sm" onclick="userAction('ban_toggle', ${u.id})">${u.is_banned ? 'فك الحظر' : 'حظر'}</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    async function userAction(action, user_id, amount = 0) {
+      if (action === 'adjust_balance' && !amount) return;
+      await adminApi('/api/nexoadmin/users/action', 'POST', { action, user_id, amount });
+      adminToast('تم تنفيذ الإجراء بنجاح');
+      loadUsers();
+    }
+    async function sendBonus() {
+      const uid = document.getElementById('b-uid').value;
+      await adminApi('/api/nexoadmin/users/action', 'POST', {
+        action: uid ? 'send_bonus_single' : 'send_bonus_all',
+        user_id: uid || null,
+        title: document.getElementById('b-title').value,
+        amount: document.getElementById('b-amt').value,
+        wagering_mult: document.getElementById('b-mult').value,
+        max_win: document.getElementById('b-cap').value
+      });
+      adminToast('✅ تم إرسال البونص بنجاح !');
+      loadUsers();
+    }
+    loadUsers();
+  </script>
+</body>
+</html>
