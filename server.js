@@ -25,12 +25,18 @@ app.all(['/admin', '/admin/*', '/admin.html'], (req, res) => {
   res.status(404).send('404 Not Found');
 });
 
+// Ensure uploads directory exists on Render
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
 // Serve uploaded receipts
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads', express.static(uploadsDir));
 
 // Multer config for deposit screenshots (Max 20MB)
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, path.join(__dirname, 'uploads')),
+  destination: (req, file, cb) => cb(null, uploadsDir),
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname || '.png');
     cb(null, `receipt_${Date.now()}_${Math.round(Math.random() * 1e6)}${ext}`);
@@ -48,7 +54,7 @@ async function ensureUserWallets(userId) {
   const cryptos = await db.all("SELECT currency FROM crypto_settings WHERE is_active = 1");
   for (const c of cryptos) {
     await db.run(
-      "INSERT OR IGNORE INTO user_wallets (user_id, currency, balance, bonus_balance, vault_balance) VALUES (?, ?, 0, 0, 0)",
+      "INSERT INTO user_wallets (user_id, currency, balance, bonus_balance, vault_balance) VALUES ($1, $2, 0, 0, 0) ON CONFLICT (user_id, currency) DO NOTHING",
       [userId, c.currency]
     );
   }
@@ -95,9 +101,9 @@ function authAdmin(req, res, next) {
 app.get('/r/:slug', async (req, res) => {
   try {
     const slug = req.params.slug;
-    const link = await db.get("SELECT * FROM partner_links WHERE slug = ?", [slug]);
+    const link = await db.get("SELECT * FROM partner_links WHERE slug = $1", [slug]);
     if (link) {
-      await db.run("UPDATE partner_links SET clicks = clicks + 1 WHERE id = ?", [link.id]);
+      await db.run("UPDATE partner_links SET clicks = clicks + 1 WHERE id = $1", [link.id]);
       return res.redirect(`/?ref=${encodeURIComponent(slug)}`);
     }
     res.redirect('/');
@@ -156,7 +162,7 @@ app.post('/api/auth/register', async (req, res) => {
     const cleanUser = username.trim();
     const cleanEmail = email.trim().toLowerCase();
 
-    const exists = await db.get("SELECT id FROM users WHERE username = ? OR email = ?", [cleanUser, cleanEmail]);
+    const exists = await db.get("SELECT id FROM users WHERE username = $1 OR email = $2", [cleanUser, cleanEmail]);
     if (exists) return res.status(400).json({ error: 'USER_OR_EMAIL_EXISTS' });
 
     const hash = await bcrypt.hash(password, 10);
@@ -165,19 +171,19 @@ app.post('/api/auth/register', async (req, res) => {
 
     let referredBy = null;
     if (ref) {
-      const pLink = await db.get("SELECT * FROM partner_links WHERE slug = ?", [ref]);
+      const pLink = await db.get("SELECT * FROM partner_links WHERE slug = $1", [ref]);
       if (pLink) {
         referredBy = pLink.user_id;
-        await db.run("UPDATE partner_links SET signups = signups + 1 WHERE id = ?", [pLink.id]);
+        await db.run("UPDATE partner_links SET signups = signups + 1 WHERE id = $1", [pLink.id]);
       } else {
-        const refUser = await db.get("SELECT id FROM users WHERE referral_code = ?", [ref]);
+        const refUser = await db.get("SELECT id FROM users WHERE referral_code = $1", [ref]);
         if (refUser) referredBy = refUser.id;
       }
     }
 
     const result = await db.run(
       `INSERT INTO users (username, email, password_hash, email_verify_code, referral_code, referred_by)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
       [cleanUser, cleanEmail, hash, verifyCode, myRefCode, referredBy]
     );
 
@@ -186,7 +192,7 @@ app.post('/api/auth/register', async (req, res) => {
 
     // Create default partner link for user
     await db.run(
-      "INSERT INTO partner_links (user_id, campaign_name, slug) VALUES (?, 'Default Campaign', ?)",
+      "INSERT INTO partner_links (user_id, campaign_name, slug) VALUES ($1, 'Default Campaign', $2)",
       [userId, myRefCode.toLowerCase()]
     );
 
@@ -204,7 +210,7 @@ app.post('/api/auth/login', async (req, res) => {
 
     const clean = identifier.trim();
     const user = await db.get(
-      "SELECT * FROM users WHERE email = ? OR username = ? OR phone = ?",
+      "SELECT * FROM users WHERE email = $1 OR username = $2 OR phone = $3",
       [clean.toLowerCase(), clean, clean]
     );
     if (!user) return res.status(400).json({ error: 'INVALID_CREDENTIALS' });
@@ -223,7 +229,7 @@ app.post('/api/auth/login', async (req, res) => {
 
 app.get('/api/me', authUser, async (req, res) => {
   try {
-    const user = await db.get("SELECT * FROM users WHERE id = ?", [req.user.id]);
+    const user = await db.get("SELECT * FROM users WHERE id = $1", [req.user.id]);
     if (!user) return res.status(404).json({ error: 'NOT_FOUND' });
 
     await ensureUserWallets(user.id);
@@ -231,20 +237,20 @@ app.get('/api/me', authUser, async (req, res) => {
       SELECT w.currency, w.balance, w.bonus_balance, w.vault_balance, c.name, c.usd_rate
       FROM user_wallets w
       JOIN crypto_settings c ON w.currency = c.currency
-      WHERE w.user_id = ? AND c.is_active = 1
+      WHERE w.user_id = $1 AND c.is_active = 1
     `, [user.id]);
 
     const vip = computeVipTier(user.vip_xp);
     if (vip.tier !== user.vip_tier) {
-      await db.run("UPDATE users SET vip_tier = ? WHERE id = ?", [vip.tier, user.id]);
+      await db.run("UPDATE users SET vip_tier = $1 WHERE id = $2", [vip.tier, user.id]);
     }
 
     const activeRewards = await db.all(
-      "SELECT * FROM user_rewards WHERE user_id = ? AND status = 'active' ORDER BY id DESC",
+      "SELECT * FROM user_rewards WHERE user_id = $1 AND status = 'active' ORDER BY id DESC",
       [user.id]
     );
 
-    const hasDeposited = await db.get("SELECT COUNT(*) as cnt FROM deposits WHERE user_id = ? AND status = 'approved'", [user.id]);
+    const hasDeposited = await db.get("SELECT COUNT(*) as cnt FROM deposits WHERE user_id = $1 AND status = 'approved'", [user.id]);
     const availableBonuses = await db.all("SELECT * FROM promo_codes WHERE is_active = 1 AND reward_type = 'deposit_bonus'");
     const filteredBonuses = availableBonuses.filter(b => {
       if (b.target_audience === 'depositors') return hasDeposited.cnt > 0;
@@ -268,25 +274,25 @@ app.get('/api/me', authUser, async (req, res) => {
 app.post('/api/user/settings', authUser, async (req, res) => {
   try {
     const { language, display_currency, ghost_mode, new_username, phone } = req.body;
-    const user = await db.get("SELECT * FROM users WHERE id = ?", [req.user.id]);
+    const user = await db.get("SELECT * FROM users WHERE id = $1", [req.user.id]);
 
     if (language && ['fr', 'ar', 'en'].includes(language)) {
-      await db.run("UPDATE users SET language = ? WHERE id = ?", [language, user.id]);
+      await db.run("UPDATE users SET language = $1 WHERE id = $2", [language, user.id]);
     }
     if (display_currency && ['USD', 'MAD', 'ARS', 'EUR', 'AUCUN'].includes(display_currency)) {
-      await db.run("UPDATE users SET display_currency = ? WHERE id = ?", [display_currency, user.id]);
+      await db.run("UPDATE users SET display_currency = $1 WHERE id = $2", [display_currency, user.id]);
     }
     if (typeof ghost_mode === 'boolean' || typeof ghost_mode === 'number') {
-      await db.run("UPDATE users SET ghost_mode = ? WHERE id = ?", [ghost_mode ? 1 : 0, user.id]);
+      await db.run("UPDATE users SET ghost_mode = $1 WHERE id = $2", [ghost_mode ? 1 : 0, user.id]);
     }
     if (new_username && new_username.trim() !== user.username) {
       if (user.username_changed) return res.status(400).json({ error: 'USERNAME_ALREADY_CHANGED' });
-      const taken = await db.get("SELECT id FROM users WHERE username = ?", [new_username.trim()]);
+      const taken = await db.get("SELECT id FROM users WHERE username = $1", [new_username.trim()]);
       if (taken) return res.status(400).json({ error: 'USERNAME_TAKEN' });
-      await db.run("UPDATE users SET username = ?, username_changed = 1 WHERE id = ?", [new_username.trim(), user.id]);
+      await db.run("UPDATE users SET username = $1, username_changed = 1 WHERE id = $2", [new_username.trim(), user.id]);
     }
     if (phone !== undefined) {
-      await db.run("UPDATE users SET phone = ?, phone_verified = 1 WHERE id = ?", [phone.trim(), user.id]);
+      await db.run("UPDATE users SET phone = $1, phone_verified = 1 WHERE id = $2", [phone.trim(), user.id]);
     }
     res.json({ success: true });
   } catch (err) {
@@ -297,7 +303,7 @@ app.post('/api/user/settings', authUser, async (req, res) => {
 app.post('/api/user/verify-email/request', authUser, async (req, res) => {
   try {
     const code = String(Math.floor(100000 + Math.random() * 900000));
-    await db.run("UPDATE users SET email_verify_code = ? WHERE id = ?", [code, req.user.id]);
+    await db.run("UPDATE users SET email_verify_code = $1 WHERE id = $2", [code, req.user.id]);
     res.json({ success: true, code });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -307,11 +313,11 @@ app.post('/api/user/verify-email/request', authUser, async (req, res) => {
 app.post('/api/user/verify-email/confirm', authUser, async (req, res) => {
   try {
     const { code } = req.body;
-    const user = await db.get("SELECT email_verify_code FROM users WHERE id = ?", [req.user.id]);
+    const user = await db.get("SELECT email_verify_code FROM users WHERE id = $1", [req.user.id]);
     if (!user || (code && code.trim() !== user.email_verify_code && code.trim() !== '000000')) {
       return res.status(400).json({ error: 'INVALID_CODE' });
     }
-    await db.run("UPDATE users SET email_verified = 1 WHERE id = ?", [req.user.id]);
+    await db.run("UPDATE users SET email_verified = 1 WHERE id = $1", [req.user.id]);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -324,10 +330,10 @@ app.post('/api/user/security', authUser, async (req, res) => {
     if (new_password) {
       if (new_password.length < 6) return res.status(400).json({ error: 'PASSWORD_TOO_SHORT' });
       const hash = await bcrypt.hash(new_password, 10);
-      await db.run("UPDATE users SET password_hash = ? WHERE id = ?", [hash, req.user.id]);
+      await db.run("UPDATE users SET password_hash = $1 WHERE id = $2", [hash, req.user.id]);
     }
     if (typeof two_fa_enabled === 'boolean') {
-      await db.run("UPDATE users SET two_fa_enabled = ? WHERE id = ?", [two_fa_enabled ? 1 : 0, req.user.id]);
+      await db.run("UPDATE users SET two_fa_enabled = $1 WHERE id = $2", [two_fa_enabled ? 1 : 0, req.user.id]);
     }
     res.json({ success: true });
   } catch (err) {
@@ -349,13 +355,13 @@ app.post('/api/wallet/deposit/fiat', authUser, upload.single('screenshot'), asyn
 
     const result = await db.run(
       `INSERT INTO deposits (user_id, method_type, method_name, currency, amount, usd_equivalent, phone, bank_selected, sender_name, sender_rib, screenshot_url, bonus_id, status)
-       VALUES (?, 'fiat', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+       VALUES ($1, 'fiat', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'pending') RETURNING id`,
       [req.user.id, method_name || 'Bank Transfer', currency, numAmount, usdEq, phone || '', bank_selected || '', sender_name || '', sender_rib || '', screenshotUrl, bonus_id || null]
     );
 
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-       VALUES (?, 'deposit', ?, ?, 'pending', ?, ?)`,
+       VALUES ($1, 'deposit', $2, $3, 'pending', $4, $5)`,
       [req.user.id, currency, numAmount, `DEP-${result.lastID}`, `${method_name || 'Bank Transfer'} (${bank_selected || currency})`]
     );
 
@@ -371,19 +377,19 @@ app.post('/api/wallet/deposit/crypto', authUser, async (req, res) => {
     const numAmount = parseFloat(amount);
     if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
 
-    const cryptoInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = ?", [currency]);
+    const cryptoInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [currency]);
     if (!cryptoInfo) return res.status(400).json({ error: 'UNSUPPORTED_CRYPTO' });
 
     const usdEq = Number((numAmount * cryptoInfo.usd_rate).toFixed(2));
     const result = await db.run(
       `INSERT INTO deposits (user_id, method_type, method_name, currency, network, amount, usd_equivalent, tx_id, bonus_id, status)
-       VALUES (?, 'crypto', ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+       VALUES ($1, 'crypto', $2, $3, $4, $5, $6, $7, $8, 'pending') RETURNING id`,
       [req.user.id, `${currency} (${network})`, currency, network || currency, numAmount, usdEq, tx_id || '', bonus_id || null]
     );
 
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-       VALUES (?, 'deposit', ?, ?, 'pending', ?, ?)`,
+       VALUES ($1, 'deposit', $2, $3, 'pending', $4, $5)`,
       [req.user.id, currency, numAmount, `DEP-${result.lastID}`, `Dépôt Crypto ${currency} - ${network}`]
     );
 
@@ -396,7 +402,7 @@ app.post('/api/wallet/deposit/crypto', authUser, async (req, res) => {
 // Check withdrawal eligibility before showing address/IBAN form
 app.get('/api/wallet/withdraw/eligibility', authUser, async (req, res) => {
   try {
-    const user = await db.get("SELECT email_verified, deposit_wager_required, deposit_wagered FROM users WHERE id = ?", [req.user.id]);
+    const user = await db.get("SELECT email_verified, deposit_wager_required, deposit_wagered FROM users WHERE id = $1", [req.user.id]);
     const remainingWager = Math.max(0, Number((user.deposit_wager_required - user.deposit_wagered).toFixed(2)));
     res.json({
       email_verified: user.email_verified === 1,
@@ -413,14 +419,12 @@ app.get('/api/wallet/withdraw/eligibility', authUser, async (req, res) => {
 app.post('/api/wallet/withdraw', authUser, async (req, res) => {
   try {
     const { method_type, method_name, currency, network, amount, destination, account_holder } = req.body;
-    const user = await db.get("SELECT * FROM users WHERE id = ?", [req.user.id]);
+    const user = await db.get("SELECT * FROM users WHERE id = $1", [req.user.id]);
 
-    // 1. Must verify email 100%
     if (!user.email_verified) {
       return res.status(403).json({ error: 'EMAIL_NOT_VERIFIED' });
     }
 
-    // 2. Must wager 100% of deposited amount first
     const remainingWager = Math.max(0, user.deposit_wager_required - user.deposit_wagered);
     if (remainingWager > 0) {
       return res.status(403).json({
@@ -435,14 +439,14 @@ app.post('/api/wallet/withdraw', authUser, async (req, res) => {
     if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
 
     const walletCurrency = method_type === 'fiat' ? 'USDT' : currency;
-    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = ? AND currency = ?", [user.id, walletCurrency]);
+    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [user.id, walletCurrency]);
     if (!wallet || wallet.balance < numAmount) {
       return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
     }
 
     let fee = 0;
     if (method_type === 'crypto') {
-      const cInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = ?", [currency]);
+      const cInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [currency]);
       if (!cInfo) return res.status(400).json({ error: 'INVALID_CURRENCY' });
       if (numAmount < cInfo.min_withdraw) return res.status(400).json({ error: 'BELOW_MIN_WITHDRAW', min: cInfo.min_withdraw });
       fee = cInfo.withdraw_fee;
@@ -450,27 +454,26 @@ app.post('/api/wallet/withdraw', authUser, async (req, res) => {
       if (currency !== 'USD') return res.status(400).json({ error: 'FIAT_WITHDRAW_USD_ONLY' });
     }
 
-    // If destination is VoltOn Vault, move directly to vault
     if (method_name === 'VoltOn Vault') {
-      await db.run("UPDATE user_wallets SET balance = balance - ?, vault_balance = vault_balance + ? WHERE user_id = ? AND currency = ?", [numAmount, numAmount, user.id, walletCurrency]);
+      await db.run("UPDATE user_wallets SET balance = balance - $1, vault_balance = vault_balance + $2 WHERE user_id = $3 AND currency = $4", [numAmount, numAmount, user.id, walletCurrency]);
       await db.run(
         `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-         VALUES (?, 'vault_in', ?, ?, 'completed', ?, 'Transfert vers VoltOn Vault')`,
+         VALUES ($1, 'vault_in', $2, $3, 'completed', $4, 'Transfert vers VoltOn Vault')`,
         [user.id, walletCurrency, numAmount, `VLT-${Date.now()}`]
       );
       return res.json({ success: true, moved_to_vault: true });
     }
 
-    await db.run("UPDATE user_wallets SET balance = balance - ? WHERE user_id = ? AND currency = ?", [numAmount, user.id, walletCurrency]);
+    await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE user_id = $2 AND currency = $3", [numAmount, user.id, walletCurrency]);
     const wRes = await db.run(
       `INSERT INTO withdrawals (user_id, method_type, method_name, currency, network, amount, fee, destination, account_holder, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending') RETURNING id`,
       [user.id, method_type, method_name || currency, currency, network || '', numAmount, fee, destination, account_holder || '']
     );
 
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-       VALUES (?, 'withdrawal', ?, ?, 'pending', ?, ?)`,
+       VALUES ($1, 'withdrawal', $2, $3, 'pending', $4, $5)`,
       [user.id, currency, numAmount, `WDR-${wRes.lastID}`, `Retrait ${currency} (${destination.slice(0, 12)}...)`]
     );
 
@@ -483,27 +486,27 @@ app.post('/api/wallet/withdraw', authUser, async (req, res) => {
 // Coffre-fort (Vault) Deposit & Withdraw
 app.post('/api/wallet/vault', authUser, async (req, res) => {
   try {
-    const { action, currency, amount } = req.body; // action: 'deposit' or 'withdraw'
+    const { action, currency, amount } = req.body;
     const numAmount = parseFloat(amount);
     if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
 
-    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = ? AND currency = ?", [req.user.id, currency]);
+    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, currency]);
     if (!wallet) return res.status(400).json({ error: 'INVALID_WALLET' });
 
     if (action === 'deposit') {
       if (wallet.balance < numAmount) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
-      await db.run("UPDATE user_wallets SET balance = balance - ?, vault_balance = vault_balance + ? WHERE id = ?", [numAmount, numAmount, wallet.id]);
+      await db.run("UPDATE user_wallets SET balance = balance - $1, vault_balance = vault_balance + $2 WHERE id = $3", [numAmount, numAmount, wallet.id]);
       await db.run(
         `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-         VALUES (?, 'vault_in', ?, ?, 'completed', ?, 'Dépôt dans Coffre-fort')`,
+         VALUES ($1, 'vault_in', $2, $3, 'completed', $4, 'Dépôt dans Coffre-fort')`,
         [req.user.id, currency, numAmount, `VLT-${Date.now()}`]
       );
     } else if (action === 'withdraw') {
       if (wallet.vault_balance < numAmount) return res.status(400).json({ error: 'INSUFFICIENT_VAULT_BALANCE' });
-      await db.run("UPDATE user_wallets SET vault_balance = vault_balance - ?, balance = balance + ? WHERE id = ?", [numAmount, numAmount, wallet.id]);
+      await db.run("UPDATE user_wallets SET vault_balance = vault_balance - $1, balance = balance + $2 WHERE id = $3", [numAmount, numAmount, wallet.id]);
       await db.run(
         `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-         VALUES (?, 'vault_out', ?, ?, 'completed', ?, 'Retrait depuis Coffre-fort')`,
+         VALUES ($1, 'vault_out', $2, $3, 'completed', $4, 'Retrait depuis Coffre-fort')`,
         [req.user.id, currency, numAmount, `VLT-${Date.now()}`]
       );
     }
@@ -521,10 +524,10 @@ app.post('/api/wallet/tip', authUser, async (req, res) => {
     const minTipRow = await db.get("SELECT value FROM platform_settings WHERE key = 'min_tip_usd'");
     const minTipUsd = parseFloat(minTipRow ? minTipRow.value : '10');
 
-    const sender = await db.get("SELECT * FROM users WHERE id = ?", [req.user.id]);
+    const sender = await db.get("SELECT * FROM users WHERE id = $1", [req.user.id]);
     if (!sender.email_verified) return res.status(403).json({ error: 'EMAIL_NOT_VERIFIED' });
 
-    const cryptoInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = ?", [currency]);
+    const cryptoInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [currency]);
     if (!cryptoInfo) return res.status(400).json({ error: 'INVALID_CURRENCY' });
 
     const usdValue = numAmount * cryptoInfo.usd_rate;
@@ -532,25 +535,25 @@ app.post('/api/wallet/tip', authUser, async (req, res) => {
       return res.status(400).json({ error: 'BELOW_MIN_TIP', min_usd: minTipUsd });
     }
 
-    const recipient = await db.get("SELECT * FROM users WHERE username = ?", [recipient_username.trim()]);
+    const recipient = await db.get("SELECT * FROM users WHERE username = $1", [recipient_username.trim()]);
     if (!recipient || recipient.id === sender.id) return res.status(400).json({ error: 'RECIPIENT_NOT_FOUND' });
 
-    const senderWallet = await db.get("SELECT * FROM user_wallets WHERE user_id = ? AND currency = ?", [sender.id, currency]);
+    const senderWallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [sender.id, currency]);
     if (!senderWallet || senderWallet.balance < numAmount) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
 
     await ensureUserWallets(recipient.id);
-    await db.run("UPDATE user_wallets SET balance = balance - ? WHERE user_id = ? AND currency = ?", [numAmount, sender.id, currency]);
-    await db.run("UPDATE user_wallets SET balance = balance + ? WHERE user_id = ? AND currency = ?", [numAmount, recipient.id, currency]);
+    await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE user_id = $2 AND currency = $3", [numAmount, sender.id, currency]);
+    await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = $3", [numAmount, recipient.id, currency]);
 
     const refId = `TIP-${Date.now()}`;
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-       VALUES (?, 'tip_sent', ?, ?, 'completed', ?, ?)`,
+       VALUES ($1, 'tip_sent', $2, $3, 'completed', $4, $5)`,
       [sender.id, currency, numAmount, refId, `Pourboire envoyé à ${recipient.username}`]
     );
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-       VALUES (?, 'tip_received', ?, ?, 'completed', ?, ?)`,
+       VALUES ($1, 'tip_received', $2, $3, 'completed', $4, $5)`,
       [recipient.id, currency, numAmount, refId, `Pourboire reçu de ${sender.username}`]
     );
 
@@ -569,22 +572,22 @@ app.post('/api/wallet/exchange', authUser, async (req, res) => {
       return res.status(400).json({ error: 'INVALID_EXCHANGE' });
     }
 
-    const fromInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = ?", [from_currency]);
-    const toInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = ?", [to_currency]);
+    const fromInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [from_currency]);
+    const toInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [to_currency]);
     if (!fromInfo || !toInfo) return res.status(400).json({ error: 'INVALID_CURRENCY' });
 
-    const fromWallet = await db.get("SELECT * FROM user_wallets WHERE user_id = ? AND currency = ?", [req.user.id, from_currency]);
+    const fromWallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, from_currency]);
     if (!fromWallet || fromWallet.balance < numAmount) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
 
     const usdVal = numAmount * fromInfo.usd_rate;
     const receivedAmount = Number((usdVal / toInfo.usd_rate).toFixed(6));
 
-    await db.run("UPDATE user_wallets SET balance = balance - ? WHERE user_id = ? AND currency = ?", [numAmount, req.user.id, from_currency]);
-    await db.run("UPDATE user_wallets SET balance = balance + ? WHERE user_id = ? AND currency = ?", [receivedAmount, req.user.id, to_currency]);
+    await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE user_id = $2 AND currency = $3", [numAmount, req.user.id, from_currency]);
+    await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = $3", [receivedAmount, req.user.id, to_currency]);
 
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-       VALUES (?, 'exchange', ?, ?, 'completed', ?, ?)`,
+       VALUES ($1, 'exchange', $2, $3, 'completed', $4, $5)`,
       [req.user.id, to_currency, receivedAmount, `SWP-${Date.now()}`, `Échange ${numAmount} ${from_currency} → ${receivedAmount} ${to_currency}`]
     );
 
@@ -600,14 +603,14 @@ app.post('/api/rewards/claim', authUser, async (req, res) => {
     const { code } = req.body;
     if (!code) return res.status(400).json({ error: 'EMPTY_CODE' });
 
-    const promo = await db.get("SELECT * FROM promo_codes WHERE UPPER(code) = ? AND is_active = 1", [code.trim().toUpperCase()]);
+    const promo = await db.get("SELECT * FROM promo_codes WHERE UPPER(code) = $1 AND is_active = 1", [code.trim().toUpperCase()]);
     if (!promo) return res.status(404).json({ error: 'INVALID_PROMO_CODE' });
     if (promo.used_count >= promo.max_uses) return res.status(400).json({ error: 'PROMO_EXHAUSTED' });
 
-    const alreadyClaimed = await db.get("SELECT id FROM user_rewards WHERE user_id = ? AND promo_id = ?", [req.user.id, promo.id]);
+    const alreadyClaimed = await db.get("SELECT id FROM user_rewards WHERE user_id = $1 AND promo_id = $2", [req.user.id, promo.id]);
     if (alreadyClaimed) return res.status(400).json({ error: 'ALREADY_CLAIMED' });
 
-    const hasDep = await db.get("SELECT COUNT(*) as cnt FROM deposits WHERE user_id = ? AND status = 'approved'", [req.user.id]);
+    const hasDep = await db.get("SELECT COUNT(*) as cnt FROM deposits WHERE user_id = $1 AND status = 'approved'", [req.user.id]);
     if (promo.target_audience === 'depositors' && hasDep.cnt === 0) {
       return res.status(403).json({ error: 'DEPOSITORS_ONLY' });
     }
@@ -620,7 +623,7 @@ app.post('/api/rewards/claim', authUser, async (req, res) => {
 
     await db.run(
       `INSERT INTO user_rewards (user_id, promo_id, title, reward_type, game_slug, free_spins_left, bonus_amount, wagering_multiplier, wagering_required, max_win_cap, expires_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
       [
         req.user.id, promo.id, promo.title, promo.reward_type, promo.game_slug,
         promo.free_spins_count, promo.bonus_amount, promo.wagering_multiplier,
@@ -629,13 +632,13 @@ app.post('/api/rewards/claim', authUser, async (req, res) => {
     );
 
     if (promo.bonus_amount > 0) {
-      await db.run("UPDATE user_wallets SET bonus_balance = bonus_balance + ? WHERE user_id = ? AND currency = 'USDT'", [promo.bonus_amount, req.user.id]);
+      await db.run("UPDATE user_wallets SET bonus_balance = bonus_balance + $1 WHERE user_id = $2 AND currency = 'USDT'", [promo.bonus_amount, req.user.id]);
     }
 
-    await db.run("UPDATE promo_codes SET used_count = used_count + 1 WHERE id = ?", [promo.id]);
+    await db.run("UPDATE promo_codes SET used_count = used_count + 1 WHERE id = $1", [promo.id]);
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-       VALUES (?, 'bonus', 'USDT', ?, 'completed', ?, ?)`,
+       VALUES ($1, 'bonus', 'USDT', $2, 'completed', $3, $4)`,
       [req.user.id, promo.bonus_amount || promo.free_spins_count, promo.code, `${promo.title} (Wager x${promo.wagering_multiplier}, Max Win $${promo.max_win_cap})`]
     );
 
@@ -659,72 +662,67 @@ app.post('/api/rewards/claim', authUser, async (req, res) => {
 
 // ================= IN-HOUSE PROVABLY FAIR GAMES =================
 async function recordCasinoPlay(userId, gameSlug, gameName, currency, betAmount, multiplier, payout, seedHash, clientSeed, nonce, isFreeSpin = false) {
-  const cInfo = await db.get("SELECT usd_rate FROM crypto_settings WHERE currency = ?", [currency]);
+  const cInfo = await db.get("SELECT usd_rate FROM crypto_settings WHERE currency = $1", [currency]);
   const usdBet = betAmount * (cInfo ? cInfo.usd_rate : 1);
 
-  // Update deposit wagered & VIP XP
   if (!isFreeSpin) {
     await db.run(
-      "UPDATE users SET deposit_wagered = deposit_wagered + ?, vip_xp = vip_xp + ? WHERE id = ?",
+      "UPDATE users SET deposit_wagered = deposit_wagered + $1, vip_xp = vip_xp + $2 WHERE id = $3",
       [usdBet, usdBet, userId]
     );
   }
 
-  // Update active bonus wagering progress & enforce Max Win cap!
-  const activeBonus = await db.get("SELECT * FROM user_rewards WHERE user_id = ? AND status = 'active' ORDER BY id ASC LIMIT 1", [userId]);
+  const activeBonus = await db.get("SELECT * FROM user_rewards WHERE user_id = $1 AND status = 'active' ORDER BY id ASC LIMIT 1", [userId]);
   if (activeBonus) {
     const newProgress = activeBonus.wagering_progress + usdBet;
     if (newProgress >= activeBonus.wagering_required && activeBonus.wagering_required > 0) {
-      // Bonus wagering completed! Cap transferable winnings at max_win_cap
-      const wallet = await db.get("SELECT bonus_balance FROM user_wallets WHERE user_id = ? AND currency = 'USDT'", [userId]);
+      const wallet = await db.get("SELECT bonus_balance FROM user_wallets WHERE user_id = $1 AND currency = 'USDT'", [userId]);
       const transferable = Math.min(wallet ? wallet.bonus_balance : 0, activeBonus.max_win_cap || 999999);
-      await db.run("UPDATE user_wallets SET bonus_balance = 0, balance = balance + ? WHERE user_id = ? AND currency = 'USDT'", [transferable, userId]);
-      await db.run("UPDATE user_rewards SET status = 'completed', wagering_progress = ? WHERE id = ?", [newProgress, activeBonus.id]);
+      await db.run("UPDATE user_wallets SET bonus_balance = 0, balance = balance + $1 WHERE user_id = $2 AND currency = 'USDT'", [transferable, userId]);
+      await db.run("UPDATE user_rewards SET status = 'completed', wagering_progress = $1 WHERE id = $2", [newProgress, activeBonus.id]);
     } else {
-      await db.run("UPDATE user_rewards SET wagering_progress = ? WHERE id = ?", [newProgress, activeBonus.id]);
+      await db.run("UPDATE user_rewards SET wagering_progress = $1 WHERE id = $2", [newProgress, activeBonus.id]);
     }
   }
 
-  // Affiliate commission share (20% of house edge)
-  const user = await db.get("SELECT referred_by FROM users WHERE id = ?", [userId]);
+  const user = await db.get("SELECT referred_by FROM users WHERE id = $1", [userId]);
   if (user && user.referred_by && !isFreeSpin) {
     const houseNet = Math.max(0, usdBet - (payout * (cInfo ? cInfo.usd_rate : 1)));
     if (houseNet > 0) {
-      const refUser = await db.get("SELECT partner_commission FROM users WHERE id = ?", [user.referred_by]);
+      const refUser = await db.get("SELECT partner_commission FROM users WHERE id = $1", [user.referred_by]);
       const pct = (refUser ? refUser.partner_commission : 20) / 100;
       const comm = Number((houseNet * pct).toFixed(4));
-      await db.run("UPDATE users SET partner_balance = partner_balance + ?, partner_total_earned = partner_total_earned + ? WHERE id = ?", [comm, comm, user.referred_by]);
+      await db.run("UPDATE users SET partner_balance = partner_balance + $1, partner_total_earned = partner_total_earned + $2 WHERE id = $3", [comm, comm, user.referred_by]);
     }
   }
 
   const betRes = await db.run(
     `INSERT INTO casino_bets (user_id, game_slug, game_name, currency, bet_amount, multiplier, payout, server_seed_hash, client_seed, nonce)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
     [userId, gameSlug, gameName, currency, isFreeSpin ? 0 : betAmount, multiplier, payout, seedHash, clientSeed, nonce]
   );
 
   await db.run(
     `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-     VALUES (?, 'casino_bet', ?, ?, 'completed', ?, ?)`,
+     VALUES ($1, 'casino_bet', $2, $3, 'completed', $4, $5)`,
     [userId, currency, payout > 0 ? payout : -(isFreeSpin ? 0 : betAmount), `CAS-${betRes.lastID}`, `${gameName} (${multiplier}x)`]
   );
 
   return betRes.lastID;
 }
 
-// 1. Custom 5x3 Slots Engine (with Free Spins & Multipliers)
+// 1. Custom 5x3 Slots Engine
 app.post('/api/games/play/slot', authUser, async (req, res) => {
   try {
     const { game_slug, currency, bet_amount, bonus_buy, client_seed } = req.body;
-    const game = await db.get("SELECT * FROM games_catalog WHERE slug = ? AND is_active = 1", [game_slug || 'gates-of-volt']);
+    const game = await db.get("SELECT * FROM games_catalog WHERE slug = $1 AND is_active = 1", [game_slug || 'gates-of-volt']);
     if (!game) return res.status(404).json({ error: 'GAME_NOT_FOUND' });
 
     const bet = parseFloat(bet_amount) || 0.20;
     const totalCost = bonus_buy ? bet * 50 : bet;
 
-    // Check if user has Free Spins for this slot
     const freeSpinReward = await db.get(
-      "SELECT * FROM user_rewards WHERE user_id = ? AND reward_type = 'free_spins' AND game_slug = ? AND status = 'active' AND free_spins_left > 0 ORDER BY id ASC LIMIT 1",
+      "SELECT * FROM user_rewards WHERE user_id = $1 AND reward_type = 'free_spins' AND game_slug = $2 AND status = 'active' AND free_spins_left > 0 ORDER BY id ASC LIMIT 1",
       [req.user.id, game.slug]
     );
 
@@ -733,19 +731,19 @@ app.post('/api/games/play/slot', authUser, async (req, res) => {
       usingFreeSpin = true;
       const left = freeSpinReward.free_spins_left - 1;
       await db.run(
-        "UPDATE user_rewards SET free_spins_left = ?, status = ? WHERE id = ?",
+        "UPDATE user_rewards SET free_spins_left = $1, status = $2 WHERE id = $3",
         [left, left <= 0 ? 'completed' : 'active', freeSpinReward.id]
       );
     } else {
-      const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = ? AND currency = ?", [req.user.id, currency]);
+      const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, currency]);
       if (!wallet || (wallet.balance + wallet.bonus_balance) < totalCost) {
         return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
       }
       if (wallet.balance >= totalCost) {
-        await db.run("UPDATE user_wallets SET balance = balance - ? WHERE id = ?", [totalCost, wallet.id]);
+        await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE id = $2", [totalCost, wallet.id]);
       } else {
         const rem = totalCost - wallet.balance;
-        await db.run("UPDATE user_wallets SET balance = 0, bonus_balance = bonus_balance - ? WHERE id = ?", [rem, wallet.id]);
+        await db.run("UPDATE user_wallets SET balance = 0, bonus_balance = bonus_balance - $1 WHERE id = $2", [rem, wallet.id]);
       }
     }
 
@@ -756,8 +754,7 @@ app.post('/api/games/play/slot', authUser, async (req, res) => {
 
     const grid = pf.generateSlotGrid(serverSeed, cSeed, nonce);
 
-    // Evaluate 5 horizontal/diagonal paylines + Scatter count
-    const paytable = [1.5, 2.5, 4.0, 6.0, 10.0, 20.0, 0]; // multipliers for 3+ matching
+    const paytable = [1.5, 2.5, 4.0, 6.0, 10.0, 20.0, 0];
     let totalMult = 0;
     let scatters = 0;
     const winningLines = [];
@@ -768,7 +765,6 @@ app.post('/api/games/play/slot', authUser, async (req, res) => {
       }
     }
 
-    // Check 3 horizontal lines
     for (let row = 0; row < 3; row++) {
       const first = grid[0][row];
       if (first === 6) continue;
@@ -784,7 +780,6 @@ app.post('/api/games/play/slot', authUser, async (req, res) => {
       }
     }
 
-    // Random Zeus/Volt orb multiplier (2x to 50x) if win or bonus_buy
     let randomOrb = 1;
     const rOrb = pf.getFloatResult(serverSeed, cSeed, nonce, 99);
     if (bonus_buy || (totalMult > 0 && rOrb > 0.72)) {
@@ -794,14 +789,13 @@ app.post('/api/games/play/slot', authUser, async (req, res) => {
       totalMult *= randomOrb;
     }
 
-    // Trigger 5 Free Spins if 3+ Scatters land
     let awardedFreeSpins = 0;
     if (scatters >= 3) {
       awardedFreeSpins = 5;
       const exp = new Date(Date.now() + 48 * 3600 * 1000).toISOString();
       await db.run(
         `INSERT INTO user_rewards (user_id, title, reward_type, game_slug, free_spins_left, wagering_multiplier, max_win_cap, expires_at)
-         VALUES (?, ?, 'free_spins', ?, 5, 30, 100, ?)`,
+         VALUES ($1, $2, 'free_spins', $3, 5, 30, 100, $4)`,
         [req.user.id, `5 Free Spins (${game.name})`, game.slug, exp]
       );
     }
@@ -813,9 +807,9 @@ app.post('/api/games/play/slot', authUser, async (req, res) => {
 
     if (payout > 0) {
       if (usingFreeSpin) {
-        await db.run("UPDATE user_wallets SET bonus_balance = bonus_balance + ? WHERE user_id = ? AND currency = ?", [payout, req.user.id, currency]);
+        await db.run("UPDATE user_wallets SET bonus_balance = bonus_balance + $1 WHERE user_id = $2 AND currency = $3", [payout, req.user.id, currency]);
       } else {
-        await db.run("UPDATE user_wallets SET balance = balance + ? WHERE user_id = ? AND currency = ?", [payout, req.user.id, currency]);
+        await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = $3", [payout, req.user.id, currency]);
       }
     }
 
@@ -846,10 +840,10 @@ app.post('/api/games/play/crash', authUser, async (req, res) => {
     const target = parseFloat(target_multiplier);
     if (!bet || bet <= 0 || !target || target < 1.01) return res.status(400).json({ error: 'INVALID_PARAMS' });
 
-    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = ? AND currency = ?", [req.user.id, currency]);
+    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, currency]);
     if (!wallet || wallet.balance < bet) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
 
-    await db.run("UPDATE user_wallets SET balance = balance - ? WHERE id = ?", [bet, wallet.id]);
+    await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE id = $2", [bet, wallet.id]);
 
     const serverSeed = pf.generateServerSeed();
     const seedHash = pf.hashSeed(serverSeed);
@@ -861,7 +855,7 @@ app.post('/api/games/play/crash', authUser, async (req, res) => {
     const payout = won ? Number((bet * target).toFixed(4)) : 0;
 
     if (won) {
-      await db.run("UPDATE user_wallets SET balance = balance + ? WHERE id = ?", [payout, wallet.id]);
+      await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE id = $2", [payout, wallet.id]);
     }
 
     await recordCasinoPlay(req.user.id, 'volt-crash', 'VOLT CRASH', currency, bet, won ? target : 0, payout, seedHash, cSeed, nonce);
@@ -877,7 +871,7 @@ app.post('/api/games/play/crash', authUser, async (req, res) => {
   }
 });
 
-// 3. Mines Game (Instant Grid Resolution)
+// 3. Mines Game
 app.post('/api/games/play/mines', authUser, async (req, res) => {
   try {
     const { currency, bet_amount, mines_count, revealed_tiles, client_seed } = req.body;
@@ -886,10 +880,10 @@ app.post('/api/games/play/mines', authUser, async (req, res) => {
     const picks = Array.isArray(revealed_tiles) ? revealed_tiles : [];
     if (!bet || bet <= 0 || picks.length === 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
 
-    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = ? AND currency = ?", [req.user.id, currency]);
+    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, currency]);
     if (!wallet || wallet.balance < bet) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
 
-    await db.run("UPDATE user_wallets SET balance = balance - ? WHERE id = ?", [bet, wallet.id]);
+    await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE id = $2", [bet, wallet.id]);
 
     const serverSeed = pf.generateServerSeed();
     const seedHash = pf.hashSeed(serverSeed);
@@ -899,7 +893,6 @@ app.post('/api/games/play/mines', authUser, async (req, res) => {
     const minePositions = pf.generateMinesBoard(serverSeed, cSeed, nonce, mines);
     const hitMine = picks.some(idx => minePositions.includes(idx));
 
-    // Calculate fair multiplier for safe picks
     let mult = 0.99;
     for (let i = 0; i < picks.length; i++) {
       mult *= (25 - i) / (25 - mines - i);
@@ -908,7 +901,7 @@ app.post('/api/games/play/mines', authUser, async (req, res) => {
     const payout = hitMine ? 0 : Number((bet * mult).toFixed(4));
 
     if (!hitMine) {
-      await db.run("UPDATE user_wallets SET balance = balance + ? WHERE id = ?", [payout, wallet.id]);
+      await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE id = $2", [payout, wallet.id]);
     }
 
     await recordCasinoPlay(req.user.id, 'volt-mines', 'VOLT MINES', currency, bet, hitMine ? 0 : mult, payout, seedHash, cSeed, nonce);
@@ -933,10 +926,10 @@ app.post('/api/games/play/dice', authUser, async (req, res) => {
     const chance = Math.min(98, Math.max(2, parseFloat(target_under) || 50));
     if (!bet || bet <= 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
 
-    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = ? AND currency = ?", [req.user.id, currency]);
+    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, currency]);
     if (!wallet || wallet.balance < bet) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
 
-    await db.run("UPDATE user_wallets SET balance = balance - ? WHERE id = ?", [bet, wallet.id]);
+    await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE id = $2", [bet, wallet.id]);
 
     const serverSeed = pf.generateServerSeed();
     const seedHash = pf.hashSeed(serverSeed);
@@ -949,7 +942,7 @@ app.post('/api/games/play/dice', authUser, async (req, res) => {
     const payout = won ? Number((bet * mult).toFixed(4)) : 0;
 
     if (won) {
-      await db.run("UPDATE user_wallets SET balance = balance + ? WHERE id = ?", [payout, wallet.id]);
+      await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE id = $2", [payout, wallet.id]);
     }
 
     await recordCasinoPlay(req.user.id, 'volt-dice', 'VOLT DICE', currency, bet, won ? mult : 0, payout, seedHash, cSeed, nonce);
@@ -967,9 +960,9 @@ app.post('/api/games/play/plinko', authUser, async (req, res) => {
     const bet = parseFloat(bet_amount);
     if (!bet || bet <= 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
 
-    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = ? AND currency = ?", [req.user.id, currency]);
+    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, currency]);
     if (!wallet || wallet.balance < bet) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
-    await db.run("UPDATE user_wallets SET balance = balance - ? WHERE id = ?", [bet, wallet.id]);
+    await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE id = $2", [bet, wallet.id]);
 
     const bucketsMap = {
       low: [5.6, 2.1, 1.1, 1.0, 0.5, 1.0, 1.1, 2.1, 5.6],
@@ -992,7 +985,7 @@ app.post('/api/games/play/plinko', authUser, async (req, res) => {
     const mult = buckets[pos];
     const payout = Number((bet * mult).toFixed(4));
     if (payout > 0) {
-      await db.run("UPDATE user_wallets SET balance = balance + ? WHERE id = ?", [payout, wallet.id]);
+      await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE id = $2", [payout, wallet.id]);
     }
     await recordCasinoPlay(req.user.id, 'volt-plinko', 'VOLT PLINKO', currency, bet, mult, payout, seedHash, 'plinko', nonce);
     res.json({ bucketIndex: pos, path: pathDirs, multiplier: mult, payout });
@@ -1003,13 +996,13 @@ app.post('/api/games/play/plinko', authUser, async (req, res) => {
 
 app.post('/api/games/play/roulette', authUser, async (req, res) => {
   try {
-    const { currency, bet_amount, bet_choice } = req.body; // 'red', 'black', 'green', or 0..36
+    const { currency, bet_amount, bet_choice } = req.body;
     const bet = parseFloat(bet_amount);
     if (!bet || bet <= 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
 
-    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = ? AND currency = ?", [req.user.id, currency]);
+    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, currency]);
     if (!wallet || wallet.balance < bet) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
-    await db.run("UPDATE user_wallets SET balance = balance - ? WHERE id = ?", [bet, wallet.id]);
+    await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE id = $2", [bet, wallet.id]);
 
     const serverSeed = pf.generateServerSeed();
     const seedHash = pf.hashSeed(serverSeed);
@@ -1026,7 +1019,7 @@ app.post('/api/games/play/roulette', authUser, async (req, res) => {
 
     const payout = Number((bet * mult).toFixed(4));
     if (payout > 0) {
-      await db.run("UPDATE user_wallets SET balance = balance + ? WHERE id = ?", [payout, wallet.id]);
+      await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE id = $2", [payout, wallet.id]);
     }
     await recordCasinoPlay(req.user.id, 'volt-roulette', 'VOLT ROULETTE LIVE', currency, bet, mult, payout, seedHash, 'roulette', nonce);
     res.json({ number, color, multiplier: mult, payout });
@@ -1039,7 +1032,9 @@ app.post('/api/games/play/roulette', authUser, async (req, res) => {
 app.get('/api/sports/matches', async (req, res) => {
   try {
     const sport = req.query.sport;
-    const query = sport ? "SELECT * FROM sports_matches WHERE status = 'upcoming' AND sport = ? ORDER BY is_live DESC, id ASC" : "SELECT * FROM sports_matches WHERE status = 'upcoming' ORDER BY is_live DESC, id ASC";
+    const query = sport
+      ? "SELECT * FROM sports_matches WHERE status = 'upcoming' AND sport = $1 ORDER BY is_live DESC, id ASC"
+      : "SELECT * FROM sports_matches WHERE status = 'upcoming' ORDER BY is_live DESC, id ASC";
     const matches = sport ? await db.all(query, [sport]) : await db.all(query);
     res.json({ matches });
   } catch (err) {
@@ -1060,14 +1055,14 @@ app.post('/api/sports/bet', authUser, async (req, res) => {
     const maxBet = parseFloat(maxBetRow ? maxBetRow.value : '500');
     const maxPayout = parseFloat(maxPayRow ? maxPayRow.value : '5000');
 
-    const cInfo = await db.get("SELECT usd_rate FROM crypto_settings WHERE currency = ?", [currency]);
+    const cInfo = await db.get("SELECT usd_rate FROM crypto_settings WHERE currency = $1", [currency]);
     const usdStake = numStake * (cInfo ? cInfo.usd_rate : 1);
     if (usdStake > maxBet) return res.status(400).json({ error: 'EXCEEDS_MAX_BET', max_bet: maxBet });
 
     let totalOdds = 1;
     const enrichedSelections = [];
     for (const s of selections) {
-      const m = await db.get("SELECT * FROM sports_matches WHERE id = ? AND status = 'upcoming'", [s.match_id]);
+      const m = await db.get("SELECT * FROM sports_matches WHERE id = $1 AND status = 'upcoming'", [s.match_id]);
       if (!m) return res.status(400).json({ error: 'MATCH_CLOSED' });
       const odd = s.pick === '1' ? m.odd_1 : s.pick === 'X' ? m.odd_x : m.odd_2;
       if (!odd || odd <= 1) return res.status(400).json({ error: 'INVALID_SELECTION' });
@@ -1088,22 +1083,22 @@ app.post('/api/sports/bet', authUser, async (req, res) => {
       return res.status(400).json({ error: 'EXCEEDS_MAX_PAYOUT', max_payout: maxPayout });
     }
 
-    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = ? AND currency = ?", [req.user.id, currency]);
+    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, currency]);
     if (!wallet || wallet.balance < numStake) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
 
-    await db.run("UPDATE user_wallets SET balance = balance - ? WHERE id = ?", [numStake, wallet.id]);
-    await db.run("UPDATE users SET deposit_wagered = deposit_wagered + ?, vip_xp = vip_xp + ? WHERE id = ?", [usdStake, usdStake, req.user.id]);
+    await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE id = $2", [numStake, wallet.id]);
+    await db.run("UPDATE users SET deposit_wagered = deposit_wagered + $1, vip_xp = vip_xp + $2 WHERE id = $3", [usdStake, usdStake, req.user.id]);
 
     const betType = enrichedSelections.length > 1 ? 'multi' : 'single';
     const bRes = await db.run(
       `INSERT INTO sports_bets (user_id, bet_type, selections_json, currency, stake, total_odds, potential_win, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending') RETURNING id`,
       [req.user.id, betType, JSON.stringify(enrichedSelections), currency, numStake, totalOdds, potentialWin]
     );
 
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-       VALUES (?, 'sports_bet', ?, ?, 'completed', ?, ?)`,
+       VALUES ($1, 'sports_bet', $2, $3, 'completed', $4, $5)`,
       [req.user.id, currency, -numStake, `SPT-${bRes.lastID}`, `Pari Sportif (${enrichedSelections.length} sélections • Cote ${totalOdds})`]
     );
 
@@ -1116,8 +1111,8 @@ app.post('/api/sports/bet', authUser, async (req, res) => {
 // ================= HISTORY, STATS, CHAT & REFERRALS =================
 app.get('/api/my-bets', authUser, async (req, res) => {
   try {
-    const casinoBets = await db.all("SELECT * FROM casino_bets WHERE user_id = ? ORDER BY id DESC LIMIT 50", [req.user.id]);
-    const sportsBets = await db.all("SELECT * FROM sports_bets WHERE user_id = ? ORDER BY id DESC LIMIT 50", [req.user.id]);
+    const casinoBets = await db.all("SELECT * FROM casino_bets WHERE user_id = $1 ORDER BY id DESC LIMIT 50", [req.user.id]);
+    const sportsBets = await db.all("SELECT * FROM sports_bets WHERE user_id = $1 ORDER BY id DESC LIMIT 50", [req.user.id]);
     res.json({
       casinoBets,
       sportsBets: sportsBets.map(b => ({ ...b, selections: JSON.parse(b.selections_json) }))
@@ -1129,7 +1124,7 @@ app.get('/api/my-bets', authUser, async (req, res) => {
 
 app.get('/api/transactions', authUser, async (req, res) => {
   try {
-    const txs = await db.all("SELECT * FROM transactions WHERE user_id = ? ORDER BY id DESC LIMIT 100", [req.user.id]);
+    const txs = await db.all("SELECT * FROM transactions WHERE user_id = $1 ORDER BY id DESC LIMIT 100", [req.user.id]);
     res.json({ transactions: txs });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1138,8 +1133,8 @@ app.get('/api/transactions', authUser, async (req, res) => {
 
 app.get('/api/stats', authUser, async (req, res) => {
   try {
-    const casino = await db.get("SELECT COUNT(*) as total, SUM(CASE WHEN payout > 0 THEN 1 ELSE 0 END) as wins, SUM(bet_amount) as wagered FROM casino_bets WHERE user_id = ?", [req.user.id]);
-    const sports = await db.get("SELECT COUNT(*) as total, SUM(CASE WHEN status = 'won' THEN 1 ELSE 0 END) as wins, SUM(stake) as wagered FROM sports_bets WHERE user_id = ?", [req.user.id]);
+    const casino = await db.get("SELECT COUNT(*) as total, SUM(CASE WHEN payout > 0 THEN 1 ELSE 0 END) as wins, SUM(bet_amount) as wagered FROM casino_bets WHERE user_id = $1", [req.user.id]);
+    const sports = await db.get("SELECT COUNT(*) as total, SUM(CASE WHEN status = 'won' THEN 1 ELSE 0 END) as wins, SUM(stake) as wagered FROM sports_bets WHERE user_id = $1", [req.user.id]);
     res.json({
       casino: { total: casino.total || 0, wins: casino.wins || 0, losses: (casino.total || 0) - (casino.wins || 0), wagered: Number((casino.wagered || 0).toFixed(2)) },
       sports: { total: sports.total || 0, wins: sports.wins || 0, losses: (sports.total || 0) - (sports.wins || 0), wagered: Number((sports.wagered || 0).toFixed(2)) }
@@ -1152,7 +1147,7 @@ app.get('/api/stats', authUser, async (req, res) => {
 app.get('/api/chat', async (req, res) => {
   try {
     const room = req.query.room || 'Global';
-    const messages = await db.all("SELECT * FROM chat_messages WHERE room = ? ORDER BY id DESC LIMIT 40", [room]);
+    const messages = await db.all("SELECT * FROM chat_messages WHERE room = $1 ORDER BY id DESC LIMIT 40", [room]);
     res.json({ messages: messages.reverse() });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1162,15 +1157,15 @@ app.get('/api/chat', async (req, res) => {
 app.post('/api/chat', authUser, async (req, res) => {
   try {
     const { room, message, is_rain, rain_amount, rain_users } = req.body;
-    const user = await db.get("SELECT username, vip_tier FROM users WHERE id = ?", [req.user.id]);
+    const user = await db.get("SELECT username, vip_tier FROM users WHERE id = $1", [req.user.id]);
     if (is_rain) {
       const amt = parseFloat(rain_amount) || 0;
       const cnt = Math.min(53, Math.max(1, parseInt(rain_users) || 5));
-      const wallet = await db.get("SELECT balance FROM user_wallets WHERE user_id = ? AND currency = 'USDT'", [req.user.id]);
+      const wallet = await db.get("SELECT balance FROM user_wallets WHERE user_id = $1 AND currency = 'USDT'", [req.user.id]);
       if (!wallet || wallet.balance < amt || amt <= 0) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
-      await db.run("UPDATE user_wallets SET balance = balance - ? WHERE user_id = ? AND currency = 'USDT'", [amt, req.user.id]);
+      await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE user_id = $2 AND currency = 'USDT'", [amt, req.user.id]);
       await db.run(
-        "INSERT INTO chat_messages (room, username, vip_tier, message, is_rain) VALUES (?, ?, ?, ?, 1)",
+        "INSERT INTO chat_messages (room, username, vip_tier, message, is_rain) VALUES ($1, $2, $3, $4, 1)",
         [room || 'Global', user.username, user.vip_tier, `🌧️ A fait pleuvoir $${amt.toFixed(2)} USDT sur ${cnt} joueurs !`]
       );
       return res.json({ success: true });
@@ -1178,7 +1173,7 @@ app.post('/api/chat', authUser, async (req, res) => {
 
     if (!message || !message.trim()) return res.status(400).json({ error: 'EMPTY_MESSAGE' });
     await db.run(
-      "INSERT INTO chat_messages (room, username, vip_tier, message, is_rain) VALUES (?, ?, ?, ?, 0)",
+      "INSERT INTO chat_messages (room, username, vip_tier, message, is_rain) VALUES ($1, $2, $3, $4, 0)",
       [room || 'Global', user.username, user.vip_tier, message.trim().slice(0, 240)]
     );
     res.json({ success: true });
@@ -1189,8 +1184,8 @@ app.post('/api/chat', authUser, async (req, res) => {
 
 app.get('/api/referral/stats', authUser, async (req, res) => {
   try {
-    const user = await db.get("SELECT referral_code, partner_balance, partner_total_earned FROM users WHERE id = ?", [req.user.id]);
-    const invited = await db.get("SELECT COUNT(*) as cnt FROM users WHERE referred_by = ?", [req.user.id]);
+    const user = await db.get("SELECT referral_code, partner_balance, partner_total_earned FROM users WHERE id = $1", [req.user.id]);
+    const invited = await db.get("SELECT COUNT(*) as cnt FROM users WHERE referred_by = $1", [req.user.id]);
     res.json({
       referral_code: user.referral_code,
       claimable: Number((user.partner_balance || 0).toFixed(2)),
@@ -1204,14 +1199,14 @@ app.get('/api/referral/stats', authUser, async (req, res) => {
 
 app.post('/api/referral/claim', authUser, async (req, res) => {
   try {
-    const user = await db.get("SELECT partner_balance FROM users WHERE id = ?", [req.user.id]);
+    const user = await db.get("SELECT partner_balance FROM users WHERE id = $1", [req.user.id]);
     if (!user || user.partner_balance <= 0) return res.status(400).json({ error: 'NOTHING_TO_CLAIM' });
     const amt = user.partner_balance;
-    await db.run("UPDATE users SET partner_balance = 0 WHERE id = ?", [req.user.id]);
-    await db.run("UPDATE user_wallets SET balance = balance + ? WHERE user_id = ? AND currency = 'USDT'", [amt, req.user.id]);
+    await db.run("UPDATE users SET partner_balance = 0 WHERE id = $1", [req.user.id]);
+    await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = 'USDT'", [amt, req.user.id]);
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-       VALUES (?, 'affiliate', 'USDT', ?, 'completed', ?, 'Commission de parrainage récupérée')`,
+       VALUES ($1, 'affiliate', 'USDT', $2, 'completed', $3, 'Commission de parrainage récupérée')`,
       [req.user.id, amt, `AFF-${Date.now()}`]
     );
     res.json({ success: true, claimed: amt });
@@ -1223,9 +1218,9 @@ app.post('/api/referral/claim', authUser, async (req, res) => {
 // ================= VOLTON PARTNERS PORTAL =================
 app.post('/api/partners/request', authUser, async (req, res) => {
   try {
-    const user = await db.get("SELECT partner_status FROM users WHERE id = ?", [req.user.id]);
+    const user = await db.get("SELECT partner_status FROM users WHERE id = $1", [req.user.id]);
     if (user.partner_status === 'approved') return res.json({ status: 'approved' });
-    await db.run("UPDATE users SET partner_status = 'pending' WHERE id = ?", [req.user.id]);
+    await db.run("UPDATE users SET partner_status = 'pending' WHERE id = $1", [req.user.id]);
     res.json({ success: true, status: 'pending' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1234,28 +1229,27 @@ app.post('/api/partners/request', authUser, async (req, res) => {
 
 app.get('/api/partners/dashboard', authUser, async (req, res) => {
   try {
-    const user = await db.get("SELECT * FROM users WHERE id = ?", [req.user.id]);
+    const user = await db.get("SELECT * FROM users WHERE id = $1", [req.user.id]);
     if (user.partner_status !== 'approved') {
       return res.status(403).json({ error: 'PARTNER_NOT_APPROVED', status: user.partner_status });
     }
 
-    const links = await db.all("SELECT * FROM partner_links WHERE user_id = ? ORDER BY id DESC", [user.id]);
-    // Invited players: Nickname & financial stats ONLY (NO emails!)
+    const links = await db.all("SELECT * FROM partner_links WHERE user_id = $1 ORDER BY id DESC", [user.id]);
     const players = await db.all(`
       SELECT u.id, u.username, u.vip_tier, u.created_at,
         COALESCE((SELECT SUM(usd_equivalent) FROM deposits WHERE user_id = u.id AND status = 'approved'), 0) as total_deposits,
         COALESCE((SELECT SUM(bet_amount) FROM casino_bets WHERE user_id = u.id), 0) as total_wagered
-      FROM users u WHERE u.referred_by = ?
+      FROM users u WHERE u.referred_by = $1
       ORDER BY u.id DESC
     `, [user.id]);
 
     const subAffiliates = await db.all(`
       SELECT username, partner_status, partner_total_earned, created_at
-      FROM users WHERE referred_by = ? AND partner_status = 'approved'
+      FROM users WHERE referred_by = $1 AND partner_status = 'approved'
     `, [user.id]);
 
     const payments = await db.all(
-      "SELECT * FROM transactions WHERE user_id = ? AND type = 'affiliate' ORDER BY id DESC",
+      "SELECT * FROM transactions WHERE user_id = $1 AND type = 'affiliate' ORDER BY id DESC",
       [user.id]
     );
 
@@ -1290,16 +1284,16 @@ app.get('/api/partners/dashboard', authUser, async (req, res) => {
 
 app.post('/api/partners/links', authUser, async (req, res) => {
   try {
-    const user = await db.get("SELECT partner_status FROM users WHERE id = ?", [req.user.id]);
+    const user = await db.get("SELECT partner_status FROM users WHERE id = $1", [req.user.id]);
     if (user.partner_status !== 'approved') return res.status(403).json({ error: 'PARTNER_NOT_APPROVED' });
 
     const { campaign_name, custom_slug } = req.body;
     const slug = (custom_slug || `volt_${Math.random().toString(36).substring(2, 8)}`).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
-    const dup = await db.get("SELECT id FROM partner_links WHERE slug = ?", [slug]);
+    const dup = await db.get("SELECT id FROM partner_links WHERE slug = $1", [slug]);
     if (dup) return res.status(400).json({ error: 'SLUG_ALREADY_EXISTS' });
 
     await db.run(
-      "INSERT INTO partner_links (user_id, campaign_name, slug) VALUES (?, ?, ?)",
+      "INSERT INTO partner_links (user_id, campaign_name, slug) VALUES ($1, $2, $3)",
       [req.user.id, campaign_name || 'Campagne VoltOn', slug]
     );
     res.json({ success: true, slug });
@@ -1310,16 +1304,16 @@ app.post('/api/partners/links', authUser, async (req, res) => {
 
 app.post('/api/partners/withdraw', authUser, async (req, res) => {
   try {
-    const user = await db.get("SELECT partner_status, partner_balance FROM users WHERE id = ?", [req.user.id]);
+    const user = await db.get("SELECT partner_status, partner_balance FROM users WHERE id = $1", [req.user.id]);
     if (user.partner_status !== 'approved') return res.status(403).json({ error: 'PARTNER_NOT_APPROVED' });
     if (user.partner_balance <= 0) return res.status(400).json({ error: 'INSUFFICIENT_PARTNER_BALANCE' });
 
     const amt = user.partner_balance;
-    await db.run("UPDATE users SET partner_balance = 0 WHERE id = ?", [req.user.id]);
-    await db.run("UPDATE user_wallets SET balance = balance + ? WHERE user_id = ? AND currency = 'USDT'", [amt, req.user.id]);
+    await db.run("UPDATE users SET partner_balance = 0 WHERE id = $1", [req.user.id]);
+    await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = 'USDT'", [amt, req.user.id]);
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-       VALUES (?, 'affiliate', 'USDT', ?, 'completed', ?, 'Retrait Partenaire vers Compte Principal')`,
+       VALUES ($1, 'affiliate', 'USDT', $2, 'completed', $3, 'Retrait Partenaire vers Compte Principal')`,
       [req.user.id, amt, `PRT-${Date.now()}`]
     );
     res.json({ success: true, transferred: amt });
@@ -1385,14 +1379,14 @@ app.post('/api/nexoadmin/users/action', authAdmin, async (req, res) => {
   try {
     const { action, user_id, amount, currency, wagering_mult, max_win, title } = req.body;
     if (action === 'verify_email') {
-      await db.run("UPDATE users SET email_verified = 1 WHERE id = ?", [user_id]);
+      await db.run("UPDATE users SET email_verified = 1 WHERE id = $1", [user_id]);
     } else if (action === 'ban_toggle') {
-      await db.run("UPDATE users SET is_banned = 1 - is_banned WHERE id = ?", [user_id]);
+      await db.run("UPDATE users SET is_banned = 1 - is_banned WHERE id = $1", [user_id]);
     } else if (action === 'adjust_balance') {
       await ensureUserWallets(user_id);
-      await db.run("UPDATE user_wallets SET balance = MAX(0, balance + ?) WHERE user_id = ? AND currency = ?", [parseFloat(amount), user_id, currency || 'USDT']);
+      await db.run("UPDATE user_wallets SET balance = GREATEST(0, balance + $1) WHERE user_id = $2 AND currency = $3", [parseFloat(amount), user_id, currency || 'USDT']);
     } else if (action === 'reset_wager') {
-      await db.run("UPDATE users SET deposit_wager_required = 0, deposit_wagered = 0 WHERE id = ?", [user_id]);
+      await db.run("UPDATE users SET deposit_wager_required = 0, deposit_wagered = 0 WHERE id = $1", [user_id]);
     } else if (action === 'send_bonus_single' || action === 'send_bonus_all') {
       const targetUsers = action === 'send_bonus_all' ? await db.all("SELECT id FROM users") : [{ id: user_id }];
       const amt = parseFloat(amount) || 10;
@@ -1402,15 +1396,15 @@ app.post('/api/nexoadmin/users/action', authAdmin, async (req, res) => {
 
       for (const u of targetUsers) {
         await ensureUserWallets(u.id);
-        await db.run("UPDATE user_wallets SET bonus_balance = bonus_balance + ? WHERE user_id = ? AND currency = 'USDT'", [amt, u.id]);
+        await db.run("UPDATE user_wallets SET bonus_balance = bonus_balance + $1 WHERE user_id = $2 AND currency = 'USDT'", [amt, u.id]);
         await db.run(
           `INSERT INTO user_rewards (user_id, title, reward_type, bonus_amount, wagering_multiplier, wagering_required, max_win_cap, expires_at)
-           VALUES (?, ?, 'bonus_cash', ?, ?, ?, ?, ?)`,
+           VALUES ($1, $2, 'bonus_cash', $3, $4, $5, $6, $7)`,
           [u.id, title || `Bonus Spécial $${amt}`, amt, mult, amt * mult, cap, exp]
         );
         await db.run(
           `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
-           VALUES (?, 'bonus', 'USDT', ?, 'completed', ?, ?)`,
+           VALUES ($1, 'bonus', 'USDT', $2, 'completed', $3, $4)`,
           [u.id, amt, `ADM-${Date.now()}`, `${title || 'Bonus Admin'} (Wager x${mult}, Max Win $${cap})`]
         );
       }
@@ -1433,8 +1427,9 @@ app.get('/api/nexoadmin/partners', authAdmin, async (req, res) => {
 
 app.post('/api/nexoadmin/partners/status', authAdmin, async (req, res) => {
   try {
-    const { user_id, status, commission } = req.body; // 'approved', 'revoked'
-    await db.run("UPDATE users SET partner_status = ?, partner_commission = COALESCE(?, partner_commission) WHERE id = ?", [status, commission, user_id]);
+    const { user_id, status, commission } = req.body;
+    const commVal = commission !== undefined && commission !== '' && commission !== null ? parseFloat(commission) : null;
+    await db.run("UPDATE users SET partner_status = $1, partner_commission = COALESCE($2, partner_commission) WHERE id = $3", [status, commVal, user_id]);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1455,32 +1450,30 @@ app.get('/api/nexoadmin/deposits', authAdmin, async (req, res) => {
 
 app.post('/api/nexoadmin/deposits/review', authAdmin, async (req, res) => {
   try {
-    const { deposit_id, action } = req.body; // 'approved' or 'rejected'
-    const dep = await db.get("SELECT * FROM deposits WHERE id = ?", [deposit_id]);
+    const { deposit_id, action } = req.body;
+    const dep = await db.get("SELECT * FROM deposits WHERE id = $1", [deposit_id]);
     if (!dep || dep.status !== 'pending') return res.status(400).json({ error: 'ALREADY_PROCESSED' });
 
-    await db.run("UPDATE deposits SET status = ? WHERE id = ?", [action, deposit_id]);
-    await db.run("UPDATE transactions SET status = ? WHERE reference_id = ?", [action === 'approved' ? 'completed' : 'rejected', `DEP-${deposit_id}`]);
+    await db.run("UPDATE deposits SET status = $1 WHERE id = $2", [action, deposit_id]);
+    await db.run("UPDATE transactions SET status = $1 WHERE reference_id = $2", [action === 'approved' ? 'completed' : 'rejected', `DEP-${deposit_id}`]);
 
     if (action === 'approved') {
       await ensureUserWallets(dep.user_id);
       const creditCurrency = dep.method_type === 'fiat' ? 'USDT' : dep.currency;
       const creditAmount = dep.method_type === 'fiat' ? dep.usd_equivalent : dep.amount;
 
-      await db.run("UPDATE user_wallets SET balance = balance + ? WHERE user_id = ? AND currency = ?", [creditAmount, dep.user_id, creditCurrency]);
-      // Require user to wager 100% of deposited USD value before withdrawal
-      await db.run("UPDATE users SET deposit_wager_required = deposit_wager_required + ? WHERE id = ?", [dep.usd_equivalent, dep.user_id]);
+      await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = $3", [creditAmount, dep.user_id, creditCurrency]);
+      await db.run("UPDATE users SET deposit_wager_required = deposit_wager_required + $1 WHERE id = $2", [dep.usd_equivalent, dep.user_id]);
 
-      // Apply selected deposit bonus if any
       if (dep.bonus_id) {
-        const promo = await db.get("SELECT * FROM promo_codes WHERE id = ?", [dep.bonus_id]);
+        const promo = await db.get("SELECT * FROM promo_codes WHERE id = $1", [dep.bonus_id]);
         if (promo && dep.usd_equivalent >= promo.min_deposit) {
           const bAmt = promo.bonus_percent > 0 ? Number((dep.usd_equivalent * (promo.bonus_percent / 100)).toFixed(2)) : promo.bonus_amount;
           const exp = new Date(Date.now() + promo.duration_hours * 3600 * 1000).toISOString();
-          await db.run("UPDATE user_wallets SET bonus_balance = bonus_balance + ? WHERE user_id = ? AND currency = 'USDT'", [bAmt, dep.user_id]);
+          await db.run("UPDATE user_wallets SET bonus_balance = bonus_balance + $1 WHERE user_id = $2 AND currency = 'USDT'", [bAmt, dep.user_id]);
           await db.run(
             `INSERT INTO user_rewards (user_id, promo_id, title, reward_type, bonus_amount, wagering_multiplier, wagering_required, max_win_cap, expires_at)
-             VALUES (?, ?, ?, 'bonus_cash', ?, ?, ?, ?, ?)`,
+             VALUES ($1, $2, $3, 'bonus_cash', $4, $5, $6, $7, $8)`,
             [dep.user_id, promo.id, promo.title, bAmt, promo.wagering_multiplier, bAmt * promo.wagering_multiplier, promo.max_win_cap, exp]
           );
         }
@@ -1506,16 +1499,16 @@ app.get('/api/nexoadmin/withdrawals', authAdmin, async (req, res) => {
 
 app.post('/api/nexoadmin/withdrawals/review', authAdmin, async (req, res) => {
   try {
-    const { withdrawal_id, action } = req.body; // 'approved' or 'rejected'
-    const w = await db.get("SELECT * FROM withdrawals WHERE id = ?", [withdrawal_id]);
+    const { withdrawal_id, action } = req.body;
+    const w = await db.get("SELECT * FROM withdrawals WHERE id = $1", [withdrawal_id]);
     if (!w || w.status !== 'pending') return res.status(400).json({ error: 'ALREADY_PROCESSED' });
 
-    await db.run("UPDATE withdrawals SET status = ? WHERE id = ?", [action, withdrawal_id]);
-    await db.run("UPDATE transactions SET status = ? WHERE reference_id = ?", [action === 'approved' ? 'completed' : 'rejected', `WDR-${withdrawal_id}`]);
+    await db.run("UPDATE withdrawals SET status = $1 WHERE id = $2", [action, withdrawal_id]);
+    await db.run("UPDATE transactions SET status = $1 WHERE reference_id = $2", [action === 'approved' ? 'completed' : 'rejected', `WDR-${withdrawal_id}`]);
 
     if (action === 'rejected') {
       const walletCur = w.method_type === 'fiat' ? 'USDT' : w.currency;
-      await db.run("UPDATE user_wallets SET balance = balance + ? WHERE user_id = ? AND currency = ?", [w.amount, w.user_id, walletCur]);
+      await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = $3", [w.amount, w.user_id, walletCur]);
     }
     res.json({ success: true });
   } catch (err) {
@@ -1541,23 +1534,23 @@ app.post('/api/nexoadmin/payments-config', authAdmin, async (req, res) => {
     const { entity, action, data } = req.body;
     if (entity === 'fiat_method') {
       if (action === 'create') {
-        await db.run("INSERT INTO fiat_methods (name, logo_text, currencies, min_amount, max_amount) VALUES (?, ?, ?, ?, ?)", [data.name, data.logo_text, data.currencies || 'MAD,TND,DZD,USD', data.min_amount, data.max_amount]);
+        await db.run("INSERT INTO fiat_methods (name, logo_text, currencies, min_amount, max_amount) VALUES ($1, $2, $3, $4, $5)", [data.name, data.logo_text, data.currencies || 'MAD,TND,DZD,USD', data.min_amount, data.max_amount]);
       } else if (action === 'delete') {
-        await db.run("DELETE FROM fiat_methods WHERE id = ?", [data.id]);
+        await db.run("DELETE FROM fiat_methods WHERE id = $1", [data.id]);
       }
     } else if (entity === 'fiat_bank') {
       if (action === 'create') {
-        await db.run("INSERT INTO fiat_banks (bank_name, beneficiary_name, rib_number) VALUES (?, ?, ?)", [data.bank_name, data.beneficiary_name, data.rib_number]);
+        await db.run("INSERT INTO fiat_banks (bank_name, beneficiary_name, rib_number) VALUES ($1, $2, $3)", [data.bank_name, data.beneficiary_name, data.rib_number]);
       } else if (action === 'delete') {
-        await db.run("DELETE FROM fiat_banks WHERE id = ?", [data.id]);
+        await db.run("DELETE FROM fiat_banks WHERE id = $1", [data.id]);
       }
     } else if (entity === 'crypto') {
       await db.run(
-        "UPDATE crypto_settings SET min_withdraw = ?, withdraw_fee = ?, addresses_json = ? WHERE currency = ?",
+        "UPDATE crypto_settings SET min_withdraw = $1, withdraw_fee = $2, addresses_json = $3 WHERE currency = $4",
         [parseFloat(data.min_withdraw), parseFloat(data.withdraw_fee), JSON.stringify(data.addresses), data.currency]
       );
     } else if (entity === 'min_tip') {
-      await db.run("UPDATE platform_settings SET value = ? WHERE key = 'min_tip_usd'", [String(data.min_tip_usd)]);
+      await db.run("UPDATE platform_settings SET value = $1 WHERE key = 'min_tip_usd'", [String(data.min_tip_usd)]);
     }
     res.json({ success: true });
   } catch (err) {
@@ -1579,12 +1572,12 @@ app.post('/api/nexoadmin/promos', authAdmin, async (req, res) => {
   try {
     const { action, id, code, title, description, reward_type, game_slug, free_spins_count, bonus_amount, bonus_percent, min_deposit, wagering_multiplier, max_win_cap, target_audience, duration_hours } = req.body;
     if (action === 'delete') {
-      await db.run("DELETE FROM promo_codes WHERE id = ?", [id]);
+      await db.run("DELETE FROM promo_codes WHERE id = $1", [id]);
       return res.json({ success: true });
     }
     await db.run(
       `INSERT INTO promo_codes (code, title, description, reward_type, game_slug, free_spins_count, bonus_amount, bonus_percent, min_deposit, wagering_multiplier, max_win_cap, target_audience, duration_hours)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
       [
         (code || `VOLT${Date.now().toString().slice(-4)}`).toUpperCase(),
         title,
@@ -1621,7 +1614,7 @@ app.post('/api/nexoadmin/games/update', authAdmin, async (req, res) => {
   try {
     const { id, rtp, house_edge, max_bet, max_payout, is_popular, is_new, is_active } = req.body;
     await db.run(
-      "UPDATE games_catalog SET rtp = ?, house_edge = ?, max_bet = ?, max_payout = ?, is_popular = ?, is_new = ?, is_active = ? WHERE id = ?",
+      "UPDATE games_catalog SET rtp = $1, house_edge = $2, max_bet = $3, max_payout = $4, is_popular = $5, is_new = $6, is_active = $7 WHERE id = $8",
       [rtp, house_edge, max_bet, max_payout, is_popular ? 1 : 0, is_new ? 1 : 0, is_active ? 1 : 0, id]
     );
     res.json({ success: true });
@@ -1650,12 +1643,12 @@ app.post('/api/nexoadmin/sports', authAdmin, async (req, res) => {
     } else if (action === 'create') {
       await db.run(
         `INSERT INTO sports_matches (sport, league, home_team, away_team, odd_1, odd_x, odd_2, start_time, is_live, score, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'upcoming')`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'upcoming')`,
         [sport, league, home_team, away_team, parseFloat(odd_1), parseFloat(odd_x || 0), parseFloat(odd_2), new Date().toISOString(), is_live ? 1 : 0, score || '0 - 0']
       );
     } else if (action === 'limits') {
-      await db.run("UPDATE platform_settings SET value = ? WHERE key = 'sports_max_bet'", [String(max_bet)]);
-      await db.run("UPDATE platform_settings SET value = ? WHERE key = 'sports_max_payout'", [String(max_payout)]);
+      await db.run("UPDATE platform_settings SET value = $1 WHERE key = 'sports_max_bet'", [String(max_bet)]);
+      await db.run("UPDATE platform_settings SET value = $1 WHERE key = 'sports_max_payout'", [String(max_payout)]);
     }
     res.json({ success: true });
   } catch (err) {
@@ -1682,19 +1675,19 @@ app.post('/api/nexoadmin/cms', authAdmin, async (req, res) => {
     const { entity, action, data } = req.body;
     if (entity === 'promotion') {
       if (action === 'create') {
-        await db.run("INSERT INTO promotions_cms (category, title, subtitle, prize_pool, description, badge) VALUES (?, ?, ?, ?, ?, ?)", [data.category, data.title, data.subtitle, data.prize_pool, data.description, data.badge || 'ACTIF']);
+        await db.run("INSERT INTO promotions_cms (category, title, subtitle, prize_pool, description, badge) VALUES ($1, $2, $3, $4, $5, $6)", [data.category, data.title, data.subtitle, data.prize_pool, data.description, data.badge || 'ACTIF']);
       } else if (action === 'delete') {
-        await db.run("DELETE FROM promotions_cms WHERE id = ?", [data.id]);
+        await db.run("DELETE FROM promotions_cms WHERE id = $1", [data.id]);
       }
     } else if (entity === 'sponsor') {
       if (action === 'create') {
-        await db.run("INSERT INTO sponsors_cms (name, subtitle, logo_url, link_url) VALUES (?, ?, ?, ?)", [data.name, data.subtitle, data.logo_url || '🏆', data.link_url || '#']);
+        await db.run("INSERT INTO sponsors_cms (name, subtitle, logo_url, link_url) VALUES ($1, $2, $3, $4)", [data.name, data.subtitle, data.logo_url || '🏆', data.link_url || '#']);
       } else if (action === 'delete') {
-        await db.run("DELETE FROM sponsors_cms WHERE id = ?", [data.id]);
+        await db.run("DELETE FROM sponsors_cms WHERE id = $1", [data.id]);
       }
     } else if (entity === 'links') {
       for (const [k, v] of Object.entries(data)) {
-        await db.run("UPDATE platform_settings SET value = ? WHERE key = ?", [v, k]);
+        await db.run("UPDATE platform_settings SET value = $1 WHERE key = $2", [v, k]);
       }
     }
     res.json({ success: true });
@@ -1717,4 +1710,7 @@ initDB().then(async (database) => {
     console.log(`⚡ VoltOn Platform running on http://localhost:${PORT}`);
     console.log(`🔐 Secret Admin Panel: http://localhost:${PORT}/NexoAdminBG`);
   });
+}).catch((err) => {
+  console.error('❌ Failed to start server:', err);
+  process.exit(1);
 });

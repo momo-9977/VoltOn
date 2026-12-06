@@ -1,0 +1,21 @@
+# مجلد الحزم
+node_modules/
+
+# ملفات متغيرات البيئة والأسرار
+.env
+.env.local
+.env.*.local
+
+# قواعد بيانات SQLite المحلية القديمة
+*.sqlite
+*.sqlite3
+*.db
+
+# تجاهل الملفات المرفوعة أثناء التجربة مع الحفاظ على المجلد فارغاً عبر gitkeep
+uploads/*
+!uploads/.gitkeep
+
+# ملفات النظام والسجلات المؤقتة
+npm-debug.log*
+.DS_Store
+Thumbs.db
