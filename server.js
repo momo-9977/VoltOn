@@ -2219,6 +2219,325 @@ adminRouter.post('/promos', authAdmin, async (req, res) => {
   }
 });
 
+// Crash game server. Node 18+, no dependencies. Run: node server.js
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const C = {
+  port: +process.env.PORT || 3000,
+  edge: +process.env.HOUSE_EDGE || 0.04,
+  minBet: +process.env.MIN_BET || 1,
+  maxBet: +process.env.MAX_BET || 1000,
+  maxWin: +process.env.MAX_WIN || 50000,
+  jwtSecret: process.env.JWT_SECRET || 'change-me',
+  adminKey: process.env.ADMIN_KEY || '',
+  walletUrl: process.env.WALLET_URL || '',
+  walletSecret: process.env.WALLET_SECRET || '',
+  origin: process.env.ALLOWED_ORIGIN || '*',
+  clientHtmlPath: process.env.CRASH_HTML || path.join(__dirname, 'crash.html'),
+};
+
+const K = 0.12;
+const WAIT = 5000;
+const PAUSE = 2500;
+
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------- Wallet adapter ----------
+const mem = new Map();
+const locks = new Set();
+
+async function wcall(pathName, bodyObj) {
+  const raw = JSON.stringify(bodyObj);
+  const sig = crypto.createHmac('sha256', C.walletSecret).update(raw).digest('hex');
+  const r = await fetch(C.walletUrl + pathName, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Signature': sig,
+    },
+    body: raw,
+  });
+  if (!r.ok) throw new Error('wallet ' + r.status);
+  return r.json();
+}
+
+const wallet = {
+  async balance(p) {
+    if (C.walletUrl) {
+      const res = await wcall('/balance', { player: p });
+      return Number(res.balance ?? 0);
+    }
+    if (!mem.has(p)) mem.set(p, 1000);
+    return mem.get(p);
+  },
+  async debit(p, amount, ref) {
+    if (C.walletUrl) return wcall('/debit', { player: p, amount, ref });
+    const b = await this.balance(p);
+    if (b < amount) throw new Error('insufficient');
+    mem.set(p, Math.round((b - amount) * 100) / 100);
+  },
+  async credit(p, amount, ref) {
+    if (C.walletUrl) return wcall('/credit', { player: p, amount, ref });
+    const b = await this.balance(p);
+    mem.set(p, Math.round((b + amount) * 100) / 100);
+  },
+};
+
+// ---------- Auth: HS256 JWT ----------
+function auth(req) {
+  const authHeader = req.headers.authorization || '';
+  const tokenStr = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const t = tokenStr.split('.');
+  if (t.length !== 3) return null;
+  const sig = Buffer.from(
+    crypto.createHmac('sha256', C.jwtSecret).update(t[0] + '.' + t[1]).digest('base64url')
+  );
+  const got = Buffer.from(t[2]);
+  if (sig.length !== got.length || !crypto.timingSafeEqual(sig, got)) return null;
+  try {
+    const p = JSON.parse(Buffer.from(t[1], 'base64url').toString());
+    if (p.exp && p.exp < Date.now() / 1000) return null;
+    return String(p.sub || '') || null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------- Rounds (Provably Fair) ----------
+let R;
+let history = [];
+const bets = new Map();
+
+function crashFrom(seed, edge) {
+  const h = crypto.createHmac('sha256', seed).update('crash').digest('hex');
+  const r = parseInt(h.slice(0, 13), 16) / 2 ** 52;
+  return Math.min(1000, Math.max(1, Math.floor((100 * (1 - edge)) / (1 - r)) / 100));
+}
+
+function newRound() {
+  const seed = crypto.randomBytes(32).toString('hex');
+  R = {
+    id: crypto.randomUUID(),
+    seed,
+    commit: sha(seed),
+    phase: 'wait',
+    waitEnd: Date.now() + WAIT,
+    t0: 0,
+    endAt: 0,
+    edge: C.edge,
+    crashAt: crashFrom(seed, C.edge),
+  };
+  bets.clear();
+}
+
+const mult = (now) => Math.exp((K * (now - R.t0)) / 1000);
+
+async function settle(p, m) {
+  const b = bets.get(p);
+  const rid = R.id;
+  if (!b || b.done) return null;
+  b.done = true;
+  const safeMult = Math.min(m, R.crashAt);
+  b.at = Math.floor(safeMult * 100) / 100;
+  b.win = Math.min(C.maxWin, Math.floor(b.amount * safeMult * 100) / 100);
+
+  for (let i = 0; i < 3; i++) {
+    try {
+      await wallet.credit(p, b.win, rid + ':' + p + ':win');
+      return b.win;
+    } catch {
+      await sleep(500);
+    }
+  }
+  console.error('CREDIT FAILED, reconcile manually:', rid, p, b.win);
+  return b.win;
+}
+
+newRound();
+
+setInterval(() => {
+  const now = Date.now();
+  if (R.phase === 'wait' && now >= R.waitEnd) {
+    R.phase = 'fly';
+    R.t0 = now;
+  } else if (R.phase === 'fly') {
+    const m = mult(now);
+    for (const [p, b] of bets) {
+      if (!b.done && b.auto && b.auto <= R.crashAt && m >= b.auto) {
+        settle(p, b.auto);
+      }
+    }
+    if (m >= R.crashAt) {
+      R.phase = 'crash';
+      R.endAt = now + PAUSE;
+      history.unshift({ crashAt: R.crashAt, seed: R.seed, commit: R.commit });
+      history = history.slice(0, 30);
+    }
+  } else if (R.phase === 'crash' && now >= R.endAt) {
+    newRound();
+  }
+}, 50);
+
+// ---------- HTTP Helpers ----------
+const readBody = (req) =>
+  new Promise((res) => {
+    let d = '';
+    req.on('data', (c) => {
+      d += c;
+      if (d.length > 1e4) req.destroy();
+    });
+    req.on('end', () => {
+      try {
+        res(JSON.parse(d || '{}'));
+      } catch {
+        res({});
+      }
+    });
+  });
+
+const send = (res, code, o) => {
+  res.writeHead(code, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': C.origin,
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Key',
+    'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS',
+  });
+  res.end(JSON.stringify(o));
+};
+
+http
+  .createServer(async (req, res) => {
+    try {
+      if (req.method === 'OPTIONS') return send(res, 204, {});
+      const url = req.url.split('?')[0];
+
+      // Optional: serve crash HTML if present next to server.js
+      if ((url === '/' || url === '/crash.html') && req.method === 'GET' && fs.existsSync(C.clientHtmlPath)) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        return fs.createReadStream(C.clientHtmlPath).pipe(res);
+      }
+
+      // Admin: update house edge for future rounds
+      if (url === '/admin/config' && req.method === 'PUT') {
+        if (!C.adminKey || req.headers['x-admin-key'] !== C.adminKey) {
+          return send(res, 401, { error: 'unauthorized' });
+        }
+        const { edge } = await readBody(req);
+        if (!(edge >= 0.01 && edge <= 0.1)) {
+          return send(res, 400, { error: 'edge must be between 0.01 and 0.10' });
+        }
+        console.log(new Date().toISOString(), 'HOUSE_EDGE', C.edge, '->', edge);
+        C.edge = edge;
+        return send(res, 200, { edge, rtp: 1 - edge, appliesFrom: 'next round' });
+      }
+
+      if (url === '/api/config' && req.method === 'GET') {
+        return send(res, 200, {
+          rtp: 1 - C.edge,
+          minBet: C.minBet,
+          maxBet: C.maxBet,
+          maxWin: C.maxWin,
+        });
+      }
+
+      const p = auth(req);
+      if (!p) return send(res, 401, { error: 'غير مصرح' });
+
+      if (url === '/api/state' && req.method === 'GET') {
+        const now = Date.now();
+        const b = bets.get(p);
+        return send(res, 200, {
+          phase: R.phase,
+          commit: R.commit,
+          waitLeft: R.phase === 'wait' ? Math.max(0, (R.waitEnd - now) / 1000) : 0,
+          elapsed:
+            R.phase === 'fly'
+              ? (now - R.t0) / 1000
+              : R.phase === 'crash'
+              ? Math.log(R.crashAt) / K
+              : 0,
+          crashAt: R.phase === 'crash' ? R.crashAt : null,
+          history: history.slice(0, 20).map((h) => h.crashAt),
+          balance: await wallet.balance(p),
+          bet: b
+            ? { amount: b.amount, auto: b.auto, done: b.done, win: b.done ? b.win : 0 }
+            : null,
+        });
+      }
+
+      if (url === '/api/bet' && req.method === 'POST') {
+        if (locks.has('bet:' + p)) return send(res, 429, { error: 'الطلب قيد التنفيذ' });
+        locks.add('bet:' + p);
+        try {
+          const { amount, auto } = await readBody(req);
+          const a = Math.floor(+amount);
+          const autoVal = +auto >= 1.01 ? +auto : 0;
+
+          if (R.phase !== 'wait') return send(res, 400, { error: 'الرهان سد' });
+          if (bets.has(p)) return send(res, 400, { error: 'عندك رهان فهاد الجولة' });
+          if (!(a >= C.minBet && a <= C.maxBet)) {
+            return send(res, 400, { error: `الرهان بين ${C.minBet} و ${C.maxBet}` });
+          }
+
+          const rid = R.id;
+          bets.set(p, { amount: a, auto: autoVal, done: false });
+
+          try {
+            await wallet.debit(p, a, rid + ':' + p + ':bet');
+          } catch {
+            bets.delete(p);
+            return send(res, 400, { error: 'الرصيد ما كافيش' });
+          }
+
+          if (R.id !== rid || R.phase !== 'wait') {
+            bets.delete(p);
+            await wallet
+              .credit(p, a, rid + ':' + p + ':refund')
+              .catch(() => console.error('REFUND FAILED', rid, p, a));
+            return send(res, 400, { error: 'الرهان سد' });
+          }
+
+          return send(res, 200, { ok: true });
+        } finally {
+          locks.delete('bet:' + p);
+        }
+      }
+
+      if (url === '/api/cashout' && req.method === 'POST') {
+        if (locks.has('cash:' + p)) return send(res, 429, { error: 'الطلب قيد التنفيذ' });
+        locks.add('cash:' + p);
+        try {
+          const b = bets.get(p);
+          if (R.phase !== 'fly' || !b || b.done) {
+            return send(res, 400, { error: 'ما كاين والو تسحب' });
+          }
+          const m = mult(Date.now());
+          if (m >= R.crashAt) return send(res, 400, { error: 'تحطات' });
+          const win = await settle(p, m);
+          return send(res, 200, { win, at: Math.floor(m * 100) / 100 });
+        } finally {
+          locks.delete('cash:' + p);
+        }
+      }
+
+      send(res, 404, { error: 'not found' });
+    } catch (e) {
+      console.error(e);
+      send(res, 500, { error: 'server error' });
+    }
+  })
+  .listen(C.port, () => {
+    console.log(
+      `crash server on :${C.port} | RTP: ${((1 - C.edge) * 100).toFixed(1)}% | Wallet: ${
+        C.walletUrl ? 'EXTERNAL' : 'MEMORY (1000)'
+      }`
+    );
+  });
+
 // ================= GAMES CATALOG, ADD-GAMES (HTML) & CATEGORIES =================
 adminRouter.get('/games', authAdmin, async (req, res) => {
   try {
