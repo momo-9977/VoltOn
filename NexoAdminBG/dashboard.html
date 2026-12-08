@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoAdminBG — لوحة القيادة الرئيسية</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --bg-obsidian: #050505;
+      --bg-surface: #0B0B0C;
+      --bg-card: #111113;
+      --bg-elevated: #18181B;
+      --diamond-border: rgba(255, 255, 255, 0.12);
+      --diamond-glow: rgba(255, 255, 255, 0.28);
+      --pure-white: #FFFFFF;
+      --muted-silver: #9CA3AF;
+      --money-plus: #10B981;
+      --money-plus-bg: rgba(16, 185, 129, 0.12);
+      --money-minus: #EF4444;
+      --money-minus-bg: rgba(239, 68, 68, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 15% 0%, #161618 0%, var(--bg-obsidian) 55%) !important;
+      color: var(--pure-white) !important;
+      font-family: 'Cairo', sans-serif !important;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* ================= SIDEBAR (DIAMOND MONOCHROME) ================= */
+    .sidebar {
+      width: 260px !important;
+      background: var(--bg-surface) !important;
+      border-left: 1px solid var(--diamond-border) !important;
+      border-right: none !important;
+      padding: 18px 12px !important;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 99px; }
+
+    .sidebar-brand-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px 16px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--diamond-border);
+    }
+
+    .sidebar-brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--pure-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .diamond-badge {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar a {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px !important;
+      border-radius: 10px !important;
+      color: var(--muted-silver) !important;
+      text-decoration: none !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar a:hover {
+      background: var(--bg-elevated) !important;
+      color: var(--pure-white) !important;
+      border-color: var(--diamond-border);
+    }
+
+    .sidebar a.active {
+      background: var(--pure-white) !important;
+      color: var(--bg-obsidian) !important;
+      font-weight: 900 !important;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.16);
+    }
+
+    .side-link-inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .side-link-inner svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .side-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      color: var(--pure-white);
+      border: 1px solid var(--diamond-border);
+    }
+    .sidebar a.active .side-pill {
+      background: var(--bg-obsidian);
+      color: var(--pure-white);
+    }
+
+    /* ================= TOP NOTIFICATION SYSTEM (3s + HOVER PAUSE) ================= */
+    #top-notify-stack {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 92%;
+      max-width: 440px;
+      pointer-events: none;
+    }
+
+    .diamond-toast {
+      pointer-events: auto;
+      position: relative;
+      overflow: hidden;
+      background: rgba(14, 14, 16, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--diamond-glow);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255,255,255,0.15);
+      border-radius: 13px;
+      padding: 12px 16px;
+      color: var(--pure-white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: toastDrop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .diamond-toast.closing {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+
+    .toast-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pure-white);
+      flex-shrink: 0;
+    }
+    .diamond-toast.plus .toast-indicator { background: var(--money-plus); box-shadow: 0 0 12px var(--money-plus); }
+    .diamond-toast.minus .toast-indicator { background: var(--money-minus); box-shadow: 0 0 12px var(--money-minus); }
+
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      height: 2.5px;
+      width: 100%;
+      background: var(--pure-white);
+      transform-origin: right;
+    }
+    .diamond-toast.plus .toast-progress { background: var(--money-plus); }
+    .diamond-toast.minus .toast-progress { background: var(--money-minus); }
+
+    @keyframes toastDrop {
+      from { opacity: 0; transform: translateY(-20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ================= MAIN CONTENT AREA ================= */
+    .main-content {
+      flex: 1;
+      padding: 24px 28px !important;
+      max-width: 1460px;
+      min-width: 0;
+    }
+
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--diamond-border);
+    }
+
+    .live-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--diamond-border);
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--money-plus);
+      box-shadow: 0 0 10px var(--money-plus);
+      animation: livePulse 1.5s infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-diamond {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-diamond-white {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+      border: 1px solid var(--pure-white);
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.12);
+    }
+    .btn-diamond-white:hover {
+      background: #E5E7EB;
+      transform: translateY(-1px);
+    }
+
+    .btn-diamond-dark {
+      background: var(--bg-card);
+      color: var(--pure-white);
+      border: 1px solid var(--diamond-glow);
+    }
+    .btn-diamond-dark:hover {
+      background: var(--bg-elevated);
+      border-color: var(--pure-white);
+    }
+
+    /* ================= 6 DIAMOND KPI CARDS ================= */
+    #kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .diamond-card {
+      position: relative;
+      background: linear-gradient(145deg, #131316 0%, #0A0A0C 100%);
+      border: 1px solid var(--diamond-border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .diamond-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--diamond-glow);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-label {
+      color: var(--muted-silver);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn-card-reset {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--diamond-glow);
+      color: var(--pure-white);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-card-reset:hover {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+    }
+
+    .card-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--pure-white);
+      direction: ltr;
+      text-align: right;
+    }
+
+    .card-number.is-plus { color: var(--money-plus); }
+    .card-number.is-minus { color: var(--money-minus); }
+
+    .card-bottom-row {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted-silver);
+    }
+
+    .card-action-link {
+      color: var(--pure-white);
+      text-decoration: none;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--diamond-border);
+      transition: 0.2s;
+    }
+    .card-action-link:hover {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+    }
+
+    .tag-stat {
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .tag-plus { background: var(--money-plus-bg); color: var(--money-plus); }
+    .tag-minus { background: var(--money-minus-bg); color: var(--money-minus); }
+    .tag-bw { background: var(--bg-elevated); color: var(--pure-white); border: 1px solid var(--diamond-border); }
+
+    /* ================= LIVE FINANCIAL OPERATIONS PANEL ================= */
+    .ops-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--diamond-border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .ops-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    table.diamond-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .diamond-table th, .diamond-table td {
+      padding: 12px 14px;
+      text-align: right;
+      border-bottom: 1px solid var(--diamond-border);
+      white-space: nowrap;
+    }
+
+    .diamond-table th {
+      color: var(--muted-silver);
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .val-plus { color: var(--money-plus); font-family: 'JetBrains Mono', monospace; font-weight: 700; direction: ltr; display: inline-block; }
+    .val-minus { color: var(--money-minus); font-family: 'JetBrains Mono', monospace; font-weight: 700; direction: ltr; display: inline-block; }
+
+    @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
+      .sidebar {
+        width: 100% !important;
+        height: auto;
+        position: relative;
+        flex-direction: row;
+        overflow-x: auto;
+        border-left: none !important;
+        border-bottom: 1px solid var(--diamond-border) !important;
+      }
+      .sidebar-brand-box { border-bottom: none; margin-bottom: 0; padding: 4px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- نظام الإشعارات العلوي الذكي (3 ثوانٍ + إيقاف عند تمرير الفأرة) -->
+  <div id="top-notify-stack"></div>
+
+  <div class="app-shell">
+    <!-- القائمة الجانبية لجميع صفحات لوحة التحكم -->
+    <aside class="sidebar" id="admin-sidebar"></aside>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+      <div class="dash-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <h2 style="font-size:22px;font-weight:900;letter-spacing:-0.3px;">لوحة القيادة الرئيسية — VoltOn</h2>
+            <span class="live-status-chip">
+              <span class="live-dot"></span>
+              <span id="live-conn-label">مباشر • تحديث لحظي</span>
+            </span>
+          </div>
+          <p style="color:var(--muted-silver);font-size:12.5px;margin-top:4px;">مراقبة حية للمستخدمين، التدفقات المالية، وصافي أرباح المنصة.</p>
+        </div>
+
+        <div class="header-actions">
+          <button class="btn-diamond btn-diamond-dark" onclick="resetFinancialMetric('all')" title="تصفير الإيداعات المقبولة وصافي الأرباح معاً">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>تصفير الأرباح والإيداعات (0)</span>
+          </button>
+
+          <button class="btn-diamond btn-diamond-white" onclick="exportFullFinancialPDF()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>تحميل تقرير PDF شامل</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- بطاقات الإحصائيات الـ 6 -->
+      <div id="kpi-grid"></div>
+
+      <!-- جدول العمليات المالية الحية -->
+      <div class="ops-panel">
+        <div class="ops-header">
+          <div>
+            <h3 style="font-size:16px;font-weight:800;">سجل العمليات المالية المباشرة</h3>
+            <p style="font-size:12px;color:var(--muted-silver);">يتم تضمين جميع هذه العمليات وإجمالي المستخدمين تلقائياً في ملف الـ PDF.</p>
+          </div>
+          <button class="btn-diamond btn-diamond-dark" style="padding:6px 12px;font-size:12px;" onclick="refreshDashboardLive(false)">تحديث الآن</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="diamond-table">
+            <thead>
+              <tr>
+                <th>المرجع</th>
+                <th>المستخدم</th>
+                <th>نوع العملية</th>
+                <th>المبلغ</th>
+                <th>وسيلة الدفع</th>
+                <th>الحالة</th>
+                <th>التاريخ</th>
+              </tr>
+            </thead>
+            <tbody id="live-financial-rows">
+              <tr><td colspan="7" style="text-align:center;color:var(--muted-silver);">جاري الاتصال بالسيرفر وجلب العمليات المالية...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
+  <script>
+    // تشغيل القائمة الأساسية ثم إكمالها بجميع الصفحات الموجودة في NexoAdminBG
+    if (typeof renderAdminShell === 'function') {
+      renderAdminShell('dashboard.html');
+    }
+
+    const ALL_ADMIN_PAGES = [
+      { href: 'dashboard.html', label: 'لوحة القيادة', icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>' },
+      { href: 'users.html', label: 'المستخدمون', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>' },
+      { href: 'add-games.html', label: 'إضافة لعبة جديدة', icon: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>' },
+      { href: 'games.html', label: 'إدارة الألعاب', icon: '<rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/>' },
+      { href: 'sports.html', label: 'الرهانات الرياضية', icon: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>' },
+      { href: 'deposits.html', label: 'الإيداعات', badgeId: 'badge-dep', icon: '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>' },
+      { href: 'withdrawals.html', label: 'السحوبات', badgeId: 'badge-wd', icon: '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>' },
+      { href: 'payment-methods.html', label: 'طرق الدفع', icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
+      { href: 'promotions-cms.html', label: 'إدارة العروض CMS', icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
+      { href: 'promos.html', label: 'أكواد البرومو', icon: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>' },
+      { href: 'partners-requests.html', label: 'طلبات الشركاء', badgeId: 'badge-part', icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>' },
+      { href: 'support-chat.html', label: 'الدعم والشات المباشر', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
+      { href: 'security-antifraud.html', label: 'الحماية ومكافحة الاحتيال', icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+      { href: 'settings.html', label: 'الإعدادات العامة', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
+    ];
+
+    function buildDiamondSidebar() {
+      const side = document.getElementById('admin-sidebar');
+      if (!side) return;
+      side.innerHTML = `
+        <div class="sidebar-brand-box">
+          <div class="sidebar-brand-title"><span>VoltOn</span><span class="diamond-badge">DIAMOND</span></div>
+        </div>
+        ${ALL_ADMIN_PAGES.map(p => `
+          <a href="/NexoAdminBG/${p.href}" class="${p.href === 'dashboard.html' ? 'active' : ''}">
+            <span class="side-link-inner">
+              <svg viewBox="0 0 24 24">${p.icon}</svg>
+              <span>${p.label}</span>
+            </span>
+            ${p.badgeId ? `<span class="side-pill" id="${p.badgeId}">0</span>` : ''}
+          </a>
+        `).join('')}
+      `;
+    }
+    buildDiamondSidebar();
+
+    // ================= نظام الإشعارات العلوي (3 ثوانٍ + إيقاف عند تمرير الفأرة) =================
+    function showDiamondNotification(title, subtitle, type = 'bw') {
+      const stack = document.getElementById('top-notify-stack');
+      const toast = document.createElement('div');
+      toast.className = `diamond-toast ${type}`;
+      toast.innerHTML = `
+        <div style="display:flex;align-items:center;gap:11px;">
+          <span class="toast-indicator"></span>
+          <div>
+            <div style="font-size:13px;font-weight:900;">${title}</div>
+            <div style="font-size:11.5px;color:#A1A1AA;">${subtitle}</div>
+          </div>
+        </div>
+        <button style="background:none;border:none;color:#9CA3AF;cursor:pointer;font-weight:900;font-size:14px;" onclick="this.parentElement.remove()">✕</button>
+        <div class="toast-progress"></div>
+      `;
+
+      const bar = toast.querySelector('.toast-progress');
+      let hideTimer = null;
+
+      const startCountdown = () => {
+        clearTimeout(hideTimer);
+        bar.style.transition = 'none';
+        bar.style.transform = 'scaleX(1)';
+        void bar.offsetWidth; // إعادة تفعيل الحركة بسلاسة
+        bar.style.transition = 'transform 3s linear';
+        bar.style.transform = 'scaleX(0)';
+
+        hideTimer = setTimeout(() => {
+          toast.classList.add('closing');
+          setTimeout(() => toast.remove(), 260);
+        }, 3000);
+      };
+
+      // عند وضع الفأرة: يتوقف العداد ويبقى الإشعار ظاهراً
+      toast.addEventListener('mouseenter', () => {
+        clearTimeout(hideTimer);
+        bar.style.transition = 'none';
+        bar.style.transform = 'scaleX(1)';
+      });
+
+      // عند إبعاد الفأرة: يعيد حساب 3 ثوانٍ من البداية ثم يختفي
+      toast.addEventListener('mouseleave', () => {
+        startCountdown();
+      });
+
+      stack.prepend(toast);
+      startCountdown();
+    }
+
+    // ================= إدارة البيانات الحية والتصفير =================
+    let currentOverview = {
+      total_users: 0,
+      pending_deposits_count: 0,
+      pending_deposits_usd: 0,
+      pending_withdrawals_count: 0,
+      pending_withdrawals_usd: 0,
+      partner_requests_count: 0,
+      approved_deposits_usd: 0,
+      casino_ggr_usd: 0
+    };
+    let lastLiveSnapshot = null;
+    let cachedOperations = [];
+
+    function renderDashboardCards(d, detectNewEvents = false) {
+      currentOverview = { ...currentOverview, ...d };
+
+      // حساب التصفير (Reset 0) سواء من السيرفر أو محلياً
+      const depResetOffset = parseFloat(localStorage.getItem('volton_zero_deposits') || '0');
+      const ggrResetOffset = parseFloat(localStorage.getItem('volton_zero_ggr') || '0');
+
+      const rawApprovedDep = Number(d.approved_deposits_usd || 0);
+      const rawGgr = Number(d.casino_ggr_usd || 0);
+
+      const finalApprovedDep = Math.max(0, rawApprovedDep - depResetOffset);
+      const finalGgr = rawGgr - ggrResetOffset;
+      const isGgrPositive = finalGgr >= 0;
+
+      // تحديث شارات القائمة الجانبية
+      const bDep = document.getElementById('badge-dep');
+      const bWd = document.getElementById('badge-wd');
+      const bPart = document.getElementById('badge-part');
+      if (bDep) bDep.textContent = d.pending_deposits_count || 0;
+      if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
+      if (bPart) bPart.textContent = d.partner_requests_count || 0;
+
+      // كشف العمليات الجديدة وإطلاق إشعار علوي
+      if (detectNewEvents && lastLiveSnapshot) {
+        if ((d.pending_deposits_count || 0) > lastLiveSnapshot.pending_deposits_count) {
+          showDiamondNotification('إيداع جديد قيد الانتظار (+)', `يوجد الآن ${d.pending_deposits_count} إيداعات تنتظر المراجعة.`, 'plus');
+        }
+        if ((d.pending_withdrawals_count || 0) > lastLiveSnapshot.pending_withdrawals_count) {
+          showDiamondNotification('طلب سحب جديد (-)', `يوجد الآن ${d.pending_withdrawals_count} سحوبات تنتظر المعالجة.`, 'minus');
+        }
+        if ((d.partner_requests_count || 0) > lastLiveSnapshot.partner_requests_count) {
+          showDiamondNotification('طلب شراكة جديد', `لديك ${d.partner_requests_count} طلبات شركاء جديدة.`, 'bw');
+        }
+      }
+
+      lastLiveSnapshot = {
+        pending_deposits_count: d.pending_deposits_count || 0,
+        pending_withdrawals_count: d.pending_withdrawals_count || 0,
+        partner_requests_count: d.partner_requests_count || 0
+      };
+
+      document.getElementById('kpi-grid').innerHTML = `
+        <!-- 1. إجمالي المستخدمين -->
+        <div class="diamond-card">
+          <div class="card-top-row">
+            <span class="card-label">إجمالي المستخدمين</span>
+            <span class="tag-stat tag-bw">نشط</span>
+          </div>
+          <div class="card-number">${Number(d.total_users || 0).toLocaleString()}</div>
+          <div class="card-bottom-row">
+            <span>حسابات مسجلة بالمنصة</span>
+            <a href="/NexoAdminBG/users.html" class="card-action-link">إدارة المستخدمين ←</a>
+          </div>
+        </div>
+
+        <!-- 2. إيداعات قيد الانتظار (حية) -->
+        <div class="diamond-card">
+          <div class="card-top-row">
+            <span class="card-label">إيداعات قيد الانتظار (${d.pending_deposits_count || 0})</span>
+            <span class="tag-stat tag-plus">مباشر +</span>
+          </div>
+          <div class="card-number is-plus">+$${Number(d.pending_deposits_usd || 0).toFixed(2)}</div>
+          <div class="card-bottom-row">
+            <span>طلبات شحن الرصيد</span>
+            <a href="/NexoAdminBG/deposits.html" class="card-action-link">مراجعة الإيداعات ←</a>
+          </div>
+        </div>
+
+        <!-- 3. سحوبات قيد الانتظار (حية) -->
+        <div class="diamond-card">
+          <div class="card-top-row">
+            <span class="card-label">سحوبات قيد الانتظار (${d.pending_withdrawals_count || 0})</span>
+            <span class="tag-stat tag-minus">مباشر -</span>
+          </div>
+          <div class="card-number is-minus">-$${Number(d.pending_withdrawals_usd || 0).toFixed(2)}</div>
+          <div class="card-bottom-row">
+            <span>طلبات سحب الأرباح</span>
+            <a href="/NexoAdminBG/withdrawals.html" class="card-action-link">مراجعة السحوبات ←</a>
+          </div>
+        </div>
+
+        <!-- 4. طلبات الشركاء الجديدة -->
+        <div class="diamond-card">
+          <div class="card-top-row">
+            <span class="card-label">طلبات الشركاء الجديدة</span>
+            <span class="tag-stat tag-bw">جديد</span>
+          </div>
+          <div class="card-number">${Number(d.partner_requests_count || 0)}</div>
+          <div class="card-bottom-row">
+            <span>برنامج الإحالات والشركاء</span>
+            <a href="/NexoAdminBG/partners-requests.html" class="card-action-link">إدارة الشركاء ←</a>
+          </div>
+        </div>
+
+        <!-- 5. إجمالي الإيداعات المقبولة + زر تصغير فردي -->
+        <div class="diamond-card">
+          <div class="card-top-row">
+            <span class="card-label">إجمالي الإيداعات المقبولة</span>
+            <button class="btn-card-reset" onclick="resetFinancialMetric('deposits')" title="إرجاع العداد إلى 0.00">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              <span>تصفير (0)</span>
+            </button>
+          </div>
+          <div class="card-number is-plus">+$${finalApprovedDep.toFixed(2)}</div>
+          <div class="card-bottom-row">
+            <span>مجموع المبالغ المقبولة</span>
+            <span class="tag-stat tag-plus">إيجابي (+)</span>
+          </div>
+        </div>
+
+        <!-- 6. صافي أرباح الكازينو (GGR) + زر تصغير فردي -->
+        <div class="diamond-card">
+          <div class="card-top-row">
+            <span class="card-label">صافي أرباح الكازينو (GGR)</span>
+            <button class="btn-card-reset" onclick="resetFinancialMetric('ggr')" title="إرجاع صافي الأرباح إلى 0.00">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              <span>تصفير (0)</span>
+            </button>
+          </div>
+          <div class="card-number ${isGgrPositive ? 'is-plus' : 'is-minus'}">
+            ${isGgrPositive ? '+$' + finalGgr.toFixed(2) : '-$' + Math.abs(finalGgr).toFixed(2)}
+          </div>
+          <div class="card-bottom-row">
+            <span>صافي دخل المنصة</span>
+            <span class="tag-stat ${isGgrPositive ? 'tag-plus' : 'tag-minus'}">${isGgrPositive ? 'ربح (+)' : 'ناقص (-)'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    async function refreshDashboardLive(detectNewEvents = true) {
+      if (typeof adminApi !== 'function') return;
+      const d = await adminApi('/api/nexoadmin/overview');
+      if (!d) return;
+      renderDashboardCards(d, detectNewEvents);
+
+      // جلب العمليات المالية لعرضها في الجدول وتصديرها في الـ PDF
+      try {
+        const [depsRes, wdsRes] = await Promise.all([
+          adminApi('/api/nexoadmin/deposits').catch(() => null),
+          adminApi('/api/nexoadmin/withdrawals').catch(() => null)
+        ]);
+
+        const deps = Array.isArray(depsRes?.deposits) ? depsRes.deposits : (Array.isArray(depsRes) ? depsRes : []);
+        const wds = Array.isArray(wdsRes?.withdrawals) ? wdsRes.withdrawals : (Array.isArray(wdsRes) ? wdsRes : []);
+
+        const merged = [
+          ...deps.map(x => ({
+            id: x.id,
+            username: x.username || x.user_email || ('مستخدم #' + x.user_id),
+            type: 'إيداع (+)',
+            isMinus: false,
+            amount: Number(x.amount_usd || x.amount || 0),
+            currency: x.currency || 'USD',
+            method: x.method_name || x.method || '-',
+            status: x.status || 'pending',
+            created_at: x.created_at
+          })),
+          ...wds.map(x => ({
+            id: x.id,
+            username: x.username || x.user_email || ('مستخدم #' + x.user_id),
+            type: 'سحب (-)',
+            isMinus: true,
+            amount: Number(x.amount_usd || x.amount || 0),
+            currency: x.currency || 'USD',
+            method: x.method_name || x.method || '-',
+            status: x.status || 'pending',
+            created_at: x.created_at
+          }))
+        ].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+
+        cachedOperations = merged;
+        const tbody = document.getElementById('live-financial-rows');
+        if (!merged.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted-silver);">لا توجد عمليات مالية مسجلة حالياً.</td></tr>';
+        } else {
+          tbody.innerHTML = merged.slice(0, 20).map(op => `
+            <tr>
+              <td style="color:var(--muted-silver);font-family:'JetBrains Mono',monospace;">#${op.id || '-'}</td>
+              <td style="font-weight:800;">${op.username}</td>
+              <td><span class="tag-stat ${op.isMinus ? 'tag-minus' : 'tag-plus'}">${op.type}</span></td>
+              <td><span class="${op.isMinus ? 'val-minus' : 'val-plus'}">${op.isMinus ? '-' : '+'}$${op.amount.toFixed(2)}</span></td>
+              <td>${op.method}</td>
+              <td>${op.status}</td>
+              <td style="color:var(--muted-silver);">${op.created_at ? new Date(op.created_at).toLocaleString('ar-MA') : '-'}</td>
+            </tr>
+          `).join('');
+        }
+      } catch (e) {}
+    }
+
+    // ================= دالة التصفير (Reset 0) =================
+    async function resetFinancialMetric(scope) {
+      const label = scope === 'deposits' ? 'إجمالي الإيداعات المقبولة' : scope === 'ggr' ? 'صافي أرباح الكازينو' : 'الإيداعات المقبولة وصافي الأرباح';
+      if (!confirm(`هل أنت متأكد من تصفير (${label}) وإرجاع العداد إلى 0.00 ؟`)) return;
+
+      if (scope === 'deposits' || scope === 'all') {
+        localStorage.setItem('volton_zero_deposits', String(currentOverview.approved_deposits_usd || 0));
+      }
+      if (scope === 'ggr' || scope === 'all') {
+        localStorage.setItem('volton_zero_ggr', String(currentOverview.casino_ggr_usd || 0));
+      }
+
+      try {
+        await adminApi('/api/nexoadmin/reset-stats', {
+          method: 'POST',
+          body: JSON.stringify({ scope })
+        });
+      } catch (e) {}
+
+      renderDashboardCards(currentOverview, false);
+      showDiamondNotification('تم التصفير بنجاح (0.00)', `تمت إعادة ضبط ${label} إلى الصفر.`, 'bw');
+    }
+
+    // ================= تحميل تقرير PDF شامل باللغة العربية =================
+    function exportFullFinancialPDF() {
+      showDiamondNotification('جاري إنشاء ملف PDF', 'يتم الآن تجهيز التقرير المالي الشامل وإجمالي المستخدمين...', 'bw');
+
+      const depResetOffset = parseFloat(localStorage.getItem('volton_zero_deposits') || '0');
+      const ggrResetOffset = parseFloat(localStorage.getItem('volton_zero_ggr') || '0');
+      const finalDep = Math.max(0, Number(currentOverview.approved_deposits_usd || 0) - depResetOffset);
+      const finalGgr = Number(currentOverview.casino_ggr_usd || 0) - ggrResetOffset;
+
+      const reportElement = document.createElement('div');
+      reportElement.dir = 'rtl';
+      reportElement.style.cssText = 'font-family:Cairo,sans-serif;background:#FFFFFF;color:#050505;padding:24px;width:100%;';
+      reportElement.innerHTML = `
+        <div style="background:#050505;color:#FFFFFF;padding:18px 22px;border-radius:10px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <h2 style="margin:0;font-size:20px;">VoltOn — التقرير المالي الشامل وإحصائيات المنصة</h2>
+            <p style="margin:4px 0 0;font-size:12px;color:#D1D5DB;">تاريخ الاستخراج: ${new Date().toLocaleString('ar-MA')}</p>
+          </div>
+          <div style="background:#FFFFFF;color:#050505;padding:4px 10px;border-radius:6px;font-weight:900;font-size:12px;">NexoAdminBG</div>
+        </div>
+
+        <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px;">
+          <tr>
+            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">إجمالي المستخدمين</td>
+            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:900;">${currentOverview.total_users || 0} مستخدم</td>
+            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">إجمالي الإيداعات المقبولة</td>
+            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:900;color:#059669;">+$${finalDep.toFixed(2)}</td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">إيداعات قيد الانتظار (${currentOverview.pending_deposits_count || 0})</td>
+            <td style="border:1px solid #D1D5DB;padding:10px;color:#059669;">+$${Number(currentOverview.pending_deposits_usd || 0).toFixed(2)}</td>
+            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">صافي أرباح الكازينو (GGR)</td>
+            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:900;color:${finalGgr >= 0 ? '#059669' : '#DC2626'};">${finalGgr >= 0 ? '+$' + finalGgr.toFixed(2) : '-$' + Math.abs(finalGgr).toFixed(2)}</td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">سحوبات قيد الانتظار (${currentOverview.pending_withdrawals_count || 0})</td>
+            <td style="border:1px solid #D1D5DB;padding:10px;color:#DC2626;">-$${Number(currentOverview.pending_withdrawals_usd || 0).toFixed(2)}</td>
+            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">طلبات الشركاء الجديدة</td>
+            <td style="border:1px solid #D1D5DB;padding:10px;">${currentOverview.partner_requests_count || 0} طلب</td>
+          </tr>
+        </table>
+
+        <h3 style="margin:0 0 10px;font-size:15px;">سجل جميع العمليات المالية (${cachedOperations.length} عملية)</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+          <thead>
+            <tr style="background:#111113;color:#FFFFFF;">
+              <th style="border:1px solid #111113;padding:8px;">المرجع</th>
+              <th style="border:1px solid #111113;padding:8px;">المستخدم</th>
+              <th style="border:1px solid #111113;padding:8px;">النوع</th>
+              <th style="border:1px solid #111113;padding:8px;">المبلغ</th>
+              <th style="border:1px solid #111113;padding:8px;">الوسيلة</th>
+              <th style="border:1px solid #111113;padding:8px;">الحالة</th>
+              <th style="border:1px solid #111113;padding:8px;">التاريخ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${cachedOperations.length ? cachedOperations.map(op => `
+              <tr>
+                <td style="border:1px solid #E5E7EB;padding:7px;">#${op.id || '-'}</td>
+                <td style="border:1px solid #E5E7EB;padding:7px;">${op.username}</td>
+                <td style="border:1px solid #E5E7EB;padding:7px;">${op.type}</td>
+                <td style="border:1px solid #E5E7EB;padding:7px;font-weight:bold;color:${op.isMinus ? '#DC2626' : '#059669'};">${op.isMinus ? '-' : '+'}$${op.amount.toFixed(2)}</td>
+                <td style="border:1px solid #E5E7EB;padding:7px;">${op.method}</td>
+                <td style="border:1px solid #E5E7EB;padding:7px;">${op.status}</td>
+                <td style="border:1px solid #E5E7EB;padding:7px;">${op.created_at ? new Date(op.created_at).toLocaleDateString('ar-MA') : '-'}</td>
+              </tr>
+            `).join('') : '<tr><td colspan="7" style="border:1px solid #E5E7EB;padding:10px;text-align:center;">لا توجد عمليات مالية مسجلة</td></tr>'}
+          </tbody>
+        </table>
+      `;
+
+      if (typeof html2pdf === 'function') {
+        html2pdf().set({
+          margin: 8,
+          filename: `VoltOn_Financial_Report_${new Date().toISOString().slice(0, 10)}.pdf`,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        }).from(reportElement).save().then(() => {
+          showDiamondNotification('تم تحميل ملف PDF بنجاح', 'تم حفظ التقرير المالي الكامل على جهازك.', 'plus');
+        });
+      } else {
+        window.print();
+      }
+    }
+
+    // ================= الاتصال الحي عبر Socket.IO =================
+    if (typeof io === 'function') {
+      try {
+        const socket = io();
+        socket.on('connect', () => {
+          document.getElementById('live-conn-label').textContent = 'متصل • Socket.IO مباشر';
+        });
+        socket.on('nexoadmin:update', (payload) => {
+          if (payload) renderDashboardCards(payload, true);
+          else refreshDashboardLive(true);
+        });
+        socket.on('new_deposit', (info) => {
+          showDiamondNotification('إيداع جديد (+)', `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''}`, 'plus');
+          refreshDashboardLive(false);
+        });
+        socket.on('new_withdrawal', (info) => {
+          showDiamondNotification('سحب جديد (-)', `${info?.username || 'لاعب'} طلب سحب $${info?.amount || ''}`, 'minus');
+          refreshDashboardLive(false);
+        });
+        socket.on('new_partner_request', (info) => {
+          showDiamondNotification('طلب شريك جديد', `طلب انضمام جديد من ${info?.username || 'مستخدم'}`, 'bw');
+          refreshDashboardLive(false);
+        });
+      } catch (e) {}
+    }
+
+    // تشغيل فوري + تحديث حي كل 3.5 ثوانٍ
+    refreshDashboardLive(false);
+    setInterval(() => refreshDashboardLive(true), 3500);
+  </script>
+</body>
+</html>

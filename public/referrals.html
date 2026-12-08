@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Parrainer un Ami</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; }
+    #glass-loader { position:fixed; inset:0; z-index:9999; background:rgba(8,11,18,0.42); backdrop-filter:blur(14px); display:none; align-items:center; justify-content:center; }
+    #glass-loader.show { display:flex; }
+    .loader-box { background:rgba(21,28,44,0.8); border:1px solid rgba(255,255,255,0.15); padding:20px 32px; border-radius:18px; font-size:20px; font-weight:800; }
+    .topbar { height:54px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 14px; }
+    .container { max-width:740px; margin:0 auto; padding:18px 14px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:15px; padding:18px; margin-bottom:14px; }
+    .ref-box { display:flex; gap:8px; margin-top:12px; }
+    input { flex:1; background:var(--bg); border:1px solid var(--border); color:#FFF; padding:10px; border-radius:9px; font-size:12px; }
+    .btn-gold { background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; border:none; padding:10px 16px; border-radius:9px; font-weight:800; cursor:pointer; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+    .stat-item { background:var(--card); border:1px solid var(--border); padding:12px; border-radius:10px; }
+  </style>
+</head>
+<body>
+  <div id="glass-loader"><div class="loader-box">Volt<span style="color:var(--gold)">On</span></div></div>
+  <header class="topbar">
+    <div style="font-size:18px;font-weight:800;cursor:pointer;" onclick="goPage('/index.html')">Volt<span style="color:var(--gold)">On</span></div>
+    <button style="background:var(--card);border:1px solid var(--border);color:#FFF;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;" onclick="goPage('/index.html')">Accueil</button>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2 style="font-size:18px;font-weight:800;">Parrainez vos amis & Gagnez des Commissions</h2>
+      <p style="color:var(--muted);font-size:12px;margin-top:4px;">Partagez votre lien unique et recevez un pourcentage sur chaque mise de vos filleuls à vie.</p>
+      <div class="ref-box">
+        <input type="text" id="ref-link" readonly value="Connectez-vous pour obtenir votre lien" />
+        <button class="btn-gold" onclick="copyRef()">Copier</button>
+      </div>
+      <div class="stats">
+        <div class="stat-item"><div style="font-size:11px;color:var(--muted);">Code Parrain</div><strong id="ref-code" style="font-size:16px;color:var(--gold);">-</strong></div>
+        <div class="stat-item"><div style="font-size:11px;color:var(--muted);">Amis Invités</div><strong id="ref-count" style="font-size:16px;color:var(--blue);">0</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('volton_token');
+    function goPage(url) { document.getElementById('glass-loader').classList.add('show'); setTimeout(() => location.href = url, 1000); }
+    async function loadRef() {
+      if (!token) return;
+      const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+      if (!res.ok) return;
+      const me = await res.json();
+      const code = me.user?.referral_code || 'VOLT-' + (me.user?.id || '100');
+      document.getElementById('ref-code').textContent = code;
+      document.getElementById('ref-link').value = window.location.origin + '/?ref=' + code;
+      document.getElementById('ref-count').textContent = me.referrals_count || 0;
+    }
+    function copyRef() {
+      const inp = document.getElementById('ref-link');
+      inp.select(); navigator.clipboard.writeText(inp.value);
+      alert('Lien de parrainage copié !');
+    }
+    loadRef();
+  </script>
+</body>
+</html>

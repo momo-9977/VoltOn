@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoAdminBG — Paramètres & Contrôle Total</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --elev:#1C253A; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; --danger:#EF4444; --success:#10B981; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; display:flex; min-height:100vh; }
+    .sidebar { width:240px; background:var(--surface); border-right:1px solid var(--border); padding:16px 10px; flex-shrink:0; display:flex; flex-direction:column; gap:4px; }
+    .brand { font-size:19px; font-weight:800; padding:6px 10px 16px; border-bottom:1px solid var(--border); margin-bottom:8px; }
+    .nav-a { display:flex; align-items:center; gap:9px; padding:9px 12px; border-radius:9px; color:var(--muted); text-decoration:none; font-weight:600; font-size:12.5px; transition:0.2s; }
+    .nav-a:hover, .nav-a.active { background:var(--elev); color:#FFF; }
+    .nav-a.active { border-left:3px solid var(--gold); color:var(--gold); }
+    .main { flex:1; padding:20px; max-width:1280px; overflow-x:hidden; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:16px; margin-bottom:16px; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; }
+    .panel h3 { font-size:15px; font-weight:800; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; color:#FFF; }
+    label { display:block; font-size:11.5px; color:var(--muted); margin:10px 0 4px; font-weight:700; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+      width:100%; background:var(--bg); border:1px solid var(--border); color:#FFF; padding:9px 11px; border-radius:9px; font-size:12.5px; outline:none;
+    }
+    input:focus, select:focus, textarea:focus { border-color:var(--gold); }
+    .btn { padding:9px 15px; border-radius:9px; border:none; font-weight:800; font-size:12px; cursor:pointer; transition:0.2s; }
+    .btn-gold { background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; }
+    .btn-blue { background:linear-gradient(135deg,#3B82F6,#1D4ED8); color:#FFF; }
+    .btn-danger { background:rgba(239,68,68,0.18); color:#FCA5A5; border:1px solid rgba(239,68,68,0.4); }
+    .switch-row { display:flex; align-items:center; justify-content:space-between; background:var(--card); padding:11px 13px; border-radius:10px; border:1px solid var(--border); margin-top:8px; }
+    .switch { position:relative; width:44px; height:24px; }
+    .switch input { opacity:0; width:0; height:0; }
+    .slider { position:absolute; inset:0; background:#334155; border-radius:99px; cursor:pointer; transition:0.25s; }
+    .slider:before { content:''; position:absolute; width:18px; height:18px; left:3px; bottom:3px; background:#FFF; border-radius:50%; transition:0.25s; }
+    .switch input:checked + .slider { background:var(--success); }
+    .switch input:checked + .slider:before { transform:translateX(20px); }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:12px; }
+    th, td { padding:9px 10px; text-align:left; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-size:11px; text-transform:uppercase; }
+    .badge { padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800; }
+    .badge-gold { background:rgba(245,158,11,0.18); color:var(--gold); }
+    @media(max-width:860px) { body { flex-direction:column; } .sidebar { width:100%; flex-direction:row; overflow-x:auto; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar" id="admin-sidebar">
+    <div class="brand">Volt<span style="color:var(--gold)">On</span> Admin</div>
+    <a class="nav-a" href="dashboard.html">Dashboard</a>
+    <a class="nav-a" href="users.html">Utilisateurs</a>
+    <a class="nav-a" href="games.html">Jeux & Slots</a>
+    <a class="nav-a" href="sports.html">Paris Sportifs</a>
+    <a class="nav-a" href="deposits.html">Dépôts</a>
+    <a class="nav-a" href="withdrawals.html">Retraits</a>
+    <a class="nav-a" href="payment-methods.html">Méthodes Paiement</a>
+    <a class="nav-a" href="promotions-cms.html">Promotions CMS</a>
+    <a class="nav-a" href="promos.html">Codes Promo</a>
+    <a class="nav-a" href="partners-requests.html">Affiliés & Partenaires</a>
+    <a class="nav-a" href="support-chat.html">Support & Chat Live</a>
+    <a class="nav-a" href="security-antifraud.html">Sécurité & Anti-Fraude</a>
+    <a class="nav-a active" href="settings.html">Paramètres Système</a>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 style="font-size:18px;font-weight:800;">Paramètres Globaux, Chat & Gestion des Comptes</h2>
+        <p style="color:var(--muted);font-size:12px;">Contrôlez l'identité visuelle, le chat public, les administrateurs et les comptes joueurs spéciaux.</p>
+      </div>
+      <button class="btn btn-gold" onclick="saveGlobalSettings()">Enregistrer Tout</button>
+    </div>
+
+    <div class="grid-2">
+      <!-- 1. IDENTITÉ VISUELLE & BANNIÈRE -->
+      <div class="panel">
+        <h3><span>Identité Visuelle & Bannière Accueil</span><span class="badge badge-gold">API LIVE</span></h3>
+        <label>Nom de la plateforme</label>
+        <input type="text" id="set-site-name" value="VoltOn" />
+        <label>Lien du Logo (URL PNG/SVG/WEBP)</label>
+        <input type="text" id="set-logo-url" placeholder="https://.../logo.png" />
+        <label>Lien de la Bannière Principale (Sous le Hero)</label>
+        <input type="text" id="set-banner-url" placeholder="https://.../banner.jpg" />
+        <label>Lien de redirection de la Bannière</label>
+        <input type="text" id="set-banner-link" placeholder="/promotions.html" />
+        <label>Commission Parrainage (%)</label>
+        <input type="number" id="set-ref-pct" value="10" min="0" max="80" />
+      </div>
+
+      <!-- 2. LIENS SOCIAUX & CONTRÔLE DU CHAT PUBLIC -->
+      <div class="panel">
+        <h3><span>Contrôle du Chat Accueil & Réseaux</span></h3>
+        <div class="switch-row">
+          <div>
+            <div style="font-weight:800;">Activer le Chat Public (Page d'accueil)</div>
+            <div style="font-size:11px;color:var(--muted);">Si désactivé, les joueurs ne peuvent plus envoyer de messages.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-chat-enabled" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px;margin-top:10px;">
+          <label style="margin-top:0;color:var(--gold);">Envoyer un message officiel en tant qu'ADMIN</label>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <select id="admin-chat-room" style="width:110px;">
+              <option value="Global">Global</option>
+              <option value="Sport">Sport</option>
+            </select>
+            <input type="text" id="admin-chat-msg" placeholder="Message officiel aux joueurs..." />
+            <button class="btn btn-gold" onclick="sendAdminBroadcast()">Envoyer</button>
+          </div>
+        </div>
+
+        <label>Lien Telegram Officiel</label>
+        <input type="text" id="set-telegram" placeholder="https://t.me/volton_official" />
+        <label>Lien Canal WhatsApp</label>
+        <input type="text" id="set-whatsapp" placeholder="https://whatsapp.com/channel/..." />
+        <label>Lien Instagram / X (Twitter)</label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="set-instagram" placeholder="Instagram URL" />
+          <input type="text" id="set-twitter" placeholder="X (Twitter) URL" />
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- 3. CRÉATION DE COMPTE JOUEUR / STREAMER (AVEC OU SANS RETRAIT) -->
+      <div class="panel">
+        <h3><span>Créer un Compte Joueur / Streamer</span><span class="badge badge-gold">CONTRÔLE RETRAIT</span></h3>
+        <p style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Créez un compte avec solde personnalisé et choisissez d'autoriser ou de bloquer les retraits (idéal pour streamers ou tests).</p>
+        <label>Nom d'utilisateur</label>
+        <input type="text" id="new-user-name" placeholder="StreamerPro" />
+        <label>Adresse E-mail</label>
+        <input type="email" id="new-user-email" placeholder="streamer@volton.io" />
+        <label>Mot de passe</label>
+        <input type="password" id="new-user-pass" placeholder="••••••••" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label>Devise du solde</label>
+            <select id="new-user-cur">
+              <option value="USDT">USDT</option>
+              <option value="MAD">MAD</option>
+              <option value="EUR">EUR</option>
+              <option value="BTC">BTC</option>
+            </select>
+          </div>
+          <div>
+            <label>Solde Initial</label>
+            <input type="number" id="new-user-bal" value="500" min="0" step="0.01" />
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div style="font-weight:800;color:#FFF;">Autoriser les Retraits (Withdrawals)</div>
+            <div style="font-size:11px;color:#FCA5A5;">Désactivez cette option pour créer un compte de jeu/stream sans possibilité de retrait.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="new-user-withdraw" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <button class="btn btn-blue" style="width:100%;margin-top:12px;" onclick="createCustomPlayer()">Créer le Compte Joueur</button>
+      </div>
+
+      <!-- 4. GESTION DES ADMINISTRATEURS & MOT DE PASSE -->
+      <div class="panel">
+        <h3><span>Administrateurs & Sécurité</span></h3>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px;margin-bottom:12px;">
+          <div style="font-weight:800;margin-bottom:6px;">Modifier mon mot de passe Admin</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input type="password" id="old-admin-pass" placeholder="Mot de passe actuel" />
+            <input type="password" id="new-admin-pass" placeholder="Nouveau mot de passe" />
+          </div>
+          <button class="btn btn-gold" style="margin-top:8px;width:100%;" onclick="changeAdminPassword()">Mettre à jour le mot de passe</button>
+        </div>
+
+        <div style="font-weight:800;margin-bottom:4px;">Ajouter un nouvel Administrateur</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="text" id="add-admin-user" placeholder="Nom Admin" />
+          <input type="email" id="add-admin-email" placeholder="admin2@volton.io" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <input type="password" id="add-admin-pass" placeholder="Mot de passe" />
+          <select id="add-admin-role">
+            <option value="superadmin">Super Admin (Accès Total)</option>
+            <option value="moderator">Modérateur (Support & Chat)</option>
+          </select>
+        </div>
+        <button class="btn btn-blue" style="margin-top:8px;width:100%;" onclick="addNewAdmin()">+ Ajouter l'Administrateur</button>
+
+        <table>
+          <thead><tr><th>Admin</th><th>Rôle</th><th>Action</th></tr></thead>
+          <tbody id="admins-table-body"><tr><td colspan="3" style="color:var(--muted);">Chargement...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/admin-common.js"></script>
+  <script>
+    async function apiCall(url, opts = {}) {
+      if (typeof adminFetch === 'function') return adminFetch(url, opts);
+      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const res = await fetch(url, {
+        ...opts,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(opts.headers || {}) }
+      });
+      return res.json();
+    }
+
+    async function loadSettingsPage() {
+      try {
+        const data = await apiCall('/api/admin/settings');
+        const s = data.settings || data || {};
+        if (s.site_name) document.getElementById('set-site-name').value = s.site_name;
+        if (s.logo_url) document.getElementById('set-logo-url').value = s.logo_url;
+        if (s.banner_url) document.getElementById('set-banner-url').value = s.banner_url;
+        if (s.banner_link) document.getElementById('set-banner-link').value = s.banner_link;
+        if (s.referral_commission_pct !== undefined) document.getElementById('set-ref-pct').value = s.referral_commission_pct;
+        if (s.telegram_url) document.getElementById('set-telegram').value = s.telegram_url;
+        if (s.whatsapp_url) document.getElementById('set-whatsapp').value = s.whatsapp_url;
+        if (s.instagram_url) document.getElementById('set-instagram').value = s.instagram_url;
+        if (s.twitter_url) document.getElementById('set-twitter').value = s.twitter_url;
+        document.getElementById('set-chat-enabled').checked = String(s.chat_enabled ?? '1') !== '0';
+
+        const adminsRes = await apiCall('/api/admin/admins');
+        const list = adminsRes.admins || [];
+        document.getElementById('admins-table-body').innerHTML = list.length ? list.map(a => `
+          <tr>
+            <td><strong>${a.username}</strong><div style="font-size:10.5px;color:var(--muted);">${a.email || ''}</div></td>
+            <td><span class="badge badge-gold">${a.role || 'admin'}</span></td>
+            <td><button class="btn btn-danger" style="padding:4px 8px;font-size:11px;" onclick="deleteAdmin(${a.id})">Supprimer</button></td>
+          </tr>
+        `).join('') : '<tr><td colspan="3" style="color:var(--muted);">Aucun administrateur secondaire.</td></tr>';
+      } catch (e) { console.error(e); }
+    }
+
+    async function saveGlobalSettings() {
+      const payload = {
+        site_name: document.getElementById('set-site-name').value.trim(),
+        logo_url: document.getElementById('set-logo-url').value.trim(),
+        banner_url: document.getElementById('set-banner-url').value.trim(),
+        banner_link: document.getElementById('set-banner-link').value.trim(),
+        referral_commission_pct: document.getElementById('set-ref-pct').value,
+        chat_enabled: document.getElementById('set-chat-enabled').checked ? '1' : '0',
+        telegram_url: document.getElementById('set-telegram').value.trim(),
+        whatsapp_url: document.getElementById('set-whatsapp').value.trim(),
+        instagram_url: document.getElementById('set-instagram').value.trim(),
+        twitter_url: document.getElementById('set-twitter').value.trim()
+      };
+      const res = await apiCall('/api/admin/settings', { method: 'POST', body: JSON.stringify(payload) });
+      alert(res.error ? res.error : 'Paramètres enregistrés avec succès !');
+    }
+
+    async function sendAdminBroadcast() {
+      const room = document.getElementById('admin-chat-room').value;
+      const message = document.getElementById('admin-chat-msg').value.trim();
+      if (!message) return;
+      const res = await apiCall('/api/admin/chat/send', { method: 'POST', body: JSON.stringify({ room, message }) });
+      if (res.error) return alert(res.error);
+      document.getElementById('admin-chat-msg').value = '';
+      alert('Message officiel publié dans le chat ' + room + ' !');
+    }
+
+    async function createCustomPlayer() {
+      const payload = {
+        username: document.getElementById('new-user-name').value.trim(),
+        email: document.getElementById('new-user-email').value.trim(),
+        password: document.getElementById('new-user-pass').value,
+        currency: document.getElementById('new-user-cur').value,
+        balance: parseFloat(document.getElementById('new-user-bal').value) || 0,
+        withdraw_enabled: document.getElementById('new-user-withdraw').checked ? 1 : 0
+      };
+      if (!payload.username || !payload.email || !payload.password) return alert('Veuillez remplir tous les champs du compte.');
+      const res = await apiCall('/api/admin/users/create-custom', { method: 'POST', body: JSON.stringify(payload) });
+      alert(res.error ? res.error : `Compte ${payload.username} créé (${payload.withdraw_enabled ? 'Retrait Activé' : 'Retrait BLOQUÉ'}) !`);
+    }
+
+    async function changeAdminPassword() {
+      const old_password = document.getElementById('old-admin-pass').value;
+      const new_password = document.getElementById('new-admin-pass').value;
+      if (!old_password || !new_password) return alert('Remplissez les deux champs de mot de passe.');
+      const res = await apiCall('/api/admin/change-password', { method: 'POST', body: JSON.stringify({ old_password, new_password }) });
+      alert(res.error ? res.error : 'Mot de passe Admin modifié avec succès !');
+    }
+
+    async function addNewAdmin() {
+      const payload = {
+        username: document.getElementById('add-admin-user').value.trim(),
+        email: document.getElementById('add-admin-email').value.trim(),
+        password: document.getElementById('add-admin-pass').value,
+        role: document.getElementById('add-admin-role').value
+      };
+      if (!payload.username || !payload.password) return alert('Nom et mot de passe requis.');
+      const res = await apiCall('/api/admin/admins', { method: 'POST', body: JSON.stringify(payload) });
+      if (res.error) return alert(res.error);
+      alert('Nouvel administrateur ajouté !');
+      loadSettingsPage();
+    }
+
+    async function deleteAdmin(id) {
+      if (!confirm('Supprimer cet administrateur ?')) return;
+      await apiCall('/api/admin/admins/' + id, { method: 'DELETE' });
+      loadSettingsPage();
+    }
+
+    loadSettingsPage();
+  </script>
+</body>
+</html>

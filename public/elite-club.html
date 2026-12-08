@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Elite VIP Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; padding-bottom:40px; }
+    #glass-loader { position:fixed; inset:0; z-index:9999; background:rgba(8,11,18,0.42); backdrop-filter:blur(14px); display:none; align-items:center; justify-content:center; }
+    #glass-loader.show { display:flex; }
+    .loader-box { background:rgba(21,28,44,0.8); border:1px solid rgba(255,255,255,0.15); padding:20px 32px; border-radius:18px; font-size:20px; font-weight:800; }
+    .topbar { height:54px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 14px; }
+    .container { max-width:960px; margin:0 auto; padding:16px 14px; }
+    .vip-hero { background:linear-gradient(135deg,rgba(245,158,11,0.18),rgba(59,130,246,0.15)); border:1px solid rgba(245,158,11,0.35); border-radius:16px; padding:20px; margin-bottom:16px; }
+    .bar { height:8px; background:rgba(255,255,255,0.1); border-radius:99px; overflow:hidden; margin:10px 0 6px; }
+    .fill { height:100%; background:linear-gradient(90deg,#3B82F6,#F59E0B); width:15%; }
+    .tiers-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+    .tier-card { background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:14px; }
+    .tier-card h4 { color:var(--gold); font-size:15px; margin-bottom:6px; }
+    .tier-card ul { list-style:none; color:var(--muted); font-size:12px; display:flex; flex-direction:column; gap:5px; }
+  </style>
+</head>
+<body>
+  <div id="glass-loader"><div class="loader-box">Volt<span style="color:var(--gold)">On</span></div></div>
+  <header class="topbar">
+    <div style="font-size:18px;font-weight:800;cursor:pointer;" onclick="goPage('/index.html')">Volt<span style="color:var(--gold)">On</span></div>
+    <button style="background:var(--card);border:1px solid var(--border);color:#FFF;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;" onclick="goPage('/index.html')">Accueil</button>
+  </header>
+
+  <div class="container">
+    <div class="vip-hero">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:11px;color:var(--gold);font-weight:800;">VOLTON ELITE CLUB</div>
+          <h2 id="vip-level" style="font-size:20px;font-weight:800;margin-top:2px;">Bronze I</h2>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:var(--muted);">Total Misé</div>
+          <strong id="vip-wager" style="font-size:16px;color:#FFF;">$0.00</strong>
+        </div>
+      </div>
+      <div class="bar"><div class="fill" id="vip-bar"></div></div>
+      <div id="vip-next" style="font-size:11.5px;color:var(--muted);">Jouez sur le casino ou les sports pour monter de niveau.</div>
+    </div>
+
+    <div class="tiers-grid">
+      <div class="tier-card"><h4>Bronze</h4><ul><li>• Rakeback instantané 5%</li><li>• Bonus hebdomadaire</li><li>• Support prioritaire</li></ul></div>
+      <div class="tier-card"><h4>Silver</h4><ul><li>• Rakeback instantané 8%</li><li>• Bonus mensuel garanti</li><li>• Limites de retrait élevées</li></ul></div>
+      <div class="tier-card"><h4>Gold</h4><ul><li>• Rakeback instantané 12%</li><li>• Bonus de montée de niveau</li><li>• Invitations tournois VIP</li></ul></div>
+      <div class="tier-card"><h4>Platinum & Diamond</h4><ul><li>• Rakeback jusqu'à 20%</li><li>• Gestionnaire VIP dédié</li><li>• Cashback sans wager</li></ul></div>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('volton_token');
+    function goPage(url) { document.getElementById('glass-loader').classList.add('show'); setTimeout(() => location.href = url, 1000); }
+    async function loadVip() {
+      if (!token) return;
+      const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+      if (!res.ok) return;
+      const me = await res.json();
+      const u = me.user || {};
+      document.getElementById('vip-level').textContent = u.vip_tier || 'Bronze I';
+      document.getElementById('vip-wager').textContent = '$' + Number(u.total_wagered || 0).toFixed(2);
+      const pct = Math.min(100, ((u.total_wagered || 0) % 1000) / 10);
+      document.getElementById('vip-bar').style.width = Math.max(8, pct) + '%';
+    }
+    loadVip();
+  </script>
+</body>
+</html>

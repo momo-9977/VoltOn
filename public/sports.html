@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Paris Sportifs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; padding-bottom:70px; }
+    #glass-loader { position:fixed; inset:0; z-index:9999; background:rgba(8,11,18,0.42); backdrop-filter:blur(14px); display:none; align-items:center; justify-content:center; }
+    #glass-loader.show { display:flex; }
+    .loader-box { background:rgba(21,28,44,0.8); border:1px solid rgba(255,255,255,0.15); padding:20px 32px; border-radius:18px; font-size:20px; font-weight:800; }
+    .topbar { position:sticky; top:0; z-index:100; height:54px; background:rgba(15,20,32,0.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 14px; }
+    .brand { font-size:18px; font-weight:800; cursor:pointer; }
+    .layout { max-width:1200px; margin:0 auto; padding:14px; display:grid; grid-template-columns:1fr 310px; gap:16px; }
+    .tabs { display:flex; gap:8px; margin-bottom:12px; }
+    .tab { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:6px 13px; border-radius:99px; font-size:11.5px; font-weight:700; cursor:pointer; }
+    .tab.active { background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; border-color:transparent; }
+    .match-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; }
+    .match-meta { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:8px; }
+    .teams { font-size:13.5px; font-weight:800; margin-bottom:10px; display:flex; justify-content:space-between; }
+    .odds-row { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+    .odd-btn { background:var(--card); border:1px solid var(--border); color:#FFF; padding:8px; border-radius:8px; display:flex; justify-content:space-between; font-size:12px; font-weight:700; cursor:pointer; }
+    .odd-btn.selected { background:var(--blue); border-color:#60A5FA; }
+    .slip-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; position:sticky; top:68px; height:fit-content; }
+    .slip-item { background:var(--card); border-radius:8px; padding:8px; margin-bottom:8px; font-size:11.5px; display:flex; justify-content:space-between; align-items:center; }
+    .btn-gold { width:100%; background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; border:none; padding:10px; border-radius:9px; font-weight:800; cursor:pointer; margin-top:8px; }
+    input { width:100%; background:var(--bg); border:1px solid var(--border); color:#FFF; padding:8px; border-radius:8px; margin-top:4px; }
+    @media(max-width:820px) { .layout { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div id="glass-loader"><div class="loader-box">Volt<span style="color:var(--gold)">On</span></div></div>
+  <header class="topbar">
+    <div class="brand" onclick="goPage('/index.html')">Volt<span style="color:var(--gold)">On</span> <span style="font-size:12px;color:var(--blue);">SPORTS</span></div>
+    <button class="tab active" onclick="goPage('/index.html')">Accueil</button>
+  </header>
+
+  <div class="layout">
+    <div>
+      <div class="tabs">
+        <button class="tab active" onclick="filterSport('all', this)">Tous</button>
+        <button class="tab" onclick="filterSport('football', this)">Football</button>
+        <button class="tab" onclick="filterSport('tennis', this)">Tennis</button>
+      </div>
+      <div id="matches-list"></div>
+    </div>
+
+    <div class="slip-card">
+      <div style="font-weight:800;font-size:14px;margin-bottom:10px;display:flex;justify-content:space-between;">
+        <span>Coupon de Pari</span>
+        <span id="slip-count" style="color:var(--gold);">0</span>
+      </div>
+      <div id="slip-items"><div style="color:var(--muted);font-size:12px;">Sélectionnez une cote pour parier.</div></div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+          <span>Cote totale:</span><strong id="total-odds" style="color:var(--gold);">1.00</strong>
+        </div>
+        <label style="font-size:11px;color:var(--muted);">Mise (USDT)</label>
+        <input type="number" id="stake-input" value="5" min="0.5" step="0.5" oninput="renderSlip()" />
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px;">
+          <span>Gain potentiel:</span><strong id="pot-win" style="color:var(--blue);">5.00 USDT</strong>
+        </div>
+        <button class="btn-gold" onclick="placeBet()">Placer le pari</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('volton_token');
+    let matches = [], sportFilter = 'all', slip = [];
+
+    function goPage(url) { document.getElementById('glass-loader').classList.add('show'); setTimeout(() => location.href = url, 1000); }
+
+    async function loadMatches() {
+      const res = await fetch('/api/public/bootstrap');
+      if (!res.ok) return;
+      const data = await res.json();
+      matches = data.matches || [];
+      renderMatches();
+    }
+
+    function filterSport(sp, btn) {
+      sportFilter = sp;
+      document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderMatches();
+    }
+
+    function renderMatches() {
+      const list = matches.filter(m => sportFilter === 'all' || (m.sport || '').toLowerCase() === sportFilter);
+      document.getElementById('matches-list').innerHTML = list.length ? list.map(m => {
+        const isSel = (pick) => slip.some(s => s.match_id === m.id && s.pick === pick) ? 'selected' : '';
+        return `
+          <div class="match-card">
+            <div class="match-meta"><span>${m.league || 'Ligue Internationale'}</span><span>${m.status === 'live' ? 'EN DIRECT' : (m.start_time || 'Aujourd\'hui')}</span></div>
+            <div class="teams"><span>${m.home_team} vs ${m.away_team}</span><span style="color:var(--gold);">${m.score || ''}</span></div>
+            <div class="odds-row">
+              <button class="odd-btn ${isSel('1')}" onclick="togglePick(${m.id},'1',${m.odds_home || 1.85},'${m.home_team} vs ${m.away_team}')"><span>1</span><span>${Number(m.odds_home || 1.85).toFixed(2)}</span></button>
+              <button class="odd-btn ${isSel('X')}" onclick="togglePick(${m.id},'X',${m.odds_draw || 3.20},'${m.home_team} vs ${m.away_team}')"><span>X</span><span>${Number(m.odds_draw || 3.20).toFixed(2)}</span></button>
+              <button class="odd-btn ${isSel('2')}" onclick="togglePick(${m.id},'2',${m.odds_away || 2.10},'${m.home_team} vs ${m.away_team}')"><span>2</span><span>${Number(m.odds_away || 2.10).toFixed(2)}</span></button>
+            </div>
+          </div>`;
+      }).join('') : '<div style="color:var(--muted);padding:20px;text-align:center;">Aucun match disponible.</div>';
+    }
+
+    function togglePick(match_id, pick, odds, label) {
+      const idx = slip.findIndex(s => s.match_id === match_id);
+      if (idx > -1 && slip[idx].pick === pick) slip.splice(idx, 1);
+      else if (idx > -1) slip[idx] = { match_id, pick, odds, label };
+      else slip.push({ match_id, pick, odds, label });
+      renderMatches();
+      renderSlip();
+    }
+
+    function renderSlip() {
+      document.getElementById('slip-count').textContent = slip.length;
+      const box = document.getElementById('slip-items');
+      if (!slip.length) {
+        box.innerHTML = '<div style="color:var(--muted);font-size:12px;">Sélectionnez une cote pour parier.</div>';
+        document.getElementById('total-odds').textContent = '1.00';
+        document.getElementById('pot-win').textContent = '0.00 USDT';
+        return;
+      }
+      box.innerHTML = slip.map((s, i) => `
+        <div class="slip-item">
+          <div><div style="font-weight:700;">${s.label}</div><div style="color:var(--gold);">Choix: ${s.pick} @ ${s.odds}</div></div>
+          <button style="background:none;border:none;color:#EF4444;cursor:pointer;font-weight:800;" onclick="slip.splice(${i},1);renderMatches();renderSlip();">✕</button>
+        </div>
+      `).join('');
+      const tot = slip.reduce((acc, s) => acc * Number(s.odds), 1);
+      const stake = parseFloat(document.getElementById('stake-input').value) || 0;
+      document.getElementById('total-odds').textContent = tot.toFixed(2);
+      document.getElementById('pot-win').textContent = (tot * stake).toFixed(2) + ' USDT';
+    }
+
+    async function placeBet() {
+      if (!token) return alert('Connectez-vous pour parier.');
+      if (!slip.length) return alert('Ajoutez au moins une sélection.');
+      const stake = parseFloat(document.getElementById('stake-input').value) || 0;
+      const res = await fetch('/api/sports/bet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ currency: 'USDT', stake, selections: slip })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Erreur');
+      alert('Pari placé avec succès !');
+      slip = []; renderMatches(); renderSlip();
+    }
+    loadMatches();
+  </script>
+</body>
+</html>

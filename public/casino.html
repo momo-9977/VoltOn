@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Casino & Slots</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --elev:#1C253A; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; --danger:#EF4444; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; padding-bottom:65px; }
+    #glass-loader { position:fixed; inset:0; z-index:9999; background:rgba(8,11,18,0.42); backdrop-filter:blur(14px); display:none; align-items:center; justify-content:center; }
+    #glass-loader.show { display:flex; }
+    .loader-box { background:rgba(21,28,44,0.8); border:1px solid rgba(255,255,255,0.15); padding:20px 32px; border-radius:18px; text-align:center; font-size:20px; font-weight:800; }
+    .topbar { position:sticky; top:0; z-index:100; height:54px; background:rgba(15,20,32,0.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 14px; }
+    .brand { display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800; cursor:pointer; }
+    .brand img { width:26px; height:26px; border-radius:7px; object-fit:cover; }
+    .pill-bal { background:var(--card); border:1px solid var(--border); padding:5px 11px; border-radius:9px; font-weight:800; font-size:12px; display:flex; align-items:center; gap:6px; }
+    .container { max-width:1240px; margin:0 auto; padding:14px; }
+    .search-bar { display:flex; gap:8px; margin-bottom:12px; }
+    .search-bar input { flex:1; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px 12px; color:#FFF; font-size:12.5px; outline:none; }
+    .search-bar input:focus { border-color:var(--gold); }
+    .cats-row { display:flex; gap:7px; overflow-x:auto; padding-bottom:8px; margin-bottom:14px; scrollbar-width:none; }
+    .cats-row::-webkit-scrollbar { display:none; }
+    .cat-btn { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:6px 12px; border-radius:99px; font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap; transition:0.2s; }
+    .cat-btn.active, .cat-btn:hover { background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; border-color:transparent; }
+    .games-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); gap:10px; }
+    .game-card { position:relative; aspect-ratio:3/4; border-radius:11px; overflow:hidden; background:var(--card); border:1px solid var(--border); cursor:pointer; transition:0.2s; }
+    .game-card:hover { transform:translateY(-3px); border-color:var(--gold); }
+    .game-card img { width:100%; height:100%; object-fit:cover; display:block; }
+    .game-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(8,11,18,0.88) 0%,rgba(8,11,18,0.12) 45%,transparent 100%); display:flex; flex-direction:column; justify-content:space-between; padding:7px; }
+    .live-badge { align-self:flex-end; background:rgba(8,11,18,0.68); padding:2px 6px; border-radius:99px; font-size:9.5px; font-weight:700; display:flex; align-items:center; gap:4px; }
+    .live-badge::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--gold); }
+    .game-name { font-size:11.5px; font-weight:800; color:#FFF; text-shadow:0 2px 5px rgba(0,0,0,0.95); }
+    .arena-modal { position:fixed; inset:0; z-index:2000; background:rgba(8,11,18,0.85); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:10px; }
+    .arena-modal.open { display:flex; }
+    .arena-box { width:100%; max-width:860px; background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; max-height:92vh; }
+    .arena-head { padding:10px 14px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-weight:800; }
+    .close-btn { background:var(--card); border:1px solid var(--border); color:#FFF; width:28px; height:28px; border-radius:7px; cursor:pointer; }
+    .slot-stage { padding:16px; text-align:center; }
+    .slot-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; max-width:380px; margin:0 auto 14px; background:var(--bg); padding:10px; border-radius:12px; border:1px solid var(--border); }
+    .slot-cell { background:var(--card); border-radius:8px; padding:12px 4px; font-size:20px; font-weight:800; border:1px solid rgba(255,255,255,0.05); }
+    .slot-cell.win { border-color:var(--gold); background:rgba(245,158,11,0.18); }
+    .btn-gold { background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; border:none; padding:9px 18px; border-radius:9px; font-weight:800; cursor:pointer; }
+    .mob-bar { display:none; position:fixed; bottom:0; left:0; right:0; height:54px; background:var(--surface); border-top:1px solid var(--border); justify-content:space-around; align-items:center; z-index:90; }
+    .mob-bar button { background:none; border:none; color:var(--muted); font-size:10px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:2px; }
+    .mob-bar button.active { color:var(--gold); }
+    @media(max-width:768px) {
+      .games-grid { grid-template-columns:repeat(3,1fr); gap:8px; }
+      .game-name { font-size:10px; }
+      .mob-bar { display:flex; }
+    }
+  </style>
+</head>
+<body>
+  <div id="glass-loader"><div class="loader-box">Volt<span style="color:var(--gold)">On</span></div></div>
+  <header class="topbar">
+    <div class="brand" onclick="goPage('/index.html')">
+      <img id="api-logo" src="" style="display:none;" />
+      <span>Volt<span style="color:var(--gold)">On</span></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="pill-bal"><span id="cur-code" style="color:var(--gold)">USDT</span><span id="cur-bal">0.00</span></div>
+      <button class="btn-gold" style="padding:6px 11px;font-size:11.5px;" onclick="goPage('/wallet.html')">+ Dépôt</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="search-bar">
+      <input type="text" id="game-search" placeholder="Rechercher un jeu de casino..." oninput="renderGames()" />
+    </div>
+    <div class="cats-row" id="cats-row">
+      <button class="cat-btn active" data-cat="all" onclick="setCat('all')">Tous</button>
+      <button class="cat-btn" data-cat="popular" onclick="setCat('popular')">Jeux populaires</button>
+      <button class="cat-btn" data-cat="new" onclick="setCat('new')">Nouveaux jeux</button>
+      <button class="cat-btn" data-cat="slots" onclick="setCat('slots')">Machines à sous</button>
+      <button class="cat-btn" data-cat="crash" onclick="setCat('crash')">Jeux de Crash</button>
+      <button class="cat-btn" data-cat="live" onclick="setCat('live')">Casino en direct</button>
+      <button class="cat-btn" data-cat="gameshow" onclick="setCat('gameshow')">Jeu télévisé</button>
+      <button class="cat-btn" data-cat="blackjack" onclick="setCat('blackjack')">Blackjack</button>
+      <button class="cat-btn" data-cat="roulette" onclick="setCat('roulette')">Roulette</button>
+      <button class="cat-btn" data-cat="baccarat" onclick="setCat('baccarat')">Baccara</button>
+      <button class="cat-btn" data-cat="bonus_buy" onclick="setCat('bonus_buy')">Achat de Bonus</button>
+    </div>
+    <div class="games-grid" id="games-grid"></div>
+  </div>
+
+  <!-- GAME ARENA MODAL (Supports Custom Admin HTML Code OR Native API Slots) -->
+  <div class="arena-modal" id="arena-modal">
+    <div class="arena-box">
+      <div class="arena-head">
+        <span id="arena-title">VoltOn Casino</span>
+        <button class="close-btn" onclick="closeArena()">✕</button>
+      </div>
+      <div id="arena-content"></div>
+    </div>
+  </div>
+
+  <nav class="mob-bar">
+    <button onclick="goPage('/index.html')">Accueil</button>
+    <button class="active">Casino</button>
+    <button onclick="goPage('/sports.html')">Sports</button>
+    <button onclick="goPage('/wallet.html')">Dépôt</button>
+    <button onclick="goPage('/my-bets.html')">Mises</button>
+  </nav>
+
+  <script>
+    const token = localStorage.getItem('volton_token');
+    let activeCur = localStorage.getItem('volton_currency') || 'USDT';
+    let allGames = [];
+    let currentCat = 'all';
+
+    function goPage(url) {
+      document.getElementById('glass-loader').classList.add('show');
+      setTimeout(() => { window.location.href = url; }, 1000);
+    }
+
+    async function init() {
+      if (token) {
+        const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+        if (meRes.ok) {
+          const me = await meRes.json();
+          const w = (me.wallets || []).find(x => x.currency === activeCur) || (me.wallets || [])[0];
+          if (w) { activeCur = w.currency; document.getElementById('cur-code').textContent = w.currency; document.getElementById('cur-bal').textContent = Number(w.balance).toFixed(2); }
+        }
+      }
+      const res = await fetch('/api/public/bootstrap');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.settings?.logo_url) { const img = document.getElementById('api-logo'); img.src = data.settings.logo_url; img.style.display = 'block'; }
+      if (Array.isArray(data.custom_categories)) {
+        const row = document.getElementById('cats-row');
+        data.custom_categories.forEach(c => {
+          row.innerHTML += `<button class="cat-btn" data-cat="${c.slug}" onclick="setCat('${c.slug}')">${c.name}</button>`;
+        });
+      }
+      allGames = data.games || [];
+      renderGames();
+    }
+
+    function setCat(cat) {
+      currentCat = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+      renderGames();
+    }
+
+    function renderGames() {
+      const q = document.getElementById('game-search').value.trim().toLowerCase();
+      const list = allGames.filter(g => {
+        if (q && !g.name.toLowerCase().includes(q)) return false;
+        if (currentCat === 'all') return true;
+        const cats = (g.categories || g.category || '').split(',');
+        if (currentCat === 'popular') return g.is_popular === 1 || cats.includes('popular');
+        if (currentCat === 'new') return g.is_new === 1 || cats.includes('new');
+        if (currentCat === 'bonus_buy') return g.has_bonus_buy === 1 || cats.includes('bonus_buy');
+        return cats.includes(currentCat);
+      });
+      document.getElementById('games-grid').innerHTML = list.map(g => `
+        <div class="game-card" onclick="openGame('${g.slug}')">
+          ${g.image_url ? `<img src="${g.image_url}" alt="${g.name}" loading="lazy"/>` : `<div style="width:100%;height:100%;background:${g.image_color || '#1E293B'}"></div>`}
+          <div class="game-overlay">
+            <span class="live-badge">${g.players_online || 95}</span>
+            <div class="game-name">${g.name}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openGame(slug) {
+      const g = allGames.find(x => x.slug === slug);
+      if (!g) return;
+      document.getElementById('arena-title').textContent = g.name;
+      const box = document.getElementById('arena-content');
+      if (g.custom_html) {
+        box.innerHTML = `<iframe id="custom-game-frame" style="width:100%;height:76vh;border:none;background:#000;"></iframe>`;
+        const frame = document.getElementById('custom-game-frame');
+        frame.srcdoc = g.custom_html;
+      } else {
+        box.innerHTML = `
+          <div class="slot-stage">
+            <div class="slot-grid" id="slot-grid">${Array(15).fill('<div class="slot-cell">💎</div>').join('')}</div>
+            <div style="display:flex;justify-content:center;gap:8px;align-items:center;margin-bottom:10px;">
+              <input type="number" id="slot-bet" value="1" min="0.1" step="0.1" style="width:100px;background:var(--bg);border:1px solid var(--border);color:#FFF;padding:8px;border-radius:8px;text-align:center;" />
+              <button class="btn-gold" onclick="spinSlot('${g.slug}', false)">SPIN</button>
+              <button class="btn-gold" style="background:var(--blue);color:#FFF;" onclick="spinSlot('${g.slug}', true)">BONUS BUY</button>
+            </div>
+            <div id="slot-msg" style="font-weight:800;color:var(--gold);min-height:20px;"></div>
+          </div>`;
+      }
+      document.getElementById('arena-modal').classList.add('open');
+    }
+
+    async function spinSlot(slug, bonusBuy) {
+      if (!token) return alert('Veuillez vous connecter pour jouer.');
+      const bet = parseFloat(document.getElementById('slot-bet').value) || 1;
+      const res = await fetch('/api/games/play/slot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ game_slug: slug, currency: activeCur, bet_amount: bet, bonus_buy: bonusBuy, client_seed: Math.random().toString(36).slice(2) })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Erreur');
+      const gridEl = document.getElementById('slot-grid');
+      if (data.grid) {
+        gridEl.innerHTML = data.grid.flat().map(sym => `<div class="slot-cell">${sym}</div>`).join('');
+      }
+      document.getElementById('slot-msg').textContent = data.payout > 0 ? `Gain: +${Number(data.payout).toFixed(2)} ${activeCur}` : 'Essayez encore !';
+      init();
+    }
+
+    function closeArena() { document.getElementById('arena-modal').classList.remove('open'); document.getElementById('arena-content').innerHTML = ''; }
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Mes Mises</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; }
+    #glass-loader { position:fixed; inset:0; z-index:9999; background:rgba(8,11,18,0.42); backdrop-filter:blur(14px); display:none; align-items:center; justify-content:center; }
+    #glass-loader.show { display:flex; }
+    .loader-box { background:rgba(21,28,44,0.8); border:1px solid rgba(255,255,255,0.15); padding:20px 32px; border-radius:18px; font-size:20px; font-weight:800; }
+    .topbar { height:54px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 14px; }
+    .container { max-width:960px; margin:0 auto; padding:16px 14px; }
+    .table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:13px; overflow-x:auto; margin-top:12px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
+    th { color:var(--muted); font-size:11px; text-transform:uppercase; }
+  </style>
+</head>
+<body>
+  <div id="glass-loader"><div class="loader-box">Volt<span style="color:var(--gold)">On</span></div></div>
+  <header class="topbar">
+    <div style="font-size:18px;font-weight:800;cursor:pointer;" onclick="goPage('/index.html')">Volt<span style="color:var(--gold)">On</span></div>
+    <button style="background:var(--card);border:1px solid var(--border);color:#FFF;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;" onclick="goPage('/index.html')">Accueil</button>
+  </header>
+
+  <div class="container">
+    <h2 style="font-size:17px;font-weight:800;">Historique de Mes Mises</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Jeu / Pari</th><th>Mise</th><th>Multiplicateur</th><th>Gain</th><th>Date</th></tr></thead>
+        <tbody id="bets-body"><tr><td colspan="5" style="text-align:center;color:var(--muted);">Chargement...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('volton_token');
+    function goPage(url) { document.getElementById('glass-loader').classList.add('show'); setTimeout(() => location.href = url, 1000); }
+    async function loadBets() {
+      const body = document.getElementById('bets-body');
+      if (!token) { body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Veuillez vous connecter.</td></tr>'; return; }
+      const res = await fetch('/api/my-bets', { headers: { Authorization: 'Bearer ' + token } });
+      if (!res.ok) return;
+      const data = await res.json();
+      const bets = data.bets || data || [];
+      body.innerHTML = bets.length ? bets.map(b => `
+        <tr>
+          <td style="font-weight:700;">${b.game_name || b.game_slug || 'Sport'}</td>
+          <td>${Number(b.bet_amount || b.stake || 0).toFixed(2)} ${b.currency || 'USDT'}</td>
+          <td style="color:var(--blue);font-weight:700;">${Number(b.multiplier || b.total_odds || 0).toFixed(2)}x</td>
+          <td style="color:${(b.payout || 0) > 0 ? 'var(--gold)' : 'var(--muted)'};font-weight:800;">${Number(b.payout || 0).toFixed(2)} ${b.currency || 'USDT'}</td>
+          <td style="color:var(--muted);">${new Date(b.created_at).toLocaleDateString()}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Aucune mise trouvée.</td></tr>';
+    }
+    loadBets();
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Promotions & Tirages</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; padding-bottom:40px; }
+    #glass-loader { position:fixed; inset:0; z-index:9999; background:rgba(8,11,18,0.42); backdrop-filter:blur(14px); display:none; align-items:center; justify-content:center; }
+    #glass-loader.show { display:flex; }
+    .loader-box { background:rgba(21,28,44,0.8); border:1px solid rgba(255,255,255,0.15); padding:20px 32px; border-radius:18px; font-size:20px; font-weight:800; }
+    .topbar { height:54px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 14px; }
+    .container { max-width:1100px; margin:0 auto; padding:16px 14px; }
+    .promo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; margin-top:14px; }
+    .promo-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+    .promo-banner { height:130px; background:linear-gradient(135deg,rgba(245,158,11,0.22),rgba(59,130,246,0.22)); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; color:var(--gold); }
+    .promo-body { padding:14px; flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+    .btn-gold { background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; border:none; padding:8px 14px; border-radius:8px; font-weight:800; cursor:pointer; width:100%; margin-top:12px; }
+  </style>
+</head>
+<body>
+  <div id="glass-loader"><div class="loader-box">Volt<span style="color:var(--gold)">On</span></div></div>
+  <header class="topbar">
+    <div style="font-size:18px;font-weight:800;cursor:pointer;" onclick="goPage('/index.html')">Volt<span style="color:var(--gold)">On</span></div>
+    <button class="btn-gold" style="width:auto;margin:0;" onclick="goPage('/index.html')">Accueil</button>
+  </header>
+
+  <div class="container">
+    <h2 style="font-size:19px;font-weight:800;">Promotions & Offres Exclusives</h2>
+    <p style="color:var(--muted);font-size:12px;margin-top:4px;">Profitez des bonus de dépôt, cashbacks hebdomadaires et tournois VoltOn.</p>
+    <div class="promo-grid" id="promo-list"></div>
+  </div>
+
+  <script>
+    function goPage(url) { document.getElementById('glass-loader').classList.add('show'); setTimeout(() => location.href = url, 1000); }
+    async function loadPromos() {
+      const res = await fetch('/api/public/bootstrap');
+      const data = res.ok ? await res.json() : {};
+      const promos = (data.promotions && data.promotions.length) ? data.promotions : [
+        { title: 'Bonus de Bienvenue 100%', description: 'Doublez votre premier dépôt jusqu\'à 500 USDT + 50 Free Spins.', badge: 'BIENVENUE' },
+        { title: 'Tirage Hebdomadaire 10,000$', description: 'Chaque 100$ misés vous donne un ticket pour le tirage du dimanche.', badge: 'TIRAGE VIP' },
+        { title: 'Cashback Sportif 15%', description: 'Remboursement automatique chaque lundi sur vos paris combinés.', badge: 'SPORTS' }
+      ];
+      document.getElementById('promo-list').innerHTML = promos.map(p => `
+        <div class="promo-card">
+          ${p.image_url ? `<img src="${p.image_url}" style="width:100%;height:130px;object-fit:cover;"/>` : `<div class="promo-banner">${p.badge || 'VOLTON PROMO'}</div>`}
+          <div class="promo-body">
+            <div>
+              <h3 style="font-size:15px;font-weight:800;margin-bottom:6px;">${p.title}</h3>
+              <p style="color:var(--muted);font-size:12px;line-height:1.5;">${p.description}</p>
+            </div>
+            <button class="btn-gold" onclick="goPage('/rewards.html')">Réclamer</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    loadPromos();
+  </script>
+</body>
+</html>

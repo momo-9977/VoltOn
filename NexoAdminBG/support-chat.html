@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoAdminBG — Support Direct & Chat Live</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --elev:#1C253A; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; --danger:#EF4444; --success:#10B981; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; display:flex; min-height:100vh; }
+    .sidebar { width:240px; background:var(--surface); border-right:1px solid var(--border); padding:16px 10px; flex-shrink:0; display:flex; flex-direction:column; gap:4px; }
+    .brand { font-size:19px; font-weight:800; padding:6px 10px 16px; border-bottom:1px solid var(--border); margin-bottom:8px; }
+    .nav-a { display:flex; align-items:center; gap:9px; padding:9px 12px; border-radius:9px; color:var(--muted); text-decoration:none; font-weight:600; font-size:12.5px; }
+    .nav-a:hover, .nav-a.active { background:var(--elev); color:#FFF; }
+    .nav-a.active { border-left:3px solid var(--gold); color:var(--gold); }
+    .main { flex:1; padding:20px; max-width:1280px; }
+    .tabs { display:flex; gap:8px; margin-bottom:16px; }
+    .tab { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:8px 15px; border-radius:9px; font-weight:800; cursor:pointer; }
+    .tab.active { background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; border-color:transparent; }
+    .support-layout { display:grid; grid-template-columns:300px 1fr; gap:14px; height:72vh; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; display:flex; flex-direction:column; overflow:hidden; }
+    .ticket-item { padding:10px; border-radius:9px; background:var(--card); border:1px solid var(--border); margin-bottom:8px; cursor:pointer; }
+    .ticket-item.active { border-color:var(--gold); }
+    .messages-box { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:8px 0; }
+    .msg-bubble { max-width:78%; padding:9px 12px; border-radius:11px; font-size:12.5px; line-height:1.45; }
+    .msg-user { background:var(--card); align-self:flex-start; border:1px solid var(--border); }
+    .msg-admin { background:rgba(245,158,11,0.18); border:1px solid rgba(245,158,11,0.4); align-self:flex-end; }
+    input, select { background:var(--bg); border:1px solid var(--border); color:#FFF; padding:9px 11px; border-radius:9px; font-size:12.5px; outline:none; }
+    .btn { padding:8px 14px; border-radius:9px; border:none; font-weight:800; cursor:pointer; }
+    .btn-gold { background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; }
+    .btn-danger { background:rgba(239,68,68,0.18); color:#FCA5A5; border:1px solid rgba(239,68,68,0.4); padding:4px 8px; font-size:11px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th, td { padding:9px 10px; text-align:left; border-bottom:1px solid var(--border); }
+    @media(max-width:860px) { body { flex-direction:column; } .sidebar { width:100%; flex-direction:row; overflow-x:auto; } .support-layout { grid-template-columns:1fr; height:auto; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Volt<span style="color:var(--gold)">On</span> Admin</div>
+    <a class="nav-a" href="dashboard.html">Dashboard</a>
+    <a class="nav-a" href="users.html">Utilisateurs</a>
+    <a class="nav-a" href="games.html">Jeux & Slots</a>
+    <a class="nav-a" href="sports.html">Paris Sportifs</a>
+    <a class="nav-a" href="deposits.html">Dépôts</a>
+    <a class="nav-a" href="withdrawals.html">Retraits</a>
+    <a class="nav-a" href="payment-methods.html">Méthodes Paiement</a>
+    <a class="nav-a" href="promotions-cms.html">Promotions CMS</a>
+    <a class="nav-a" href="promos.html">Codes Promo</a>
+    <a class="nav-a" href="partners-requests.html">Affiliés & Partenaires</a>
+    <a class="nav-a active" href="support-chat.html">Support & Chat Live</a>
+    <a class="nav-a" href="security-antifraud.html">Sécurité & Anti-Fraude</a>
+    <a class="nav-a" href="settings.html">Paramètres Système</a>
+  </aside>
+
+  <main class="main">
+    <h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">Centre d'Assistance en Direct & Modération Chat</h2>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('support', this)">Assistance en Direct (Tickets)</button>
+      <button class="tab" onclick="switchTab('public_chat', this)">Chat Public & Messages Admin</button>
+      <button class="tab" onclick="switchTab('live_bets', this)">Mises en Direct</button>
+    </div>
+
+    <!-- TAB 1: LIVE SUPPORT -->
+    <div id="view-support" class="support-layout">
+      <div class="panel">
+        <div style="font-weight:800;margin-bottom:10px;">Conversations Joueurs</div>
+        <div id="tickets-list" style="overflow-y:auto;flex:1;"></div>
+      </div>
+      <div class="panel">
+        <div style="font-weight:800;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;">
+          <span id="active-ticket-title">Sélectionnez une conversation</span>
+          <span style="color:var(--gold);font-size:11px;">Support Officiel VoltOn</span>
+        </div>
+        <div class="messages-box" id="support-thread"></div>
+        <form onsubmit="sendSupportReply(event)" style="display:flex;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
+          <input type="text" id="support-reply-input" style="flex:1;" placeholder="Écrire une réponse au joueur..." />
+          <button type="submit" class="btn btn-gold">Répondre</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 2: PUBLIC CHAT MODERATION & ADMIN MESSAGE -->
+    <div id="view-public_chat" class="panel" style="display:none;">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="display:flex;gap:8px;flex:1;min-width:260px;">
+          <select id="mod-room" style="width:120px;" onchange="loadPublicChat()">
+            <option value="Global">Global</option>
+            <option value="Sport">Sport</option>
+          </select>
+          <input type="text" id="mod-admin-msg" style="flex:1;" placeholder="Publier une annonce officielle (Badge ADMIN)..." />
+          <button class="btn btn-gold" onclick="postAdminChat()">Publier en tant qu'Admin</button>
+        </div>
+        <button class="btn" id="toggle-chat-btn" style="background:var(--card);color:#FFF;border:1px solid var(--border);" onclick="toggleChatState()">Chargement état chat...</button>
+      </div>
+      <div id="public-chat-feed" style="max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- TAB 3: LIVE BETS MONITOR -->
+    <div id="view-live_bets" class="panel" style="display:none;">
+      <h3 style="margin-bottom:10px;">Dernières Mises & Gains de la Plateforme</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Joueur</th><th>Jeu</th><th>Mise</th><th>Multiplicateur</th><th>Gain</th><th>Date</th></tr></thead>
+          <tbody id="admin-bets-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/admin-common.js"></script>
+  <script>
+    let activeUserId = null;
+    let chatEnabledState = true;
+
+    async function apiCall(url, opts = {}) {
+      if (typeof adminFetch === 'function') return adminFetch(url, opts);
+      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const res = await fetch(url, {
+        ...opts,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(opts.headers || {}) }
+      });
+      return res.json();
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      ['support', 'public_chat', 'live_bets'].forEach(v => {
+        document.getElementById('view-' + v).style.display = (v === tab) ? (v === 'support' ? 'grid' : 'flex') : 'none';
+      });
+      if (tab === 'public_chat') loadPublicChat();
+      if (tab === 'live_bets') loadLiveBets();
+    }
+
+    async function loadTickets() {
+      const data = await apiCall('/api/admin/support/tickets');
+      const list = data.tickets || [];
+      const box = document.getElementById('tickets-list');
+      box.innerHTML = list.length ? list.map(t => `
+        <div class="ticket-item ${activeUserId === t.user_id ? 'active' : ''}" onclick="openThread(${t.user_id}, '${t.username || 'Joueur'}')">
+          <div style="display:flex;justify-content:space-between;font-weight:800;">
+            <span>${t.username || 'Utilisateur #' + t.user_id}</span>
+            <span style="font-size:10px;color:var(--gold);">${t.status || 'Ouvert'}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.last_message || ''}</div>
+        </div>
+      `).join('') : '<div style="color:var(--muted);">Aucun message de support pour le moment.</div>';
+    }
+
+    async function openThread(userId, username) {
+      activeUserId = userId;
+      document.getElementById('active-ticket-title').textContent = 'Conversation avec ' + username;
+      loadTickets();
+      const data = await apiCall('/api/admin/support/tickets/' + userId);
+      const msgs = data.messages || [];
+      const thread = document.getElementById('support-thread');
+      thread.innerHTML = msgs.map(m => `
+        <div class="msg-bubble ${m.sender === 'admin' ? 'msg-admin' : 'msg-user'}">
+          <div style="font-size:10px;font-weight:800;color:${m.sender === 'admin' ? 'var(--gold)' : 'var(--blue)'};margin-bottom:2px;">
+            ${m.sender === 'admin' ? 'ADMIN SUPPORT' : username}
+          </div>
+          <div>${m.message}</div>
+        </div>
+      `).join('');
+      thread.scrollTop = thread.scrollHeight;
+    }
+
+    async function sendSupportReply(e) {
+      e.preventDefault();
+      if (!activeUserId) return alert('Sélectionnez un joueur.');
+      const inp = document.getElementById('support-reply-input');
+      const message = inp.value.trim();
+      if (!message) return;
+      await apiCall('/api/admin/support/reply', { method: 'POST', body: JSON.stringify({ user_id: activeUserId, message }) });
+      inp.value = '';
+      openThread(activeUserId, document.getElementById('active-ticket-title').textContent.replace('Conversation avec ', ''));
+    }
+
+    async function loadPublicChat() {
+      const set = await apiCall('/api/admin/settings');
+      chatEnabledState = String((set.settings || set).chat_enabled ?? '1') !== '0';
+      const btn = document.getElementById('toggle-chat-btn');
+      btn.textContent = chatEnabledState ? 'Chat Public : ACTIVÉ (Cliquer pour couper)' : 'Chat Public : DÉSACTIVÉ (Cliquer pour activer)';
+      btn.style.borderColor = chatEnabledState ? '#10B981' : '#EF4444';
+
+      const room = document.getElementById('mod-room').value;
+      const data = await apiCall('/api/admin/chat/messages?room=' + room);
+      const msgs = data.messages || [];
+      document.getElementById('public-chat-feed').innerHTML = msgs.map(m => `
+        <div style="background:var(--card);border:1px solid ${m.is_admin ? 'var(--gold)' : 'var(--border)'};padding:9px 12px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong style="color:${m.is_admin ? 'var(--gold)' : '#FFF'};">${m.is_admin ? '[ADMIN] ' : ''}${m.username}</strong>
+            <span style="color:var(--muted);font-size:11px;margin-left:6px;">${m.room}</span>
+            <div style="margin-top:3px;">${m.message}</div>
+          </div>
+          <button class="btn btn-danger" onclick="deleteChatMsg(${m.id})">Supprimer</button>
+        </div>
+      `).join('');
+    }
+
+    async function toggleChatState() {
+      const next = chatEnabledState ? '0' : '1';
+      await apiCall('/api/admin/settings', { method: 'POST', body: JSON.stringify({ chat_enabled: next }) });
+      loadPublicChat();
+    }
+
+    async function postAdminChat() {
+      const room = document.getElementById('mod-room').value;
+      const message = document.getElementById('mod-admin-msg').value.trim();
+      if (!message) return;
+      await apiCall('/api/admin/chat/send', { method: 'POST', body: JSON.stringify({ room, message }) });
+      document.getElementById('mod-admin-msg').value = '';
+      loadPublicChat();
+    }
+
+    async function deleteChatMsg(id) {
+      await apiCall('/api/admin/chat/messages/' + id, { method: 'DELETE' });
+      loadPublicChat();
+    }
+
+    async function loadLiveBets() {
+      const data = await apiCall('/api/admin/bets/live');
+      const bets = data.bets || [];
+      document.getElementById('admin-bets-body').innerHTML = bets.map(b => `
+        <tr>
+          <td><strong>${b.username || 'Joueur'}</strong></td>
+          <td>${b.game_name || b.game_slug}</td>
+          <td>${Number(b.bet_amount || 0).toFixed(2)} ${b.currency}</td>
+          <td style="color:var(--blue);font-weight:700;">${Number(b.multiplier || 0).toFixed(2)}x</td>
+          <td style="color:var(--gold);font-weight:800;">${Number(b.payout || 0).toFixed(2)} ${b.currency}</td>
+          <td style="color:var(--muted);">${new Date(b.created_at).toLocaleString()}</td>
+        </tr>
+      `).join('');
+    }
+
+    loadTickets();
+  </script>
+</body>
+</html>
