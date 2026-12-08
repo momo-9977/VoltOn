@@ -1,4 +1,5 @@
 const express = require('express');
+const http = require('http');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
@@ -12,9 +13,30 @@ const pf = require('./services/provablyFair');
 const { syncFreeSportsFeed, settleMatch } = require('./services/sportsEngine');
 
 const app = express();
+const server = http.createServer(app);
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'volton_super_secret_jwt_2026_key';
 const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET || 'nexoadminbg_ultra_secret_2026';
+
+// Optional Socket.IO initialization (Safe fallback if not installed)
+let io = null;
+try {
+  const { Server } = require('socket.io');
+  io = new Server(server, { cors: { origin: '*' } });
+  io.on('connection', (socket) => {
+    socket.on('join_user', (userId) => {
+      if (userId) socket.join(`user_${userId}`);
+    });
+  });
+} catch (e) {
+  console.warn('⚠️ socket.io not installed, running in HTTP polling mode.');
+}
+
+function emitLiveEvent(event, payload) {
+  if (io) {
+    try { io.emit(event, payload); } catch (e) {}
+  }
+}
 
 app.use(cors());
 app.use(express.json({ limit: '25mb' }));
@@ -31,8 +53,9 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-// Serve uploaded receipts
+// Serve uploaded receipts & Secret Admin Panel
 app.use('/uploads', express.static(uploadsDir));
+app.use('/NexoAdminBG', express.static(path.join(__dirname, 'NexoAdminBG')));
 
 // Multer config for deposit screenshots (Max 20MB)
 const storage = multer.diskStorage({
@@ -48,6 +71,96 @@ const upload = multer({
 });
 
 let db;
+
+// Helper: Extract Client IP
+function getClientIp(req) {
+  const fwd = req.headers['x-forwarded-for'];
+  if (fwd) return String(fwd).split(',')[0].trim();
+  return req.socket?.remoteAddress || req.ip || '0.0.0.0';
+}
+
+// Helper: Run safe auto-migrations for new features
+async function runAutoMigrations() {
+  const safeExec = async (sql) => {
+    try { await db.run(sql); } catch (e) {}
+  };
+
+  // Users extended columns (withdraw toggle, IP tracking, fingerprint, fraud flag)
+  await safeExec("ALTER TABLE users ADD COLUMN withdraw_enabled INTEGER DEFAULT 1");
+  await safeExec("ALTER TABLE users ADD COLUMN last_ip TEXT DEFAULT ''");
+  await safeExec("ALTER TABLE users ADD COLUMN device_fingerprint TEXT DEFAULT ''");
+  await safeExec("ALTER TABLE users ADD COLUMN is_flagged INTEGER DEFAULT 0");
+
+  // Games catalog extended columns (cover image, multi-categories, online count, custom HTML)
+  await safeExec("ALTER TABLE games_catalog ADD COLUMN image_url TEXT DEFAULT ''");
+  await safeExec("ALTER TABLE games_catalog ADD COLUMN categories TEXT DEFAULT 'slots'");
+  await safeExec("ALTER TABLE games_catalog ADD COLUMN players_online INTEGER DEFAULT 120");
+  await safeExec("ALTER TABLE games_catalog ADD COLUMN custom_html TEXT DEFAULT ''");
+  await safeExec("ALTER TABLE games_catalog ADD COLUMN has_bonus_buy INTEGER DEFAULT 0");
+
+  // Chat messages admin flag
+  await safeExec("ALTER TABLE chat_messages ADD COLUMN is_admin INTEGER DEFAULT 0");
+
+  // Secondary Admins Table
+  await safeExec(`
+    CREATE TABLE IF NOT EXISTS admin_users (
+      id SERIAL PRIMARY KEY,
+      username TEXT UNIQUE NOT NULL,
+      email TEXT UNIQUE,
+      password_hash TEXT NOT NULL,
+      role TEXT DEFAULT 'superadmin',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  // Live Support Tickets / Messages Table
+  await safeExec(`
+    CREATE TABLE IF NOT EXISTS support_messages (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL,
+      sender TEXT DEFAULT 'user',
+      message TEXT NOT NULL,
+      is_read INTEGER DEFAULT 0,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  // Custom Game Categories Table
+  await safeExec(`
+    CREATE TABLE IF NOT EXISTS game_categories (
+      id SERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      slug TEXT UNIQUE NOT NULL
+    )
+  `);
+
+  // Security Whitelisted / Blocked IPs
+  await safeExec(`
+    CREATE TABLE IF NOT EXISTS security_ip_rules (
+      ip_address TEXT PRIMARY KEY,
+      status TEXT DEFAULT 'whitelisted',
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  // Default Platform Settings keys
+  const defaultSettings = [
+    ['site_name', 'VoltOn'],
+    ['logo_url', ''],
+    ['banner_url', ''],
+    ['banner_link', '/promotions.html'],
+    ['chat_enabled', '1'],
+    ['referral_commission_pct', '20'],
+    ['max_accounts_per_ip', '1'],
+    ['auto_freeze_multi', '1'],
+    ['wd_review_threshold', '200'],
+    ['zero_offset_deposits', '0'],
+    ['zero_offset_ggr', '0']
+  ];
+  for (const [k, v] of defaultSettings) {
+    await safeExec(`INSERT INTO platform_settings (key, value) VALUES ('${k}', '${v}') ON CONFLICT (key) DO NOTHING`);
+  }
+}
 
 // Helper: Ensure user has all default currency wallets
 async function ensureUserWallets(userId) {
@@ -120,6 +233,7 @@ app.get('/api/public/bootstrap', async (req, res) => {
     settingsRows.forEach(r => settings[r.key] = r.value);
 
     const games = await db.all("SELECT * FROM games_catalog WHERE is_active = 1 ORDER BY is_popular DESC, id ASC");
+    const custom_categories = await db.all("SELECT * FROM game_categories ORDER BY id ASC").catch(() => []);
     const promotions = await db.all("SELECT * FROM promotions_cms ORDER BY id ASC");
     const sponsors = await db.all("SELECT * FROM sponsors_cms WHERE is_active = 1 ORDER BY id ASC");
     const cryptos = await db.all("SELECT currency, name, networks_json, addresses_json, min_withdraw, withdraw_fee, usd_rate FROM crypto_settings WHERE is_active = 1");
@@ -134,6 +248,7 @@ app.get('/api/public/bootstrap', async (req, res) => {
     res.json({
       settings,
       games,
+      custom_categories,
       promotions,
       sponsors,
       cryptos: cryptos.map(c => ({
@@ -155,15 +270,25 @@ app.get('/api/public/bootstrap', async (req, res) => {
 
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const { username, email, password, ref } = req.body;
+    const { username, email, password, ref, fingerprint } = req.body;
     if (!username || !email || !password) {
       return res.status(400).json({ error: 'MISSING_FIELDS' });
     }
     const cleanUser = username.trim();
     const cleanEmail = email.trim().toLowerCase();
+    const clientIp = getClientIp(req);
+    const ua = String(fingerprint || req.headers['user-agent'] || '').slice(0, 120);
 
     const exists = await db.get("SELECT id FROM users WHERE username = $1 OR email = $2", [cleanUser, cleanEmail]);
     if (exists) return res.status(400).json({ error: 'USER_OR_EMAIL_EXISTS' });
+
+    // Anti-Fraud Multi-Account Check on IP
+    const sameIpCount = await db.get("SELECT COUNT(*) as cnt FROM users WHERE last_ip = $1", [clientIp]);
+    const maxIpRow = await db.get("SELECT value FROM platform_settings WHERE key = 'max_accounts_per_ip'");
+    const autoFreezeRow = await db.get("SELECT value FROM platform_settings WHERE key = 'auto_freeze_multi'");
+    const maxIp = parseInt(maxIpRow ? maxIpRow.value : '1', 10);
+    const isMultiAccount = (sameIpCount?.cnt || 0) >= maxIp && clientIp !== '127.0.0.1' && clientIp !== '::1';
+    const withdrawAllowed = (isMultiAccount && String(autoFreezeRow?.value || '1') === '1') ? 0 : 1;
 
     const hash = await bcrypt.hash(password, 10);
     const myRefCode = 'VOLT-' + Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -182,20 +307,20 @@ app.post('/api/auth/register', async (req, res) => {
     }
 
     const result = await db.run(
-      `INSERT INTO users (username, email, password_hash, email_verify_code, referral_code, referred_by)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-      [cleanUser, cleanEmail, hash, verifyCode, myRefCode, referredBy]
+      `INSERT INTO users (username, email, password_hash, email_verify_code, referral_code, referred_by, last_ip, device_fingerprint, withdraw_enabled, is_flagged)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+      [cleanUser, cleanEmail, hash, verifyCode, myRefCode, referredBy, clientIp, ua, withdrawAllowed, isMultiAccount ? 1 : 0]
     );
 
     const userId = result.lastID;
     await ensureUserWallets(userId);
 
-    // Create default partner link for user
     await db.run(
       "INSERT INTO partner_links (user_id, campaign_name, slug) VALUES ($1, 'Default Campaign', $2)",
       [userId, myRefCode.toLowerCase()]
     );
 
+    emitLiveEvent('nexoadmin:update', null);
     const token = jwt.sign({ id: userId, username: cleanUser }, JWT_SECRET, { expiresIn: '30d' });
     res.json({ token, verify_code_preview: verifyCode });
   } catch (err) {
@@ -205,7 +330,7 @@ app.post('/api/auth/register', async (req, res) => {
 
 app.post('/api/auth/login', async (req, res) => {
   try {
-    const { identifier, password } = req.body;
+    const { identifier, password, fingerprint } = req.body;
     if (!identifier || !password) return res.status(400).json({ error: 'MISSING_FIELDS' });
 
     const clean = identifier.trim();
@@ -218,6 +343,10 @@ app.post('/api/auth/login', async (req, res) => {
 
     const valid = await bcrypt.compare(password, user.password_hash);
     if (!valid) return res.status(400).json({ error: 'INVALID_CREDENTIALS' });
+
+    const clientIp = getClientIp(req);
+    const ua = String(fingerprint || req.headers['user-agent'] || '').slice(0, 120);
+    await db.run("UPDATE users SET last_ip = $1, device_fingerprint = $2 WHERE id = $3", [clientIp, ua, user.id]);
 
     await ensureUserWallets(user.id);
     const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, { expiresIn: '30d' });
@@ -365,6 +494,8 @@ app.post('/api/wallet/deposit/fiat', authUser, upload.single('screenshot'), asyn
       [req.user.id, currency, numAmount, `DEP-${result.lastID}`, `${method_name || 'Bank Transfer'} (${bank_selected || currency})`]
     );
 
+    emitLiveEvent('new_deposit', { username: req.user.username, amount: usdEq, currency: 'USD' });
+    emitLiveEvent('nexoadmin:update', null);
     res.json({ success: true, deposit_id: result.lastID });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -393,18 +524,21 @@ app.post('/api/wallet/deposit/crypto', authUser, async (req, res) => {
       [req.user.id, currency, numAmount, `DEP-${result.lastID}`, `Dépôt Crypto ${currency} - ${network}`]
     );
 
+    emitLiveEvent('new_deposit', { username: req.user.username, amount: numAmount, currency });
+    emitLiveEvent('nexoadmin:update', null);
     res.json({ success: true, deposit_id: result.lastID });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// Check withdrawal eligibility before showing address/IBAN form
+// Check withdrawal eligibility
 app.get('/api/wallet/withdraw/eligibility', authUser, async (req, res) => {
   try {
-    const user = await db.get("SELECT email_verified, deposit_wager_required, deposit_wagered FROM users WHERE id = $1", [req.user.id]);
+    const user = await db.get("SELECT email_verified, deposit_wager_required, deposit_wagered, withdraw_enabled FROM users WHERE id = $1", [req.user.id]);
     const remainingWager = Math.max(0, Number((user.deposit_wager_required - user.deposit_wagered).toFixed(2)));
     res.json({
+      withdraw_enabled: (user.withdraw_enabled ?? 1) === 1,
       email_verified: user.email_verified === 1,
       wager_unlocked: remainingWager <= 0,
       deposit_wager_required: user.deposit_wager_required,
@@ -420,6 +554,11 @@ app.post('/api/wallet/withdraw', authUser, async (req, res) => {
   try {
     const { method_type, method_name, currency, network, amount, destination, account_holder } = req.body;
     const user = await db.get("SELECT * FROM users WHERE id = $1", [req.user.id]);
+
+    // Check if account withdrawals are disabled (Streamer / Test / Anti-Fraud block)
+    if ((user.withdraw_enabled ?? 1) === 0) {
+      return res.status(403).json({ error: 'WITHDRAWALS_DISABLED_FOR_ACCOUNT' });
+    }
 
     if (!user.email_verified) {
       return res.status(403).json({ error: 'EMAIL_NOT_VERIFIED' });
@@ -477,13 +616,15 @@ app.post('/api/wallet/withdraw', authUser, async (req, res) => {
       [user.id, currency, numAmount, `WDR-${wRes.lastID}`, `Retrait ${currency} (${destination.slice(0, 12)}...)`]
     );
 
+    emitLiveEvent('new_withdrawal', { username: user.username, amount: numAmount, currency });
+    emitLiveEvent('nexoadmin:update', null);
     res.json({ success: true, withdrawal_id: wRes.lastID });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// Coffre-fort (Vault) Deposit & Withdraw
+// Coffre-fort (Vault)
 app.post('/api/wallet/vault', authUser, async (req, res) => {
   try {
     const { action, currency, amount } = req.body;
@@ -525,6 +666,7 @@ app.post('/api/wallet/tip', authUser, async (req, res) => {
     const minTipUsd = parseFloat(minTipRow ? minTipRow.value : '10');
 
     const sender = await db.get("SELECT * FROM users WHERE id = $1", [req.user.id]);
+    if ((sender.withdraw_enabled ?? 1) === 0) return res.status(403).json({ error: 'TRANSFERS_DISABLED_FOR_ACCOUNT' });
     if (!sender.email_verified) return res.status(403).json({ error: 'EMAIL_NOT_VERIFIED' });
 
     const cryptoInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [currency]);
@@ -660,7 +802,17 @@ app.post('/api/rewards/claim', authUser, async (req, res) => {
   }
 });
 
-// ================= IN-HOUSE PROVABLY FAIR GAMES =================
+// ================= IN-HOUSE PROVABLY FAIR GAMES & CUSTOM HTML GAMES =================
+app.get('/api/games/custom/:slug', async (req, res) => {
+  try {
+    const game = await db.get("SELECT id, name, slug, custom_html, is_active FROM games_catalog WHERE slug = $1", [req.params.slug]);
+    if (!game || !game.is_active) return res.status(404).json({ error: 'GAME_NOT_FOUND' });
+    res.json({ game });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 async function recordCasinoPlay(userId, gameSlug, gameName, currency, betAmount, multiplier, payout, seedHash, clientSeed, nonce, isFreeSpin = false) {
   const cInfo = await db.get("SELECT usd_rate FROM crypto_settings WHERE currency = $1", [currency]);
   const usdBet = betAmount * (cInfo ? cInfo.usd_rate : 1);
@@ -690,7 +842,9 @@ async function recordCasinoPlay(userId, gameSlug, gameName, currency, betAmount,
     const houseNet = Math.max(0, usdBet - (payout * (cInfo ? cInfo.usd_rate : 1)));
     if (houseNet > 0) {
       const refUser = await db.get("SELECT partner_commission FROM users WHERE id = $1", [user.referred_by]);
-      const pct = (refUser ? refUser.partner_commission : 20) / 100;
+      const globalPctRow = await db.get("SELECT value FROM platform_settings WHERE key = 'referral_commission_pct'");
+      const defaultPct = parseFloat(globalPctRow ? globalPctRow.value : '20');
+      const pct = (refUser && refUser.partner_commission ? refUser.partner_commission : defaultPct) / 100;
       const comm = Number((houseNet * pct).toFixed(4));
       await db.run("UPDATE users SET partner_balance = partner_balance + $1, partner_total_earned = partner_total_earned + $2 WHERE id = $3", [comm, comm, user.referred_by]);
     }
@@ -708,6 +862,7 @@ async function recordCasinoPlay(userId, gameSlug, gameName, currency, betAmount,
     [userId, currency, payout > 0 ? payout : -(isFreeSpin ? 0 : betAmount), `CAS-${betRes.lastID}`, `${gameName} (${multiplier}x)`]
   );
 
+  emitLiveEvent('nexoadmin:update', null);
   return betRes.lastID;
 }
 
@@ -1108,7 +1263,7 @@ app.post('/api/sports/bet', authUser, async (req, res) => {
   }
 });
 
-// ================= HISTORY, STATS, CHAT & REFERRALS =================
+// ================= HISTORY, STATS, CHAT, LIVE SUPPORT & REFERRALS =================
 app.get('/api/my-bets', authUser, async (req, res) => {
   try {
     const casinoBets = await db.all("SELECT * FROM casino_bets WHERE user_id = $1 ORDER BY id DESC LIMIT 50", [req.user.id]);
@@ -1144,11 +1299,16 @@ app.get('/api/stats', authUser, async (req, res) => {
   }
 });
 
+// Public Chat (Respects Admin Enable/Disable Toggle)
 app.get('/api/chat', async (req, res) => {
   try {
     const room = req.query.room || 'Global';
+    const chatState = await db.get("SELECT value FROM platform_settings WHERE key = 'chat_enabled'");
     const messages = await db.all("SELECT * FROM chat_messages WHERE room = $1 ORDER BY id DESC LIMIT 40", [room]);
-    res.json({ messages: messages.reverse() });
+    res.json({
+      chat_enabled: String(chatState?.value ?? '1') !== '0',
+      messages: messages.reverse()
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1156,8 +1316,15 @@ app.get('/api/chat', async (req, res) => {
 
 app.post('/api/chat', authUser, async (req, res) => {
   try {
+    const chatState = await db.get("SELECT value FROM platform_settings WHERE key = 'chat_enabled'");
+    if (String(chatState?.value ?? '1') === '0') {
+      return res.status(403).json({ error: 'CHAT_DISABLED_BY_ADMIN' });
+    }
+
     const { room, message, is_rain, rain_amount, rain_users } = req.body;
-    const user = await db.get("SELECT username, vip_tier FROM users WHERE id = $1", [req.user.id]);
+    const user = await db.get("SELECT username, vip_tier, is_banned FROM users WHERE id = $1", [req.user.id]);
+    if (!user || user.is_banned) return res.status(403).json({ error: 'ACCOUNT_BANNED' });
+
     if (is_rain) {
       const amt = parseFloat(rain_amount) || 0;
       const cnt = Math.min(53, Math.max(1, parseInt(rain_users) || 5));
@@ -1165,17 +1332,44 @@ app.post('/api/chat', authUser, async (req, res) => {
       if (!wallet || wallet.balance < amt || amt <= 0) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
       await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE user_id = $2 AND currency = 'USDT'", [amt, req.user.id]);
       await db.run(
-        "INSERT INTO chat_messages (room, username, vip_tier, message, is_rain) VALUES ($1, $2, $3, $4, 1)",
+        "INSERT INTO chat_messages (room, username, vip_tier, message, is_rain, is_admin) VALUES ($1, $2, $3, $4, 1, 0)",
         [room || 'Global', user.username, user.vip_tier, `🌧️ A fait pleuvoir $${amt.toFixed(2)} USDT sur ${cnt} joueurs !`]
       );
+      emitLiveEvent('chat:new_message', { room: room || 'Global' });
       return res.json({ success: true });
     }
 
     if (!message || !message.trim()) return res.status(400).json({ error: 'EMPTY_MESSAGE' });
     await db.run(
-      "INSERT INTO chat_messages (room, username, vip_tier, message, is_rain) VALUES ($1, $2, $3, $4, 0)",
+      "INSERT INTO chat_messages (room, username, vip_tier, message, is_rain, is_admin) VALUES ($1, $2, $3, $4, 0, 0)",
       [room || 'Global', user.username, user.vip_tier, message.trim().slice(0, 240)]
     );
+    emitLiveEvent('chat:new_message', { room: room || 'Global' });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// User Live Support Chat Endpoints
+app.get('/api/support/messages', authUser, async (req, res) => {
+  try {
+    const messages = await db.all("SELECT * FROM support_messages WHERE user_id = $1 ORDER BY id ASC LIMIT 100", [req.user.id]);
+    res.json({ messages });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/support/messages', authUser, async (req, res) => {
+  try {
+    const { message } = req.body;
+    if (!message || !message.trim()) return res.status(400).json({ error: 'EMPTY_MESSAGE' });
+    await db.run(
+      "INSERT INTO support_messages (user_id, sender, message) VALUES ($1, 'user', $2)",
+      [req.user.id, message.trim().slice(0, 1000)]
+    );
+    emitLiveEvent('support:new_message', { user_id: req.user.id, username: req.user.username });
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1218,9 +1412,11 @@ app.post('/api/referral/claim', authUser, async (req, res) => {
 // ================= VOLTON PARTNERS PORTAL =================
 app.post('/api/partners/request', authUser, async (req, res) => {
   try {
-    const user = await db.get("SELECT partner_status FROM users WHERE id = $1", [req.user.id]);
+    const user = await db.get("SELECT username, partner_status FROM users WHERE id = $1", [req.user.id]);
     if (user.partner_status === 'approved') return res.json({ status: 'approved' });
     await db.run("UPDATE users SET partner_status = 'pending' WHERE id = $1", [req.user.id]);
+    emitLiveEvent('new_partner_request', { username: user.username });
+    emitLiveEvent('nexoadmin:update', null);
     res.json({ success: true, status: 'pending' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1322,47 +1518,428 @@ app.post('/api/partners/withdraw', authUser, async (req, res) => {
   }
 });
 
-// ================= SECRET ADMIN PANEL APIs (/api/nexoadmin) =================
-app.post('/api/nexoadmin/login', async (req, res) => {
+// ================= SECRET ADMIN PANEL ROUTER (/api/nexoadmin & /api/admin) =================
+const adminRouter = express.Router();
+
+// Admin Login (Supports Username OR Email + Secondary Admins)
+adminRouter.post('/login', async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const identifier = String(req.body.identifier || req.body.username || req.body.email || '').trim();
+    const password = String(req.body.password || '');
+    if (!identifier || !password) {
+      return res.status(400).json({ error: 'MISSING_CREDENTIALS' });
+    }
+
+    // 1. Check Primary SuperAdmin in platform_settings
     const uRow = await db.get("SELECT value FROM platform_settings WHERE key = 'admin_user'");
     const pRow = await db.get("SELECT value FROM platform_settings WHERE key = 'admin_pass_hash'");
-    if (username !== uRow.value || !bcrypt.compareSync(password, pRow.value)) {
-      return res.status(401).json({ error: 'INVALID_ADMIN_CREDENTIALS' });
+    const eRow = await db.get("SELECT value FROM platform_settings WHERE key = 'admin_email'");
+
+    const primaryUser = uRow ? uRow.value : 'admin';
+    const primaryEmail = eRow ? eRow.value : '';
+
+    if (
+      (identifier.toLowerCase() === primaryUser.toLowerCase() || (primaryEmail && identifier.toLowerCase() === primaryEmail.toLowerCase())) &&
+      pRow && await bcrypt.compare(password, pRow.value)
+    ) {
+      const token = jwt.sign({ id: 0, role: 'superadmin', username: primaryUser }, ADMIN_JWT_SECRET, { expiresIn: '24h' });
+      return res.json({ token, admin_token: token, role: 'superadmin' });
     }
-    const token = jwt.sign({ role: 'superadmin', username }, ADMIN_JWT_SECRET, { expiresIn: '24h' });
-    res.json({ token });
+
+    // 2. Check Secondary Admins in admin_users table
+    const subAdmin = await db.get(
+      "SELECT * FROM admin_users WHERE LOWER(username) = $1 OR LOWER(email) = $1",
+      [identifier.toLowerCase()]
+    );
+    if (subAdmin && await bcrypt.compare(password, subAdmin.password_hash)) {
+      const token = jwt.sign({ id: subAdmin.id, role: subAdmin.role || 'admin', username: subAdmin.username }, ADMIN_JWT_SECRET, { expiresIn: '24h' });
+      return res.json({ token, admin_token: token, role: subAdmin.role });
+    }
+
+    return res.status(401).json({ error: 'INVALID_ADMIN_CREDENTIALS' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-app.get('/api/nexoadmin/overview', authAdmin, async (req, res) => {
+// Dashboard Live Overview (Supports both /overview and /dashboard/live)
+async function getOverviewPayload() {
+  const users = await db.get("SELECT COUNT(*) as cnt FROM users");
+  const pendingDeposits = await db.get("SELECT COUNT(*) as cnt, COALESCE(SUM(usd_equivalent),0) as total FROM deposits WHERE status = 'pending'");
+  const approvedDeposits = await db.get("SELECT COALESCE(SUM(usd_equivalent),0) as total FROM deposits WHERE status = 'approved'");
+  const pendingWithdrawals = await db.get("SELECT COUNT(*) as cnt, COALESCE(SUM(amount),0) as total FROM withdrawals WHERE status = 'pending'");
+  const partnerReqs = await db.get("SELECT COUNT(*) as cnt FROM users WHERE partner_status = 'pending'");
+  const casinoGGR = await db.get("SELECT COALESCE(SUM(bet_amount - payout),0) as ggr FROM casino_bets");
+
+  const offDepRow = await db.get("SELECT value FROM platform_settings WHERE key = 'zero_offset_deposits'");
+  const offGgrRow = await db.get("SELECT value FROM platform_settings WHERE key = 'zero_offset_ggr'");
+  const offDep = parseFloat(offDepRow ? offDepRow.value : '0') || 0;
+  const offGgr = parseFloat(offGgrRow ? offGgrRow.value : '0') || 0;
+
+  const netDep = Math.max(0, Number((approvedDeposits.total - offDep).toFixed(2)));
+  const netGgr = Number(((casinoGGR.ggr || 0) - offGgr).toFixed(2));
+
+  return {
+    total_users: users.cnt,
+    pending_deposits_count: pendingDeposits.cnt,
+    pending_deposits_usd: Number(pendingDeposits.total.toFixed(2)),
+    approved_deposits_usd: netDep,
+    pending_withdrawals_count: pendingWithdrawals.cnt,
+    pending_withdrawals_usd: Number(pendingWithdrawals.total.toFixed(2)),
+    partner_requests_count: partnerReqs.cnt,
+    casino_ggr_usd: netGgr,
+    // Aliases for compatibility
+    pending_deposits: pendingDeposits.cnt,
+    pending_deposits_amount: Number(pendingDeposits.total.toFixed(2)),
+    accepted_deposits: netDep,
+    pending_withdrawals: pendingWithdrawals.cnt,
+    pending_withdrawals_amount: Number(pendingWithdrawals.total.toFixed(2)),
+    partner_requests: partnerReqs.cnt,
+    net_profit: netGgr
+  };
+}
+
+adminRouter.get(['/overview', '/dashboard/live'], authAdmin, async (req, res) => {
   try {
-    const users = await db.get("SELECT COUNT(*) as cnt FROM users");
-    const pendingDeposits = await db.get("SELECT COUNT(*) as cnt, COALESCE(SUM(usd_equivalent),0) as total FROM deposits WHERE status = 'pending'");
-    const approvedDeposits = await db.get("SELECT COALESCE(SUM(usd_equivalent),0) as total FROM deposits WHERE status = 'approved'");
-    const pendingWithdrawals = await db.get("SELECT COUNT(*) as cnt, COALESCE(SUM(amount),0) as total FROM withdrawals WHERE status = 'pending'");
-    const partnerReqs = await db.get("SELECT COUNT(*) as cnt FROM users WHERE partner_status = 'pending'");
-    const casinoGGR = await db.get("SELECT COALESCE(SUM(bet_amount - payout),0) as ggr FROM casino_bets");
+    const overview = await getOverviewPayload();
+    const recentOps = await db.all(`
+      SELECT t.id, u.username, t.type, t.amount, t.currency, t.details as method, t.status, t.created_at
+      FROM transactions t
+      LEFT JOIN users u ON t.user_id = u.id
+      WHERE t.type IN ('deposit', 'withdrawal', 'bonus', 'affiliate')
+      ORDER BY t.id DESC LIMIT 30
+    `);
+    res.json({ ...overview, operations: recentOps });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Reset Financial Counters to 0
+adminRouter.post(['/reset-stats', '/stats/reset'], authAdmin, async (req, res) => {
+  try {
+    const scope = req.body.scope || req.body.target || 'all';
+    if (scope === 'deposits' || scope === 'all') {
+      const approvedDeposits = await db.get("SELECT COALESCE(SUM(usd_equivalent),0) as total FROM deposits WHERE status = 'approved'");
+      await db.run(
+        "INSERT INTO platform_settings (key, value) VALUES ('zero_offset_deposits', $1) ON CONFLICT (key) DO UPDATE SET value = $1",
+        [String(approvedDeposits.total || 0)]
+      );
+    }
+    if (scope === 'ggr' || scope === 'profit' || scope === 'all') {
+      const casinoGGR = await db.get("SELECT COALESCE(SUM(bet_amount - payout),0) as ggr FROM casino_bets");
+      await db.run(
+        "INSERT INTO platform_settings (key, value) VALUES ('zero_offset_ggr', $1) ON CONFLICT (key) DO UPDATE SET value = $1",
+        [String(casinoGGR.ggr || 0)]
+      );
+    }
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Full Financial Report for PDF Export
+adminRouter.get('/reports/financial', authAdmin, async (req, res) => {
+  try {
+    const overview = await getOverviewPayload();
+    const operations = await db.all(`
+      SELECT t.id, u.username, t.type, t.amount, t.currency, t.details as method, t.status, t.created_at
+      FROM transactions t
+      LEFT JOIN users u ON t.user_id = u.id
+      WHERE t.type IN ('deposit', 'withdrawal', 'bonus', 'affiliate')
+      ORDER BY t.id DESC LIMIT 500
+    `);
+    res.json({ overview, operations });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ================= SETTINGS, CHAT CONTROL & ADMINS MANAGEMENT =================
+adminRouter.get('/settings', authAdmin, async (req, res) => {
+  try {
+    const rows = await db.all("SELECT key, value FROM platform_settings WHERE key NOT IN ('admin_pass_hash')");
+    const settings = {};
+    rows.forEach(r => settings[r.key] = r.value);
+    res.json({ settings, ...settings });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+adminRouter.post('/settings', authAdmin, async (req, res) => {
+  try {
+    const allowedKeys = [
+      'site_name', 'logo_url', 'banner_url', 'banner_link',
+      'referral_commission_pct', 'chat_enabled',
+      'telegram_url', 'whatsapp_url', 'instagram_url', 'twitter_url', 'app_download_url'
+    ];
+    for (const key of allowedKeys) {
+      if (req.body[key] !== undefined) {
+        await db.run(
+          "INSERT INTO platform_settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = $2",
+          [key, String(req.body[key])]
+        );
+      }
+    }
+    emitLiveEvent('settings:updated', null);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Change Primary or Current Admin Password
+adminRouter.post('/change-password', authAdmin, async (req, res) => {
+  try {
+    const { old_password, new_password } = req.body;
+    if (!old_password || !new_password || new_password.length < 4) {
+      return res.status(400).json({ error: 'INVALID_PASSWORD_LENGTH' });
+    }
+
+    if (req.admin.id === 0) {
+      const pRow = await db.get("SELECT value FROM platform_settings WHERE key = 'admin_pass_hash'");
+      if (!pRow || !(await bcrypt.compare(old_password, pRow.value))) {
+        return res.status(400).json({ error: 'WRONG_CURRENT_PASSWORD' });
+      }
+      const newHash = await bcrypt.hash(new_password, 10);
+      await db.run("UPDATE platform_settings SET value = $1 WHERE key = 'admin_pass_hash'", [newHash]);
+    } else {
+      const adm = await db.get("SELECT * FROM admin_users WHERE id = $1", [req.admin.id]);
+      if (!adm || !(await bcrypt.compare(old_password, adm.password_hash))) {
+        return res.status(400).json({ error: 'WRONG_CURRENT_PASSWORD' });
+      }
+      const newHash = await bcrypt.hash(new_password, 10);
+      await db.run("UPDATE admin_users SET password_hash = $1 WHERE id = $2", [newHash, req.admin.id]);
+    }
+
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Secondary Admins CRUD
+adminRouter.get('/admins', authAdmin, async (req, res) => {
+  try {
+    const admins = await db.all("SELECT id, username, email, role, created_at FROM admin_users ORDER BY id DESC");
+    res.json({ admins });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+adminRouter.post('/admins', authAdmin, async (req, res) => {
+  try {
+    const { username, email, password, role } = req.body;
+    if (!username || !password) return res.status(400).json({ error: 'MISSING_FIELDS' });
+    const hash = await bcrypt.hash(password, 10);
+    await db.run(
+      "INSERT INTO admin_users (username, email, password_hash, role) VALUES ($1, $2, $3, $4)",
+      [username.trim(), email ? email.trim().toLowerCase() : null, hash, role || 'superadmin']
+    );
+    res.json({ success: true });
+  } catch (err) {
+    res.status(400).json({ error: 'ADMIN_ALREADY_EXISTS' });
+  }
+});
+
+adminRouter.delete('/admins/:id', authAdmin, async (req, res) => {
+  try {
+    await db.run("DELETE FROM admin_users WHERE id = $1", [req.params.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Public Chat Moderation & Official Admin Broadcast
+adminRouter.get('/chat/messages', authAdmin, async (req, res) => {
+  try {
+    const room = req.query.room || 'Global';
+    const messages = await db.all("SELECT * FROM chat_messages WHERE room = $1 ORDER BY id DESC LIMIT 60", [room]);
+    res.json({ messages });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+adminRouter.post('/chat/send', authAdmin, async (req, res) => {
+  try {
+    const { room, message } = req.body;
+    if (!message || !message.trim()) return res.status(400).json({ error: 'EMPTY_MESSAGE' });
+    await db.run(
+      "INSERT INTO chat_messages (room, username, vip_tier, message, is_rain, is_admin) VALUES ($1, $2, 'ADMIN', $3, 0, 1)",
+      [room || 'Global', req.admin.username || 'ADMIN', message.trim()]
+    );
+    emitLiveEvent('chat:new_message', { room: room || 'Global', is_admin: true });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+adminRouter.delete('/chat/messages/:id', authAdmin, async (req, res) => {
+  try {
+    await db.run("DELETE FROM chat_messages WHERE id = $1", [req.params.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ================= LIVE SUPPORT TICKETS (ADMIN) =================
+adminRouter.get('/support/tickets', authAdmin, async (req, res) => {
+  try {
+    const tickets = await db.all(`
+      SELECT s.user_id, u.username, u.email,
+        (SELECT message FROM support_messages WHERE user_id = s.user_id ORDER BY id DESC LIMIT 1) as last_message,
+        MAX(s.created_at) as last_at
+      FROM support_messages s
+      LEFT JOIN users u ON s.user_id = u.id
+      GROUP BY s.user_id, u.username, u.email
+      ORDER BY MAX(s.id) DESC
+    `);
+    res.json({ tickets });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+adminRouter.get('/support/tickets/:userId', authAdmin, async (req, res) => {
+  try {
+    const messages = await db.all("SELECT * FROM support_messages WHERE user_id = $1 ORDER BY id ASC", [req.params.userId]);
+    res.json({ messages });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+adminRouter.post('/support/reply', authAdmin, async (req, res) => {
+  try {
+    const { user_id, message } = req.body;
+    if (!user_id || !message || !message.trim()) return res.status(400).json({ error: 'MISSING_FIELDS' });
+    await db.run(
+      "INSERT INTO support_messages (user_id, sender, message) VALUES ($1, 'admin', $2)",
+      [user_id, message.trim()]
+    );
+    if (io) io.to(`user_${user_id}`).emit('support:reply', { message: message.trim() });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Live Bets Monitor
+adminRouter.get('/bets/live', authAdmin, async (req, res) => {
+  try {
+    const bets = await db.all(`
+      SELECT c.*, u.username FROM casino_bets c
+      LEFT JOIN users u ON c.user_id = u.id
+      ORDER BY c.id DESC LIMIT 60
+    `);
+    res.json({ bets });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ================= SECURITY & ANTI-FRAUD SHIELD =================
+adminRouter.get('/security/overview', authAdmin, async (req, res) => {
+  try {
+    const maxIpRow = await db.get("SELECT value FROM platform_settings WHERE key = 'max_accounts_per_ip'");
+    const freezeRow = await db.get("SELECT value FROM platform_settings WHERE key = 'auto_freeze_multi'");
+    const wdThreshRow = await db.get("SELECT value FROM platform_settings WHERE key = 'wd_review_threshold'");
+
+    const whitelisted = await db.all("SELECT ip_address FROM security_ip_rules WHERE status = 'whitelisted'");
+    const whiteSet = new Set(whitelisted.map(w => w.ip_address));
+
+    const multiIps = await db.all(`
+      SELECT last_ip as ip_address, COUNT(*) as cnt, MAX(created_at) as last_seen
+      FROM users
+      WHERE last_ip IS NOT NULL AND last_ip != '' AND last_ip NOT IN ('127.0.0.1', '::1')
+      GROUP BY last_ip
+      HAVING COUNT(*) > 1
+      ORDER BY COUNT(*) DESC
+    `);
+
+    const clusters = [];
+    let flaggedUsersCount = 0;
+    for (const row of multiIps) {
+      if (whiteSet.has(row.ip_address)) continue;
+      const clusterUsers = await db.all(
+        "SELECT id, username, email, device_fingerprint, is_banned, withdraw_enabled FROM users WHERE last_ip = $1",
+        [row.ip_address]
+      );
+      flaggedUsersCount += clusterUsers.length;
+      clusters.push({
+        ip_address: row.ip_address,
+        device_info: clusterUsers[0]?.device_fingerprint || 'Empreinte partagée',
+        last_seen: row.last_seen,
+        users: clusterUsers
+      });
+    }
+
+    const blockedWd = await db.get("SELECT COUNT(*) as cnt FROM users WHERE withdraw_enabled = 0");
+
     res.json({
-      total_users: users.cnt,
-      pending_deposits_count: pendingDeposits.cnt,
-      pending_deposits_usd: pendingDeposits.total,
-      approved_deposits_usd: approvedDeposits.total,
-      pending_withdrawals_count: pendingWithdrawals.cnt,
-      pending_withdrawals_usd: pendingWithdrawals.total,
-      partner_requests_count: partnerReqs.cnt,
-      casino_ggr_usd: Number((casinoGGR.ggr || 0).toFixed(2))
+      clusters,
+      flagged_users_count: flaggedUsersCount,
+      blocked_withdrawals_count: blockedWd?.cnt || 0,
+      rules: {
+        max_accounts_per_ip: maxIpRow ? maxIpRow.value : '1',
+        auto_freeze_multi: freezeRow ? freezeRow.value : '1',
+        wd_review_threshold: wdThreshRow ? wdThreshRow.value : '200'
+      }
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// Admin: Users Management
-app.get('/api/nexoadmin/users', authAdmin, async (req, res) => {
+adminRouter.post('/security/rules', authAdmin, async (req, res) => {
+  try {
+    const { max_accounts_per_ip, auto_freeze_multi, wd_review_threshold } = req.body;
+    if (max_accounts_per_ip !== undefined) {
+      await db.run("INSERT INTO platform_settings (key, value) VALUES ('max_accounts_per_ip', $1) ON CONFLICT (key) DO UPDATE SET value = $1", [String(max_accounts_per_ip)]);
+    }
+    if (auto_freeze_multi !== undefined) {
+      await db.run("INSERT INTO platform_settings (key, value) VALUES ('auto_freeze_multi', $1) ON CONFLICT (key) DO UPDATE SET value = $1", [String(auto_freeze_multi)]);
+    }
+    if (wd_review_threshold !== undefined) {
+      await db.run("INSERT INTO platform_settings (key, value) VALUES ('wd_review_threshold', $1) ON CONFLICT (key) DO UPDATE SET value = $1", [String(wd_review_threshold)]);
+    }
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+adminRouter.post('/security/action', authAdmin, async (req, res) => {
+  try {
+    const { action, ip_address } = req.body;
+    if (!ip_address) return res.status(400).json({ error: 'MISSING_IP' });
+
+    if (action === 'freeze_withdrawals') {
+      await db.run("UPDATE users SET withdraw_enabled = 0, is_flagged = 1 WHERE last_ip = $1", [ip_address]);
+    } else if (action === 'ban_cluster') {
+      await db.run("UPDATE users SET is_banned = 1, withdraw_enabled = 0 WHERE last_ip = $1", [ip_address]);
+    } else if (action === 'whitelist_ip') {
+      await db.run(
+        "INSERT INTO security_ip_rules (ip_address, status) VALUES ($1, 'whitelisted') ON CONFLICT (ip_address) DO UPDATE SET status = 'whitelisted'",
+        [ip_address]
+      );
+      await db.run("UPDATE users SET is_flagged = 0, withdraw_enabled = 1 WHERE last_ip = $1", [ip_address]);
+    }
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ================= USERS MANAGEMENT & CUSTOM STREAMER ACCOUNTS =================
+adminRouter.get('/users', authAdmin, async (req, res) => {
   try {
     const users = await db.all(`
       SELECT u.*, COALESCE((SELECT balance FROM user_wallets WHERE user_id = u.id AND currency = 'USDT'), 0) as usdt_balance,
@@ -1375,13 +1952,54 @@ app.get('/api/nexoadmin/users', authAdmin, async (req, res) => {
   }
 });
 
-app.post('/api/nexoadmin/users/action', authAdmin, async (req, res) => {
+// Create Streamer / Custom Player Account (With or Without Withdrawal Permission)
+adminRouter.post('/users/create-custom', authAdmin, async (req, res) => {
+  try {
+    const { username, email, password, currency, balance, withdraw_enabled } = req.body;
+    if (!username || !email || !password) return res.status(400).json({ error: 'MISSING_FIELDS' });
+
+    const cleanUser = username.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    const exists = await db.get("SELECT id FROM users WHERE username = $1 OR email = $2", [cleanUser, cleanEmail]);
+    if (exists) return res.status(400).json({ error: 'USER_OR_EMAIL_EXISTS' });
+
+    const hash = await bcrypt.hash(password, 10);
+    const myRefCode = 'VOLT-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    const canWithdraw = Number(withdraw_enabled) === 1 ? 1 : 0;
+
+    const result = await db.run(
+      `INSERT INTO users (username, email, password_hash, email_verified, referral_code, withdraw_enabled)
+       VALUES ($1, $2, $3, 1, $4, $5) RETURNING id`,
+      [cleanUser, cleanEmail, hash, myRefCode, canWithdraw]
+    );
+
+    const userId = result.lastID;
+    await ensureUserWallets(userId);
+
+    const initBal = parseFloat(balance) || 0;
+    const targetCur = currency || 'USDT';
+    if (initBal > 0) {
+      await db.run(
+        "INSERT INTO user_wallets (user_id, currency, balance, bonus_balance, vault_balance) VALUES ($1, $2, $3, 0, 0) ON CONFLICT (user_id, currency) DO UPDATE SET balance = $3",
+        [userId, targetCur, initBal]
+      );
+    }
+
+    res.json({ success: true, user_id: userId });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+adminRouter.post('/users/action', authAdmin, async (req, res) => {
   try {
     const { action, user_id, amount, currency, wagering_mult, max_win, title } = req.body;
     if (action === 'verify_email') {
       await db.run("UPDATE users SET email_verified = 1 WHERE id = $1", [user_id]);
     } else if (action === 'ban_toggle') {
       await db.run("UPDATE users SET is_banned = 1 - is_banned WHERE id = $1", [user_id]);
+    } else if (action === 'toggle_withdraw') {
+      await db.run("UPDATE users SET withdraw_enabled = 1 - COALESCE(withdraw_enabled, 1) WHERE id = $1", [user_id]);
     } else if (action === 'adjust_balance') {
       await ensureUserWallets(user_id);
       await db.run("UPDATE user_wallets SET balance = GREATEST(0, balance + $1) WHERE user_id = $2 AND currency = $3", [parseFloat(amount), user_id, currency || 'USDT']);
@@ -1415,8 +2033,8 @@ app.post('/api/nexoadmin/users/action', authAdmin, async (req, res) => {
   }
 });
 
-// Admin: Partner Requests & Access Control
-app.get('/api/nexoadmin/partners', authAdmin, async (req, res) => {
+// ================= PARTNER REQUESTS & ACCESS CONTROL =================
+adminRouter.get('/partners', authAdmin, async (req, res) => {
   try {
     const partners = await db.all("SELECT id, username, email, partner_status, partner_commission, partner_balance, partner_total_earned, created_at FROM users WHERE partner_status != 'none' ORDER BY id DESC");
     res.json({ partners });
@@ -1425,7 +2043,7 @@ app.get('/api/nexoadmin/partners', authAdmin, async (req, res) => {
   }
 });
 
-app.post('/api/nexoadmin/partners/status', authAdmin, async (req, res) => {
+adminRouter.post('/partners/status', authAdmin, async (req, res) => {
   try {
     const { user_id, status, commission } = req.body;
     const commVal = commission !== undefined && commission !== '' && commission !== null ? parseFloat(commission) : null;
@@ -1436,8 +2054,8 @@ app.post('/api/nexoadmin/partners/status', authAdmin, async (req, res) => {
   }
 });
 
-// Admin: Deposits Review
-app.get('/api/nexoadmin/deposits', authAdmin, async (req, res) => {
+// ================= DEPOSITS & WITHDRAWALS REVIEW =================
+adminRouter.get('/deposits', authAdmin, async (req, res) => {
   try {
     const deposits = await db.all(`
       SELECT d.*, u.username, u.email FROM deposits d JOIN users u ON d.user_id = u.id ORDER BY d.id DESC
@@ -1448,7 +2066,7 @@ app.get('/api/nexoadmin/deposits', authAdmin, async (req, res) => {
   }
 });
 
-app.post('/api/nexoadmin/deposits/review', authAdmin, async (req, res) => {
+adminRouter.post('/deposits/review', authAdmin, async (req, res) => {
   try {
     const { deposit_id, action } = req.body;
     const dep = await db.get("SELECT * FROM deposits WHERE id = $1", [deposit_id]);
@@ -1479,14 +2097,14 @@ app.post('/api/nexoadmin/deposits/review', authAdmin, async (req, res) => {
         }
       }
     }
+    emitLiveEvent('nexoadmin:update', null);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// Admin: Withdrawals Review
-app.get('/api/nexoadmin/withdrawals', authAdmin, async (req, res) => {
+adminRouter.get('/withdrawals', authAdmin, async (req, res) => {
   try {
     const withdrawals = await db.all(`
       SELECT w.*, u.username, u.email FROM withdrawals w JOIN users u ON w.user_id = u.id ORDER BY w.id DESC
@@ -1497,7 +2115,7 @@ app.get('/api/nexoadmin/withdrawals', authAdmin, async (req, res) => {
   }
 });
 
-app.post('/api/nexoadmin/withdrawals/review', authAdmin, async (req, res) => {
+adminRouter.post('/withdrawals/review', authAdmin, async (req, res) => {
   try {
     const { withdrawal_id, action } = req.body;
     const w = await db.get("SELECT * FROM withdrawals WHERE id = $1", [withdrawal_id]);
@@ -1510,14 +2128,15 @@ app.post('/api/nexoadmin/withdrawals/review', authAdmin, async (req, res) => {
       const walletCur = w.method_type === 'fiat' ? 'USDT' : w.currency;
       await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = $3", [w.amount, w.user_id, walletCur]);
     }
+    emitLiveEvent('nexoadmin:update', null);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// Admin: Payment Methods, Banks & Crypto Config
-app.get('/api/nexoadmin/payments-config', authAdmin, async (req, res) => {
+// ================= PAYMENT METHODS, BANKS & CRYPTO CONFIG =================
+adminRouter.get('/payments-config', authAdmin, async (req, res) => {
   try {
     const fiatMethods = await db.all("SELECT * FROM fiat_methods");
     const fiatBanks = await db.all("SELECT * FROM fiat_banks");
@@ -1529,7 +2148,7 @@ app.get('/api/nexoadmin/payments-config', authAdmin, async (req, res) => {
   }
 });
 
-app.post('/api/nexoadmin/payments-config', authAdmin, async (req, res) => {
+adminRouter.post('/payments-config', authAdmin, async (req, res) => {
   try {
     const { entity, action, data } = req.body;
     if (entity === 'fiat_method') {
@@ -1558,8 +2177,8 @@ app.post('/api/nexoadmin/payments-config', authAdmin, async (req, res) => {
   }
 });
 
-// Admin: Promo Codes & Bonuses
-app.get('/api/nexoadmin/promos', authAdmin, async (req, res) => {
+// ================= PROMO CODES & BONUSES =================
+adminRouter.get('/promos', authAdmin, async (req, res) => {
   try {
     const promos = await db.all("SELECT * FROM promo_codes ORDER BY id DESC");
     res.json({ promos });
@@ -1568,7 +2187,7 @@ app.get('/api/nexoadmin/promos', authAdmin, async (req, res) => {
   }
 });
 
-app.post('/api/nexoadmin/promos', authAdmin, async (req, res) => {
+adminRouter.post('/promos', authAdmin, async (req, res) => {
   try {
     const { action, id, code, title, description, reward_type, game_slug, free_spins_count, bonus_amount, bonus_percent, min_deposit, wagering_multiplier, max_win_cap, target_audience, duration_hours } = req.body;
     if (action === 'delete') {
@@ -1600,8 +2219,8 @@ app.post('/api/nexoadmin/promos', authAdmin, async (req, res) => {
   }
 });
 
-// Admin: Games Catalog
-app.get('/api/nexoadmin/games', authAdmin, async (req, res) => {
+// ================= GAMES CATALOG, ADD-GAMES (HTML) & CATEGORIES =================
+adminRouter.get('/games', authAdmin, async (req, res) => {
   try {
     const games = await db.all("SELECT * FROM games_catalog ORDER BY id ASC");
     res.json({ games });
@@ -1610,12 +2229,39 @@ app.get('/api/nexoadmin/games', authAdmin, async (req, res) => {
   }
 });
 
-app.post('/api/nexoadmin/games/update', authAdmin, async (req, res) => {
+adminRouter.post('/games', authAdmin, async (req, res) => {
   try {
-    const { id, rtp, house_edge, max_bet, max_payout, is_popular, is_new, is_active } = req.body;
+    const {
+      name, slug, image_url, category, categories,
+      players_online, rtp, house_edge, max_bet, max_payout,
+      is_popular, is_new, has_bonus_buy, is_active, custom_html
+    } = req.body;
+
+    if (!name) return res.status(400).json({ error: 'GAME_NAME_REQUIRED' });
+    const cleanSlug = (slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-')).replace(/(^-|-$)/g, '');
+    const calcRtp = parseFloat(rtp) || 96.5;
+    const calcEdge = house_edge !== undefined ? parseFloat(house_edge) : Number((100 - calcRtp).toFixed(2));
+
     await db.run(
-      "UPDATE games_catalog SET rtp = $1, house_edge = $2, max_bet = $3, max_payout = $4, is_popular = $5, is_new = $6, is_active = $7 WHERE id = $8",
-      [rtp, house_edge, max_bet, max_payout, is_popular ? 1 : 0, is_new ? 1 : 0, is_active ? 1 : 0, id]
+      `INSERT INTO games_catalog (name, slug, category, categories, image_url, players_online, rtp, house_edge, max_bet, max_payout, is_popular, is_new, has_bonus_buy, is_active, custom_html)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+      [
+        name.trim(),
+        cleanSlug,
+        category || 'slots',
+        categories || category || 'slots',
+        image_url || '',
+        parseInt(players_online, 10) || 120,
+        calcRtp,
+        calcEdge,
+        parseFloat(max_bet) || 500,
+        parseFloat(max_payout) || 25000,
+        is_popular ? 1 : 0,
+        is_new ? 1 : 0,
+        has_bonus_buy ? 1 : 0,
+        is_active !== undefined ? (is_active ? 1 : 0) : 1,
+        custom_html || ''
+      ]
     );
     res.json({ success: true });
   } catch (err) {
@@ -1623,19 +2269,70 @@ app.post('/api/nexoadmin/games/update', authAdmin, async (req, res) => {
   }
 });
 
-// Admin: Sportsbook Management
-app.get('/api/nexoadmin/sports', authAdmin, async (req, res) => {
+adminRouter.post('/games/update', authAdmin, async (req, res) => {
   try {
-    const matches = await db.all("SELECT * FROM sports_matches ORDER BY status ASC, id DESC");
-    const maxBet = await db.get("SELECT value FROM platform_settings WHERE key = 'sports_max_bet'");
-    const maxPay = await db.get("SELECT value FROM platform_settings WHERE key = 'sports_max_payout'");
-    res.json({ matches, max_bet: maxBet.value, max_payout: maxPay.value });
+    const { id, name, image_url, categories, players_online, rtp, house_edge, max_bet, max_payout, is_popular, is_new, is_active, custom_html } = req.body;
+    await db.run(
+      `UPDATE games_catalog SET
+        name = COALESCE($1, name),
+        image_url = COALESCE($2, image_url),
+        categories = COALESCE($3, categories),
+        players_online = COALESCE($4, players_online),
+        rtp = COALESCE($5, rtp),
+        house_edge = COALESCE($6, house_edge),
+        max_bet = COALESCE($7, max_bet),
+        max_payout = COALESCE($8, max_payout),
+        is_popular = $9,
+        is_new = $10,
+        is_active = $11,
+        custom_html = COALESCE($12, custom_html)
+       WHERE id = $13`,
+      [
+        name ?? null, image_url ?? null, categories ?? null, players_online ?? null,
+        rtp ?? null, house_edge ?? null, max_bet ?? null, max_payout ?? null,
+        is_popular ? 1 : 0, is_new ? 1 : 0, is_active ? 1 : 0,
+        custom_html ?? null, id
+      ]
+    );
+    res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-app.post('/api/nexoadmin/sports', authAdmin, async (req, res) => {
+adminRouter.delete('/games/:id', authAdmin, async (req, res) => {
+  try {
+    await db.run("DELETE FROM games_catalog WHERE id = $1", [req.params.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+adminRouter.post('/categories', authAdmin, async (req, res) => {
+  try {
+    const { name, slug } = req.body;
+    if (!name || !slug) return res.status(400).json({ error: 'MISSING_CATEGORY_FIELDS' });
+    await db.run("INSERT INTO game_categories (name, slug) VALUES ($1, $2) ON CONFLICT (slug) DO NOTHING", [name.trim(), slug.trim()]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ================= SPORTSBOOK MANAGEMENT =================
+adminRouter.get('/sports', authAdmin, async (req, res) => {
+  try {
+    const matches = await db.all("SELECT * FROM sports_matches ORDER BY status ASC, id DESC");
+    const maxBet = await db.get("SELECT value FROM platform_settings WHERE key = 'sports_max_bet'");
+    const maxPay = await db.get("SELECT value FROM platform_settings WHERE key = 'sports_max_payout'");
+    res.json({ matches, max_bet: maxBet ? maxBet.value : '500', max_payout: maxPay ? maxPay.value : '5000' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+adminRouter.post('/sports', authAdmin, async (req, res) => {
   try {
     const { action, match_id, winner, sport, league, home_team, away_team, odd_1, odd_x, odd_2, is_live, score, max_bet, max_payout } = req.body;
     if (action === 'settle') {
@@ -1656,12 +2353,12 @@ app.post('/api/nexoadmin/sports', authAdmin, async (req, res) => {
   }
 });
 
-// Admin: CMS (Promotions, Sponsors, Social Links)
-app.get('/api/nexoadmin/cms', authAdmin, async (req, res) => {
+// ================= CMS (PROMOTIONS, SPONSORS, SOCIAL LINKS) =================
+adminRouter.get('/cms', authAdmin, async (req, res) => {
   try {
     const promotions = await db.all("SELECT * FROM promotions_cms ORDER BY id DESC");
     const sponsors = await db.all("SELECT * FROM sponsors_cms ORDER BY id DESC");
-    const settingsRows = await db.all("SELECT key, value FROM platform_settings WHERE key IN ('whatsapp_url','telegram_url','twitter_url','instagram_url','app_download_url','platform_name')");
+    const settingsRows = await db.all("SELECT key, value FROM platform_settings WHERE key IN ('whatsapp_url','telegram_url','twitter_url','instagram_url','app_download_url','platform_name','logo_url','banner_url','banner_link')");
     const links = {};
     settingsRows.forEach(r => links[r.key] = r.value);
     res.json({ promotions, sponsors, links });
@@ -1670,7 +2367,7 @@ app.get('/api/nexoadmin/cms', authAdmin, async (req, res) => {
   }
 });
 
-app.post('/api/nexoadmin/cms', authAdmin, async (req, res) => {
+adminRouter.post('/cms', authAdmin, async (req, res) => {
   try {
     const { entity, action, data } = req.body;
     if (entity === 'promotion') {
@@ -1687,7 +2384,7 @@ app.post('/api/nexoadmin/cms', authAdmin, async (req, res) => {
       }
     } else if (entity === 'links') {
       for (const [k, v] of Object.entries(data)) {
-        await db.run("UPDATE platform_settings SET value = $1 WHERE key = $2", [v, k]);
+        await db.run("INSERT INTO platform_settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = $2", [k, v]);
       }
     }
     res.json({ success: true });
@@ -1696,17 +2393,22 @@ app.post('/api/nexoadmin/cms', authAdmin, async (req, res) => {
   }
 });
 
+// Mount Admin Router on both prefixes for 100% compatibility
+app.use('/api/nexoadmin', adminRouter);
+app.use('/api/admin', adminRouter);
+
 // Static Files
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Start server
 initDB().then(async (database) => {
   db = database;
+  await runAutoMigrations();
   await syncFreeSportsFeed(db);
   // Periodic background sports sync every 15 minutes
   setInterval(() => syncFreeSportsFeed(db).catch(() => {}), 15 * 60 * 1000);
 
-  app.listen(PORT, () => {
+  server.listen(PORT, () => {
     console.log(`⚡ VoltOn Platform running on http://localhost:${PORT}`);
     console.log(`🔐 Secret Admin Panel: http://localhost:${PORT}/NexoAdminBG`);
   });
