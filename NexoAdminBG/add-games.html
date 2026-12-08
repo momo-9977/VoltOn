@@ -1,217 +1,522 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexoAdminBG — Ajouter un Jeu</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <title>NexoAdminBG — إضافة لعبة جديدة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --elev:#1C253A; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; --danger:#EF4444; --success:#10B981; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; display:flex; min-height:100vh; }
-    .sidebar { width:240px; background:var(--surface); border-right:1px solid var(--border); padding:16px 10px; flex-shrink:0; display:flex; flex-direction:column; gap:4px; }
-    .brand { font-size:19px; font-weight:800; padding:6px 10px 16px; border-bottom:1px solid var(--border); margin-bottom:8px; }
-    .nav-a { display:flex; align-items:center; gap:9px; padding:9px 12px; border-radius:9px; color:var(--muted); text-decoration:none; font-weight:600; font-size:12.5px; transition:0.2s; }
-    .nav-a:hover, .nav-a.active { background:var(--elev); color:#FFF; }
-    .nav-a.active { border-left:3px solid var(--gold); color:var(--gold); }
-    .main { flex:1; padding:20px; max-width:1320px; overflow-x:hidden; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border); }
-    .layout-grid { display:grid; grid-template-columns:1fr 310px; gap:18px; align-items:start; }
-    .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:16px; }
-    .panel h3 { font-size:15px; font-weight:800; margin-bottom:12px; color:#FFF; display:flex; align-items:center; justify-content:space-between; }
-    label { display:block; font-size:11.5px; color:var(--muted); margin:10px 0 5px; font-weight:700; }
-    input[type="text"], input[type="number"], select, textarea {
-      width:100%; background:var(--bg); border:1px solid var(--border); color:#FFF; padding:9px 11px; border-radius:9px; font-size:12.5px; outline:none;
+    :root {
+      --bg: #050505;
+      --surface: #0D0D10;
+      --card: #131317;
+      --elev: #1B1B20;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #FFFFFF;
+      --muted: #9CA3AF;
+      --plus: #10B981;
+      --minus: #EF4444;
     }
-    input:focus, select:focus, textarea:focus { border-color:var(--gold); }
-    textarea.code-editor { font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.5; min-height:240px; resize:vertical; background:#06080E; color:#E2E8F0; }
-    .row-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-    .row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      min-height: 100vh;
+    }
+
+    .admin-wrapper {
+      display: flex;
+      min-height: calc(100vh - 56px);
+    }
+
+    .sidebar {
+      width: 265px;
+      background: #0B0B0D;
+      border-left: 1px solid var(--border);
+      padding: 14px 10px;
+      flex-shrink: 0;
+    }
+
+    .main {
+      flex: 1;
+      padding: 22px;
+      max-width: 1360px;
+      overflow-x: hidden;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h2 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+    }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 2px;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel h3 {
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 14px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #D4D4D8;
+      margin: 12px 0 6px;
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: 'Cairo', sans-serif;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #FFFFFF;
+      background: #18181D;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
+    }
+
+    textarea.code-editor {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      min-height: 250px;
+      resize: vertical;
+      background: #070709;
+      color: #E4E4E7;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
 
     /* Multi-category Checkboxes Grid */
-    .cats-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:8px; margin-top:6px; }
-    .cat-check { display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--border); padding:8px 10px; border-radius:9px; cursor:pointer; font-size:12px; font-weight:700; transition:0.2s; user-select:none; }
-    .cat-check:hover { border-color:var(--gold); }
-    .cat-check input { accent-color:var(--gold); width:15px; height:15px; cursor:pointer; }
-    .cat-check.checked { background:rgba(245,158,11,0.14); border-color:var(--gold); color:#FFF; }
+    .cats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 9px;
+      margin-top: 8px;
+    }
+
+    .cat-check {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: 0.2s;
+      user-select: none;
+      margin: 0;
+    }
+
+    .cat-check:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+    }
+
+    .cat-check input {
+      accent-color: #FFFFFF;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .cat-check.checked {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+    }
 
     /* Buttons */
-    .btn { padding:9px 15px; border-radius:9px; border:none; font-weight:800; font-size:12px; cursor:pointer; transition:0.2s; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
-    .btn-gold { background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; }
-    .btn-gold:hover { filter:brightness(1.08); }
-    .btn-blue { background:linear-gradient(135deg,#3B82F6,#1D4ED8); color:#FFF; }
-    .btn-dark { background:var(--card); border:1px solid var(--border); color:#FFF; }
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 800;
+      font-size: 12.5px;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+    }
+
+    .btn-white {
+      background: #FFFFFF;
+      color: #050505;
+      box-shadow: 0 8px 22px rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-white:hover {
+      background: #E4E4E7;
+      transform: translateY(-1px);
+    }
+
+    .btn-white:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-dark {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+    }
+
+    .btn-dark:hover {
+      background: var(--elev);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
 
     /* Live Card Preview (Matches Homepage Explorer Card) */
-    .preview-card-wrap { width:180px; aspect-ratio:3/4; margin:10px auto; border-radius:12px; overflow:hidden; position:relative; background:var(--card); border:1px solid var(--border); box-shadow:0 12px 30px rgba(0,0,0,0.5); }
-    .preview-card-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
-    .preview-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(8,11,18,0.88) 0%,rgba(8,11,18,0.15) 45%,transparent 100%); display:flex; flex-direction:column; justify-content:space-between; padding:8px; }
-    .preview-dot { align-self:flex-end; background:rgba(8,11,18,0.7); padding:2px 7px; border-radius:99px; font-size:10px; font-weight:700; display:flex; align-items:center; gap:4px; }
-    .preview-dot::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--gold); }
-    .preview-title { font-size:12.5px; font-weight:800; color:#FFF; text-shadow:0 2px 6px rgba(0,0,0,0.95); }
+    .preview-card-wrap {
+      width: 195px;
+      aspect-ratio: 3/4;
+      margin: 14px auto;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .preview-card-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0.15) 48%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+    }
+
+    .preview-dot {
+      align-self: flex-start;
+      background: rgba(5, 5, 5, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #FFFFFF;
+    }
+
+    .preview-dot::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--plus);
+      box-shadow: 0 0 8px var(--plus);
+    }
+
+    .preview-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #FFFFFF;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+    }
+
+    .preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
 
     /* Modal Preview */
-    .modal-bg { position:fixed; inset:0; z-index:2000; background:rgba(8,11,18,0.82); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:14px; }
-    .modal-bg.open { display:flex; }
-    .modal-box { width:100%; max-width:860px; background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
-    .modal-head { padding:11px 15px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-weight:800; }
-    @media(max-width:920px) { .layout-grid { grid-template-columns:1fr; } }
-    @media(max-width:860px) { body { flex-direction:column; } .sidebar { width:100%; flex-direction:row; overflow-x:auto; } }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(5, 5, 5, 0.86);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 900px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .admin-wrapper { flex-direction: column; }
+      .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border); }
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">Volt<span style="color:var(--gold)">On</span> Admin</div>
-    <a class="nav-a" href="dashboard.html">Dashboard</a>
-    <a class="nav-a" href="users.html">Utilisateurs</a>
-    <a class="nav-a active" href="add-games.html">+ Ajouter un Jeu</a>
-    <a class="nav-a" href="games.html">Gestion des Jeux</a>
-    <a class="nav-a" href="sports.html">Paris Sportifs</a>
-    <a class="nav-a" href="deposits.html">Dépôts</a>
-    <a class="nav-a" href="withdrawals.html">Retraits</a>
-    <a class="nav-a" href="payment-methods.html">Méthodes Paiement</a>
-    <a class="nav-a" href="promotions-cms.html">Promotions CMS</a>
-    <a class="nav-a" href="promos.html">Codes Promo</a>
-    <a class="nav-a" href="partners-requests.html">Affiliés & Partenaires</a>
-    <a class="nav-a" href="support-chat.html">Support & Chat Live</a>
-    <a class="nav-a" href="security-antifraud.html">Sécurité & Anti-Fraude</a>
-    <a class="nav-a" href="settings.html">Paramètres Système</a>
-  </aside>
+  <div class="admin-wrapper">
+    <!-- القائمة الجانبية الموحدة -->
+    <aside class="sidebar" id="admin-sidebar"></aside>
 
-  <main class="main">
-    <div class="topbar">
-      <div>
-        <h2 style="font-size:18px;font-weight:800;">Ajouter un Nouveau Jeu (HTML / Slot / Casino)</h2>
-        <p style="color:var(--muted);font-size:12px;">Publiez un jeu avec son image de couverture, son code HTML complet et assignez-le à plusieurs catégories.</p>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <a href="games.html" class="btn btn-dark">Voir tous les jeux</a>
-        <button class="btn btn-gold" onclick="submitNewGame()">Publier le Jeu</button>
-      </div>
-    </div>
-
-    <div class="layout-grid">
-      <div>
-        <!-- 1. INFORMATIONS DE BASE -->
-        <div class="panel">
-          <h3>1. Informations & Image de Couverture</h3>
-          <div class="row-2">
-            <div>
-              <label>Nom du Jeu *</label>
-              <input type="text" id="g-name" placeholder="Ex: Gates of VoltOn" oninput="updatePreview()" />
-            </div>
-            <div>
-              <label>Slug (Identifiant unique)</label>
-              <input type="text" id="g-slug" placeholder="gates-of-volton" />
-            </div>
-          </div>
-
-          <label>Lien de l'image de couverture (URL PNG / JPG / WEBP) *</label>
-          <input type="text" id="g-image" placeholder="https://.../cover.jpg" oninput="updatePreview()" />
-
-          <div class="row-3">
-            <div>
-              <label>Joueurs en ligne (Affichage)</label>
-              <input type="number" id="g-players" value="145" min="1" oninput="updatePreview()" />
-            </div>
-            <div>
-              <label>RTP (%) / Taux de redistribution</label>
-              <input type="number" id="g-rtp" value="96.5" step="0.1" min="50" max="99.9" />
-            </div>
-            <div>
-              <label>Statut initial</label>
-              <select id="g-active">
-                <option value="1">Actif (Visible sur le site)</option>
-                <option value="0">Désactivé (Masqué)</option>
-              </select>
-            </div>
-          </div>
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h2>إضافة لعبة جديدة (HTML / Slot / Casino)</h2>
+          <p>أنشئ لعبة جديدة بصورة غلاف احترافية وكود HTML متكامل، وانشرها مباشرة في الكازينو وإدارة الألعاب.</p>
         </div>
-
-        <!-- 2. SÉLECTION MULTIPLE DES CATÉGORIES -->
-        <div class="panel">
-          <h3><span>2. Catégories (Sélection multiple)</span><span style="font-size:11px;color:var(--gold);">Cochez une ou plusieurs cases</span></h3>
-          <div class="cats-grid" id="categories-checkboxes">
-            <label class="cat-check checked"><input type="checkbox" value="slots" checked onchange="toggleCheckStyle(this)"> Machines à sous (Slots)</label>
-            <label class="cat-check checked"><input type="checkbox" value="popular" checked onchange="toggleCheckStyle(this)"> Jeux populaires</label>
-            <label class="cat-check"><input type="checkbox" value="new" onchange="toggleCheckStyle(this)"> Nouveaux jeux</label>
-            <label class="cat-check"><input type="checkbox" value="crash" onchange="toggleCheckStyle(this)"> Jeux de Crash</label>
-            <label class="cat-check"><input type="checkbox" value="live" onchange="toggleCheckStyle(this)"> Casino en direct</label>
-            <label class="cat-check"><input type="checkbox" value="gameshow" onchange="toggleCheckStyle(this)"> Jeu télévisé</label>
-            <label class="cat-check"><input type="checkbox" value="blackjack" onchange="toggleCheckStyle(this)"> Blackjack</label>
-            <label class="cat-check"><input type="checkbox" value="roulette" onchange="toggleCheckStyle(this)"> Roulette</label>
-            <label class="cat-check"><input type="checkbox" value="baccarat" onchange="toggleCheckStyle(this)"> Baccara</label>
-            <label class="cat-check"><input type="checkbox" value="bonus_buy" onchange="toggleCheckStyle(this)"> Achat de Bonus</label>
-          </div>
-
-          <div style="display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
-            <input type="text" id="new-cat-name" placeholder="Créer une nouvelle catégorie (Ex: Mini-Jeux, Exclusifs...)" />
-            <button type="button" class="btn btn-blue" onclick="createNewCategory()">+ Ajouter Catégorie</button>
-          </div>
-        </div>
-
-        <!-- 3. CODE HTML DU JEU -->
-        <div class="panel">
-          <h3>
-            <span>3. Code HTML Complet du Jeu (Optionnel si jeu natif)</span>
-            <button type="button" class="btn btn-dark" style="padding:5px 10px;font-size:11px;" onclick="testHtmlCode()">Tester le Code HTML</button>
-          </h3>
-          <p style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Collez ici le code HTML/CSS/JS complet de votre jeu. Il s'ouvrira directement dans la fenêtre de jeu des utilisateurs.</p>
-          <textarea id="g-html" class="code-editor" placeholder="<!DOCTYPE html>&#10;<html>&#10;  <body style='background:#080B12;color:#fff;'>&#10;    <!-- Votre jeu ici -->&#10;  </body>&#10;</html>"></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="games.html" class="btn btn-dark">إدارة جميع الألعاب ↗</a>
+          <button class="btn btn-white" id="top-publish-btn" onclick="submitNewGame()">◆ نشر اللعبة الآن</button>
         </div>
       </div>
 
-      <!-- RIGHT COLUMN: LIVE CARD PREVIEW -->
-      <div class="panel" style="position:sticky;top:20px;">
-        <h3>Aperçu sur la Plateforme</h3>
-        <p style="font-size:11px;color:var(--muted);text-align:center;">Voici comment le jeu apparaîtra dans l'accueil et le casino :</p>
-        <div class="preview-card-wrap">
-          <img id="prev-img" src="" style="display:none;" />
-          <div id="prev-fallback" style="width:100%;height:100%;background:linear-gradient(135deg,#1E293B,#0F172A);"></div>
-          <div class="preview-overlay">
-            <span class="preview-dot" id="prev-players">145</span>
-            <div class="preview-title" id="prev-title">Nom du Jeu</div>
+      <div class="layout-grid">
+        <div>
+          <!-- 1. المعلومات الأساسية وصورة الغلاف -->
+          <div class="panel">
+            <h3><span>1. المعلومات الأساسية وصورة الغلاف</span><span style="font-size:11px;color:var(--muted);">بيانات العرض</span></h3>
+            <div class="row-2">
+              <div>
+                <label>اسم اللعبة *</label>
+                <input type="text" id="g-name" placeholder="مثال: Gates of VoltOn" oninput="updatePreview()" />
+              </div>
+              <div>
+                <label>المعرّف الفريد (Slug)</label>
+                <input type="text" id="g-slug" placeholder="gates-of-volton" dir="ltr" />
+              </div>
+            </div>
+
+            <label>رابط صورة الغلاف (URL PNG / JPG / WEBP) *</label>
+            <input type="text" id="g-image" placeholder="https://example.com/cover.jpg" dir="ltr" oninput="updatePreview()" />
+
+            <div class="row-3">
+              <div>
+                <label>اللاعبون المتصلون (للعرض)</label>
+                <input type="number" id="g-players" value="145" min="1" oninput="updatePreview()" />
+              </div>
+              <div>
+                <label>نسبة العائد للاعب (RTP %)</label>
+                <input type="number" id="g-rtp" value="96.5" step="0.1" min="50" max="99.9" oninput="updatePreview()" />
+              </div>
+              <div>
+                <label>حالة النشر الأولية</label>
+                <select id="g-active">
+                  <option value="1">مفعّلة (تظهر فوراً للاعبين)</option>
+                  <option value="0">معطّلة (مخفية مؤقتاً)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. اختيار التصنيفات المتعددة -->
+          <div class="panel">
+            <h3>
+              <span>2. تصنيفات اللعبة (اختيار متعدد)</span>
+              <span style="font-size:11px;color:#FFFFFF;background:rgba(255,255,255,0.1);padding:3px 9px;border-radius:99px;">اختر تصنيفاً أو أكثر</span>
+            </h3>
+            <div class="cats-grid" id="categories-checkboxes">
+              <label class="cat-check checked"><input type="checkbox" value="slots" checked onchange="toggleCheckStyle(this)"> ماكينات السلوتس (Slots)</label>
+              <label class="cat-check checked"><input type="checkbox" value="popular" checked onchange="toggleCheckStyle(this)"> الألعاب الشائعة</label>
+              <label class="cat-check"><input type="checkbox" value="new" onchange="toggleCheckStyle(this)"> ألعاب جديدة</label>
+              <label class="cat-check"><input type="checkbox" value="crash" onchange="toggleCheckStyle(this)"> ألعاب الكراش (Crash)</label>
+              <label class="cat-check"><input type="checkbox" value="live" onchange="toggleCheckStyle(this)"> كازينو مباشر</label>
+              <label class="cat-check"><input type="checkbox" value="gameshow" onchange="toggleCheckStyle(this)"> عروض ترفيهية</label>
+              <label class="cat-check"><input type="checkbox" value="blackjack" onchange="toggleCheckStyle(this)"> بلاك جاك</label>
+              <label class="cat-check"><input type="checkbox" value="roulette" onchange="toggleCheckStyle(this)"> روليت</label>
+              <label class="cat-check"><input type="checkbox" value="baccarat" onchange="toggleCheckStyle(this)"> باكارات</label>
+              <label class="cat-check"><input type="checkbox" value="bonus_buy" onchange="toggleCheckStyle(this)"> شراء البونص</label>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+              <input type="text" id="new-cat-name" placeholder="إنشاء تصنيف جديد (مثال: ألعاب حصرية، ألعاب مصغرة...)" />
+              <button type="button" class="btn btn-dark" style="white-space:nowrap;" onclick="createNewCategory()">+ إضافة تصنيف</button>
+            </div>
+          </div>
+
+          <!-- 3. كود HTML الكامل للعبة -->
+          <div class="panel">
+            <h3>
+              <span>3. كود HTML الكامل للعبة (اختياري للألعاب المدمجة)</span>
+              <button type="button" class="btn btn-dark" style="padding:5px 12px;font-size:11.5px;" onclick="testHtmlCode()">▶ تجربة كود HTML</button>
+            </h3>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">ألصق هنا كود HTML/CSS/JS الكامل للعبة، وسيتم تشغيله مباشرة داخل نافذة اللعب عند المستخدمين.</p>
+            <textarea id="g-html" class="code-editor" placeholder="<!DOCTYPE html>&#10;<html>&#10;  <body style='background:#050505;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;'>&#10;    <h1>VoltOn Custom Slot</h1>&#10;  </body>&#10;</html>"></textarea>
           </div>
         </div>
-        <button class="btn btn-gold" style="width:100%;margin-top:12px;" onclick="submitNewGame()">Enregistrer & Publier</button>
-      </div>
-    </div>
-  </main>
 
-  <!-- MODAL TEST HTML GAME -->
+        <!-- العمود الجانبي: معاينة بطاقة اللعبة على المنصة -->
+        <div class="panel" style="position:sticky;top:76px;">
+          <h3>معاينة على المنصة</h3>
+          <p style="font-size:11.5px;color:var(--muted);text-align:center;">هكذا ستظهر بطاقة اللعبة في الصفحة الرئيسية وقسم الكازينو:</p>
+
+          <div class="preview-card-wrap">
+            <img id="prev-img" src="" style="display:none;" onerror="handleImgError()" />
+            <div id="prev-fallback" style="width:100%;height:100%;background:linear-gradient(145deg,#1E1E24,#0A0A0D);display:flex;align-items:center;justify-content:center;color:#52525B;font-size:36px;font-weight:900;">◆</div>
+            <div class="preview-overlay">
+              <span class="preview-dot" id="prev-players">145</span>
+              <div class="preview-title" id="prev-title">اسم اللعبة</div>
+            </div>
+          </div>
+
+          <div class="preview-meta">
+            <span>نسبة العائد RTP:</span>
+            <strong style="color:var(--plus);" id="prev-rtp">96.5%</strong>
+          </div>
+
+          <button class="btn btn-white" id="side-publish-btn" style="width:100%;margin-top:14px;" onclick="submitNewGame()">◆ حفظ ونشر اللعبة</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- نافذة اختبار كود HTML -->
   <div class="modal-bg" id="test-modal">
     <div class="modal-box">
       <div class="modal-head">
-        <span>Test en direct du Code HTML</span>
-        <button class="btn btn-dark" style="padding:4px 9px;" onclick="closeTestModal()">✕</button>
+        <span>معاينة حية لكود HTML</span>
+        <button class="btn btn-dark" style="padding:4px 10px;" onclick="closeTestModal()">✕ إغلاق</button>
       </div>
-      <iframe id="test-frame" style="width:100%;height:72vh;border:none;background:#000;"></iframe>
+      <iframe id="test-frame" style="width:100%;height:74vh;border:none;background:#000;"></iframe>
     </div>
   </div>
 
+  <script src="/socket.io/socket.io.js"></script>
   <script src="js/admin-common.js"></script>
   <script>
-    async function apiCall(url, opts = {}) {
-      if (typeof adminFetch === 'function') return adminFetch(url, opts);
-      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
-      const res = await fetch(url, {
-        ...opts,
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(opts.headers || {}) }
-      });
-      return res.json();
-    }
+    renderAdminShell('add-games.html');
 
     function toggleCheckStyle(cb) {
       cb.parentElement.classList.toggle('checked', cb.checked);
+    }
+
+    function handleImgError() {
+      document.getElementById('prev-img').style.display = 'none';
+      document.getElementById('prev-fallback').style.display = 'flex';
     }
 
     function updatePreview() {
       const name = document.getElementById('g-name').value.trim();
       const imgUrl = document.getElementById('g-image').value.trim();
       const players = document.getElementById('g-players').value || 145;
+      const rtp = document.getElementById('g-rtp').value || '96.5';
 
-      document.getElementById('prev-title').textContent = name || 'Nom du Jeu';
+      document.getElementById('prev-title').textContent = name || 'اسم اللعبة';
       document.getElementById('prev-players').textContent = players;
+      document.getElementById('prev-rtp').textContent = rtp + '%';
 
       const slugInp = document.getElementById('g-slug');
       if (!slugInp.dataset.manual && name) {
@@ -226,11 +531,13 @@
         fb.style.display = 'none';
       } else {
         img.style.display = 'none';
-        fb.style.display = 'block';
+        fb.style.display = 'flex';
       }
     }
 
-    document.getElementById('g-slug').addEventListener('input', function() { this.dataset.manual = '1'; });
+    document.getElementById('g-slug').addEventListener('input', function () {
+      this.dataset.manual = '1';
+    });
 
     async function loadCustomCategories() {
       try {
@@ -239,7 +546,7 @@
         const data = await res.json();
         if (Array.isArray(data.custom_categories)) {
           const grid = document.getElementById('categories-checkboxes');
-          data.custom_categories.forEach(c => {
+          data.custom_categories.forEach((c) => {
             if (!grid.querySelector(`input[value="${c.slug}"]`)) {
               grid.innerHTML += `<label class="cat-check"><input type="checkbox" value="${c.slug}" onchange="toggleCheckStyle(this)"> ${c.name}</label>`;
             }
@@ -251,18 +558,24 @@
     async function createNewCategory() {
       const inp = document.getElementById('new-cat-name');
       const name = inp.value.trim();
-      if (!name) return;
-      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-      const res = await apiCall('/api/admin/categories', { method: 'POST', body: JSON.stringify({ name, slug }) });
-      if (res.error) return alert(res.error);
+      if (!name) return adminToast('أدخل اسم التصنيف أولاً', 'minus', 'تنبيه');
+
+      const slug =
+        name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') ||
+        'cat-' + Date.now().toString().slice(-4);
+
+      const res = await adminApi('/api/nexoadmin/categories', 'POST', { name, slug });
+      if (!res || res.error) return adminToast(res?.error || 'حدث خطأ أثناء الإضافة', 'minus', 'خطأ');
+
       const grid = document.getElementById('categories-checkboxes');
       grid.innerHTML += `<label class="cat-check checked"><input type="checkbox" value="${slug}" checked onchange="toggleCheckStyle(this)"> ${name}</label>`;
       inp.value = '';
+      adminToast(`تمت إضافة تصنيف "${name}" بنجاح`, 'plus', 'تصنيف جديد');
     }
 
     function testHtmlCode() {
       const code = document.getElementById('g-html').value.trim();
-      if (!code) return alert('Collez d\'abord le code HTML du jeu.');
+      if (!code) return adminToast('ألصق كود HTML الخاص باللعبة أولاً', 'minus', 'تنبيه');
       document.getElementById('test-frame').srcdoc = code;
       document.getElementById('test-modal').classList.add('open');
     }
@@ -274,16 +587,28 @@
 
     async function submitNewGame() {
       const name = document.getElementById('g-name').value.trim();
-      const slug = document.getElementById('g-slug').value.trim() || name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const slug =
+        document.getElementById('g-slug').value.trim() ||
+        name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') ||
+        'game-' + Date.now();
       const image_url = document.getElementById('g-image').value.trim();
       const players_online = parseInt(document.getElementById('g-players').value, 10) || 120;
       const rtp = parseFloat(document.getElementById('g-rtp').value) || 96.5;
       const is_active = parseInt(document.getElementById('g-active').value, 10);
       const custom_html = document.getElementById('g-html').value.trim();
 
-      const selectedCats = Array.from(document.querySelectorAll('#categories-checkboxes input:checked')).map(c => c.value);
-      if (!name) return alert('Le nom du jeu est obligatoire.');
-      if (!selectedCats.length) return alert('Sélectionnez au moins une catégorie.');
+      const selectedCats = Array.from(
+        document.querySelectorAll('#categories-checkboxes input:checked')
+      ).map((c) => c.value);
+
+      if (!name) return adminToast('اسم اللعبة حقل إجباري', 'minus', 'بيانات ناقصة');
+      if (!selectedCats.length) return adminToast('اختر تصنيفاً واحداً على الأقل', 'minus', 'بيانات ناقصة');
+
+      const topBtn = document.getElementById('top-publish-btn');
+      const sideBtn = document.getElementById('side-publish-btn');
+      topBtn.disabled = true;
+      sideBtn.disabled = true;
+      sideBtn.textContent = 'جاري النشر...';
 
       const payload = {
         name,
@@ -300,10 +625,18 @@
         custom_html
       };
 
-      const res = await apiCall('/api/admin/games', { method: 'POST', body: JSON.stringify(payload) });
-      if (res.error) return alert(res.error);
-      alert('Jeu publié avec succès sur la plateforme !');
-      window.location.href = 'games.html';
+      const res = await adminApi('/api/nexoadmin/games', 'POST', payload);
+      if (!res || res.error) {
+        topBtn.disabled = false;
+        sideBtn.disabled = false;
+        sideBtn.textContent = '◆ حفظ ونشر اللعبة';
+        return adminToast(res?.error || 'فشل نشر اللعبة', 'minus', 'خطأ في النشر');
+      }
+
+      adminToast('تم نشر اللعبة بنجاح! جاري التوجيه إلى إدارة الألعاب...', 'plus', 'تم النشر');
+      setTimeout(() => {
+        window.location.href = 'games.html';
+      }, 650);
     }
 
     loadCustomCategories();

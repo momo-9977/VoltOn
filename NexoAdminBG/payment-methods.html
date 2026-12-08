@@ -3,118 +3,910 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexoAdminBG — البنوك والعملات والرسوم</title>
-  <link rel="stylesheet" href="/css/style.css" />
+  <title>NexoAdminBG — إدارة وسائل الدفع والبنوك والعملات والرسوم</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #0D0D10;
+      --card: #131317;
+      --elev: #1B1B20;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #FFFFFF;
+      --muted: #9CA3AF;
+      --plus: #10B981;
+      --minus: #EF4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      min-height: 100vh;
+    }
+
+    .admin-wrapper {
+      display: flex;
+      min-height: calc(100vh - 56px);
+    }
+
+    .sidebar {
+      width: 265px;
+      background: #0B0B0D;
+      border-left: 1px solid var(--border);
+      padding: 14px 10px;
+      flex-shrink: 0;
+    }
+
+    .main {
+      flex: 1;
+      padding: 22px;
+      max-width: 1440px;
+      overflow-x: hidden;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h2 { font-size: 20px; font-weight: 900; }
+    .page-header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Top Section Tabs Bar (العناوين الفوقانية) */
+    .top-sections-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+      background: var(--surface);
+      padding: 10px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .sec-tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.22s ease;
+      text-align: center;
+    }
+
+    .sec-tab-btn:hover {
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.32);
+      background: var(--elev);
+    }
+
+    .sec-tab-btn.active {
+      background: #FFFFFF;
+      color: #050505;
+      border-color: #FFFFFF;
+      font-weight: 900;
+      box-shadow: 0 8px 24px rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    /* Collapsible / Tabbed Section Cards */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5);
+      display: none;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .section-card.visible {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      padding: 15px 18px;
+      background: #101014;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .section-head h3 {
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-body {
+      padding: 18px;
+    }
+
+    .section-body.collapsed {
+      display: none;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .field-box label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .field-box input,
+    .field-box select,
+    .field-box textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-family: 'Cairo', sans-serif;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .field-box input:focus,
+    .field-box select:focus,
+    .field-box textarea:focus {
+      border-color: #FFFFFF;
+      background: #141419;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: none;
+      font-weight: 800;
+      font-size: 12px;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-white {
+      background: #FFFFFF;
+      color: #050505;
+      box-shadow: 0 6px 18px rgba(255, 255, 255, 0.14);
+    }
+    .btn-white:hover { background: #E4E4E7; transform: translateY(-1px); }
+
+    .btn-dark {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+    }
+    .btn-dark:hover { background: var(--elev); border-color: rgba(255, 255, 255, 0.3); }
+
+    .btn-del {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: var(--minus);
+    }
+    .btn-del:hover { background: var(--minus); color: #FFFFFF; }
+
+    /* Instant Green / Red Toggle Switch (إيقاف وتشغيل) */
+    .switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input { display: none; }
+
+    .switch-track {
+      position: relative;
+      width: 48px;
+      height: 24px;
+      background: rgba(239, 68, 68, 0.24);
+      border: 1.5px solid var(--minus);
+      border-radius: 999px;
+      transition: 0.25s ease;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--minus);
+      transition: 0.25s ease;
+    }
+
+    .switch-input:checked + .switch-track {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--plus);
+    }
+
+    .switch-input:checked + .switch-track .switch-thumb {
+      left: 26px;
+      background: var(--plus);
+    }
+
+    .switch-txt {
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 48px;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th {
+      background: #111115;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: right;
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 13px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: middle;
+      font-size: 12.5px;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .num-inp {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+    .num-inp:focus { border-color: #FFFFFF; }
+
+    .json-area {
+      width: 100%;
+      min-height: 56px;
+      background: #08080A;
+      border: 1px solid var(--border);
+      color: #E4E4E7;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+    .json-area:focus { border-color: #FFFFFF; }
+
+    /* Modal for Editing Bank / Fiat Method */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(5, 5, 5, 0.88);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.92);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .modal-body { padding: 18px; }
+    .modal-body label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; font-weight: 700; }
+    .modal-body input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: 'Cairo', sans-serif;
+      outline: none;
+    }
+
+    @media (max-width: 1020px) {
+      .top-sections-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .admin-wrapper { flex-direction: column; }
+      .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border); }
+    }
+    @media (max-width: 560px) {
+      .top-sections-bar { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="admin-wrapper">
     <aside class="sidebar" id="admin-sidebar"></aside>
-    <main class="main-content">
-      <h2 style="margin-bottom:16px;">🏦 إدارة وسائل الدفع، البنوك، عناوين الكريبتو والرسوم</h2>
 
-      <div class="card">
-        <h3>🎁 الحد الأدنى لتحويل الإكراميات (Pourboire)</h3>
-        <div style="display:flex;gap:10px;margin-top:8px;max-width:360px;">
-          <input type="number" id="min-tip-input" value="10" />
-          <button class="btn btn-accent" onclick="saveMinTip()">حفظ ($ USD)</button>
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h2>🏦 إدارة وسائل الدفع، البنوك، عناوين الكريبتو والرسوم</h2>
+          <p>اختر القسم المطلوب من العناوين العلوية لإدارته مباشرة: الإكراميات، الحسابات البنكية، طرق الإيداع التقليدية، أو العملات الرقمية.</p>
+        </div>
+        <button class="btn btn-dark" onclick="loadPayConfig()">↻ تحديث البيانات</button>
+      </div>
+
+      <!-- العناوين العلوية المقسمة -->
+      <div class="top-sections-bar" id="top-sections-bar">
+        <button class="sec-tab-btn active" id="tab-tip" onclick="selectSection('tip', this)">
+          <span>🎁</span>
+          <span>الحد الأدنى لتحويل الإكراميات</span>
+        </button>
+        <button class="sec-tab-btn" id="tab-banks" onclick="selectSection('banks', this)">
+          <span>🏦</span>
+          <span>الحسابات البنكية للإيداع</span>
+        </button>
+        <button class="sec-tab-btn" id="tab-fiat" onclick="selectSection('fiat', this)">
+          <span>💳</span>
+          <span>طرق الإيداع التقليدية</span>
+        </button>
+        <button class="sec-tab-btn" id="tab-crypto" onclick="selectSection('crypto', this)">
+          <span>🪙</span>
+          <span>إعدادات العملات الرقمية</span>
+        </button>
+      </div>
+
+      <!-- 1. قسم الحد الأدنى لتحويل الإكراميات -->
+      <div class="section-card visible" id="sec-tip">
+        <div class="section-head" onclick="toggleCollapse('tip')">
+          <h3><span>🎁 الحد الأدنى لتحويل الإكراميات (Pourboire)</span></h3>
+          <span style="color:var(--muted);font-size:12px;">اضغط للطي / الفتح ▾</span>
+        </div>
+        <div class="section-body" id="body-tip">
+          <p style="color:var(--muted);font-size:12px;margin-bottom:14px;">حدد أقل قيمة بالدولار الأمريكي (USD) يُسمح للاعبين بإرسالها كإكرامية (Tip) بين الحسابات.</p>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:440px;">
+            <div class="field-box" style="flex:1;min-width:160px;">
+              <label>الحد الأدنى للإكرامية ($ USD)</label>
+              <input type="number" id="min-tip-input" value="10" min="0" step="0.5" />
+            </div>
+            <button class="btn btn-white" style="margin-top:20px;" onclick="saveMinTip()">◆ حفظ الحد الأدنى</button>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <h3>🏦 الحسابات البنكية للإيداع (CIH, BMCE, Attijariwafa...)</h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0;">
-          <input type="text" id="bank-name" placeholder="اسم البنك (مثلاً: CIH Bank)" />
-          <input type="text" id="bank-ben" placeholder="الاسم الكامل للمستفيد" />
-          <input type="text" id="bank-rib" placeholder="رقم الحساب (RIB)" />
-          <button class="btn btn-accent" onclick="addBank()">+ إضافة بنك</button>
+      <!-- 2. قسم الحسابات البنكية للإيداع -->
+      <div class="section-card" id="sec-banks">
+        <div class="section-head" onclick="toggleCollapse('banks')">
+          <h3><span>🏦 الحسابات البنكية للإيداع (CIH, BMCE, Attijariwafa...)</span></h3>
+          <span style="color:var(--muted);font-size:12px;">إضافة • تعديل • تشغيل/إيقاف • حذف</span>
         </div>
-        <table>
-          <thead><tr><th>البنك</th><th>المستفيد</th><th>رقم الحساب RIB</th><th>حذف</th></tr></thead>
-          <tbody id="banks-tbody"></tbody>
-        </table>
+        <div class="section-body" id="body-banks">
+          <div class="form-grid">
+            <div class="field-box">
+              <label>اسم البنك</label>
+              <input type="text" id="bank-name" placeholder="مثال: CIH Bank" />
+            </div>
+            <div class="field-box">
+              <label>الاسم الكامل للمستفيد</label>
+              <input type="text" id="bank-ben" placeholder="الاسم الكامل للمستفيد" />
+            </div>
+            <div class="field-box">
+              <label>رقم الحساب (RIB)</label>
+              <input type="text" id="bank-rib" placeholder="230 810 ... RIB" dir="ltr" />
+            </div>
+            <div>
+              <button class="btn btn-white" style="width:100%;" onclick="addBank()">+ إضافة بنك</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>البنك</th>
+                  <th>الاسم الكامل للمستفيد</th>
+                  <th>رقم الحساب (RIB)</th>
+                  <th>إيقاف وتشغيل</th>
+                  <th>تعديل وحذف</th>
+                </tr>
+              </thead>
+              <tbody id="banks-tbody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
-      <div class="card">
-        <h3>💳 طرق الإيداع التقليدية (Fiat Methods)</h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0;">
-          <input type="text" id="fm-name" placeholder="اسم الوسيلة (مثلاً: CashPlus)" />
-          <input type="text" id="fm-logo" placeholder="نص الشعار (CASHPLUS)" />
-          <input type="number" id="fm-min" placeholder="الحد الأدنى (100)" />
-          <input type="number" id="fm-max" placeholder="الحد الأقصى (20000)" />
-          <button class="btn btn-accent" onclick="addFiatMethod()">+ إضافة وسيلة</button>
+      <!-- 3. قسم طرق الإيداع التقليدية -->
+      <div class="section-card" id="sec-fiat">
+        <div class="section-head" onclick="toggleCollapse('fiat')">
+          <h3><span>💳 طرق الإيداع التقليدية (Fiat Methods)</span></h3>
+          <span style="color:var(--muted);font-size:12px;">إضافة • تعديل • تشغيل/إيقاف • حذف</span>
         </div>
-        <table>
-          <thead><tr><th>الوسيلة</th><th>الحد الأدنى</th><th>الحد الأقصى</th><th>حذف</th></tr></thead>
-          <tbody id="fm-tbody"></tbody>
-        </table>
+        <div class="section-body" id="body-fiat">
+          <div class="form-grid">
+            <div class="field-box">
+              <label>اسم الوسيلة</label>
+              <input type="text" id="fm-name" placeholder="مثال: CashPlus" />
+            </div>
+            <div class="field-box">
+              <label>نص الشعار</label>
+              <input type="text" id="fm-logo" placeholder="CASHPLUS" dir="ltr" />
+            </div>
+            <div class="field-box">
+              <label>الحد الأدنى</label>
+              <input type="number" id="fm-min" placeholder="100" min="0" />
+            </div>
+            <div class="field-box">
+              <label>الحد الأقصى</label>
+              <input type="number" id="fm-max" placeholder="20000" min="1" />
+            </div>
+            <div>
+              <button class="btn btn-white" style="width:100%;" onclick="addFiatMethod()">+ إضافة وسيلة</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الوسيلة</th>
+                  <th>الشعار</th>
+                  <th>الحد الأدنى</th>
+                  <th>الحد الأقصى</th>
+                  <th>إيقاف وتشغيل</th>
+                  <th>تعديل وحذف</th>
+                </tr>
+              </thead>
+              <tbody id="fm-tbody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
-      <div class="card table-wrap">
-        <h3>🪙 إعدادات العملات الرقمية (الحد الأدنى للسحب، الرسوم 0 = مجانا، وعناوين الإيداع)</h3>
-        <table>
-          <thead><tr><th>العملة</th><th>الحد الأدنى للسحب</th><th>رسوم السحب (0 = مجانا)</th><th>عناوين الشبكات (JSON)</th><th>حفظ</th></tr></thead>
-          <tbody id="crypto-tbody"></tbody>
-        </table>
+      <!-- 4. قسم إعدادات العملات الرقمية -->
+      <div class="section-card" id="sec-crypto">
+        <div class="section-head" onclick="toggleCollapse('crypto')">
+          <h3><span>🪙 إعدادات العملات الرقمية (الحد الأدنى للسحب، الرسوم 0 = مجانا، وعناوين الإيداع)</span></h3>
+          <span style="color:var(--muted);font-size:12px;">تشغيل/إيقاف • تعديل الحدود والرسوم والعناوين</span>
+        </div>
+        <div class="section-body" id="body-crypto">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>العملة</th>
+                  <th>الحد الأدنى للسحب</th>
+                  <th>رسوم السحب (0 = مجانا)</th>
+                  <th>عناوين الشبكات (JSON)</th>
+                  <th>تشغيل / إيقاف</th>
+                  <th>حفظ</th>
+                </tr>
+              </thead>
+              <tbody id="crypto-tbody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </main>
   </div>
+
+  <!-- نافذة تعديل بنك أو وسيلة إيداع تقليدية -->
+  <div class="modal-bg" id="edit-item-modal" onclick="if(event.target===this) closeEditItemModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="edit-item-title">تعديل البيانات</span>
+        <button class="btn btn-del" style="padding:4px 10px;" onclick="closeEditItemModal()">✕</button>
+      </div>
+      <div class="modal-body" id="edit-item-form"></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
   <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
     renderAdminShell('payment-methods.html');
+
+    let payState = {
+      fiatBanks: [],
+      fiatMethods: [],
+      cryptos: [],
+      min_tip_usd: 10
+    };
+
+    let editingTarget = null;
+
+    function selectSection(secKey, btn) {
+      document.querySelectorAll('.sec-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      document.querySelectorAll('.section-card').forEach(card => card.classList.remove('visible'));
+      const activeCard = document.getElementById('sec-' + secKey);
+      if (activeCard) {
+        activeCard.classList.add('visible');
+        const body = document.getElementById('body-' + secKey);
+        if (body) body.classList.remove('collapsed');
+      }
+    }
+
+    function toggleCollapse(secKey) {
+      const body = document.getElementById('body-' + secKey);
+      if (body) body.classList.toggle('collapsed');
+    }
+
     async function loadPayConfig() {
       const res = await adminApi('/api/nexoadmin/payments-config');
       if (!res) return;
-      document.getElementById('min-tip-input').value = res.min_tip_usd;
-      document.getElementById('banks-tbody').innerHTML = res.fiatBanks.map(b => `
-        <tr><td><strong>${b.bank_name}</strong></td><td>${b.beneficiary_name}</td><td><code>${b.rib_number}</code></td><td><button class="btn btn-danger btn-sm" onclick="delEntity('fiat_bank', ${b.id})">حذف</button></td></tr>
-      `).join('');
-      document.getElementById('fm-tbody').innerHTML = res.fiatMethods.map(m => `
-        <tr><td><strong>${m.name}</strong></td><td>${m.min_amount}</td><td>${m.max_amount}</td><td><button class="btn btn-danger btn-sm" onclick="delEntity('fiat_method', ${m.id})">حذف</button></td></tr>
-      `).join('');
-      document.getElementById('crypto-tbody').innerHTML = res.cryptos.map(c => `
-        <tr>
-          <td><strong>${c.currency}</strong></td>
-          <td><input type="number" step="0.0001" id="cmin-${c.currency}" value="${c.min_withdraw}" style="width:100px;" /></td>
-          <td><input type="number" step="0.0001" id="cfee-${c.currency}" value="${c.withdraw_fee}" style="width:100px;" /></td>
-          <td><textarea id="caddr-${c.currency}" rows="2" style="font-family:monospace;font-size:11px;">${c.addresses_json}</textarea></td>
-          <td><button class="btn btn-accent btn-sm" onclick="saveCrypto('${c.currency}')">حفظ</button></td>
-        </tr>
-      `).join('');
+
+      payState.fiatBanks = res.fiatBanks || [];
+      payState.fiatMethods = res.fiatMethods || [];
+      payState.cryptos = res.cryptos || [];
+      payState.min_tip_usd = res.min_tip_usd ?? 10;
+
+      document.getElementById('min-tip-input').value = payState.min_tip_usd;
+      renderBanks();
+      renderFiatMethods();
+      renderCryptos();
     }
+
+    function renderBanks() {
+      const tbody = document.getElementById('banks-tbody');
+      if (!payState.fiatBanks.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted);">لا توجد حسابات بنكية مضافة حالياً</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = payState.fiatBanks.map(b => {
+        const active = Number(b.is_active ?? 1) === 1;
+        return `
+          <tr>
+            <td><strong>${b.bank_name}</strong></td>
+            <td>${b.beneficiary_name}</td>
+            <td><code style="direction:ltr;display:inline-block;">${b.rib_number}</code></td>
+            <td>
+              <label class="switch-wrap">
+                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleItemActive('fiat_bank', ${b.id}, this.checked)" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-txt" style="color:${active ? 'var(--plus)' : 'var(--minus)'};">${active ? 'مفعّل' : 'متوقف'}</span>
+              </label>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-dark" onclick="openEditBank(${b.id})">✏️ تعديل</button>
+                <button class="btn btn-del" onclick="delEntity('fiat_bank', ${b.id})">🗑️ حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderFiatMethods() {
+      const tbody = document.getElementById('fm-tbody');
+      if (!payState.fiatMethods.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted);">لا توجد طرق إيداع تقليدية مضافة حالياً</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = payState.fiatMethods.map(m => {
+        const active = Number(m.is_active ?? 1) === 1;
+        return `
+          <tr>
+            <td><strong>${m.name}</strong></td>
+            <td><span style="background:var(--card);border:1px solid var(--border);padding:2px 8px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px;">${m.logo_text || '-'}</span></td>
+            <td style="font-family:'JetBrains Mono',monospace;">${m.min_amount}</td>
+            <td style="font-family:'JetBrains Mono',monospace;">${m.max_amount}</td>
+            <td>
+              <label class="switch-wrap">
+                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleItemActive('fiat_method', ${m.id}, this.checked)" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-txt" style="color:${active ? 'var(--plus)' : 'var(--minus)'};">${active ? 'مفعّل' : 'متوقف'}</span>
+              </label>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-dark" onclick="openEditFiat(${m.id})">✏️ تعديل</button>
+                <button class="btn btn-del" onclick="delEntity('fiat_method', ${m.id})">🗑️ حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCryptos() {
+      const tbody = document.getElementById('crypto-tbody');
+      if (!payState.cryptos.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted);">لا توجد عملات رقمية متاحة</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = payState.cryptos.map(c => {
+        const active = Number(c.is_active ?? 1) === 1;
+        return `
+          <tr>
+            <td><strong style="font-size:13.5px;">${c.currency}</strong><br/><small style="color:var(--muted);">${c.name || ''}</small></td>
+            <td><input type="number" step="0.0001" class="num-inp" id="cmin-${c.currency}" value="${c.min_withdraw}" style="width:105px;" /></td>
+            <td><input type="number" step="0.0001" class="num-inp" id="cfee-${c.currency}" value="${c.withdraw_fee}" style="width:105px;" /></td>
+            <td style="min-width:250px;"><textarea class="json-area" id="caddr-${c.currency}">${c.addresses_json}</textarea></td>
+            <td>
+              <label class="switch-wrap">
+                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleCryptoActive('${c.currency}', this.checked)" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-txt" style="color:${active ? 'var(--plus)' : 'var(--minus)'};">${active ? 'مفعّل' : 'متوقف'}</span>
+              </label>
+            </td>
+            <td><button class="btn btn-white" onclick="saveCrypto('${c.currency}')">حفظ</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     async function saveMinTip() {
-      await adminApi('/api/nexoadmin/payments-config', 'POST', { entity: 'min_tip', data: { min_tip_usd: document.getElementById('min-tip-input').value } });
-      adminToast('تم حفظ الحد الأدنى للإكرامية');
+      const val = parseFloat(document.getElementById('min-tip-input').value);
+      if (isNaN(val) || val < 0) return adminToast('أدخل قيمة صحيحة للإكرامية', 'minus', 'تنبيه');
+      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
+        entity: 'min_tip',
+        data: { min_tip_usd: val }
+      });
+      if (res && !res.error) {
+        adminToast(`تم حفظ الحد الأدنى للإكرامية ($${val} USD)`, 'plus', 'تم الحفظ');
+      }
     }
+
     async function addBank() {
-      await adminApi('/api/nexoadmin/payments-config', 'POST', {
-        entity: 'fiat_bank', action: 'create',
-        data: { bank_name: document.getElementById('bank-name').value, beneficiary_name: document.getElementById('bank-ben').value, rib_number: document.getElementById('bank-rib').value }
+      const bank_name = document.getElementById('bank-name').value.trim();
+      const beneficiary_name = document.getElementById('bank-ben').value.trim();
+      const rib_number = document.getElementById('bank-rib').value.trim();
+      if (!bank_name || !beneficiary_name || !rib_number) {
+        return adminToast('يرجى تعبئة اسم البنك والمستفيد ورقم الحساب', 'minus', 'بيانات ناقصة');
+      }
+
+      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
+        entity: 'fiat_bank',
+        action: 'create',
+        data: { bank_name, beneficiary_name, rib_number }
       });
-      adminToast('تمت إضافة البنك'); loadPayConfig();
+      if (res && !res.error) {
+        document.getElementById('bank-name').value = '';
+        document.getElementById('bank-ben').value = '';
+        document.getElementById('bank-rib').value = '';
+        adminToast('تمت إضافة الحساب البنكي بنجاح', 'plus', 'تمت الإضافة (+)');
+        loadPayConfig();
+      }
     }
+
     async function addFiatMethod() {
-      await adminApi('/api/nexoadmin/payments-config', 'POST', {
-        entity: 'fiat_method', action: 'create',
-        data: { name: document.getElementById('fm-name').value, logo_text: document.getElementById('fm-logo').value, min_amount: document.getElementById('fm-min').value, max_amount: document.getElementById('fm-max').value }
+      const name = document.getElementById('fm-name').value.trim();
+      const logo_text = document.getElementById('fm-logo').value.trim() || name.toUpperCase();
+      const min_amount = parseFloat(document.getElementById('fm-min').value) || 10;
+      const max_amount = parseFloat(document.getElementById('fm-max').value) || 10000;
+      if (!name) return adminToast('يرجى إدخال اسم الوسيلة', 'minus', 'بيانات ناقصة');
+
+      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
+        entity: 'fiat_method',
+        action: 'create',
+        data: { name, logo_text, min_amount, max_amount }
       });
-      adminToast('تمت إضافة الوسيلة'); loadPayConfig();
+      if (res && !res.error) {
+        document.getElementById('fm-name').value = '';
+        document.getElementById('fm-logo').value = '';
+        document.getElementById('fm-min').value = '';
+        document.getElementById('fm-max').value = '';
+        adminToast('تمت إضافة وسيلة الإيداع بنجاح', 'plus', 'تمت الإضافة (+)');
+        loadPayConfig();
+      }
     }
+
+    function openEditBank(id) {
+      const b = payState.fiatBanks.find(x => x.id === id);
+      if (!b) return;
+      editingTarget = { entity: 'fiat_bank', id };
+      document.getElementById('edit-item-title').textContent = `تعديل الحساب البنكي — ${b.bank_name}`;
+      document.getElementById('edit-item-form').innerHTML = `
+        <label>اسم البنك</label>
+        <input type="text" id="ed-bank-name" value="${b.bank_name}" />
+        <label>الاسم الكامل للمستفيد</label>
+        <input type="text" id="ed-bank-ben" value="${b.beneficiary_name}" />
+        <label>رقم الحساب (RIB)</label>
+        <input type="text" id="ed-bank-rib" value="${b.rib_number}" dir="ltr" />
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button class="btn btn-white" style="flex:1;" onclick="submitEditItem()">💾 حفظ التعديلات</button>
+          <button class="btn btn-dark" onclick="closeEditItemModal()">إلغاء</button>
+        </div>
+      `;
+      document.getElementById('edit-item-modal').classList.add('open');
+    }
+
+    function openEditFiat(id) {
+      const m = payState.fiatMethods.find(x => x.id === id);
+      if (!m) return;
+      editingTarget = { entity: 'fiat_method', id };
+      document.getElementById('edit-item-title').textContent = `تعديل وسيلة الإيداع — ${m.name}`;
+      document.getElementById('edit-item-form').innerHTML = `
+        <label>اسم الوسيلة</label>
+        <input type="text" id="ed-fm-name" value="${m.name}" />
+        <label>نص الشعار</label>
+        <input type="text" id="ed-fm-logo" value="${m.logo_text || ''}" dir="ltr" />
+        <label>الحد الأدنى</label>
+        <input type="number" id="ed-fm-min" value="${m.min_amount}" />
+        <label>الحد الأقصى</label>
+        <input type="number" id="ed-fm-max" value="${m.max_amount}" />
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button class="btn btn-white" style="flex:1;" onclick="submitEditItem()">💾 حفظ التعديلات</button>
+          <button class="btn btn-dark" onclick="closeEditItemModal()">إلغاء</button>
+        </div>
+      `;
+      document.getElementById('edit-item-modal').classList.add('open');
+    }
+
+    function closeEditItemModal() {
+      editingTarget = null;
+      document.getElementById('edit-item-modal').classList.remove('open');
+    }
+
+    async function submitEditItem() {
+      if (!editingTarget) return;
+      let data = { id: editingTarget.id };
+
+      if (editingTarget.entity === 'fiat_bank') {
+        data.bank_name = document.getElementById('ed-bank-name').value.trim();
+        data.beneficiary_name = document.getElementById('ed-bank-ben').value.trim();
+        data.rib_number = document.getElementById('ed-bank-rib').value.trim();
+      } else if (editingTarget.entity === 'fiat_method') {
+        data.name = document.getElementById('ed-fm-name').value.trim();
+        data.logo_text = document.getElementById('ed-fm-logo').value.trim();
+        data.min_amount = parseFloat(document.getElementById('ed-fm-min').value) || 0;
+        data.max_amount = parseFloat(document.getElementById('ed-fm-max').value) || 0;
+      }
+
+      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
+        entity: editingTarget.entity,
+        action: 'update',
+        data
+      });
+
+      if (res && !res.error) {
+        closeEditItemModal();
+        adminToast('تم حفظ التعديلات بنجاح', 'plus', 'تم التحديث');
+        loadPayConfig();
+      } else {
+        adminToast('تعذر حفظ التعديل', 'minus', 'خطأ');
+      }
+    }
+
+    async function toggleItemActive(entity, id, isChecked) {
+      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
+        entity,
+        action: 'toggle_active',
+        data: { id, is_active: isChecked ? 1 : 0 }
+      });
+      if (res && !res.error) {
+        adminToast(isChecked ? 'تم تشغيل الوسيلة/البنك بنجاح' : 'تم إيقاف الوسيلة/البنك مؤقتاً', isChecked ? 'plus' : 'minus', 'تحديث الحالة');
+        loadPayConfig();
+      }
+    }
+
+    async function toggleCryptoActive(currency, isChecked) {
+      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
+        entity: 'crypto_toggle',
+        data: { currency, is_active: isChecked ? 1 : 0 }
+      });
+      if (res && !res.error) {
+        adminToast(isChecked ? `تم تشغيل عملة ${currency}` : `تم إيقاف عملة ${currency}`, isChecked ? 'plus' : 'minus', 'العملات الرقمية');
+        loadPayConfig();
+      }
+    }
+
     async function delEntity(entity, id) {
-      await adminApi('/api/nexoadmin/payments-config', 'POST', { entity, action: 'delete', data: { id } });
-      loadPayConfig();
+      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
+        entity,
+        action: 'delete',
+        data: { id }
+      });
+      if (res && !res.error) {
+        adminToast('تم الحذف بنجاح', 'minus', 'تم الحذف (-)');
+        loadPayConfig();
+      }
     }
+
     async function saveCrypto(currency) {
-      await adminApi('/api/nexoadmin/payments-config', 'POST', {
+      let parsedAddresses;
+      try {
+        parsedAddresses = JSON.parse(document.getElementById('caddr-' + currency).value);
+      } catch (e) {
+        return adminToast('صيغة JSON لعناوين الشبكات غير صحيحة', 'minus', 'خطأ JSON');
+      }
+
+      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
         entity: 'crypto',
         data: {
           currency,
-          min_withdraw: document.getElementById('cmin-' + currency).value,
-          withdraw_fee: document.getElementById('cfee-' + currency).value,
-          addresses: JSON.parse(document.getElementById('caddr-' + currency).value)
+          min_withdraw: parseFloat(document.getElementById('cmin-' + currency).value),
+          withdraw_fee: parseFloat(document.getElementById('cfee-' + currency).value),
+          addresses: parsedAddresses
         }
       });
-      adminToast('تم تحديث إعدادات ' + currency);
+
+      if (res && !res.error) {
+        adminToast(`تم حفظ إعدادات ${currency} بنجاح`, 'plus', 'تم الحفظ');
+      }
     }
+
     loadPayConfig();
   </script>
 </body>

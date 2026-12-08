@@ -3,50 +3,497 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexoAdminBG — طلبات الشركاء</title>
-  <link rel="stylesheet" href="/css/style.css" />
+  <title>NexoAdminBG — إدارة طلبات الشركاء</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #0D0D10;
+      --card: #131317;
+      --elev: #1B1B20;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #FFFFFF;
+      --muted: #9CA3AF;
+      --plus: #10B981;
+      --minus: #EF4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      min-height: 100vh;
+    }
+
+    .admin-wrapper {
+      display: flex;
+      min-height: calc(100vh - 56px);
+    }
+
+    .sidebar {
+      width: 265px;
+      background: #0B0B0D;
+      border-left: 1px solid var(--border);
+      padding: 14px 10px;
+      flex-shrink: 0;
+    }
+
+    .main {
+      flex: 1;
+      padding: 22px;
+      max-width: 1440px;
+      overflow-x: hidden;
+    }
+
+    /* Top Sub-Navigation Tabs */
+    .sub-tabs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .tabs-group {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .sub-tab {
+      padding: 8px 16px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 12.5px;
+      color: var(--muted);
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sub-tab:hover { color: #FFFFFF; background: var(--card); }
+    .sub-tab.active {
+      background: #FFFFFF;
+      color: #050505;
+      box-shadow: 0 4px 15px rgba(255, 255, 255, 0.15);
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 21px; font-weight: 900; font-family: 'JetBrains Mono', monospace; }
+
+    /* Filters & Search Bar */
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      background: var(--surface);
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .f-pill {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      transition: 0.2s;
+    }
+    .f-pill.active, .f-pill:hover {
+      background: #FFFFFF;
+      color: #050505;
+      border-color: #FFFFFF;
+    }
+
+    .search-input {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      width: 260px;
+      font-family: 'Cairo', sans-serif;
+      outline: none;
+    }
+    .search-input:focus { border-color: #FFFFFF; }
+
+    /* Table Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+
+    th {
+      background: #111115;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: right;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: middle;
+      font-size: 12.5px;
+    }
+
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .uid-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .st-pending { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; border: 1px dashed rgba(255, 255, 255, 0.45); }
+    .st-approved { background: rgba(16, 185, 129, 0.15); color: var(--plus); border: 1px solid rgba(16, 185, 129, 0.4); }
+    .st-revoked { background: rgba(239, 68, 68, 0.15); color: var(--minus); border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* Commission Input */
+    .comm-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 9px;
+    }
+    .comm-wrap input {
+      width: 62px;
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+    .comm-wrap:focus-within {
+      border-color: #FFFFFF;
+      background: #1A1A20;
+    }
+
+    /* Action Buttons */
+    .actions-cell {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .btn-act {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: none;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-approve { background: var(--plus); color: #04130D; }
+    .btn-approve:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .btn-save { background: #FFFFFF; color: #050505; }
+    .btn-save:hover { background: #E4E4E7; }
+
+    .btn-revoke { background: rgba(239, 68, 68, 0.16); color: var(--minus); border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-revoke:hover { background: var(--minus); color: #FFFFFF; }
+
+    @media (max-width: 860px) {
+      .admin-wrapper { flex-direction: column; }
+      .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="admin-wrapper">
     <aside class="sidebar" id="admin-sidebar"></aside>
-    <main class="main-content">
-      <h2 style="margin-bottom:16px;">🤝 إدارة طلبات بوابة الشركاء (Affiliés / Partners)</h2>
-      <div class="card table-wrap">
-        <table>
-          <thead><tr><th>المستخدم</th><th>البريد الإلكتروني</th><th>الحالة</th><th>نسبة العمولة %</th><th>الأرباح الكلية</th><th>التحكم بالصلاحية</th></tr></thead>
-          <tbody id="partners-tbody"></tbody>
-        </table>
+
+    <main class="main">
+      <!-- شريط التنقل العلوي بين المستخدمين والشركاء -->
+      <div class="sub-tabs">
+        <div>
+          <h2 style="font-size:20px;font-weight:900;">🤝 إدارة طلبات بوابة الشركاء (Affiliés / Partners)</h2>
+          <p style="font-size:12px;color:var(--muted);">مراجعة طلبات الانضمام لبرنامج الشركاء، تخصيص نسب العمولة لكل شريك، ومنح أو سحب صلاحية الدخول.</p>
+        </div>
+        <div class="tabs-group">
+          <a href="users.html" class="sub-tab">👥 إدارة المستخدمين</a>
+          <a href="partners-requests.html" class="sub-tab active">🤝 طلبات الشركاء (Affiliés)</a>
+        </div>
+      </div>
+
+      <!-- بطاقات الإحصائيات السريعة -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">إجمالي الشركاء والطلبات</span>
+          <span class="kpi-val" id="kpi-total">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">طلبات بانتظار المراجعة</span>
+          <span class="kpi-val" id="kpi-pending">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">الشركاء المعتمدون (+)</span>
+          <span class="kpi-val" style="color:var(--plus);" id="kpi-approved">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">إجمالي أرباح الشركاء الكلية</span>
+          <span class="kpi-val" style="color:var(--plus);" id="kpi-earned">$0.00</span>
+        </div>
+      </div>
+
+      <!-- شريط الفلترة والبحث -->
+      <div class="filter-bar">
+        <div class="filter-pills">
+          <button class="f-pill active" onclick="setPartnerFilter('all', this)">الكل</button>
+          <button class="f-pill" onclick="setPartnerFilter('pending', this)">بانتظار الموافقة</button>
+          <button class="f-pill" onclick="setPartnerFilter('approved', this)">معتمد (+)</button>
+          <button class="f-pill" onclick="setPartnerFilter('revoked', this)">مسحوب الصلاحية (-)</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="partner-search" class="search-input" placeholder="بحث باسم الشريك، البريد، أو ID..." oninput="renderPartnersTable()" />
+          <button class="f-pill" onclick="loadPartners()">↻ تحديث</button>
+        </div>
+      </div>
+
+      <!-- جدول الشركاء -->
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الشريك / المستخدم</th>
+                <th>البريد الإلكتروني</th>
+                <th>الحالة</th>
+                <th>نسبة العمولة (%)</th>
+                <th>الرصيد القابل للسحب</th>
+                <th>الأرباح الكلية</th>
+                <th>التحكم بالصلاحية والعمولة</th>
+              </tr>
+            </thead>
+            <tbody id="partners-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </main>
   </div>
+
+  <script src="/socket.io/socket.io.js"></script>
   <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
     renderAdminShell('partners-requests.html');
+
+    let allPartners = [];
+    let currentFilter = 'all';
+
+    function setPartnerFilter(status, btn) {
+      currentFilter = status;
+      document.querySelectorAll('.f-pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderPartnersTable();
+    }
+
+    function updatePartnerKpis() {
+      const total = allPartners.length;
+      const pending = allPartners.filter(p => p.partner_status === 'pending').length;
+      const approved = allPartners.filter(p => p.partner_status === 'approved').length;
+      const earned = allPartners.reduce((sum, p) => sum + (parseFloat(p.partner_total_earned) || 0), 0);
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-pending').textContent = pending;
+      document.getElementById('kpi-approved').textContent = approved;
+      document.getElementById('kpi-earned').textContent = `$${earned.toFixed(2)}`;
+    }
+
     async function loadPartners() {
       const res = await adminApi('/api/nexoadmin/partners');
-      if (!res) return;
-      document.getElementById('partners-tbody').innerHTML = res.partners.length === 0
-        ? '<tr><td colspan="6">لا توجد طلبات شراكة حالياً.</td></tr>'
-        : res.partners.map(p => `
+      if (!res || !res.partners) return;
+      allPartners = res.partners;
+      updatePartnerKpis();
+      renderPartnersTable();
+    }
+
+    function renderStatusBadge(status) {
+      if (status === 'approved') {
+        return `<span class="status-badge st-approved">● معتمد (ACTIVE)</span>`;
+      }
+      if (status === 'revoked') {
+        return `<span class="status-badge st-revoked">● مسحوب (REVOKED)</span>`;
+      }
+      return `<span class="status-badge st-pending">● قيد الانتظار (PENDING)</span>`;
+    }
+
+    function renderPartnersTable() {
+      const q = document.getElementById('partner-search').value.trim().toLowerCase();
+      const filtered = allPartners.filter(p => {
+        if (currentFilter !== 'all' && p.partner_status !== currentFilter) return false;
+        if (!q) return true;
+        return (
+          String(p.id).includes(q) ||
+          (p.username || '').toLowerCase().includes(q) ||
+          (p.email || '').toLowerCase().includes(q)
+        );
+      });
+
+      const tbody = document.getElementById('partners-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted);">لا توجد طلبات شراكة مطابقة حالياً.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const commVal = p.partner_commission ?? 20;
+        const availBal = Number(p.partner_balance || 0).toFixed(2);
+        const totalEarn = Number(p.partner_total_earned || 0).toFixed(2);
+
+        return `
           <tr>
-            <td><strong>${p.username}</strong></td>
-            <td>${p.email}</td>
-            <td><span style="color:${p.partner_status === 'approved' ? 'var(--success)' : 'var(--warning)'};font-weight:700;">${p.partner_status.toUpperCase()}</span></td>
-            <td><input type="number" id="comm-${p.id}" value="${p.partner_commission}" style="width:80px;" /> %</td>
-            <td>$${Number(p.partner_total_earned).toFixed(2)}</td>
-            <td style="display:flex;gap:6px;">
-              <button class="btn btn-accent btn-sm" onclick="setPartnerStatus(${p.id}, 'approved')">✅ منح صلاحية الدخول</button>
-              <button class="btn btn-danger btn-sm" onclick="setPartnerStatus(${p.id}, 'revoked')">🚫 سحب الصلاحية</button>
+            <td>
+              <span class="uid-badge">ID: #${p.id}</span><br/>
+              <strong style="font-size:13.5px;">${p.username}</strong><br/>
+              <small style="color:var(--muted);font-size:10.5px;">${p.created_at ? new Date(p.created_at).toLocaleDateString('ar-MA') : ''}</small>
+            </td>
+            <td style="color:#E4E4E7;">${p.email || '-'}</td>
+            <td>${renderStatusBadge(p.partner_status)}</td>
+            <td>
+              <div class="comm-wrap">
+                <input type="number" id="comm-${p.id}" value="${commVal}" min="1" max="100" step="0.5" />
+                <span style="color:var(--muted);font-weight:800;">%</span>
+              </div>
+            </td>
+            <td style="font-family:'JetBrains Mono',monospace;font-weight:700;">$${availBal}</td>
+            <td style="font-family:'JetBrains Mono',monospace;font-weight:900;color:var(--plus);">+$${totalEarn}</td>
+            <td>
+              <div class="actions-cell">
+                ${p.partner_status !== 'approved'
+                  ? `<button class="btn-act btn-approve" onclick="setPartnerStatus(${p.id}, 'approved')">✅ منح صلاحية الدخول</button>`
+                  : `<button class="btn-act btn-save" onclick="setPartnerStatus(${p.id}, 'approved')">💾 حفظ العمولة</button>`
+                }
+                ${p.partner_status !== 'revoked'
+                  ? `<button class="btn-act btn-revoke" onclick="setPartnerStatus(${p.id}, 'revoked')">🚫 سحب الصلاحية</button>`
+                  : ''
+                }
+              </div>
             </td>
           </tr>
-        `).join('');
+        `;
+      }).join('');
     }
+
     async function setPartnerStatus(user_id, status) {
-      const commission = document.getElementById('comm-' + user_id).value;
-      await adminApi('/api/nexoadmin/partners/status', 'POST', { user_id, status, commission });
-      adminToast('تم تحديث صلاحية الشريك بنجاح');
+      const commissionInput = document.getElementById('comm-' + user_id);
+      const commission = commissionInput ? parseFloat(commissionInput.value) : null;
+
+      if (commission !== null && (isNaN(commission) || commission < 0 || commission > 100)) {
+        return adminToast('أدخل نسبة عمولة صحيحة بين 0% و 100%', 'minus', 'قيمة غير صالحة');
+      }
+
+      const res = await adminApi('/api/nexoadmin/partners/status', 'POST', {
+        user_id,
+        status,
+        commission
+      });
+
+      if (!res || res.error) {
+        return adminToast(res?.error || 'تعذر تحديث صلاحية الشريك', 'minus', 'خطأ');
+      }
+
+      if (status === 'approved') {
+        adminToast(`تم اعتماد الشريك وتحديث عمولته إلى ${commission}% بنجاح`, 'plus', 'صلاحية مفعّلة (+)');
+      } else {
+        adminToast('تم سحب صلاحية الدخول إلى بوابة الشركاء', 'minus', 'تم سحب الصلاحية (-)');
+      }
+
       loadPartners();
     }
+
+    // Live auto-refresh on new partner request
+    if (typeof io === 'function') {
+      try {
+        const s = io();
+        s.on('new_partner_request', () => loadPartners());
+      } catch (e) {}
+    }
+
     loadPartners();
   </script>
 </body>

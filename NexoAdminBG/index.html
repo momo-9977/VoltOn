@@ -3,42 +3,359 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexoAdminBG — تسجيل دخول الإدارة</title>
-  <link rel="stylesheet" href="/css/style.css" />
+  <title>NexoAdminBG — بوابة الإدارة الفاخرة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #040405;
+      --card-bg: #0D0D10;
+      --input-bg: #141418;
+      --border: rgba(255, 255, 255, 0.14);
+      --border-focus: #FFFFFF;
+      --text-main: #FFFFFF;
+      --text-muted: #9CA3AF;
+      --plus: #10B981;
+      --minus: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: var(--bg-void);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle Luxury Diamond Grid Background */
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.08), transparent 55%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 42px 42px, 42px 42px;
+      pointer-events: none;
+    }
+
+    .login-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 430px;
+      background: rgba(13, 13, 16, 0.94);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 34px 28px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      animation: cardEntrance 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .diamond-emblem {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      background: #FFFFFF;
+      color: #050505;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      box-shadow: 0 10px 30px rgba(255, 255, 255, 0.22);
+    }
+
+    .brand-header h1 {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+
+    .brand-header p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .security-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      color: #D4D4D8;
+      font-weight: 700;
+    }
+
+    .security-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--plus);
+      box-shadow: 0 0 8px var(--plus);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #E4E4E7;
+      margin-bottom: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--border-focus);
+      background: #18181D;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      left: 12px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 6px;
+    }
+
+    .toggle-pass:hover {
+      color: #FFFFFF;
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: #FFFFFF;
+      color: #050505;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.2s;
+      box-shadow: 0 10px 25px rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-submit:hover {
+      background: #E4E4E7;
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 11px;
+      color: #71717A;
+    }
+
+    /* Top Smart Toast */
+    #login-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 9999;
+      background: rgba(14, 14, 18, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+    }
+
+    #login-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
-<body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
-  <div class="card" style="width:100%;max-width:420px;padding:28px;border-color:var(--accent);">
-    <div style="text-align:center;margin-bottom:20px;">
-      <span class="logo-badge" style="font-size:24px;">⚡</span>
-      <h2 style="margin-top:10px;">لوحة تحكم VoltOn</h2>
-      <p style="font-size:12.5px;color:var(--text-secondary);">بوابة الإدارة المحمية NexoAdminBG</p>
-    </div>
-    <form onsubmit="adminLogin(event)">
-      <div style="margin-bottom:12px;">
-        <label>اسم المشرف</label>
-        <input type="text" id="adm-user" value="NexoAdmin" required />
-      </div>
-      <div style="margin-bottom:16px;">
-        <label>كلمة المرور</label>
-        <input type="password" id="adm-pass" placeholder="VoltOn@2026!" required />
-      </div>
-      <button type="submit" class="btn btn-accent btn-block">دخول لوحة التحكم</button>
-    </form>
+<body>
+
+  <div id="login-toast">
+    <span id="toast-dot" style="width:9px;height:9px;border-radius:50%;background:#FFFFFF;"></span>
+    <span id="toast-text">جاري التحقق...</span>
   </div>
+
+  <div class="login-card">
+    <div class="brand-header">
+      <div class="diamond-emblem">◆</div>
+      <h1>بوابة إدارة VoltOn</h1>
+      <p>مركز القيادة المركزي • NexoAdminBG</p>
+      <div class="security-pill">
+        <span class="security-dot"></span>
+        <span>اتصال مشفر ومحمي بالكامل</span>
+      </div>
+    </div>
+
+    <form id="login-form" onsubmit="adminLogin(event)">
+      <div class="form-group">
+        <label>اسم المشرف أو البريد الإلكتروني</label>
+        <div class="input-wrap">
+          <input type="text" id="adm-user" placeholder="NexoAdmin أو admin@domain.com" autocomplete="username" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <div class="input-wrap">
+          <input type="password" id="adm-pass" placeholder="••••••••••••" autocomplete="current-password" required />
+          <button type="button" class="toggle-pass" onclick="togglePassVisibility()" id="pass-toggle-btn">إظهار</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submit-btn">
+        <span>تسجيل الدخول إلى لوحة القيادة</span>
+        <span>←</span>
+      </button>
+    </form>
+
+    <div class="footer-note">
+      نظام إدارة متكامل • صلاحيات المدير العام والمشرفين
+    </div>
+  </div>
+
   <script>
+    // Auto-redirect if already logged in
+    const existingToken =
+      localStorage.getItem('nexoadmin_token') ||
+      localStorage.getItem('nexo_admin_token') ||
+      localStorage.getItem('admin_token');
+
+    if (existingToken) {
+      window.location.href = '/NexoAdminBG/dashboard.html';
+    }
+
+    function togglePassVisibility() {
+      const inp = document.getElementById('adm-pass');
+      const btn = document.getElementById('pass-toggle-btn');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'إخفاء';
+      } else {
+        inp.type = 'password';
+        btn.textContent = 'إظهار';
+      }
+    }
+
+    function showLoginToast(msg, type = 'error') {
+      const box = document.getElementById('login-toast');
+      const dot = document.getElementById('toast-dot');
+      const txt = document.getElementById('toast-text');
+      dot.style.background = type === 'success' ? '#10B981' : '#EF4444';
+      dot.style.boxShadow = type === 'success' ? '0 0 10px #10B981' : '0 0 10px #EF4444';
+      txt.textContent = msg;
+      box.classList.add('show');
+      setTimeout(() => box.classList.remove('show'), 3200);
+    }
+
     async function adminLogin(e) {
       e.preventDefault();
-      const res = await fetch('/api/nexoadmin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: document.getElementById('adm-user').value,
-          password: document.getElementById('adm-pass').value
-        })
-      }).then(r => r.json());
-      if (res.error) return alert('بيانات الدخول غير صحيحة');
-      localStorage.setItem('nexoadmin_token', res.token);
-      window.location.href = '/NexoAdminBG/dashboard.html';
+      const btn = document.getElementById('submit-btn');
+      const identifier = document.getElementById('adm-user').value.trim();
+      const password = document.getElementById('adm-pass').value;
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>جاري التحقق من الصلاحيات...</span>';
+
+      try {
+        const res = await fetch('/api/nexoadmin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, username: identifier, password })
+        }).then(r => r.json());
+
+        if (res.error || !res.token) {
+          showLoginToast('اسم المشرف أو كلمة المرور غير صحيحة', 'error');
+          btn.disabled = false;
+          btn.innerHTML = '<span>تسجيل الدخول إلى لوحة القيادة</span><span>←</span>';
+          return;
+        }
+
+        localStorage.setItem('nexoadmin_token', res.token);
+        localStorage.setItem('nexo_admin_token', res.token);
+        localStorage.setItem('admin_token', res.token);
+
+        showLoginToast('تم التحقق بنجاح! جاري فتح لوحة القيادة...', 'success');
+        setTimeout(() => {
+          window.location.href = '/NexoAdminBG/dashboard.html';
+        }, 450);
+      } catch (err) {
+        showLoginToast('تعذر الاتصال بالسيرفر، تأكد من تشغيل الخادم', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<span>تسجيل الدخول إلى لوحة القيادة</span><span>←</span>';
+      }
     }
   </script>
 </body>
