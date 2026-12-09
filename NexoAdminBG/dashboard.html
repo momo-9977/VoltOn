@@ -23,6 +23,29 @@
       --money-minus-bg: rgba(239, 68, 68, 0.12);
     }
 
+    /* ================= SMOOTH PAGE SLIDE TRANSITION (NO SPINNER) ================= */
+    @view-transition {
+      navigation: auto;
+    }
+
+    ::view-transition-old(main-stage) {
+      animation: pageSlideOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::view-transition-new(main-stage) {
+      animation: pageSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageSlideOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(32px); }
+    }
+
+    @keyframes pageSlideIn {
+      from { opacity: 0; transform: translateX(-32px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
@@ -41,6 +64,7 @@
 
     /* ================= SIDEBAR (DIAMOND MONOCHROME) ================= */
     .sidebar {
+      view-transition-name: admin-sidebar;
       width: 260px !important;
       background: var(--bg-surface) !important;
       border-left: 1px solid var(--diamond-border) !important;
@@ -54,6 +78,7 @@
       top: 0;
       height: 100vh;
       overflow-y: auto;
+      z-index: 20;
     }
 
     .sidebar::-webkit-scrollbar { width: 4px; }
@@ -212,12 +237,24 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* ================= MAIN CONTENT AREA ================= */
+    /* ================= MAIN CONTENT AREA (SLIDE STAGE) ================= */
     .main-content {
+      view-transition-name: main-stage;
       flex: 1;
       padding: 24px 28px !important;
       max-width: 1460px;
       min-width: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .main-content.slide-enter {
+      opacity: 0;
+      transform: translateX(-28px);
+    }
+
+    .main-content.slide-leave {
+      opacity: 0;
+      transform: translateX(28px);
     }
 
     .dash-header {
@@ -478,7 +515,7 @@
     <aside class="sidebar" id="admin-sidebar"></aside>
 
     <!-- المحتوى الرئيسي -->
-    <main class="main-content">
+    <main class="main-content" id="main-stage">
       <div class="dash-header">
         <div>
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -492,12 +529,12 @@
         </div>
 
         <div class="header-actions">
-          <button class="btn-diamond btn-diamond-dark" onclick="resetFinancialMetric('all')" title="تصفير الإيداعات المقبولة وصافي الأرباح معاً">
+          <button type="button" class="btn-diamond btn-diamond-dark" onclick="resetFinancialMetric('all')" title="تصفير الإيداعات المقبولة وصافي الأرباح معاً">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
             <span>تصفير الأرباح والإيداعات (0)</span>
           </button>
 
-          <button class="btn-diamond btn-diamond-white" onclick="exportFullFinancialPDF()">
+          <button type="button" class="btn-diamond btn-diamond-white" onclick="exportFullFinancialPDF()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>تحميل تقرير PDF شامل</span>
           </button>
@@ -514,7 +551,7 @@
             <h3 style="font-size:16px;font-weight:800;">سجل العمليات المالية المباشرة</h3>
             <p style="font-size:12px;color:var(--muted-silver);">يتم تضمين جميع هذه العمليات وإجمالي المستخدمين تلقائياً في ملف الـ PDF.</p>
           </div>
-          <button class="btn-diamond btn-diamond-dark" style="padding:6px 12px;font-size:12px;" onclick="refreshDashboardLive(false)">تحديث الآن</button>
+          <button type="button" class="btn-diamond btn-diamond-dark" style="padding:6px 12px;font-size:12px;" onclick="refreshDashboardLive(false)">تحديث الآن</button>
         </div>
 
         <div style="overflow-x:auto;">
@@ -531,7 +568,7 @@
               </tr>
             </thead>
             <tbody id="live-financial-rows">
-              <tr><td colspan="7" style="text-align:center;color:var(--muted-silver);">جاري الاتصال بالسيرفر وجلب العمليات المالية...</td></tr>
+              <tr><td colspan="7" style="text-align:center;color:var(--muted-silver);">في انتظار البيانات المالية...</td></tr>
             </tbody>
           </table>
         </div>
@@ -542,9 +579,37 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
-    // تشغيل القائمة الأساسية ثم إكمالها بجميع الصفحات الموجودة في NexoAdminBG
-    if (typeof renderAdminShell === 'function') {
-      renderAdminShell('dashboard.html');
+    function esc(s) {
+      return window.AdminApp && typeof AdminApp.escapeHtml === 'function'
+        ? AdminApp.escapeHtml(s)
+        : String(s ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    async function dashRequest(subPath, method = 'GET', body = null) {
+      if (typeof adminApi === 'function') {
+        try {
+          return await adminApi(subPath, method, body, { silentError: true });
+        } catch (primaryErr) {}
+      }
+
+      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const opts = {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+        },
+      };
+      if (body) opts.body = JSON.stringify(body);
+
+      const res = await fetch('/api/admin' + subPath, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'تعذر إتمام الطلب');
+      return data;
     }
 
     const ALL_ADMIN_PAGES = [
@@ -572,7 +637,7 @@
           <div class="sidebar-brand-title"><span>VoltOn</span><span class="diamond-badge">DIAMOND</span></div>
         </div>
         ${ALL_ADMIN_PAGES.map(p => `
-          <a href="/NexoAdminBG/${p.href}" class="${p.href === 'dashboard.html' ? 'active' : ''}">
+          <a href="/NexoAdminBG/${p.href}" data-slide-link class="${p.href === 'dashboard.html' ? 'active' : ''}">
             <span class="side-link-inner">
               <svg viewBox="0 0 24 24">${p.icon}</svg>
               <span>${p.label}</span>
@@ -584,6 +649,39 @@
     }
     buildDiamondSidebar();
 
+    // ================= نظام الانتقال السلس (Slide) بين الصفحات بدون أي أيقونة تحميل =================
+    function initSlideNavigation() {
+      const stage = document.getElementById('main-stage');
+      if (stage && sessionStorage.getItem('nexo_slide_transition') === '1') {
+        sessionStorage.removeItem('nexo_slide_transition');
+        stage.classList.add('slide-enter');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => stage.classList.remove('slide-enter'));
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[data-slide-link], .card-action-link');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || link.target === '_blank') return;
+        if (href.endsWith('dashboard.html')) {
+          e.preventDefault();
+          return;
+        }
+
+        e.preventDefault();
+        sessionStorage.setItem('nexo_slide_transition', '1');
+        if (stage) {
+          stage.classList.add('slide-leave');
+          setTimeout(() => { window.location.href = href; }, 190);
+        } else {
+          window.location.href = href;
+        }
+      });
+    }
+    initSlideNavigation();
+
     // ================= نظام الإشعارات العلوي (3 ثوانٍ + إيقاف عند تمرير الفأرة) =================
     function showDiamondNotification(title, subtitle, type = 'bw') {
       const stack = document.getElementById('top-notify-stack');
@@ -593,11 +691,11 @@
         <div style="display:flex;align-items:center;gap:11px;">
           <span class="toast-indicator"></span>
           <div>
-            <div style="font-size:13px;font-weight:900;">${title}</div>
-            <div style="font-size:11.5px;color:#A1A1AA;">${subtitle}</div>
+            <div style="font-size:13px;font-weight:900;">${esc(title)}</div>
+            <div style="font-size:11.5px;color:#A1A1AA;">${esc(subtitle)}</div>
           </div>
         </div>
-        <button style="background:none;border:none;color:#9CA3AF;cursor:pointer;font-weight:900;font-size:14px;" onclick="this.parentElement.remove()">✕</button>
+        <button type="button" style="background:none;border:none;color:#9CA3AF;cursor:pointer;font-weight:900;font-size:14px;" onclick="this.parentElement.remove()">✕</button>
         <div class="toast-progress"></div>
       `;
 
@@ -608,7 +706,7 @@
         clearTimeout(hideTimer);
         bar.style.transition = 'none';
         bar.style.transform = 'scaleX(1)';
-        void bar.offsetWidth; // إعادة تفعيل الحركة بسلاسة
+        void bar.offsetWidth;
         bar.style.transition = 'transform 3s linear';
         bar.style.transform = 'scaleX(0)';
 
@@ -618,14 +716,12 @@
         }, 3000);
       };
 
-      // عند وضع الفأرة: يتوقف العداد ويبقى الإشعار ظاهراً
       toast.addEventListener('mouseenter', () => {
         clearTimeout(hideTimer);
         bar.style.transition = 'none';
         bar.style.transform = 'scaleX(1)';
       });
 
-      // عند إبعاد الفأرة: يعيد حساب 3 ثوانٍ من البداية ثم يختفي
       toast.addEventListener('mouseleave', () => {
         startCountdown();
       });
@@ -647,11 +743,11 @@
     };
     let lastLiveSnapshot = null;
     let cachedOperations = [];
+    let isRefreshing = false;
 
     function renderDashboardCards(d, detectNewEvents = false) {
       currentOverview = { ...currentOverview, ...d };
 
-      // حساب التصفير (Reset 0) سواء من السيرفر أو محلياً
       const depResetOffset = parseFloat(localStorage.getItem('volton_zero_deposits') || '0');
       const ggrResetOffset = parseFloat(localStorage.getItem('volton_zero_ggr') || '0');
 
@@ -662,7 +758,6 @@
       const finalGgr = rawGgr - ggrResetOffset;
       const isGgrPositive = finalGgr >= 0;
 
-      // تحديث شارات القائمة الجانبية
       const bDep = document.getElementById('badge-dep');
       const bWd = document.getElementById('badge-wd');
       const bPart = document.getElementById('badge-part');
@@ -670,7 +765,6 @@
       if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
       if (bPart) bPart.textContent = d.partner_requests_count || 0;
 
-      // كشف العمليات الجديدة وإطلاق إشعار علوي
       if (detectNewEvents && lastLiveSnapshot) {
         if ((d.pending_deposits_count || 0) > lastLiveSnapshot.pending_deposits_count) {
           showDiamondNotification('إيداع جديد قيد الانتظار (+)', `يوجد الآن ${d.pending_deposits_count} إيداعات تنتظر المراجعة.`, 'plus');
@@ -742,11 +836,11 @@
           </div>
         </div>
 
-        <!-- 5. إجمالي الإيداعات المقبولة + زر تصغير فردي -->
+        <!-- 5. إجمالي الإيداعات المقبولة + زر تصفير فردي -->
         <div class="diamond-card">
           <div class="card-top-row">
             <span class="card-label">إجمالي الإيداعات المقبولة</span>
-            <button class="btn-card-reset" onclick="resetFinancialMetric('deposits')" title="إرجاع العداد إلى 0.00">
+            <button type="button" class="btn-card-reset" onclick="resetFinancialMetric('deposits')" title="إرجاع العداد إلى 0.00">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
               <span>تصفير (0)</span>
             </button>
@@ -758,11 +852,11 @@
           </div>
         </div>
 
-        <!-- 6. صافي أرباح الكازينو (GGR) + زر تصغير فردي -->
+        <!-- 6. صافي أرباح الكازينو (GGR) + زر تصفير فردي -->
         <div class="diamond-card">
           <div class="card-top-row">
             <span class="card-label">صافي أرباح الكازينو (GGR)</span>
-            <button class="btn-card-reset" onclick="resetFinancialMetric('ggr')" title="إرجاع صافي الأرباح إلى 0.00">
+            <button type="button" class="btn-card-reset" onclick="resetFinancialMetric('ggr')" title="إرجاع صافي الأرباح إلى 0.00">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
               <span>تصفير (0)</span>
             </button>
@@ -779,16 +873,16 @@
     }
 
     async function refreshDashboardLive(detectNewEvents = true) {
-      if (typeof adminApi !== 'function') return;
-      const d = await adminApi('/api/nexoadmin/overview');
-      if (!d) return;
-      renderDashboardCards(d, detectNewEvents);
+      if (isRefreshing) return;
+      isRefreshing = true;
 
-      // جلب العمليات المالية لعرضها في الجدول وتصديرها في الـ PDF
       try {
+        const d = await dashRequest('/overview');
+        if (d) renderDashboardCards(d, detectNewEvents);
+
         const [depsRes, wdsRes] = await Promise.all([
-          adminApi('/api/nexoadmin/deposits').catch(() => null),
-          adminApi('/api/nexoadmin/withdrawals').catch(() => null)
+          dashRequest('/deposits').catch(() => null),
+          dashRequest('/withdrawals').catch(() => null)
         ]);
 
         const deps = Array.isArray(depsRes?.deposits) ? depsRes.deposits : (Array.isArray(depsRes) ? depsRes : []);
@@ -800,7 +894,7 @@
             username: x.username || x.user_email || ('مستخدم #' + x.user_id),
             type: 'إيداع (+)',
             isMinus: false,
-            amount: Number(x.amount_usd || x.amount || 0),
+            amount: Number(x.usd_equivalent || x.amount_usd || x.amount || 0),
             currency: x.currency || 'USD',
             method: x.method_name || x.method || '-',
             status: x.status || 'pending',
@@ -811,7 +905,7 @@
             username: x.username || x.user_email || ('مستخدم #' + x.user_id),
             type: 'سحب (-)',
             isMinus: true,
-            amount: Number(x.amount_usd || x.amount || 0),
+            amount: Number(x.usd_equivalent || x.amount_usd || x.amount || 0),
             currency: x.currency || 'USD',
             method: x.method_name || x.method || '-',
             status: x.status || 'pending',
@@ -826,17 +920,20 @@
         } else {
           tbody.innerHTML = merged.slice(0, 20).map(op => `
             <tr>
-              <td style="color:var(--muted-silver);font-family:'JetBrains Mono',monospace;">#${op.id || '-'}</td>
-              <td style="font-weight:800;">${op.username}</td>
-              <td><span class="tag-stat ${op.isMinus ? 'tag-minus' : 'tag-plus'}">${op.type}</span></td>
+              <td style="color:var(--muted-silver);font-family:'JetBrains Mono',monospace;">#${esc(op.id || '-')}</td>
+              <td style="font-weight:800;">${esc(op.username)}</td>
+              <td><span class="tag-stat ${op.isMinus ? 'tag-minus' : 'tag-plus'}">${esc(op.type)}</span></td>
               <td><span class="${op.isMinus ? 'val-minus' : 'val-plus'}">${op.isMinus ? '-' : '+'}$${op.amount.toFixed(2)}</span></td>
-              <td>${op.method}</td>
-              <td>${op.status}</td>
-              <td style="color:var(--muted-silver);">${op.created_at ? new Date(op.created_at).toLocaleString('ar-MA') : '-'}</td>
+              <td>${esc(op.method)}</td>
+              <td>${esc(op.status)}</td>
+              <td style="color:var(--muted-silver);">${op.created_at ? esc(new Date(op.created_at).toLocaleString('ar-MA')) : '-'}</td>
             </tr>
           `).join('');
         }
-      } catch (e) {}
+      } catch (e) {
+      } finally {
+        isRefreshing = false;
+      }
     }
 
     // ================= دالة التصفير (Reset 0) =================
@@ -852,10 +949,7 @@
       }
 
       try {
-        await adminApi('/api/nexoadmin/reset-stats', {
-          method: 'POST',
-          body: JSON.stringify({ scope })
-        });
+        await dashRequest('/reset-stats', 'POST', { scope });
       } catch (e) {}
 
       renderDashboardCards(currentOverview, false);
@@ -878,7 +972,7 @@
         <div style="background:#050505;color:#FFFFFF;padding:18px 22px;border-radius:10px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;">
           <div>
             <h2 style="margin:0;font-size:20px;">VoltOn — التقرير المالي الشامل وإحصائيات المنصة</h2>
-            <p style="margin:4px 0 0;font-size:12px;color:#D1D5DB;">تاريخ الاستخراج: ${new Date().toLocaleString('ar-MA')}</p>
+            <p style="margin:4px 0 0;font-size:12px;color:#D1D5DB;">تاريخ الاستخراج: ${esc(new Date().toLocaleString('ar-MA'))}</p>
           </div>
           <div style="background:#FFFFFF;color:#050505;padding:4px 10px;border-radius:6px;font-weight:900;font-size:12px;">NexoAdminBG</div>
         </div>
@@ -886,21 +980,21 @@
         <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px;">
           <tr>
             <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">إجمالي المستخدمين</td>
-            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:900;">${currentOverview.total_users || 0} مستخدم</td>
+            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:900;">${Number(currentOverview.total_users || 0)} مستخدم</td>
             <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">إجمالي الإيداعات المقبولة</td>
             <td style="border:1px solid #D1D5DB;padding:10px;font-weight:900;color:#059669;">+$${finalDep.toFixed(2)}</td>
           </tr>
           <tr>
-            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">إيداعات قيد الانتظار (${currentOverview.pending_deposits_count || 0})</td>
+            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">إيداعات قيد الانتظار (${Number(currentOverview.pending_deposits_count || 0)})</td>
             <td style="border:1px solid #D1D5DB;padding:10px;color:#059669;">+$${Number(currentOverview.pending_deposits_usd || 0).toFixed(2)}</td>
             <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">صافي أرباح الكازينو (GGR)</td>
             <td style="border:1px solid #D1D5DB;padding:10px;font-weight:900;color:${finalGgr >= 0 ? '#059669' : '#DC2626'};">${finalGgr >= 0 ? '+$' + finalGgr.toFixed(2) : '-$' + Math.abs(finalGgr).toFixed(2)}</td>
           </tr>
           <tr>
-            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">سحوبات قيد الانتظار (${currentOverview.pending_withdrawals_count || 0})</td>
+            <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">سحوبات قيد الانتظار (${Number(currentOverview.pending_withdrawals_count || 0)})</td>
             <td style="border:1px solid #D1D5DB;padding:10px;color:#DC2626;">-$${Number(currentOverview.pending_withdrawals_usd || 0).toFixed(2)}</td>
             <td style="border:1px solid #D1D5DB;padding:10px;font-weight:bold;">طلبات الشركاء الجديدة</td>
-            <td style="border:1px solid #D1D5DB;padding:10px;">${currentOverview.partner_requests_count || 0} طلب</td>
+            <td style="border:1px solid #D1D5DB;padding:10px;">${Number(currentOverview.partner_requests_count || 0)} طلب</td>
           </tr>
         </table>
 
@@ -920,13 +1014,13 @@
           <tbody>
             ${cachedOperations.length ? cachedOperations.map(op => `
               <tr>
-                <td style="border:1px solid #E5E7EB;padding:7px;">#${op.id || '-'}</td>
-                <td style="border:1px solid #E5E7EB;padding:7px;">${op.username}</td>
-                <td style="border:1px solid #E5E7EB;padding:7px;">${op.type}</td>
+                <td style="border:1px solid #E5E7EB;padding:7px;">#${esc(op.id || '-')}</td>
+                <td style="border:1px solid #E5E7EB;padding:7px;">${esc(op.username)}</td>
+                <td style="border:1px solid #E5E7EB;padding:7px;">${esc(op.type)}</td>
                 <td style="border:1px solid #E5E7EB;padding:7px;font-weight:bold;color:${op.isMinus ? '#DC2626' : '#059669'};">${op.isMinus ? '-' : '+'}$${op.amount.toFixed(2)}</td>
-                <td style="border:1px solid #E5E7EB;padding:7px;">${op.method}</td>
-                <td style="border:1px solid #E5E7EB;padding:7px;">${op.status}</td>
-                <td style="border:1px solid #E5E7EB;padding:7px;">${op.created_at ? new Date(op.created_at).toLocaleDateString('ar-MA') : '-'}</td>
+                <td style="border:1px solid #E5E7EB;padding:7px;">${esc(op.method)}</td>
+                <td style="border:1px solid #E5E7EB;padding:7px;">${esc(op.status)}</td>
+                <td style="border:1px solid #E5E7EB;padding:7px;">${op.created_at ? esc(new Date(op.created_at).toLocaleDateString('ar-MA')) : '-'}</td>
               </tr>
             `).join('') : '<tr><td colspan="7" style="border:1px solid #E5E7EB;padding:10px;text-align:center;">لا توجد عمليات مالية مسجلة</td></tr>'}
           </tbody>
@@ -949,6 +1043,8 @@
     }
 
     // ================= الاتصال الحي عبر Socket.IO =================
+    renderDashboardCards(currentOverview, false);
+
     if (typeof io === 'function') {
       try {
         const socket = io();
@@ -974,7 +1070,6 @@
       } catch (e) {}
     }
 
-    // تشغيل فوري + تحديث حي كل 3.5 ثوانٍ
     refreshDashboardLive(false);
     setInterval(() => refreshDashboardLive(true), 3500);
   </script>

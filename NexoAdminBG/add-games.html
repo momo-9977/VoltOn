@@ -4,84 +4,364 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NexoAdminBG — إضافة لعبة جديدة</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050505;
-      --surface: #0D0D10;
-      --card: #131317;
-      --elev: #1B1B20;
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #FFFFFF;
-      --muted: #9CA3AF;
-      --plus: #10B981;
-      --minus: #EF4444;
+      --bg-obsidian: #050505;
+      --bg-surface: #0B0B0C;
+      --bg-card: #111113;
+      --bg-elevated: #18181B;
+      --diamond-border: rgba(255, 255, 255, 0.12);
+      --diamond-glow: rgba(255, 255, 255, 0.28);
+      --pure-white: #FFFFFF;
+      --muted-silver: #9CA3AF;
+      --money-plus: #10B981;
+      --money-plus-bg: rgba(16, 185, 129, 0.12);
+      --money-minus: #EF4444;
+      --money-minus-bg: rgba(239, 68, 68, 0.12);
+    }
+
+    /* ================= SMOOTH PAGE SLIDE TRANSITION (NO SPINNER) ================= */
+    @view-transition {
+      navigation: auto;
+    }
+
+    ::view-transition-old(main-stage) {
+      animation: pageSlideOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::view-transition-new(main-stage) {
+      animation: pageSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageSlideOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(32px); }
+    }
+
+    @keyframes pageSlideIn {
+      from { opacity: 0; transform: translateX(-32px); }
+      to { opacity: 1; transform: translateX(0); }
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at 15% 0%, #161618 0%, var(--bg-obsidian) 55%) !important;
+      color: var(--pure-white) !important;
+      font-family: 'Cairo', sans-serif !important;
       font-size: 13px;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    .admin-wrapper { display: flex; min-height: 100vh; }
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
 
+    /* ================= SIDEBAR (DIAMOND MONOCHROME) ================= */
     .sidebar {
-      width: 265px;
-      background: #0B0B0D;
-      border-left: 1px solid var(--border);
+      view-transition-name: admin-sidebar;
+      width: 260px !important;
+      background: var(--bg-surface) !important;
+      border-left: 1px solid var(--diamond-border) !important;
+      border-right: none !important;
+      padding: 18px 12px !important;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 99px; }
+
+    .sidebar-brand-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px 16px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--diamond-border);
+    }
+
+    .sidebar-brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--pure-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .diamond-badge {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar a {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px !important;
+      border-radius: 10px !important;
+      color: var(--muted-silver) !important;
+      text-decoration: none !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar a:hover {
+      background: var(--bg-elevated) !important;
+      color: var(--pure-white) !important;
+      border-color: var(--diamond-border);
+    }
+
+    .sidebar a.active {
+      background: var(--pure-white) !important;
+      color: var(--bg-obsidian) !important;
+      font-weight: 900 !important;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.16);
+    }
+
+    .side-link-inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .side-link-inner svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
       flex-shrink: 0;
     }
 
-    .main { flex: 1; padding: 22px; max-width: 1360px; overflow-x: hidden; }
+    .side-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      color: var(--pure-white);
+      border: 1px solid var(--diamond-border);
+    }
+    .sidebar a.active .side-pill {
+      background: var(--bg-obsidian);
+      color: var(--pure-white);
+    }
 
-    .page-header {
+    /* ================= TOP NOTIFICATION SYSTEM (3s + HOVER PAUSE) ================= */
+    #top-notify-stack {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 92%;
+      max-width: 440px;
+      pointer-events: none;
+    }
+
+    .diamond-toast {
+      pointer-events: auto;
+      position: relative;
+      overflow: hidden;
+      background: rgba(14, 14, 16, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--diamond-glow);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      border-radius: 13px;
+      padding: 12px 16px;
+      color: var(--pure-white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: toastDrop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .diamond-toast.closing {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+
+    .toast-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pure-white);
+      flex-shrink: 0;
+    }
+    .diamond-toast.plus .toast-indicator { background: var(--money-plus); box-shadow: 0 0 12px var(--money-plus); }
+    .diamond-toast.minus .toast-indicator { background: var(--money-minus); box-shadow: 0 0 12px var(--money-minus); }
+
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      height: 2.5px;
+      width: 100%;
+      background: var(--pure-white);
+      transform-origin: right;
+    }
+    .diamond-toast.plus .toast-progress { background: var(--money-plus); }
+    .diamond-toast.minus .toast-progress { background: var(--money-minus); }
+
+    @keyframes toastDrop {
+      from { opacity: 0; transform: translateY(-20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ================= MAIN CONTENT AREA (SLIDE STAGE) ================= */
+    .main-content {
+      view-transition-name: main-stage;
+      flex: 1;
+      padding: 24px 28px !important;
+      max-width: 1460px;
+      min-width: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .main-content.slide-enter {
+      opacity: 0;
+      transform: translateX(-28px);
+    }
+
+    .main-content.slide-leave {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+
+    .dash-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      gap: 14px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--diamond-border);
     }
 
-    .page-header h2 { font-size: 20px; font-weight: 900; letter-spacing: -0.2px; }
-    .page-header p { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
 
+    .btn-diamond {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-diamond-white {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+      border: 1px solid var(--pure-white);
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.12);
+    }
+    .btn-diamond-white:hover {
+      background: #E5E7EB;
+      transform: translateY(-1px);
+    }
+
+    .btn-diamond-dark {
+      background: var(--bg-card);
+      color: var(--pure-white);
+      border: 1px solid var(--diamond-glow);
+    }
+    .btn-diamond-dark:hover {
+      background: var(--bg-elevated);
+      border-color: var(--pure-white);
+    }
+
+    .btn-diamond-white:disabled,
+    .btn-diamond-dark:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ================= LAYOUT & DIAMOND PANELS ================= */
     .layout-grid {
       display: grid;
-      grid-template-columns: 1fr 310px;
+      grid-template-columns: 1fr 315px;
       gap: 20px;
       align-items: start;
     }
 
     .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #131316 0%, #0A0A0C 100%);
+      border: 1px solid var(--diamond-border);
       border-radius: 16px;
-      padding: 18px;
+      padding: 20px;
       margin-bottom: 18px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: border-color 0.2s ease;
+    }
+
+    .panel:hover {
+      border-color: rgba(255, 255, 255, 0.2);
     }
 
     .panel h3 {
       font-size: 15px;
       font-weight: 900;
       margin-bottom: 14px;
-      color: #FFFFFF;
+      color: var(--pure-white);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--diamond-border);
     }
+
+    .tag-stat {
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .tag-plus { background: var(--money-plus-bg); color: var(--money-plus); }
+    .tag-bw { background: var(--bg-elevated); color: var(--pure-white); border: 1px solid var(--diamond-border); }
 
     label {
       display: block;
@@ -96,9 +376,9 @@
     select,
     textarea {
       width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: #FFFFFF;
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-border);
+      color: var(--pure-white);
       padding: 10px 13px;
       border-radius: 10px;
       font-size: 13px;
@@ -108,9 +388,14 @@
     }
 
     input:focus, select:focus, textarea:focus {
-      border-color: #FFFFFF;
-      background: #18181D;
+      border-color: var(--pure-white);
+      background: var(--bg-elevated);
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
+    }
+
+    input:disabled {
+      opacity: 0.75;
+      font-family: 'JetBrains Mono', monospace;
     }
 
     textarea.code-editor {
@@ -119,7 +404,7 @@
       line-height: 1.55;
       min-height: 260px;
       resize: vertical;
-      background: #070709;
+      background: #060608;
       color: #E4E4E7;
       direction: ltr;
       text-align: left;
@@ -139,65 +424,35 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-border);
       padding: 9px 12px;
       border-radius: 10px;
       cursor: pointer;
       font-size: 12.5px;
       font-weight: 700;
-      color: var(--muted);
+      color: var(--muted-silver);
       transition: 0.2s;
       user-select: none;
       margin: 0;
     }
 
-    .cat-check:hover { border-color: rgba(255, 255, 255, 0.35); color: #FFFFFF; }
-    .cat-check input { accent-color: #FFFFFF; width: 15px; height: 15px; cursor: pointer; }
-    .cat-check.checked { background: rgba(255, 255, 255, 0.12); border-color: #FFFFFF; color: #FFFFFF; }
-
-    .btn {
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: none;
-      font-weight: 800;
-      font-size: 12.5px;
-      font-family: 'Cairo', sans-serif;
-      cursor: pointer;
-      transition: 0.2s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      text-decoration: none;
-    }
-
-    .btn-white {
-      background: #FFFFFF;
-      color: #050505;
-      box-shadow: 0 8px 22px rgba(255, 255, 255, 0.15);
-    }
-    .btn-white:hover { background: #E4E4E7; transform: translateY(-1px); }
-    .btn-white:disabled, .btn-dark:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-
-    .btn-dark {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: #FFFFFF;
-    }
-    .btn-dark:hover { background: var(--elev); border-color: rgba(255, 255, 255, 0.3); }
+    .cat-check:hover { border-color: var(--diamond-glow); color: var(--pure-white); }
+    .cat-check input { accent-color: var(--pure-white); width: 15px; height: 15px; cursor: pointer; }
+    .cat-check.checked { background: var(--bg-elevated); border-color: var(--pure-white); color: var(--pure-white); }
 
     .engine-hint {
-      margin-top: 10px;
-      padding: 10px 12px;
+      margin-top: 12px;
+      padding: 11px 13px;
       border-radius: 10px;
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.25);
+      background: var(--money-plus-bg);
+      border: 1px solid rgba(16, 185, 129, 0.28);
       color: #A7F3D0;
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
+    /* ================= PREVIEW CARD ================= */
     .preview-card-wrap {
       width: 195px;
       aspect-ratio: 3/4;
@@ -205,8 +460,8 @@
       border-radius: 14px;
       overflow: hidden;
       position: relative;
-      background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-glow);
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
     }
 
@@ -224,16 +479,17 @@
 
     .preview-dot {
       align-self: flex-start;
-      background: rgba(5, 5, 5, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(5, 5, 5, 0.8);
+      border: 1px solid var(--diamond-border);
       padding: 3px 9px;
       border-radius: 99px;
+      font-family: 'JetBrains Mono', monospace;
       font-size: 10.5px;
-      font-weight: 800;
+      font-weight: 700;
       display: flex;
       align-items: center;
       gap: 5px;
-      color: #FFFFFF;
+      color: var(--pure-white);
     }
 
     .preview-dot::before {
@@ -241,14 +497,14 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--plus);
-      box-shadow: 0 0 8px var(--plus);
+      background: var(--money-plus);
+      box-shadow: 0 0 8px var(--money-plus);
     }
 
     .preview-title {
       font-size: 13.5px;
       font-weight: 900;
-      color: #FFFFFF;
+      color: var(--pure-white);
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
     }
 
@@ -257,19 +513,19 @@
       justify-content: space-between;
       align-items: center;
       margin-top: 10px;
-      padding: 8px 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
+      padding: 9px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-border);
       border-radius: 10px;
-      font-size: 11.5px;
-      color: var(--muted);
+      font-size: 12px;
+      color: var(--muted-silver);
     }
 
     .modal-bg {
       position: fixed;
       inset: 0;
       z-index: 2000;
-      background: rgba(5, 5, 5, 0.86);
+      background: rgba(5, 5, 5, 0.88);
       backdrop-filter: blur(10px);
       display: none;
       align-items: center;
@@ -281,8 +537,8 @@
     .modal-box {
       width: 100%;
       max-width: 900px;
-      background: var(--surface);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-glow);
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
@@ -290,7 +546,7 @@
 
     .modal-head {
       padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--diamond-border);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -299,33 +555,48 @@
     }
 
     @media (max-width: 960px) { .layout-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 860px) {
-      .admin-wrapper { flex-direction: column; }
-      .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border); }
+    @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
+      .sidebar {
+        width: 100% !important;
+        height: auto;
+        position: relative;
+        flex-direction: row;
+        overflow-x: auto;
+        border-left: none !important;
+        border-bottom: 1px solid var(--diamond-border) !important;
+      }
+      .sidebar-brand-box { border-bottom: none; margin-bottom: 0; padding: 4px 8px; }
       .row-2, .row-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="admin-wrapper">
-    <aside class="sidebar" id="nexo-sidebar-mount"></aside>
 
-    <main class="main">
-      <div class="page-header">
+  <!-- نظام الإشعارات العلوي الذكي (3 ثوانٍ + إيقاف عند تمرير الفأرة) -->
+  <div id="top-notify-stack"></div>
+
+  <div class="app-shell">
+    <!-- القائمة الجانبية الموحدة بالترتيب -->
+    <aside class="sidebar" id="admin-sidebar"></aside>
+
+    <!-- المحتوى الرئيسي مع انتقال Slide سلس -->
+    <main class="main-content" id="main-stage">
+      <div class="dash-header">
         <div>
-          <h2>إضافة لعبة جديدة (Crash / Slot / Casino)</h2>
-          <p>أنشئ لعبة جديدة واربطها تلقائياً بمحرك السيرفر والمحفظة الرئيسية ونسبة RTP من مكان واحد.</p>
+          <h2 style="font-size:22px;font-weight:900;letter-spacing:-0.3px;">إضافة لعبة جديدة — VoltOn</h2>
+          <p style="color:var(--muted-silver);font-size:12.5px;margin-top:4px;">أنشئ لعبة جديدة واربطها تلقائياً بمحرك السيرفر والمحفظة الرئيسية ونسبة RTP من مكان واحد.</p>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <a href="games.html" class="btn btn-dark">إدارة جميع الألعاب ↗</a>
-          <button type="button" class="btn btn-white" id="top-publish-btn" onclick="submitNewGame()">◆ نشر اللعبة الآن</button>
+        <div class="header-actions">
+          <a href="/NexoAdminBG/games.html" data-slide-link class="btn-diamond btn-diamond-dark">إدارة جميع الألعاب ↗</a>
+          <button type="button" class="btn-diamond btn-diamond-white" id="top-publish-btn" onclick="submitNewGame()">◆ نشر اللعبة الآن</button>
         </div>
       </div>
 
       <div class="layout-grid">
         <div>
           <div class="panel">
-            <h3><span>1. المعلومات الأساسية وصورة الغلاف</span><span style="font-size:11px;color:var(--muted);">بيانات العرض</span></h3>
+            <h3><span>1. المعلومات الأساسية وصورة الغلاف</span><span class="tag-stat tag-bw">بيانات العرض</span></h3>
             <div class="row-2">
               <div>
                 <label>اسم اللعبة *</label>
@@ -362,7 +633,7 @@
           <div class="panel">
             <h3>
               <span>2. محرك السيرفر والربط بالمحفظة الرئيسية</span>
-              <span style="font-size:11px;color:#10B981;background:rgba(16,185,129,0.12);padding:3px 9px;border-radius:99px;">تلقائي 100%</span>
+              <span class="tag-stat tag-plus">تلقائي 100%</span>
             </h3>
             <div class="row-2">
               <div>
@@ -386,7 +657,7 @@
           <div class="panel">
             <h3>
               <span>3. تصنيفات اللعبة (اختيار متعدد)</span>
-              <span style="font-size:11px;color:#FFFFFF;background:rgba(255,255,255,0.1);padding:3px 9px;border-radius:99px;">اختر تصنيفاً أو أكثر</span>
+              <span class="tag-stat tag-bw">اختر تصنيفاً أو أكثر</span>
             </h3>
             <div class="cats-grid" id="categories-checkboxes">
               <label class="cat-check checked"><input type="checkbox" value="crash" checked onchange="toggleCheckStyle(this)"> ألعاب الكراش (Crash)</label>
@@ -401,9 +672,9 @@
               <label class="cat-check"><input type="checkbox" value="bonus_buy" onchange="toggleCheckStyle(this)"> شراء البونص</label>
             </div>
 
-            <div style="display:flex;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+            <div style="display:flex;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--diamond-border);">
               <input type="text" id="new-cat-name" placeholder="إنشاء تصنيف جديد (مثال: ألعاب حصرية، ألعاب مصغرة...)" onkeydown="if(event.key==='Enter'){event.preventDefault();createNewCategory();}" />
-              <button type="button" class="btn btn-dark" id="add-cat-btn" style="white-space:nowrap;" onclick="createNewCategory()">+ إضافة تصنيف</button>
+              <button type="button" class="btn-diamond btn-diamond-dark" id="add-cat-btn" style="white-space:nowrap;" onclick="createNewCategory()">+ إضافة تصنيف</button>
             </div>
           </div>
 
@@ -411,18 +682,18 @@
             <h3>
               <span>4. كود HTML الكامل للعبة</span>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-white" style="padding:5px 12px;font-size:11.5px;" onclick="fillAviatorTemplate()">⚡ تعبئة قالب أفياتور كراش جاهز</button>
-                <button type="button" class="btn btn-dark" style="padding:5px 12px;font-size:11.5px;" onclick="testHtmlCode()">▶ تجربة كود HTML</button>
+                <button type="button" class="btn-diamond btn-diamond-white" style="padding:5px 12px;font-size:11.5px;" onclick="fillAviatorTemplate()">⚡ تعبئة قالب أفياتور كراش جاهز</button>
+                <button type="button" class="btn-diamond btn-diamond-dark" style="padding:5px 12px;font-size:11.5px;" onclick="testHtmlCode()">▶ تجربة كود HTML</button>
               </div>
             </h3>
-            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">اضغط على <strong>"تعبئة قالب أفياتور كراش جاهز"</strong> لتوليد واجهة أفياتور البروميوم مربوطة تلقائياً بالمحفظة الرئيسية والسيرفر، أو ألصق كود أي لعبة أخرى.</p>
+            <p style="font-size:12px;color:var(--muted-silver);margin-bottom:10px;">اضغط على <strong>"تعبئة قالب أفياتور كراش جاهز"</strong> لتوليد واجهة أفياتور البروميوم مربوطة تلقائياً بالمحفظة الرئيسية والسيرفر، أو ألصق كود أي لعبة أخرى.</p>
             <textarea id="g-html" class="code-editor" placeholder="<!DOCTYPE html>&#10;<html>&#10;  ...&#10;</html>"></textarea>
           </div>
         </div>
 
         <div class="panel" style="position:sticky;top:22px;">
           <h3>معاينة على المنصة</h3>
-          <p style="font-size:11.5px;color:var(--muted);text-align:center;">هكذا ستظهر بطاقة اللعبة في الصفحة الرئيسية وقسم الكازينو:</p>
+          <p style="font-size:11.5px;color:var(--muted-silver);text-align:center;">هكذا ستظهر بطاقة اللعبة في الصفحة الرئيسية وقسم الكازينو:</p>
 
           <div class="preview-card-wrap">
             <img id="prev-img" src="" style="display:none;" onerror="handleImgError()" />
@@ -435,20 +706,20 @@
 
           <div class="preview-meta">
             <span>نسبة العائد RTP:</span>
-            <strong style="color:var(--plus);" id="prev-rtp">96.0%</strong>
+            <strong style="color:var(--money-plus);font-family:'JetBrains Mono',monospace;" id="prev-rtp">96.0%</strong>
           </div>
 
-          <button type="button" class="btn btn-white" id="side-publish-btn" style="width:100%;margin-top:14px;" onclick="submitNewGame()">◆ حفظ ونشر اللعبة</button>
+          <button type="button" class="btn-diamond btn-diamond-white" id="side-publish-btn" style="width:100%;margin-top:14px;" onclick="submitNewGame()">◆ حفظ ونشر اللعبة</button>
         </div>
       </div>
     </main>
   </div>
 
-  <div class="modal-bg" id="test-modal">
+  <div class="modal-bg" id="test-modal" onclick="if(event.target===this) closeTestModal()">
     <div class="modal-box">
       <div class="modal-head">
         <span>معاينة حية لكود HTML</span>
-        <button type="button" class="btn btn-dark" style="padding:4px 10px;" onclick="closeTestModal()">✕ إغلاق</button>
+        <button type="button" class="btn-diamond btn-diamond-dark" style="padding:4px 10px;" onclick="closeTestModal()">✕ إغلاق</button>
       </div>
       <iframe id="test-frame" style="width:100%;height:74vh;border:none;background:#000;"></iframe>
     </div>
@@ -458,7 +729,7 @@
   <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
     function esc(s) {
-      return window.AdminApp
+      return window.AdminApp && typeof AdminApp.escapeHtml === 'function'
         ? AdminApp.escapeHtml(s)
         : String(s ?? '')
             .replace(/&/g, '&amp;')
@@ -467,22 +738,134 @@
             .replace(/"/g, '&quot;');
     }
 
-    function notify(msg, type = 'info') {
-      const normalized = type === 'plus' ? 'success' : type === 'minus' ? 'error' : type;
-      if (window.AdminApp && typeof AdminApp.toast === 'function') {
-        AdminApp.toast(msg, normalized);
-      } else if (typeof window.showToast === 'function') {
-        window.showToast(msg, normalized);
+    // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
+    const ALL_ADMIN_PAGES = [
+      { href: 'dashboard.html', label: 'لوحة القيادة', icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>' },
+      { href: 'users.html', label: 'المستخدمون', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>' },
+      { href: 'add-games.html', label: 'إضافة لعبة جديدة', icon: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>' },
+      { href: 'games.html', label: 'إدارة الألعاب', icon: '<rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/>' },
+      { href: 'sports.html', label: 'الرهانات الرياضية', icon: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>' },
+      { href: 'deposits.html', label: 'الإيداعات', badgeId: 'badge-dep', icon: '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>' },
+      { href: 'withdrawals.html', label: 'السحوبات', badgeId: 'badge-wd', icon: '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>' },
+      { href: 'payment-methods.html', label: 'طرق الدفع', icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
+      { href: 'promotions-cms.html', label: 'إدارة العروض CMS', icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
+      { href: 'promos.html', label: 'أكواد البرومو', icon: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>' },
+      { href: 'partners-requests.html', label: 'طلبات الشركاء', badgeId: 'badge-part', icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>' },
+      { href: 'support-chat.html', label: 'الدعم والشات المباشر', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
+      { href: 'security-antifraud.html', label: 'الحماية ومكافحة الاحتيال', icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+      { href: 'settings.html', label: 'الإعدادات العامة', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
+    ];
+
+    function buildDiamondSidebar(activeHref) {
+      const side = document.getElementById('admin-sidebar');
+      if (!side) return;
+      side.innerHTML = `
+        <div class="sidebar-brand-box">
+          <div class="sidebar-brand-title"><span>VoltOn</span><span class="diamond-badge">DIAMOND</span></div>
+        </div>
+        ${ALL_ADMIN_PAGES.map(p => `
+          <a href="/NexoAdminBG/${p.href}" data-slide-link class="${p.href === activeHref ? 'active' : ''}">
+            <span class="side-link-inner">
+              <svg viewBox="0 0 24 24">${p.icon}</svg>
+              <span>${p.label}</span>
+            </span>
+            ${p.badgeId ? `<span class="side-pill" id="${p.badgeId}">0</span>` : ''}
+          </a>
+        `).join('')}
+      `;
+    }
+    buildDiamondSidebar('add-games.html');
+
+    // ================= نظام الانتقال السلس (Slide) بين الصفحات بدون أي أيقونة تحميل =================
+    function navigateWithSlide(href) {
+      const stage = document.getElementById('main-stage');
+      sessionStorage.setItem('nexo_slide_transition', '1');
+      if (stage) {
+        stage.classList.add('slide-leave');
+        setTimeout(() => { window.location.href = href; }, 190);
+      } else {
+        window.location.href = href;
       }
+    }
+
+    function initSlideNavigation() {
+      const stage = document.getElementById('main-stage');
+      if (stage && sessionStorage.getItem('nexo_slide_transition') === '1') {
+        sessionStorage.removeItem('nexo_slide_transition');
+        stage.classList.add('slide-enter');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => stage.classList.remove('slide-enter'));
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[data-slide-link]');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || link.target === '_blank') return;
+        if (href.endsWith('add-games.html')) {
+          e.preventDefault();
+          return;
+        }
+        e.preventDefault();
+        navigateWithSlide(href);
+      });
+    }
+    initSlideNavigation();
+
+    // ================= نظام الإشعارات العلوي الذكي (3 ثوانٍ + إيقاف عند تمرير الفأرة) =================
+    function showDiamondNotification(title, subtitle, type = 'bw') {
+      const stack = document.getElementById('top-notify-stack');
+      const toast = document.createElement('div');
+      toast.className = `diamond-toast ${type}`;
+      toast.innerHTML = `
+        <div style="display:flex;align-items:center;gap:11px;">
+          <span class="toast-indicator"></span>
+          <div>
+            <div style="font-size:13px;font-weight:900;">${esc(title)}</div>
+            <div style="font-size:11.5px;color:#A1A1AA;">${esc(subtitle)}</div>
+          </div>
+        </div>
+        <button type="button" style="background:none;border:none;color:#9CA3AF;cursor:pointer;font-weight:900;font-size:14px;" onclick="this.parentElement.remove()">✕</button>
+        <div class="toast-progress"></div>
+      `;
+
+      const bar = toast.querySelector('.toast-progress');
+      let hideTimer = null;
+
+      const startCountdown = () => {
+        clearTimeout(hideTimer);
+        bar.style.transition = 'none';
+        bar.style.transform = 'scaleX(1)';
+        void bar.offsetWidth;
+        bar.style.transition = 'transform 3s linear';
+        bar.style.transform = 'scaleX(0)';
+
+        hideTimer = setTimeout(() => {
+          toast.classList.add('closing');
+          setTimeout(() => toast.remove(), 260);
+        }, 3000);
+      };
+
+      toast.addEventListener('mouseenter', () => {
+        clearTimeout(hideTimer);
+        bar.style.transition = 'none';
+        bar.style.transform = 'scaleX(1)';
+      });
+
+      toast.addEventListener('mouseleave', () => {
+        startCountdown();
+      });
+
+      stack.prepend(toast);
+      startCountdown();
     }
 
     async function gamesRequest(subPath, method = 'GET', body = null) {
       if (typeof adminApi === 'function') {
         try {
           return await adminApi(subPath, method, body, { silentError: true });
-        } catch (primaryErr) {
-          // مسار احتياطي في حال كان السيرفر يستجيب عبر /api/admin
-        }
+        } catch (primaryErr) {}
       }
 
       const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
@@ -501,6 +884,19 @@
         throw new Error(data.error || 'تعذر إتمام الطلب');
       }
       return data;
+    }
+
+    async function syncSidebarBadges() {
+      try {
+        const d = await gamesRequest('/overview');
+        if (!d) return;
+        const bDep = document.getElementById('badge-dep');
+        const bWd = document.getElementById('badge-wd');
+        const bPart = document.getElementById('badge-part');
+        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
+        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+      } catch (e) {}
     }
 
     function toggleCheckStyle(cb) {
@@ -727,7 +1123,7 @@
 </html>`;
 
       document.getElementById('g-html').value = template;
-      notify('تم توليد كود أفياتور كراش وربطه بالمحفظة الرئيسية!', 'success');
+      showDiamondNotification('تم توليد قالب أفياتور كراش (+)', 'تم ربط الكود تلقائياً بالمحفظة الرئيسية والسيرفر.', 'plus');
     }
 
     async function loadCustomCategories() {
@@ -753,7 +1149,7 @@
       const inp = document.getElementById('new-cat-name');
       const btn = document.getElementById('add-cat-btn');
       const name = inp.value.trim();
-      if (!name) return notify('أدخل اسم التصنيف أولاً', 'warning');
+      if (!name) return showDiamondNotification('تنبيه', 'أدخل اسم التصنيف أولاً.', 'bw');
 
       const slug =
         name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') ||
@@ -768,9 +1164,9 @@
           `<label class="cat-check checked"><input type="checkbox" value="${esc(slug)}" checked onchange="toggleCheckStyle(this)"> ${esc(name)}</label>`
         );
         inp.value = '';
-        notify(`تمت إضافة تصنيف "${name}" بنجاح`, 'success');
+        showDiamondNotification('تمت إضافة التصنيف (+)', `تم إنشاء تصنيف "${name}" بنجاح.`, 'plus');
       } catch (err) {
-        notify(err.message || 'حدث خطأ أثناء إضافة التصنيف', 'error');
+        showDiamondNotification('تعذر إضافة التصنيف (-)', err.message || 'حدث خطأ أثناء إضافة التصنيف.', 'minus');
       } finally {
         btn.disabled = false;
       }
@@ -778,7 +1174,7 @@
 
     function testHtmlCode() {
       const code = document.getElementById('g-html').value.trim();
-      if (!code) return notify('ألصق كود HTML الخاص باللعبة أولاً', 'warning');
+      if (!code) return showDiamondNotification('تنبيه', 'ألصق كود HTML الخاص باللعبة أولاً.', 'bw');
       document.getElementById('test-frame').srcdoc = code;
       document.getElementById('test-modal').classList.add('open');
     }
@@ -809,8 +1205,8 @@
         selectedCats.unshift('crash');
       }
 
-      if (!name) return notify('اسم اللعبة حقل إجباري', 'warning');
-      if (!selectedCats.length) return notify('اختر تصنيفاً واحداً على الأقل', 'warning');
+      if (!name) return showDiamondNotification('حقل مطلوب', 'يرجى إدخال اسم اللعبة أولاً.', 'bw');
+      if (!selectedCats.length) return showDiamondNotification('حقل مطلوب', 'اختر تصنيفاً واحداً على الأقل.', 'bw');
 
       const topBtn = document.getElementById('top-publish-btn');
       const sideBtn = document.getElementById('side-publish-btn');
@@ -836,21 +1232,44 @@
 
       try {
         await gamesRequest('/games', 'POST', payload);
-        notify('تم نشر اللعبة وربطها بالسيرفر والمحفظة بنجاح!', 'success');
+        showDiamondNotification('تم نشر اللعبة بنجاح (+)', 'جاري الانتقال إلى صفحة إدارة الألعاب...', 'plus');
         setTimeout(() => {
-          window.location.href = 'games.html';
+          navigateWithSlide('/NexoAdminBG/games.html');
         }, 650);
       } catch (err) {
         topBtn.disabled = false;
         sideBtn.disabled = false;
         sideBtn.textContent = '◆ حفظ ونشر اللعبة';
-        notify(err.message || 'فشل نشر اللعبة', 'error');
+        showDiamondNotification('فشل نشر اللعبة (-)', err.message || 'تعذر حفظ اللعبة على السيرفر.', 'minus');
       }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (window.AdminApp) AdminApp.renderSidebar('add-games');
       loadCustomCategories();
+      syncSidebarBadges();
+
+      if (typeof io === 'function') {
+        try {
+          const socket = io();
+          socket.on('nexoadmin:update', (d) => {
+            if (!d) return syncSidebarBadges();
+            const bDep = document.getElementById('badge-dep');
+            const bWd = document.getElementById('badge-wd');
+            const bPart = document.getElementById('badge-part');
+            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
+            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+          });
+          socket.on('new_deposit', (info) => {
+            showDiamondNotification('إيداع جديد (+)', `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''}`, 'plus');
+            syncSidebarBadges();
+          });
+          socket.on('new_withdrawal', (info) => {
+            showDiamondNotification('سحب جديد (-)', `${info?.username || 'لاعب'} طلب سحب $${info?.amount || ''}`, 'minus');
+            syncSidebarBadges();
+          });
+        } catch (e) {}
+      }
     });
   </script>
 </body>

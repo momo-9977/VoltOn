@@ -80,7 +80,9 @@
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    if (body && typeof body === 'object' && !(body instanceof FormData)) {
+    // التحسين 2: عدم إرسال Content-Type أو body في طلبات GET و HEAD
+    const hasBody = method !== 'GET' && method !== 'HEAD' && body !== null && body !== undefined;
+    if (hasBody && typeof body === 'object' && !(body instanceof FormData)) {
       headers['Content-Type'] = 'application/json';
       body = JSON.stringify(body);
     }
@@ -88,7 +90,7 @@
     const response = await fetch(url, {
       method,
       headers,
-      body: method === 'GET' || method === 'HEAD' ? undefined : body
+      body: hasBody ? body : undefined
     });
 
     if (response.status === 401) {
@@ -230,6 +232,7 @@
     return `<span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:${cfg.bg};color:${cfg.color};">${escapeHtml(cfg.label)}</span>`;
   }
 
+  // التحسين 3: استبعاد الأعمدة ذات السمة data-no-export وتحرير رابط Blob من الذاكرة
   function exportTableToCSV(tableSelector, filename = 'volton_export.csv') {
     const table = typeof tableSelector === 'string' ? document.querySelector(tableSelector) : tableSelector;
     if (!table) return toast('الجدول غير موجود للتصدير', 'error');
@@ -237,17 +240,20 @@
     const rows = Array.from(table.querySelectorAll('tr'));
     const csv = rows
       .map((row) =>
-        Array.from(row.querySelectorAll('th, td'))
+        Array.from(row.querySelectorAll('th:not([data-no-export]), td:not([data-no-export])'))
           .map((cell) => `"${cell.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""')}"`)
           .join(',')
       )
+      .filter((line) => line.length > 0)
       .join('\n');
 
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    link.href = url;
     link.download = filename;
     link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast('تم تحميل ملف CSV بنجاح', 'success');
   }
 
@@ -281,17 +287,25 @@
   }
 
   function initRealtime() {
-    if (!getToken() || isLoginPage()) return;
+    const token = getToken();
+    if (!token || isLoginPage()) return;
 
+    // التحسين 1: تمرير التوكن عند الاتصال عبر Socket.IO
     if (typeof window.io === 'function' && !socketInstance) {
       try {
-        socketInstance = window.io();
+        socketInstance = window.io({
+          auth: { token }
+        });
         socketInstance.on('nexoadmin:update', () => syncLiveCounters());
         socketInstance.on('new_deposit', (d) => {
           toast(`إيداع جديد: ${d?.username || 'لاعب'} (${d?.amount || ''} ${d?.currency || ''})`, 'info');
           syncLiveCounters();
         });
         socketInstance.on('new_withdrawal', (w) => {
+          toast(`طلب سحب جديد: ${w?.username || 'لاعب'} (${w?.amount || ''} ${w?.currency || ''})`, 'warning');
+          syncLiveCounters();
+        });
+        socketInstance.on('withdrawal:new', (w) => {
           toast(`طلب سحب جديد: ${w?.username || 'لاعب'} (${w?.amount || ''} ${w?.currency || ''})`, 'warning');
           syncLiveCounters();
         });
@@ -315,6 +329,9 @@
   function renderSidebar(activeSlug = '') {
     const mount = document.getElementById('nexo-sidebar-mount');
     if (!mount) return;
+
+    // التحسين 4: دعم تحديد الصفحة النشطة تلقائياً أو عبر data-active
+    const resolvedSlug = String(activeSlug || mount.dataset.active || '').toLowerCase();
 
     const navItems = [
       { slug: 'dashboard', href: '/NexoAdminBG/index.html', icon: '📊', label: 'لوحة التحكم' },
@@ -344,7 +361,7 @@
           </div>
           <nav style="padding:10px 8px;display:flex;flex-direction:column;gap:4px;">
             ${navItems.map((item) => {
-              const isActive = activeSlug === item.slug || currentPath.endsWith(item.href.toLowerCase());
+              const isActive = resolvedSlug === item.slug || currentPath.endsWith(item.href.toLowerCase());
               return `
                 <a href="${item.href}" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;text-decoration:none;font-size:13.5px;font-weight:${isActive ? '700' : '500'};color:${isActive ? '#fff' : '#94a3b8'};background:${isActive ? 'rgba(56,189,248,0.16)' : 'transparent'};">
                   <span>${item.icon} &nbsp;${item.label}</span>

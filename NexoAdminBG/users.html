@@ -4,21 +4,47 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NexoAdminBG — إدارة المستخدمين والأرصدة والبونص</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050505;
-      --surface: #0D0D10;
-      --card: #131317;
-      --elev: #1B1B20;
-      --border: rgba(255, 255, 255, 0.12);
-      --border-strong: rgba(255, 255, 255, 0.24);
-      --text: #FFFFFF;
-      --muted: #9CA3AF;
-      --plus: #10B981;
-      --minus: #EF4444;
+      --bg-obsidian: #050505;
+      --bg-surface: #0B0B0C;
+      --bg-card: #111113;
+      --bg-elevated: #18181B;
+      --diamond-border: rgba(255, 255, 255, 0.12);
+      --diamond-glow: rgba(255, 255, 255, 0.28);
+      --pure-white: #FFFFFF;
+      --muted-silver: #9CA3AF;
+      --money-plus: #10B981;
+      --money-plus-bg: rgba(16, 185, 129, 0.12);
+      --money-minus: #EF4444;
+      --money-minus-bg: rgba(239, 68, 68, 0.12);
       --gold: #F59E0B;
       --info: #38BDF8;
+    }
+
+    /* ================= SMOOTH PAGE SLIDE TRANSITION (NO SPINNER) ================= */
+    @view-transition {
+      navigation: auto;
+    }
+
+    ::view-transition-old(main-stage) {
+      animation: pageSlideOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::view-transition-new(main-stage) {
+      animation: pageSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageSlideOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(32px); }
+    }
+
+    @keyframes pageSlideIn {
+      from { opacity: 0; transform: translateX(-32px); }
+      to { opacity: 1; transform: translateX(0); }
     }
 
     * {
@@ -28,30 +54,215 @@
     }
 
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at 15% 0%, #161618 0%, var(--bg-obsidian) 55%) !important;
+      color: var(--pure-white) !important;
+      font-family: 'Cairo', sans-serif !important;
       font-size: 13px;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    .admin-wrapper {
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .app-shell {
       display: flex;
       min-height: 100vh;
+      width: 100%;
     }
 
+    /* ================= SIDEBAR (DIAMOND MONOCHROME) ================= */
     .sidebar {
-      width: 265px;
-      background: #0B0B0D;
-      border-left: 1px solid var(--border);
+      view-transition-name: admin-sidebar;
+      width: 260px !important;
+      background: var(--bg-surface) !important;
+      border-left: 1px solid var(--diamond-border) !important;
+      border-right: none !important;
+      padding: 18px 12px !important;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .sidebar-brand-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px 16px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--diamond-border);
+    }
+
+    .sidebar-brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--pure-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .diamond-badge {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar a {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px !important;
+      border-radius: 10px !important;
+      color: var(--muted-silver) !important;
+      text-decoration: none !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar a:hover {
+      background: var(--bg-elevated) !important;
+      color: var(--pure-white) !important;
+      border-color: var(--diamond-border);
+    }
+
+    .sidebar a.active {
+      background: var(--pure-white) !important;
+      color: var(--bg-obsidian) !important;
+      font-weight: 900 !important;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.16);
+    }
+
+    .side-link-inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .side-link-inner svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
       flex-shrink: 0;
     }
 
-    .main {
+    .side-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      color: var(--pure-white);
+      border: 1px solid var(--diamond-border);
+    }
+    .sidebar a.active .side-pill {
+      background: var(--bg-obsidian);
+      color: var(--pure-white);
+    }
+
+    /* ================= TOP NOTIFICATION SYSTEM (3s + HOVER PAUSE) ================= */
+    #top-notify-stack {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 92%;
+      max-width: 450px;
+      pointer-events: none;
+    }
+
+    .diamond-toast {
+      pointer-events: auto;
+      position: relative;
+      overflow: hidden;
+      background: rgba(14, 14, 16, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--diamond-glow);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      border-radius: 13px;
+      padding: 12px 16px;
+      color: var(--pure-white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: toastDrop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .diamond-toast.closing {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+
+    .toast-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pure-white);
+      flex-shrink: 0;
+    }
+    .diamond-toast.plus .toast-indicator { background: var(--money-plus); box-shadow: 0 0 12px var(--money-plus); }
+    .diamond-toast.minus .toast-indicator { background: var(--money-minus); box-shadow: 0 0 12px var(--money-minus); }
+
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      height: 2.5px;
+      width: 100%;
+      background: var(--pure-white);
+      transform-origin: right;
+    }
+    .diamond-toast.plus .toast-progress { background: var(--money-plus); }
+    .diamond-toast.minus .toast-progress { background: var(--money-minus); }
+
+    @keyframes toastDrop {
+      from { opacity: 0; transform: translateY(-20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ================= MAIN CONTENT AREA (SLIDE STAGE) ================= */
+    .main-content {
+      view-transition-name: main-stage;
       flex: 1;
-      padding: 22px;
+      padding: 24px 28px !important;
       max-width: 1480px;
-      overflow-x: hidden;
+      min-width: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .main-content.slide-enter {
+      opacity: 0;
+      transform: translateX(-28px);
+    }
+
+    .main-content.slide-leave {
+      opacity: 0;
+      transform: translateX(28px);
     }
 
     .page-header {
@@ -59,24 +270,25 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--diamond-border);
     }
 
     .page-header h2 {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 900;
-      letter-spacing: -0.2px;
+      letter-spacing: -0.3px;
     }
 
     .page-header p {
-      color: var(--muted);
+      color: var(--muted-silver);
       font-size: 12.5px;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
+    /* ================= KPI CARDS ================= */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -85,54 +297,61 @@
     }
 
     .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #131316 0%, #0A0A0C 100%);
+      border: 1px solid var(--diamond-border);
       border-radius: 14px;
-      padding: 14px 16px;
+      padding: 15px 18px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      transition: border-color 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: rgba(255, 255, 255, 0.24);
     }
 
     .kpi-label {
       font-size: 11.5px;
-      color: var(--muted);
+      color: var(--muted-silver);
       font-weight: 700;
     }
 
     .kpi-val {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
-      color: #FFFFFF;
+      color: var(--pure-white);
     }
 
+    /* ================= PANELS & BONUS FORM ================= */
     .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #131316 0%, #0A0A0C 100%);
+      border: 1px solid var(--diamond-border);
       border-radius: 16px;
-      padding: 18px;
+      padding: 20px;
       margin-bottom: 20px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
 
     .panel.bonus-panel {
       border-color: rgba(245, 158, 11, 0.35);
-      background: linear-gradient(160deg, rgba(245, 158, 11, 0.06), var(--surface) 45%);
+      background: linear-gradient(150deg, rgba(245, 158, 11, 0.07) 0%, #111114 45%, #0A0A0C 100%);
     }
 
     .panel h3 {
       font-size: 15px;
       font-weight: 900;
-      margin-bottom: 14px;
-      color: #FFFFFF;
+      margin-bottom: 15px;
+      color: var(--pure-white);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--diamond-border);
     }
 
     .bonus-grid {
@@ -154,9 +373,9 @@
     input[type="number"],
     input[type="password"] {
       width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: #FFFFFF;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--diamond-border);
+      color: var(--pure-white);
       padding: 9px 12px;
       border-radius: 10px;
       font-size: 13px;
@@ -173,11 +392,12 @@
     }
 
     input:focus {
-      border-color: #FFFFFF;
-      background: #18181D;
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
+      border-color: var(--pure-white);
+      background: var(--bg-elevated);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
     }
 
+    /* ================= BUTTONS ================= */
     .btn {
       padding: 9px 15px;
       border-radius: 10px;
@@ -195,20 +415,20 @@
     }
 
     .btn-white {
-      background: #FFFFFF;
-      color: #050505;
-      box-shadow: 0 8px 22px rgba(255, 255, 255, 0.14);
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+      box-shadow: 0 8px 22px rgba(255, 255, 255, 0.15);
     }
 
     .btn-white:hover {
-      background: #E4E4E7;
+      background: #E5E7EB;
       transform: translateY(-1px);
     }
 
     .btn-gold {
       background: var(--gold);
-      color: #050505;
-      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.25);
+      color: var(--bg-obsidian);
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.24);
     }
 
     .btn-gold:hover {
@@ -217,36 +437,36 @@
     }
 
     .btn-dark {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: #FFFFFF;
+      background: var(--bg-card);
+      border: 1px solid var(--diamond-border);
+      color: var(--pure-white);
     }
 
     .btn-dark:hover {
-      background: var(--elev);
-      border-color: rgba(255, 255, 255, 0.3);
+      background: var(--bg-elevated);
+      border-color: var(--diamond-glow);
     }
 
     .btn-ok {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6EE7B7;
+      background: var(--money-plus-bg);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: var(--money-plus);
     }
 
     .btn-ok:hover {
-      background: var(--plus);
-      color: #050505;
+      background: var(--money-plus);
+      color: var(--bg-obsidian);
     }
 
     .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
+      background: var(--money-minus-bg);
       border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #FCA5A5;
+      color: var(--money-minus);
     }
 
     .btn-danger:hover {
-      background: var(--minus);
-      color: #FFFFFF;
+      background: var(--money-minus);
+      color: var(--pure-white);
     }
 
     .btn-info {
@@ -257,7 +477,7 @@
 
     .btn-info:hover {
       background: #38BDF8;
-      color: #050505;
+      color: var(--bg-obsidian);
     }
 
     .btn-sm {
@@ -272,6 +492,7 @@
       transform: none;
     }
 
+    /* ================= TOOLBAR & FILTERS ================= */
     .users-toolbar {
       display: flex;
       justify-content: space-between;
@@ -290,8 +511,8 @@
 
     .search-box-wrap input {
       padding-right: 36px;
-      background: #09090C;
-      border-color: rgba(255, 255, 255, 0.18);
+      background: var(--bg-obsidian);
+      border-color: rgba(255, 255, 255, 0.16);
     }
 
     .search-icon {
@@ -299,7 +520,7 @@
       right: 12px;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--muted);
+      color: var(--muted-silver);
       font-size: 13px;
       pointer-events: none;
     }
@@ -311,10 +532,10 @@
     }
 
     .tab-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-border);
+      color: var(--muted-silver);
+      padding: 6px 13px;
       border-radius: 99px;
       font-size: 11.5px;
       font-weight: 800;
@@ -324,19 +545,20 @@
     }
 
     .tab-btn:hover {
-      color: #FFFFFF;
-      border-color: rgba(255, 255, 255, 0.3);
+      color: var(--pure-white);
+      border-color: var(--diamond-glow);
     }
 
     .tab-btn.active {
-      background: #FFFFFF;
-      color: #050505;
-      border-color: #FFFFFF;
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+      border-color: var(--pure-white);
     }
 
+    /* ================= USERS TABLE ================= */
     .table-wrap {
       overflow-x: auto;
-      border: 1px solid var(--border);
+      border: 1px solid var(--diamond-border);
       border-radius: 13px;
     }
 
@@ -347,13 +569,13 @@
     }
 
     th {
-      background: #0A0A0D;
-      color: var(--muted);
+      background: var(--bg-surface);
+      color: var(--muted-silver);
       font-size: 11.5px;
       font-weight: 800;
       text-align: right;
       padding: 12px 12px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--diamond-border);
       white-space: nowrap;
     }
 
@@ -369,15 +591,15 @@
     }
 
     tr.row-banned td {
-      background: rgba(239, 68, 68, 0.04);
+      background: rgba(239, 68, 68, 0.045);
     }
 
     .id-pill {
       font-family: 'JetBrains Mono', monospace;
       font-weight: 800;
       font-size: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-border);
       padding: 3px 8px;
       border-radius: 7px;
       color: #E4E4E7;
@@ -387,7 +609,7 @@
     .user-name-cell {
       font-weight: 900;
       font-size: 13.5px;
-      color: #FFFFFF;
+      color: var(--pure-white);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -404,7 +626,7 @@
     }
 
     .banned-tag {
-      background: rgba(239, 68, 68, 0.2);
+      background: var(--money-minus-bg);
       border: 1px solid rgba(239, 68, 68, 0.45);
       color: #FCA5A5;
       font-size: 10px;
@@ -417,9 +639,9 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: #6EE7B7;
+      background: var(--money-plus-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--money-plus);
       padding: 2px 8px;
       border-radius: 99px;
       font-size: 10.5px;
@@ -431,7 +653,7 @@
       align-items: center;
       gap: 4px;
       background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.3);
+      border: 1px solid rgba(245, 158, 11, 0.35);
       color: #FCD34D;
       padding: 2px 8px;
       border-radius: 99px;
@@ -439,6 +661,7 @@
       font-weight: 800;
     }
 
+    /* ================= INLINE BALANCE CONTROLS ================= */
     .balance-control-wrap {
       display: flex;
       flex-direction: column;
@@ -455,7 +678,7 @@
       font-family: 'JetBrains Mono', monospace;
       font-weight: 800;
       font-size: 13.5px;
-      color: var(--plus);
+      color: var(--money-plus);
       direction: ltr;
     }
 
@@ -476,8 +699,8 @@
     }
 
     .pm-plus {
-      background: var(--plus);
-      color: #050505;
+      background: var(--money-plus);
+      color: var(--bg-obsidian);
       box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
     }
 
@@ -487,8 +710,8 @@
     }
 
     .pm-minus {
-      background: var(--minus);
-      color: #FFFFFF;
+      background: var(--money-minus);
+      color: var(--pure-white);
       box-shadow: 0 3px 10px rgba(239, 68, 68, 0.3);
     }
 
@@ -501,8 +724,8 @@
       display: none;
       align-items: center;
       gap: 5px;
-      background: #09090C;
-      border: 1px solid var(--border-strong);
+      background: var(--bg-obsidian);
+      border: 1px solid var(--diamond-glow);
       padding: 5px;
       border-radius: 9px;
       margin-top: 2px;
@@ -554,12 +777,13 @@
       align-items: center;
     }
 
+    /* ================= DIAMOND MODALS ================= */
     .modal-bg {
       position: fixed;
       inset: 0;
-      z-index: 2500;
-      background: rgba(5, 5, 5, 0.85);
-      backdrop-filter: blur(8px);
+      z-index: 3000;
+      background: rgba(5, 5, 5, 0.88);
+      backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -572,16 +796,30 @@
 
     .modal-box {
       width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      max-width: 430px;
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-glow);
       border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--diamond-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .modal-body {
       padding: 18px;
-      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.92);
     }
 
     .pass-reveal-box {
-      background: #08080A;
+      background: var(--bg-obsidian);
       border: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 11px;
       padding: 12px 14px;
@@ -602,21 +840,36 @@
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
-    @media (max-width: 860px) {
-      .admin-wrapper { flex-direction: column; }
-      .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border); }
+    @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
+      .sidebar {
+        width: 100% !important;
+        height: auto;
+        position: relative;
+        flex-direction: row;
+        overflow-x: auto;
+        border-left: none !important;
+        border-bottom: 1px solid var(--diamond-border) !important;
+      }
+      .sidebar-brand-box { border-bottom: none; margin-bottom: 0; padding: 4px 8px; }
       .bonus-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="admin-wrapper">
-    <aside class="sidebar" id="nexo-sidebar-mount"></aside>
 
-    <main class="main">
+  <!-- نظام الإشعارات العلوي الذكي (3 ثوانٍ + إيقاف عند تمرير الفأرة) -->
+  <div id="top-notify-stack"></div>
+
+  <div class="app-shell">
+    <!-- القائمة الجانبية الموحدة بالترتيب -->
+    <aside class="sidebar" id="admin-sidebar"></aside>
+
+    <!-- المحتوى الرئيسي مع انتقال Slide سلس -->
+    <main class="main-content" id="main-stage">
       <div class="page-header">
         <div>
-          <h2>إدارة المستخدمين، الأرصدة وإرسال البونص</h2>
+          <h2>إدارة المستخدمين، الأرصدة وإرسال البونص — VoltOn</h2>
           <p>تحكم في أرصدة اللاعبين (+ / -)، تصفير شروط الويجر، الحظر وفك الحظر، وإدارة كلمات المرور.</p>
         </div>
         <button type="button" class="btn btn-dark" onclick="loadUsers()">↻ تحديث القائمة</button>
@@ -629,7 +882,7 @@
         </div>
         <div class="kpi-card">
           <span class="kpi-label">إجمالي أرصدة USDT</span>
-          <span class="kpi-val" style="color:var(--plus);" id="kpi-users-bal">$0.00</span>
+          <span class="kpi-val" style="color:var(--money-plus);" id="kpi-users-bal">$0.00</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">إجمالي رصيد البونص</span>
@@ -637,7 +890,7 @@
         </div>
         <div class="kpi-card">
           <span class="kpi-label">الحسابات المحظورة</span>
-          <span class="kpi-val" style="color:var(--minus);" id="kpi-users-banned">0</span>
+          <span class="kpi-val" style="color:var(--money-minus);" id="kpi-users-banned">0</span>
         </div>
       </div>
 
@@ -678,7 +931,7 @@
       <div class="panel">
         <h3>
           <span>👥 قائمة المستخدمين والتحكم المباشر في الحسابات</span>
-          <span style="font-size:11.5px;color:var(--muted);" id="filtered-users-count">0 حساب</span>
+          <span style="font-size:11.5px;color:var(--muted-silver);" id="filtered-users-count">0 حساب</span>
         </h3>
 
         <div class="users-toolbar">
@@ -715,7 +968,7 @@
               </tr>
             </thead>
             <tbody id="users-tbody">
-              <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">جاري تحميل قائمة المستخدمين...</td></tr>
+              <tr><td colspan="7" style="text-align:center;color:var(--muted-silver);padding:24px;">جاري تحميل قائمة المستخدمين...</td></tr>
             </tbody>
           </table>
         </div>
@@ -723,33 +976,45 @@
     </main>
   </div>
 
-  <div class="modal-bg" id="change-pass-modal">
+  <!-- نافذة تغيير كلمة السر بالتصميم الماسي -->
+  <div class="modal-bg" id="change-pass-modal" onclick="if(event.target===this) closeModal('change-pass-modal')">
     <div class="modal-box">
-      <h3 style="font-size:16px;font-weight:900;margin-bottom:4px;">🔑 تغيير كلمة سر الحساب</h3>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;" id="cp-user-label">—</p>
+      <div class="modal-head">
+        <span>🔑 تغيير كلمة سر الحساب</span>
+        <button type="button" class="btn btn-danger" style="padding:4px 10px;" onclick="closeModal('change-pass-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--muted-silver);margin-bottom:12px;font-weight:700;" id="cp-user-label">—</p>
 
-      <label>كلمة المرور الجديدة للحساب *</label>
-      <input type="text" id="cp-new-password" class="mono" placeholder="أدخل كلمة السر الجديدة..." />
+        <label>كلمة المرور الجديدة للحساب *</label>
+        <input type="text" id="cp-new-password" class="mono" placeholder="أدخل كلمة السر الجديدة..." onkeydown="if(event.key==='Enter') submitUserPasswordChange()" />
 
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
-        <button type="button" class="btn btn-dark" onclick="closeModal('change-pass-modal')">إلغاء</button>
-        <button type="button" class="btn btn-white" id="cp-submit-btn" onclick="submitUserPasswordChange()">✓ حفظ كلمة السر</button>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+          <button type="button" class="btn btn-dark" onclick="closeModal('change-pass-modal')">إلغاء</button>
+          <button type="button" class="btn btn-white" id="cp-submit-btn" onclick="submitUserPasswordChange()">✓ حفظ كلمة السر</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="modal-bg" id="show-pass-modal">
+  <!-- نافذة عرض كلمة السر بالتصميم الماسي -->
+  <div class="modal-bg" id="show-pass-modal" onclick="if(event.target===this) closeModal('show-pass-modal')">
     <div class="modal-box">
-      <h3 style="font-size:16px;font-weight:900;margin-bottom:4px;">👁️ كلمة سر الحساب</h3>
-      <p style="font-size:12px;color:var(--muted);" id="sp-user-label">—</p>
-
-      <div class="pass-reveal-box">
-        <span id="sp-password-value">••••••••</span>
-        <button type="button" class="btn btn-info btn-sm" onclick="copyRevealedPassword()">نسخ</button>
+      <div class="modal-head">
+        <span>👁️ كلمة سر الحساب</span>
+        <button type="button" class="btn btn-danger" style="padding:4px 10px;" onclick="closeModal('show-pass-modal')">✕</button>
       </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--muted-silver);font-weight:700;" id="sp-user-label">—</p>
 
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
-        <button type="button" class="btn btn-white" onclick="closeModal('show-pass-modal')">إغلاق</button>
+        <div class="pass-reveal-box">
+          <span id="sp-password-value">••••••••</span>
+          <button type="button" class="btn btn-info btn-sm" onclick="copyRevealedPassword()">نسخ</button>
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+          <button type="button" class="btn btn-white" onclick="closeModal('show-pass-modal')">إغلاق</button>
+        </div>
       </div>
     </div>
   </div>
@@ -762,16 +1027,142 @@
     let targetPassUserId = null;
 
     function esc(s) {
-      return window.AdminApp ? AdminApp.escapeHtml(s) : String(s ?? '');
+      return window.AdminApp && typeof AdminApp.escapeHtml === 'function'
+        ? AdminApp.escapeHtml(s)
+        : String(s ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
+    const ALL_ADMIN_PAGES = [
+      { href: 'dashboard.html', label: 'لوحة القيادة', icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>' },
+      { href: 'users.html', label: 'المستخدمون', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>' },
+      { href: 'add-games.html', label: 'إضافة لعبة جديدة', icon: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>' },
+      { href: 'games.html', label: 'إدارة الألعاب', icon: '<rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/>' },
+      { href: 'sports.html', label: 'الرهانات الرياضية', icon: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>' },
+      { href: 'deposits.html', label: 'الإيداعات', badgeId: 'badge-dep', icon: '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>' },
+      { href: 'withdrawals.html', label: 'السحوبات', badgeId: 'badge-wd', icon: '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>' },
+      { href: 'payment-methods.html', label: 'طرق الدفع', icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
+      { href: 'promotions-cms.html', label: 'إدارة العروض CMS', icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
+      { href: 'promos.html', label: 'أكواد البرومو', icon: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>' },
+      { href: 'partners-requests.html', label: 'طلبات الشركاء', badgeId: 'badge-part', icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>' },
+      { href: 'support-chat.html', label: 'الدعم والشات المباشر', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
+      { href: 'security-antifraud.html', label: 'الحماية ومكافحة الاحتيال', icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+      { href: 'settings.html', label: 'الإعدادات العامة', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
+    ];
+
+    function buildDiamondSidebar(activeHref) {
+      const side = document.getElementById('admin-sidebar');
+      if (!side) return;
+      side.innerHTML = `
+        <div class="sidebar-brand-box">
+          <div class="sidebar-brand-title"><span>VoltOn</span><span class="diamond-badge">DIAMOND</span></div>
+        </div>
+        ${ALL_ADMIN_PAGES.map(p => `
+          <a href="/NexoAdminBG/${p.href}" data-slide-link class="${p.href === activeHref ? 'active' : ''}">
+            <span class="side-link-inner">
+              <svg viewBox="0 0 24 24">${p.icon}</svg>
+              <span>${p.label}</span>
+            </span>
+            ${p.badgeId ? `<span class="side-pill" id="${p.badgeId}">0</span>` : ''}
+          </a>
+        `).join('')}
+      `;
+    }
+    buildDiamondSidebar('users.html');
+
+    // ================= نظام الانتقال السلس (Slide) بين الصفحات بدون أي أيقونة تحميل =================
+    function navigateWithSlide(href) {
+      const stage = document.getElementById('main-stage');
+      sessionStorage.setItem('nexo_slide_transition', '1');
+      if (stage) {
+        stage.classList.add('slide-leave');
+        setTimeout(() => { window.location.href = href; }, 190);
+      } else {
+        window.location.href = href;
+      }
+    }
+
+    function initSlideNavigation() {
+      const stage = document.getElementById('main-stage');
+      if (stage && sessionStorage.getItem('nexo_slide_transition') === '1') {
+        sessionStorage.removeItem('nexo_slide_transition');
+        stage.classList.add('slide-enter');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => stage.classList.remove('slide-enter'));
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[data-slide-link]');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || link.target === '_blank') return;
+        if (href.endsWith('users.html')) {
+          e.preventDefault();
+          return;
+        }
+        e.preventDefault();
+        navigateWithSlide(href);
+      });
+    }
+    initSlideNavigation();
+
+    // ================= نظام الإشعارات العلوي الذكي (3 ثوانٍ + إيقاف عند تمرير الفأرة) =================
+    function showDiamondNotification(title, subtitle, type = 'bw') {
+      const stack = document.getElementById('top-notify-stack');
+      const toast = document.createElement('div');
+      toast.className = `diamond-toast ${type}`;
+      toast.innerHTML = `
+        <div style="display:flex;align-items:center;gap:11px;">
+          <span class="toast-indicator"></span>
+          <div>
+            <div style="font-size:13px;font-weight:900;">${esc(title)}</div>
+            <div style="font-size:11.5px;color:#A1A1AA;">${esc(subtitle)}</div>
+          </div>
+        </div>
+        <button type="button" style="background:none;border:none;color:#9CA3AF;cursor:pointer;font-weight:900;font-size:14px;" onclick="this.parentElement.remove()">✕</button>
+        <div class="toast-progress"></div>
+      `;
+
+      const bar = toast.querySelector('.toast-progress');
+      let hideTimer = null;
+
+      const startCountdown = () => {
+        clearTimeout(hideTimer);
+        bar.style.transition = 'none';
+        bar.style.transform = 'scaleX(1)';
+        void bar.offsetWidth;
+        bar.style.transition = 'transform 3s linear';
+        bar.style.transform = 'scaleX(0)';
+
+        hideTimer = setTimeout(() => {
+          toast.classList.add('closing');
+          setTimeout(() => toast.remove(), 260);
+        }, 3000);
+      };
+
+      toast.addEventListener('mouseenter', () => {
+        clearTimeout(hideTimer);
+        bar.style.transition = 'none';
+        bar.style.transform = 'scaleX(1)';
+      });
+
+      toast.addEventListener('mouseleave', () => {
+        startCountdown();
+      });
+
+      stack.prepend(toast);
+      startCountdown();
     }
 
     function notify(msg, type = 'info') {
-      const normalized = type === 'plus' ? 'success' : type === 'minus' ? 'error' : type;
-      if (window.AdminApp && typeof AdminApp.toast === 'function') {
-        AdminApp.toast(msg, normalized);
-      } else if (typeof window.showToast === 'function') {
-        window.showToast(msg, normalized);
-      }
+      const mapped = (type === 'success' || type === 'plus') ? 'plus' : (type === 'error' || type === 'warning' || type === 'minus') ? 'minus' : 'bw';
+      const title = mapped === 'plus' ? 'تمت العملية بنجاح (+)' : mapped === 'minus' ? 'تنبيه النظام (-)' : 'إشعار النظام';
+      showDiamondNotification(title, msg, mapped);
     }
 
     async function usersRequest(subPath, method = 'GET', body = null) {
@@ -801,12 +1192,35 @@
       return data;
     }
 
+    async function syncSidebarBadges() {
+      try {
+        let d = null;
+        if (typeof adminApi === 'function') {
+          d = await adminApi('/overview', { silentError: true }).catch(() => null);
+        }
+        if (!d) {
+          const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+          const r = await fetch('/api/admin/overview', {
+            headers: { Authorization: 'Bearer ' + token }
+          });
+          if (r.ok) d = await r.json();
+        }
+        if (!d) return;
+        const bDep = document.getElementById('badge-dep');
+        const bWd = document.getElementById('badge-wd');
+        const bPart = document.getElementById('badge-part');
+        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
+        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+      } catch (e) {}
+    }
+
     function updateBonusTargetHint() {
       const uid = document.getElementById('b-uid').value.trim();
       const hint = document.getElementById('bonus-target-hint');
       if (uid) {
         hint.textContent = `الهدف: الحساب رقم #${uid} فقط`;
-        hint.style.color = '#38BDF8';
+        hint.style.color = 'var(--info)';
       } else {
         hint.textContent = 'الهدف: جميع الحسابات المسجلة';
         hint.style.color = 'var(--gold)';
@@ -830,7 +1244,7 @@
 
         renderUsersTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--minus);padding:24px;">تعذر تحميل قائمة المستخدمين: ${esc(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--money-minus);padding:24px;">تعذر تحميل قائمة المستخدمين: ${esc(err.message)}</td></tr>`;
       }
     }
 
@@ -869,7 +1283,7 @@
 
       if (!filtered.length) {
         tbody.innerHTML =
-          '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">لا يوجد أي مستخدم مطابق لبحثك الحالي.</td></tr>';
+          '<tr><td colspan="7" style="text-align:center;color:var(--muted-silver);padding:24px;">لا يوجد أي مستخدم مطابق لبحثك الحالي.</td></tr>';
         return;
       }
 
@@ -1027,7 +1441,7 @@
           ban_toggle: 'تم تحديث حالة الحظر للحساب بنجاح',
           verify_email: 'تم توثيق البريد الإلكتروني للحساب',
         };
-        notify(messages[action] || 'تم تنفيذ الإجراء بنجاح', 'success');
+        notify(messages[action] || 'تم تنفيذ الإجراء بنجاح', amount < 0 ? 'warning' : 'success');
         loadUsers();
         return true;
       } catch (err) {
@@ -1139,14 +1553,38 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (window.AdminApp) AdminApp.renderSidebar('users');
       loadUsers();
+      syncSidebarBadges();
 
       if (typeof io === 'function') {
         try {
           const socket = io();
           socket.on('users_updated', () => loadUsers());
           socket.on('balance_updated', () => loadUsers());
+
+          socket.on('nexoadmin:update', (d) => {
+            if (!d) return syncSidebarBadges();
+            const bDep = document.getElementById('badge-dep');
+            const bWd = document.getElementById('badge-wd');
+            const bPart = document.getElementById('badge-part');
+            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
+            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+          });
+          socket.on('new_deposit', (info) => {
+            showDiamondNotification('إيداع جديد (+)', `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''}`, 'plus');
+            syncSidebarBadges();
+            loadUsers();
+          });
+          socket.on('new_withdrawal', (info) => {
+            showDiamondNotification('سحب جديد (-)', `${info?.username || 'لاعب'} طلب سحب $${info?.amount || ''}`, 'minus');
+            syncSidebarBadges();
+            loadUsers();
+          });
+          socket.on('new_partner_request', (info) => {
+            showDiamondNotification('طلب شراكة جديد (+)', `${info?.username || 'مستخدم'} طلب الانضمام لبرنامج الشركاء`, 'plus');
+            syncSidebarBadges();
+          });
         } catch (e) {}
       }
     });
