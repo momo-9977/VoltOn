@@ -37,14 +37,13 @@
 
     .admin-wrapper {
       display: flex;
-      min-height: calc(100vh - 56px);
+      min-height: 100vh;
     }
 
     .sidebar {
       width: 265px;
       background: #0B0B0D;
       border-left: 1px solid var(--border);
-      padding: 14px 10px;
       flex-shrink: 0;
     }
 
@@ -78,7 +77,6 @@
       margin-top: 2px;
     }
 
-    /* KPI Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -127,7 +125,6 @@
       box-shadow: 0 0 10px var(--plus);
     }
 
-    /* Panels */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -151,7 +148,6 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* Rules Grid */
     .rules-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -208,7 +204,6 @@
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
     }
 
-    /* Buttons */
     .btn {
       padding: 9px 15px;
       border-radius: 10px;
@@ -292,7 +287,6 @@
       transform: none;
     }
 
-    /* Filter Toolbar */
     .toolbar {
       display: flex;
       justify-content: space-between;
@@ -332,7 +326,6 @@
       border-color: #FFFFFF;
     }
 
-    /* Table */
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -443,7 +436,7 @@
 </head>
 <body>
   <div class="admin-wrapper">
-    <aside class="sidebar" id="admin-sidebar"></aside>
+    <aside class="sidebar" id="nexo-sidebar-mount"></aside>
 
     <main class="main">
       <div class="page-header">
@@ -457,7 +450,6 @@
         </div>
       </div>
 
-      <!-- مؤشرات الأمان -->
       <div class="kpi-grid">
         <div class="kpi-card">
           <span class="kpi-label">مجموعات تعدد الحسابات (IP)</span>
@@ -477,7 +469,6 @@
         </div>
       </div>
 
-      <!-- محرك القواعد التلقائية -->
       <div class="panel">
         <h3>
           <span>1. قواعد الحماية التلقائية (Security Rules Engine)</span>
@@ -525,7 +516,6 @@
         </div>
       </div>
 
-      <!-- جدول التنبيهات والمجموعات المكتشفة -->
       <div class="panel">
         <h3>
           <span>2. تنبيهات تعدد الحسابات وبصمات IP المكتشفة</span>
@@ -563,24 +553,26 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="js/admin-common.js"></script>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
-    renderAdminShell('security-antifraud.html');
-
     let allClusters = [];
     let currentRiskFilter = 'all';
 
-    const esc = (s) =>
-      String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function esc(s) {
+      return window.AdminApp ? AdminApp.escapeHtml(s) : String(s ?? '');
+    }
+
+    function notify(msg, type = 'info') {
+      if (window.AdminApp && typeof AdminApp.toast === 'function') {
+        AdminApp.toast(msg, type);
+      } else if (typeof window.showToast === 'function') {
+        window.showToast(msg, type);
+      }
+    }
 
     async function securityRequest(pathSuffix, method = 'GET', body = null) {
       if (typeof adminApi === 'function') {
-        const res = await adminApi('/api/nexoadmin/security' + pathSuffix, method, body);
-        if (res && !res.error) return res;
+        return await adminApi('/security' + pathSuffix, method, body);
       }
       const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
       const opts = {
@@ -591,14 +583,17 @@
         },
       };
       if (body) opts.body = JSON.stringify(body);
-      const r = await fetch('/api/admin/security' + pathSuffix, opts);
-      return await r.json();
+      const r = await fetch('/api/nexoadmin/security' + pathSuffix, opts);
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || 'فشل الطلب الأمني');
+      return data;
     }
 
     async function loadSecurityData() {
+      const body = document.getElementById('fraud-clusters-body');
       try {
         const data = await securityRequest('/overview');
-        if (!data || data.error) return;
+        if (!data) return;
 
         allClusters = Array.isArray(data.clusters) ? data.clusters : [];
         document.getElementById('kpi-clusters').textContent = allClusters.length;
@@ -623,14 +618,14 @@
 
         renderClustersTable();
       } catch (e) {
-        console.error(e);
+        body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--minus);padding:24px;">تعذر تحميل بيانات الحماية: ${esc(e.message)}</td></tr>`;
       }
     }
 
     function setRiskFilter(risk, btn) {
       currentRiskFilter = risk;
       document.querySelectorAll('#risk-filter-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       renderClustersTable();
     }
 
@@ -689,9 +684,9 @@
               </td>
               <td>
                 <div class="actions-cell">
-                  <button type="button" class="btn btn-warn btn-sm" onclick="runFraudAction('freeze_withdrawals', '${ipSafe}')">تجميد السحوبات</button>
-                  <button type="button" class="btn btn-danger btn-sm" onclick="runFraudAction('ban_cluster', '${ipSafe}')">حظر الكل</button>
-                  <button type="button" class="btn btn-ok btn-sm" onclick="runFraudAction('whitelist_ip', '${ipSafe}')">تجاهل / موثوق</button>
+                  <button type="button" class="btn btn-warn btn-sm" data-ip="${ipSafe}" onclick="runFraudAction('freeze_withdrawals', this.dataset.ip)">تجميد السحوبات</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-ip="${ipSafe}" onclick="runFraudAction('ban_cluster', this.dataset.ip)">حظر الكل</button>
+                  <button type="button" class="btn btn-ok btn-sm" data-ip="${ipSafe}" onclick="runFraudAction('whitelist_ip', this.dataset.ip)">تجاهل / موثوق</button>
                 </div>
               </td>
             </tr>
@@ -712,13 +707,13 @@
         promo_ip_guard: Number(document.getElementById('rule-promo-guard').value),
       };
 
-      const res = await securityRequest('/rules', 'POST', payload);
-      btn1.disabled = btn2.disabled = false;
-
-      if (!res || res.error) {
-        return adminToast(res?.error || 'تعذر حفظ قواعد الحماية', 'minus', 'خطأ');
+      try {
+        await securityRequest('/rules', 'POST', payload);
+        notify('تم تحديث قواعد الحماية ومكافحة الاحتيال بنجاح', 'success');
+      } catch (e) {
+      } finally {
+        btn1.disabled = btn2.disabled = false;
       }
-      adminToast('تم تحديث قواعد الحماية ومكافحة الاحتيال بنجاح', 'plus', 'تم الحفظ');
     }
 
     async function runFraudAction(action, ip_address) {
@@ -729,15 +724,17 @@
       };
       if (!confirm(`هل تؤكد ${labels[action] || 'تنفيذ الإجراء على'} ${ip_address}؟`)) return;
 
-      const res = await securityRequest('/action', 'POST', { action, ip_address });
-      if (!res || res.error) {
-        return adminToast(res?.error || 'فشل تنفيذ الإجراء الأمني', 'minus', 'خطأ');
-      }
-      adminToast('تم تنفيذ الإجراء الأمني بنجاح', 'plus', 'درع الحماية');
-      loadSecurityData();
+      try {
+        await securityRequest('/action', 'POST', { action, ip_address });
+        notify('تم تنفيذ الإجراء الأمني بنجاح', 'success');
+        loadSecurityData();
+      } catch (e) {}
     }
 
-    loadSecurityData();
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.AdminApp) AdminApp.renderSidebar('security');
+      loadSecurityData();
+    });
   </script>
 </body>
 </html>

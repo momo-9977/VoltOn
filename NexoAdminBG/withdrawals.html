@@ -37,14 +37,13 @@
 
     .admin-wrapper {
       display: flex;
-      min-height: calc(100vh - 56px);
+      min-height: 100vh;
     }
 
     .sidebar {
       width: 265px;
       background: #0B0B0D;
       border-left: 1px solid var(--border);
-      padding: 14px 10px;
       flex-shrink: 0;
     }
 
@@ -78,7 +77,6 @@
       margin-top: 2px;
     }
 
-    /* KPI Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -109,7 +107,6 @@
       color: #FFFFFF;
     }
 
-    /* Panel */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -132,7 +129,6 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* Toolbar */
     .toolbar {
       display: flex;
       justify-content: space-between;
@@ -191,7 +187,6 @@
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
     }
 
-    /* Buttons */
     .btn {
       padding: 8px 14px;
       border-radius: 10px;
@@ -261,7 +256,6 @@
       cursor: not-allowed;
     }
 
-    /* Table */
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -390,7 +384,6 @@
       flex-wrap: wrap;
     }
 
-    /* Reject Modal */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -442,7 +435,7 @@
 </head>
 <body>
   <div class="admin-wrapper">
-    <aside class="sidebar" id="admin-sidebar"></aside>
+    <aside class="sidebar" id="nexo-sidebar-mount"></aside>
 
     <main class="main">
       <div class="page-header">
@@ -453,7 +446,6 @@
         <button type="button" class="btn btn-dark" onclick="loadWithdrawals()">↻ تحديث الطلبات</button>
       </div>
 
-      <!-- مؤشرات السحب -->
       <div class="kpi-grid">
         <div class="kpi-card">
           <span class="kpi-label">طلبات معلّقة (بانتظار الدفع)</span>
@@ -473,7 +465,6 @@
         </div>
       </div>
 
-      <!-- جدول الطلبات -->
       <div class="panel">
         <h3>
           <span>💸 سجل طلبات السحب</span>
@@ -521,7 +512,6 @@
     </main>
   </div>
 
-  <!-- نافذة سبب رفض السحب -->
   <div class="modal-bg" id="reject-modal">
     <div class="modal-box">
       <h3 style="font-size:16px;font-weight:900;margin-bottom:4px;">✕ رفض طلب السحب وإرجاع الرصيد</h3>
@@ -535,50 +525,80 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="js/admin-common.js"></script>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
-    renderAdminShell('withdrawals.html');
-
     let allWithdrawals = [];
     let currentStatusFilter = 'all';
     let rejectingWdrId = null;
 
-    const esc = (s) =>
-      String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function esc(s) {
+      return window.AdminApp ? AdminApp.escapeHtml(s) : String(s ?? '');
+    }
 
-    function notify(msg, type = 'plus', title = '') {
-      if (typeof adminToast === 'function') adminToast(msg, type, title);
-      else alert(msg);
+    function notify(msg, type = 'info') {
+      const normalized = type === 'plus' ? 'success' : type === 'minus' ? 'error' : type;
+      if (window.AdminApp && typeof AdminApp.toast === 'function') {
+        AdminApp.toast(msg, normalized);
+      } else if (typeof window.showToast === 'function') {
+        window.showToast(msg, normalized);
+      }
+    }
+
+    async function withdrawalsRequest(subPath, method = 'GET', body = null) {
+      if (typeof adminApi === 'function') {
+        try {
+          return await adminApi('/withdrawals' + subPath, method, body, { silentError: true });
+        } catch (primaryErr) {
+          // مسار احتياطي في حال كان السيرفر يستجيب عبر /api/admin/withdrawals
+        }
+      }
+
+      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const opts = {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+        },
+      };
+      if (body) opts.body = JSON.stringify(body);
+
+      const res = await fetch('/api/admin/withdrawals' + subPath, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'تعذر إتمام الطلب');
+      }
+      return data;
     }
 
     function copyDest(text) {
       if (!text) return;
       navigator.clipboard?.writeText(text);
-      notify('تم نسخ العنوان / الحساب بنجاح', 'plus', 'تم النسخ');
+      notify('تم نسخ العنوان / الحساب بنجاح', 'success');
     }
 
     async function loadWithdrawals() {
-      const res = await adminApi('/api/nexoadmin/withdrawals');
-      if (!res || !Array.isArray(res.withdrawals)) return;
-      allWithdrawals = res.withdrawals;
+      const tbody = document.getElementById('withdrawals-tbody');
+      try {
+        const res = await withdrawalsRequest('');
+        allWithdrawals = Array.isArray(res?.withdrawals) ? res.withdrawals : Array.isArray(res) ? res : [];
 
-      const pending = allWithdrawals.filter((w) => w.status === 'pending');
-      const approved = allWithdrawals.filter((w) => w.status === 'approved');
-      const rejected = allWithdrawals.filter((w) => w.status === 'rejected');
+        const pending = allWithdrawals.filter((w) => w.status === 'pending');
+        const approved = allWithdrawals.filter((w) => w.status === 'approved');
+        const rejected = allWithdrawals.filter((w) => w.status === 'rejected');
 
-      const pendingSum = pending.reduce((s, w) => s + (Number(w.amount) || 0), 0);
-      const approvedSum = approved.reduce((s, w) => s + (Number(w.amount) || 0), 0);
+        const pendingSum = pending.reduce((s, w) => s + (Number(w.amount) || 0), 0);
+        const approvedSum = approved.reduce((s, w) => s + (Number(w.amount) || 0), 0);
 
-      document.getElementById('kpi-pending-count').textContent = pending.length;
-      document.getElementById('kpi-pending-sum').textContent = `$${pendingSum.toFixed(2)}`;
-      document.getElementById('kpi-approved-sum').textContent = `$${approvedSum.toFixed(2)}`;
-      document.getElementById('kpi-rejected-count').textContent = rejected.length;
+        document.getElementById('kpi-pending-count').textContent = pending.length;
+        document.getElementById('kpi-pending-sum').textContent = `$${pendingSum.toFixed(2)}`;
+        document.getElementById('kpi-approved-sum').textContent = `$${approvedSum.toFixed(2)}`;
+        document.getElementById('kpi-rejected-count').textContent = rejected.length;
 
-      renderWithdrawalsTable();
+        renderWithdrawalsTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--minus);padding:24px;">تعذر تحميل طلبات السحب: ${esc(err.message)}</td></tr>`;
+      }
     }
 
     function setWdrFilter(status, btn) {
@@ -618,6 +638,7 @@
           const net = Math.max(0, amount - fee);
           const cur = esc(w.currency || 'USDT');
           const destRaw = String(w.destination || '');
+          const unameRaw = String(w.username || 'لاعب');
 
           const statusMap = {
             pending: '<span class="status-badge st-pending">⏳ قيد الانتظار</span>',
@@ -629,7 +650,7 @@
             <tr class="${w.status === 'pending' ? 'row-pending' : ''}">
               <td><span class="id-pill">#${Number(w.id)}</span></td>
               <td>
-                <strong>${esc(w.username || 'لاعب')}</strong>
+                <strong>${esc(unameRaw)}</strong>
                 ${w.user_id ? `<div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">ID: #${Number(w.user_id)}</div>` : ''}
               </td>
               <td>
@@ -642,7 +663,7 @@
               <td>
                 <div class="dest-box">
                   <span class="dest-code" title="${esc(destRaw)}">${esc(destRaw || '—')}</span>
-                  ${destRaw ? `<button type="button" class="copy-mini" onclick="copyDest('${esc(destRaw)}')">نسخ</button>` : ''}
+                  ${destRaw ? `<button type="button" class="copy-mini" data-dest="${esc(destRaw)}" onclick="copyDest(this.dataset.dest)">نسخ</button>` : ''}
                 </div>
               </td>
               <td>${statusMap[w.status] || esc(w.status)}</td>
@@ -650,8 +671,8 @@
                 ${
                   w.status === 'pending'
                     ? `<div class="actions-cell">
-                        <button type="button" class="btn btn-ok btn-sm" onclick="approveWdr(${Number(w.id)})">✅ تأكيد الدفع</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="openRejectModal(${Number(w.id)}, '${esc(w.username)}', ${amount})">✕ رفض وإرجاع</button>
+                        <button type="button" class="btn btn-ok btn-sm" onclick="approveWdr(${Number(w.id)}, this)">✅ تأكيد الدفع</button>
+                        <button type="button" class="btn btn-danger btn-sm" data-username="${esc(unameRaw)}" onclick="openRejectModal(${Number(w.id)}, this.dataset.username, ${amount})">✕ رفض وإرجاع</button>
                       </div>`
                     : '<span style="color:var(--muted);">مكتمل</span>'
                 }
@@ -662,15 +683,20 @@
         .join('');
     }
 
-    async function approveWdr(withdrawal_id) {
+    async function approveWdr(withdrawal_id, btn) {
       if (!confirm(`هل تؤكد إتمام الدفع للطلب #${withdrawal_id}؟`)) return;
-      const res = await adminApi('/api/nexoadmin/withdrawals/review', 'POST', {
-        withdrawal_id,
-        action: 'approved',
-      });
-      if (res && res.error) return notify(res.error, 'minus', 'خطأ');
-      notify(`تم تأكيد دفع طلب السحب #${withdrawal_id} بنجاح`, 'plus', 'طلبات السحب');
-      loadWithdrawals();
+      if (btn) btn.disabled = true;
+      try {
+        await withdrawalsRequest('/review', 'POST', {
+          withdrawal_id: Number(withdrawal_id),
+          action: 'approved',
+        });
+        notify(`تم تأكيد دفع طلب السحب #${withdrawal_id} بنجاح`, 'success');
+        loadWithdrawals();
+      } catch (err) {
+        notify(err.message || 'تعذر تأكيد الدفع', 'error');
+        if (btn) btn.disabled = false;
+      }
     }
 
     function openRejectModal(id, username, amount) {
@@ -679,6 +705,7 @@
         `رفض الطلب #${id} للاعب "${username}" وإرجاع مبلغ $${Number(amount).toFixed(2)} إلى محفظته.`;
       document.getElementById('reject-reason-input').value = '';
       document.getElementById('reject-modal').classList.add('open');
+      setTimeout(() => document.getElementById('reject-reason-input').focus(), 60);
     }
 
     function closeRejectModal() {
@@ -692,29 +719,37 @@
       const btn = document.getElementById('confirm-reject-btn');
       btn.disabled = true;
 
-      const res = await adminApi('/api/nexoadmin/withdrawals/review', 'POST', {
-        withdrawal_id: rejectingWdrId,
-        action: 'rejected',
-        reason,
-      });
-
-      btn.disabled = false;
-      if (res && res.error) return notify(res.error, 'minus', 'خطأ');
-      closeRejectModal();
-      notify('تم رفض الطلب وإرجاع الرصيد إلى محفظة اللاعب بنجاح', 'plus', 'طلبات السحب');
-      loadWithdrawals();
-    }
-
-    // تحديث فوري عند وصول طلب سحب جديد عبر Socket.IO
-    if (typeof io === 'function') {
       try {
-        const socket = io();
-        socket.on('withdrawal:new', () => loadWithdrawals());
-        socket.on('withdrawal:updated', () => loadWithdrawals());
-      } catch (e) {}
+        await withdrawalsRequest('/review', 'POST', {
+          withdrawal_id: rejectingWdrId,
+          action: 'rejected',
+          reason,
+        });
+        closeRejectModal();
+        notify('تم رفض الطلب وإرجاع الرصيد إلى محفظة اللاعب بنجاح', 'warning');
+        loadWithdrawals();
+      } catch (err) {
+        notify(err.message || 'تعذر رفض الطلب', 'error');
+      } finally {
+        btn.disabled = false;
+      }
     }
 
-    loadWithdrawals();
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.AdminApp) AdminApp.renderSidebar('withdrawals');
+      loadWithdrawals();
+
+      if (typeof io === 'function') {
+        try {
+          const socket = io();
+          const onWdrChange = () => loadWithdrawals();
+          socket.on('withdrawal:new', onWdrChange);
+          socket.on('withdrawal_new', onWdrChange);
+          socket.on('withdrawal:updated', onWdrChange);
+          socket.on('withdrawal_updated', onWdrChange);
+        } catch (e) {}
+      }
+    });
   </script>
 </body>
 </html>

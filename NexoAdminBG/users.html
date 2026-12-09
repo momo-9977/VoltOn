@@ -37,14 +37,13 @@
 
     .admin-wrapper {
       display: flex;
-      min-height: calc(100vh - 56px);
+      min-height: 100vh;
     }
 
     .sidebar {
       width: 265px;
       background: #0B0B0D;
       border-left: 1px solid var(--border);
-      padding: 14px 10px;
       flex-shrink: 0;
     }
 
@@ -78,7 +77,6 @@
       margin-top: 2px;
     }
 
-    /* KPI Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -109,7 +107,6 @@
       color: #FFFFFF;
     }
 
-    /* Panels */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -181,7 +178,6 @@
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
     }
 
-    /* Buttons */
     .btn {
       padding: 9px 15px;
       border-radius: 10px;
@@ -276,7 +272,6 @@
       transform: none;
     }
 
-    /* Search & Filter Toolbar */
     .users-toolbar {
       display: flex;
       justify-content: space-between;
@@ -339,7 +334,6 @@
       border-color: #FFFFFF;
     }
 
-    /* Users Table */
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -445,7 +439,6 @@
       font-weight: 800;
     }
 
-    /* Balance + Inline Plus/Minus Controls */
     .balance-control-wrap {
       display: flex;
       flex-direction: column;
@@ -504,7 +497,6 @@
       transform: scale(1.06);
     }
 
-    /* Inline Balance Adjuster Box */
     .inline-adjust-box {
       display: none;
       align-items: center;
@@ -562,7 +554,6 @@
       align-items: center;
     }
 
-    /* Modals */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -620,7 +611,7 @@
 </head>
 <body>
   <div class="admin-wrapper">
-    <aside class="sidebar" id="admin-sidebar"></aside>
+    <aside class="sidebar" id="nexo-sidebar-mount"></aside>
 
     <main class="main">
       <div class="page-header">
@@ -631,7 +622,6 @@
         <button type="button" class="btn btn-dark" onclick="loadUsers()">↻ تحديث القائمة</button>
       </div>
 
-      <!-- مؤشرات سريعة -->
       <div class="kpi-grid">
         <div class="kpi-card">
           <span class="kpi-label">إجمالي الحسابات المسجلة</span>
@@ -651,7 +641,6 @@
         </div>
       </div>
 
-      <!-- بطاقة إرسال البونص لجميع الحسابات أو لحساب محدد -->
       <div class="panel bonus-panel">
         <h3>
           <span>🎁 إرسال بونص لجميع الحسابات بنقرة واحدة أو لحساب محدد</span>
@@ -686,14 +675,12 @@
         </div>
       </div>
 
-      <!-- بطاقة قائمة المستخدمين + البحث -->
       <div class="panel">
         <h3>
           <span>👥 قائمة المستخدمين والتحكم المباشر في الحسابات</span>
           <span style="font-size:11.5px;color:var(--muted);" id="filtered-users-count">0 حساب</span>
         </h3>
 
-        <!-- شريط البحث والفلاتر في الأعلى -->
         <div class="users-toolbar">
           <div class="search-box-wrap">
             <span class="search-icon">🔍</span>
@@ -736,7 +723,6 @@
     </main>
   </div>
 
-  <!-- نافذة تغيير كلمة سر الحساب -->
   <div class="modal-bg" id="change-pass-modal">
     <div class="modal-box">
       <h3 style="font-size:16px;font-weight:900;margin-bottom:4px;">🔑 تغيير كلمة سر الحساب</h3>
@@ -752,7 +738,6 @@
     </div>
   </div>
 
-  <!-- نافذة إظهار كلمة سر الحساب -->
   <div class="modal-bg" id="show-pass-modal">
     <div class="modal-box">
       <h3 style="font-size:16px;font-weight:900;margin-bottom:4px;">👁️ كلمة سر الحساب</h3>
@@ -770,24 +755,50 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="js/admin-common.js"></script>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
-    renderAdminShell('users.html');
-
     let allUsers = [];
     let currentFilter = 'all';
     let targetPassUserId = null;
 
-    const esc = (s) =>
-      String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function esc(s) {
+      return window.AdminApp ? AdminApp.escapeHtml(s) : String(s ?? '');
+    }
 
-    function notify(msg, type = 'plus', title = '') {
-      if (typeof adminToast === 'function') adminToast(msg, type, title);
-      else alert(msg);
+    function notify(msg, type = 'info') {
+      const normalized = type === 'plus' ? 'success' : type === 'minus' ? 'error' : type;
+      if (window.AdminApp && typeof AdminApp.toast === 'function') {
+        AdminApp.toast(msg, normalized);
+      } else if (typeof window.showToast === 'function') {
+        window.showToast(msg, normalized);
+      }
+    }
+
+    async function usersRequest(subPath, method = 'GET', body = null) {
+      if (typeof adminApi === 'function') {
+        try {
+          return await adminApi('/users' + subPath, method, body, { silentError: true });
+        } catch (primaryErr) {
+          // مسار احتياطي في حال كان السيرفر يستجيب عبر /api/admin/users
+        }
+      }
+
+      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const opts = {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+        },
+      };
+      if (body) opts.body = JSON.stringify(body);
+
+      const res = await fetch('/api/admin/users' + subPath, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'تعذر إتمام الطلب');
+      }
+      return data;
     }
 
     function updateBonusTargetHint() {
@@ -803,21 +814,24 @@
     }
 
     async function loadUsers() {
-      const res = await adminApi('/api/nexoadmin/users');
-      if (!res || !Array.isArray(res.users)) return;
-      allUsers = res.users;
+      const tbody = document.getElementById('users-tbody');
+      try {
+        const res = await usersRequest('');
+        allUsers = Array.isArray(res?.users) ? res.users : Array.isArray(res) ? res : [];
 
-      // تحديث الإحصائيات
-      const totalBal = allUsers.reduce((sum, u) => sum + (Number(u.usdt_balance) || 0), 0);
-      const totalBonus = allUsers.reduce((sum, u) => sum + (Number(u.usdt_bonus) || 0), 0);
-      const bannedCount = allUsers.filter((u) => Number(u.is_banned) === 1).length;
+        const totalBal = allUsers.reduce((sum, u) => sum + (Number(u.usdt_balance) || 0), 0);
+        const totalBonus = allUsers.reduce((sum, u) => sum + (Number(u.usdt_bonus) || 0), 0);
+        const bannedCount = allUsers.filter((u) => Number(u.is_banned) === 1).length;
 
-      document.getElementById('kpi-users-total').textContent = allUsers.length;
-      document.getElementById('kpi-users-bal').textContent = `$${totalBal.toFixed(2)}`;
-      document.getElementById('kpi-users-bonus').textContent = `$${totalBonus.toFixed(2)}`;
-      document.getElementById('kpi-users-banned').textContent = bannedCount;
+        document.getElementById('kpi-users-total').textContent = allUsers.length;
+        document.getElementById('kpi-users-bal').textContent = `$${totalBal.toFixed(2)}`;
+        document.getElementById('kpi-users-bonus').textContent = `$${totalBonus.toFixed(2)}`;
+        document.getElementById('kpi-users-banned').textContent = bannedCount;
 
-      renderUsersTable();
+        renderUsersTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--minus);padding:24px;">تعذر تحميل قائمة المستخدمين: ${esc(err.message)}</td></tr>`;
+      }
     }
 
     function setUsersFilter(filter, btn) {
@@ -932,11 +946,11 @@
                     ${isBanned ? 'فك الحظر' : 'حظر'}
                   </button>
 
-                  <button type="button" class="btn btn-dark btn-sm" onclick="openChangePassModal(${uid}, '${esc(u.username)}')">
+                  <button type="button" class="btn btn-dark btn-sm" data-username="${esc(u.username)}" onclick="openChangePassModal(${uid}, this.dataset.username)">
                     تغيير كلمة السر
                   </button>
 
-                  <button type="button" class="btn btn-info btn-sm" onclick="revealUserPassword(${uid}, '${esc(u.username)}')">
+                  <button type="button" class="btn btn-info btn-sm" data-username="${esc(u.username)}" onclick="revealUserPassword(${uid}, this.dataset.username)">
                     👁️ كلمة السر
                   </button>
                 </div>
@@ -947,7 +961,6 @@
         .join('');
     }
 
-    /* فتح وإغلاق خانة + / - بجانب الرصيد */
     function openInlineAdjust(uid, mode) {
       document.querySelectorAll('.inline-adjust-box.open').forEach((el) => {
         if (el.id !== `adj-box-${uid}`) el.classList.remove('open');
@@ -982,40 +995,47 @@
     async function confirmInlineAdjust(uid) {
       const box = document.getElementById(`adj-box-${uid}`);
       const inp = document.getElementById(`adj-input-${uid}`);
+      const btn = document.getElementById(`adj-confirm-${uid}`);
       const rawVal = parseFloat(inp.value);
       if (!rawVal || rawVal <= 0) {
-        return notify('أدخل مبلغاً صحيحاً أكبر من 0', 'minus', 'تنبيه');
+        return notify('أدخل مبلغاً صحيحاً أكبر من 0', 'warning');
       }
 
       const mode = box.dataset.mode || 'plus';
       const signedAmount = mode === 'plus' ? Math.abs(rawVal) : -Math.abs(rawVal);
 
-      await userAction('adjust_balance', uid, signedAmount, { operation: mode });
-      closeInlineAdjust(uid);
-    }
-
-    /* إجراءات المستخدم */
-    async function userAction(action, user_id, amount = 0, extra = {}) {
-      const res = await adminApi('/api/nexoadmin/users/action', 'POST', {
-        action,
-        user_id,
-        amount,
-        ...extra,
-      });
-      if (res && res.error) {
-        return notify(res.error, 'minus', 'خطأ');
+      btn.disabled = true;
+      try {
+        const ok = await userAction('adjust_balance', uid, signedAmount, { operation: mode });
+        if (ok) closeInlineAdjust(uid);
+      } finally {
+        btn.disabled = false;
       }
-      const messages = {
-        adjust_balance: amount >= 0 ? `تمت إضافة $${Math.abs(amount)} للرصيد بنجاح` : `تم خصم $${Math.abs(amount)} من الرصيد بنجاح`,
-        reset_wager: 'تم تصفير شرط الويجر عن الحساب بنجاح',
-        ban_toggle: 'تم تحديث حالة الحظر للحساب بنجاح',
-        verify_email: 'تم توثيق البريد الإلكتروني للحساب',
-      };
-      notify(messages[action] || 'تم تنفيذ الإجراء بنجاح', 'plus', 'إدارة المستخدمين');
-      loadUsers();
     }
 
-    /* تغيير كلمة سر الحساب */
+    async function userAction(action, user_id, amount = 0, extra = {}) {
+      try {
+        await usersRequest('/action', 'POST', {
+          action,
+          user_id,
+          amount,
+          ...extra,
+        });
+        const messages = {
+          adjust_balance: amount >= 0 ? `تمت إضافة $${Math.abs(amount)} للرصيد بنجاح` : `تم خصم $${Math.abs(amount)} من الرصيد بنجاح`,
+          reset_wager: 'تم تصفير شرط الويجر عن الحساب بنجاح',
+          ban_toggle: 'تم تحديث حالة الحظر للحساب بنجاح',
+          verify_email: 'تم توثيق البريد الإلكتروني للحساب',
+        };
+        notify(messages[action] || 'تم تنفيذ الإجراء بنجاح', 'success');
+        loadUsers();
+        return true;
+      } catch (err) {
+        notify(err.message || 'تعذر تنفيذ الإجراء', 'error');
+        return false;
+      }
+    }
+
     function openChangePassModal(uid, username) {
       targetPassUserId = Number(uid);
       document.getElementById('cp-user-label').textContent = `الحساب: ${username} (#${uid})`;
@@ -1028,37 +1048,41 @@
       if (!targetPassUserId) return;
       const new_password = document.getElementById('cp-new-password').value.trim();
       if (!new_password || new_password.length < 4) {
-        return notify('أدخل كلمة سر جديدة (4 أحرف على الأقل)', 'minus', 'تنبيه');
+        return notify('أدخل كلمة سر جديدة (4 أحرف على الأقل)', 'warning');
       }
 
       const btn = document.getElementById('cp-submit-btn');
       btn.disabled = true;
-      const res = await adminApi('/api/nexoadmin/users/action', 'POST', {
-        action: 'change_password',
-        user_id: targetPassUserId,
-        new_password,
-      });
-      btn.disabled = false;
-
-      if (res && res.error) {
-        return notify(res.error, 'minus', 'خطأ');
+      try {
+        await usersRequest('/action', 'POST', {
+          action: 'change_password',
+          user_id: targetPassUserId,
+          new_password,
+        });
+        closeModal('change-pass-modal');
+        notify('تم تغيير كلمة سر الحساب بنجاح', 'success');
+        loadUsers();
+      } catch (err) {
+        notify(err.message || 'تعذر تغيير كلمة السر', 'error');
+      } finally {
+        btn.disabled = false;
       }
-      closeModal('change-pass-modal');
-      notify('تم تغيير كلمة سر الحساب بنجاح', 'plus', 'تم التحديث');
-      loadUsers();
     }
 
-    /* إظهار كلمة سر الحساب */
     async function revealUserPassword(uid, username) {
       const userObj = allUsers.find((u) => Number(u.id) === Number(uid));
       let passVal = userObj?.plain_password || userObj?.password_plain || userObj?.raw_password || '';
 
       if (!passVal) {
-        const res = await adminApi('/api/nexoadmin/users/action', 'POST', {
-          action: 'get_password',
-          user_id: Number(uid),
-        });
-        if (res && res.password) passVal = res.password;
+        try {
+          const res = await usersRequest('/action', 'POST', {
+            action: 'get_password',
+            user_id: Number(uid),
+          });
+          if (res && res.password) passVal = res.password;
+        } catch (err) {
+          // في حال لم تكن كلمة السر النصية متوفرة في السيرفر
+        }
       }
 
       document.getElementById('sp-user-label').textContent = `الحساب: ${username} (#${uid})`;
@@ -1071,14 +1095,13 @@
       const val = document.getElementById('sp-password-value').textContent;
       if (!val || val.startsWith('مشفّرة')) return;
       navigator.clipboard?.writeText(val);
-      notify('تم نسخ كلمة السر إلى الحافظة', 'plus', 'تم النسخ');
+      notify('تم نسخ كلمة السر إلى الحافظة', 'success');
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
     }
 
-    /* إرسال البونص للجميع أو لحساب محدد */
     async function sendBonus() {
       const uid = document.getElementById('b-uid').value.trim();
       const title = document.getElementById('b-title').value.trim() || 'مكافأة خاصة من الإدارة';
@@ -1087,35 +1110,46 @@
       const max_win = parseFloat(document.getElementById('b-cap').value) || 0;
 
       if (amount <= 0) {
-        return notify('أدخل قيمة بونص صحيحة أكبر من 0', 'minus', 'تنبيه');
+        return notify('أدخل قيمة بونص صحيحة أكبر من 0', 'warning');
       }
 
       const btn = document.getElementById('send-bonus-btn');
       btn.disabled = true;
 
-      const res = await adminApi('/api/nexoadmin/users/action', 'POST', {
-        action: uid ? 'send_bonus_single' : 'send_bonus_all',
-        user_id: uid ? Number(uid) : null,
-        title,
-        amount,
-        wagering_mult,
-        max_win,
-      });
+      try {
+        await usersRequest('/action', 'POST', {
+          action: uid ? 'send_bonus_single' : 'send_bonus_all',
+          user_id: uid ? Number(uid) : null,
+          title,
+          amount,
+          wagering_mult,
+          max_win,
+        });
 
-      btn.disabled = false;
-      if (res && res.error) {
-        return notify(res.error, 'minus', 'خطأ');
+        notify(
+          uid ? `تم إرسال بونص $${amount} للحساب #${uid} بنجاح` : `تم إرسال بونص $${amount} لجميع الحسابات بنجاح`,
+          'success'
+        );
+        loadUsers();
+      } catch (err) {
+        notify(err.message || 'تعذر إرسال البونص', 'error');
+      } finally {
+        btn.disabled = false;
       }
-
-      notify(
-        uid ? `تم إرسال بونص $${amount} للحساب #${uid} بنجاح` : `تم إرسال بونص $${amount} لجميع الحسابات بنجاح`,
-        'plus',
-        'تم إرسال البونص'
-      );
-      loadUsers();
     }
 
-    loadUsers();
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.AdminApp) AdminApp.renderSidebar('users');
+      loadUsers();
+
+      if (typeof io === 'function') {
+        try {
+          const socket = io();
+          socket.on('users_updated', () => loadUsers());
+          socket.on('balance_updated', () => loadUsers());
+        } catch (e) {}
+      }
+    });
   </script>
 </body>
 </html>

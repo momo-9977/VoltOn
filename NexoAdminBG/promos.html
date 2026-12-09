@@ -37,14 +37,13 @@
 
     .admin-wrapper {
       display: flex;
-      min-height: calc(100vh - 56px);
+      min-height: 100vh;
     }
 
     .sidebar {
       width: 265px;
       background: #0B0B0D;
       border-left: 1px solid var(--border);
-      padding: 14px 10px;
       flex-shrink: 0;
     }
 
@@ -78,7 +77,6 @@
       margin-top: 2px;
     }
 
-    /* KPI Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -109,7 +107,6 @@
       color: #FFFFFF;
     }
 
-    /* Main Builder Layout */
     .layout-grid {
       display: grid;
       grid-template-columns: 1fr 330px;
@@ -145,7 +142,6 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* Type Selector Pills */
     .type-cards {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -246,7 +242,6 @@
       background: rgba(16, 185, 129, 0.05) !important;
     }
 
-    /* Buttons */
     .btn {
       padding: 10px 16px;
       border-radius: 10px;
@@ -313,7 +308,6 @@
       border-radius: 8px;
     }
 
-    /* Live Ticket Preview */
     .ticket-card {
       background: linear-gradient(145deg, #17171D 0%, #0B0B0E 100%);
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -410,7 +404,6 @@
       line-height: 1.55;
     }
 
-    /* Table Section */
     .table-toolbar {
       display: flex;
       justify-content: space-between;
@@ -526,7 +519,7 @@
 </head>
 <body>
   <div class="admin-wrapper">
-    <aside class="sidebar" id="admin-sidebar"></aside>
+    <aside class="sidebar" id="nexo-sidebar-mount"></aside>
 
     <main class="main">
       <div class="page-header">
@@ -540,7 +533,6 @@
         </div>
       </div>
 
-      <!-- إحصائيات سريعة -->
       <div class="kpi-grid">
         <div class="kpi-card">
           <span class="kpi-label">إجمالي الأكواد المنشورة</span>
@@ -561,14 +553,12 @@
       </div>
 
       <div class="layout-grid">
-        <!-- نموذج الإنشاء / التعديل -->
         <div class="panel" id="builder-panel">
           <h3>
             <span id="form-heading">+ إنشاء كود برومو أو بونص جديد</span>
             <button type="button" class="btn btn-dark btn-sm" id="cancel-edit-btn" style="display:none;" onclick="resetForm()">✕ إلغاء التعديل</button>
           </h3>
 
-          <!-- اختيار نوع المكافأة بصرياً -->
           <div class="type-cards" id="type-cards">
             <div class="type-card active" data-type="free_spins" onclick="selectRewardType('free_spins')">
               <span class="type-card-title">🎰 فري سبين (Free Spins)</span>
@@ -655,8 +645,7 @@
           </div>
         </div>
 
-        <!-- المعاينة الحية وحاسبة التدوير -->
-        <div class="panel" style="position:sticky;top:76px;">
+        <div class="panel" style="position:sticky;top:24px;">
           <h3>معاينة الكود وحاسبة التدوير</h3>
 
           <div class="ticket-card">
@@ -690,7 +679,6 @@
         </div>
       </div>
 
-      <!-- جدول الأكواد المنشورة -->
       <div class="panel">
         <div class="table-toolbar">
           <h3 style="margin:0;border:none;padding:0;">الأكواد والبونصات النشطة في المنصة</h3>
@@ -730,19 +718,22 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="js/admin-common.js"></script>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
-    renderAdminShell('promos.html');
-
     let allPromos = [];
     let editingId = null;
 
-    const esc = (s) =>
-      String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function esc(s) {
+      return window.AdminApp ? AdminApp.escapeHtml(s) : String(s ?? '');
+    }
+
+    function notify(msg, type = 'info') {
+      if (window.AdminApp && typeof AdminApp.toast === 'function') {
+        AdminApp.toast(msg, type);
+      } else if (typeof window.showToast === 'function') {
+        window.showToast(msg, type);
+      }
+    }
 
     const AUD_LABELS = {
       all: 'جميع اللاعبين',
@@ -831,10 +822,14 @@
     async function loadPlatformGames() {
       try {
         let games = [];
-        const adminRes = await adminApi('/api/nexoadmin/games');
-        if (adminRes && Array.isArray(adminRes.games)) {
-          games = adminRes.games;
-        } else {
+        try {
+          const adminRes = await adminApi('/games', { silentError: true });
+          if (adminRes && Array.isArray(adminRes.games)) {
+            games = adminRes.games;
+          }
+        } catch (e) {}
+
+        if (!games.length) {
           const pubRes = await fetch('/api/public/bootstrap');
           if (pubRes.ok) {
             const pubData = await pubRes.json();
@@ -859,16 +854,20 @@
     }
 
     async function loadPromos() {
-      const res = await adminApi('/api/nexoadmin/promos');
-      if (!res || !Array.isArray(res.promos)) return;
-      allPromos = res.promos;
+      const tbody = document.getElementById('promos-tbody');
+      try {
+        const res = await adminApi('/promos');
+        allPromos = Array.isArray(res?.promos) ? res.promos : [];
 
-      document.getElementById('kpi-total').textContent = allPromos.length;
-      document.getElementById('kpi-used').textContent = allPromos.reduce((acc, p) => acc + (Number(p.used_count) || 0), 0);
-      document.getElementById('kpi-spins').textContent = allPromos.filter((p) => p.reward_type === 'free_spins').length;
-      document.getElementById('kpi-bonus').textContent = allPromos.filter((p) => p.reward_type !== 'free_spins').length;
+        document.getElementById('kpi-total').textContent = allPromos.length;
+        document.getElementById('kpi-used').textContent = allPromos.reduce((acc, p) => acc + (Number(p.used_count) || 0), 0);
+        document.getElementById('kpi-spins').textContent = allPromos.filter((p) => p.reward_type === 'free_spins').length;
+        document.getElementById('kpi-bonus').textContent = allPromos.filter((p) => p.reward_type !== 'free_spins').length;
 
-      renderPromosTable();
+        renderPromosTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--minus);padding:24px;">تعذر تحميل الأكواد: ${esc(err.message)}</td></tr>`;
+      }
     }
 
     function renderPromosTable() {
@@ -907,12 +906,12 @@
           return `
             <tr>
               <td>
-                <span class="code-pill" onclick="copyCode('${esc(p.code)}')" title="انقر لنسخ الكود">
+                <span class="code-pill" data-code="${esc(p.code)}" onclick="copyCode(this.dataset.code)" title="انقر لنسخ الكود">
                   ${esc(p.code)}
                 </span>
               </td>
               <td style="font-weight:700;">${esc(p.title)}</td>
-              <td><span class="badge ${tInfo.cls}">${tInfo.text}</span></td>
+              <td><span class="badge ${tInfo.cls}">${esc(tInfo.text)}</span></td>
               <td>${rewardDetail}</td>
               <td style="font-family:'JetBrains Mono',monospace;font-weight:800;">x${esc(p.wagering_multiplier)}</td>
               <td style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--plus);">$${esc(p.max_win_cap)}</td>
@@ -924,7 +923,7 @@
               <td>
                 <div class="actions-cell">
                   <button type="button" class="btn btn-dark btn-sm" onclick="startEditPromo(${Number(p.id)})">تعديل</button>
-                  <button type="button" class="btn btn-danger btn-sm" onclick="deletePromo(${Number(p.id)}, '${esc(p.code)}')">حذف</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deletePromo(${Number(p.id)})">حذف</button>
                 </div>
               </td>
             </tr>
@@ -934,10 +933,10 @@
     }
 
     function copyCode(code) {
-      if (navigator.clipboard) {
+      if (navigator.clipboard && code) {
         navigator.clipboard.writeText(code).catch(() => {});
       }
-      adminToast(`تم نسخ الكود: ${code}`, 'plus', 'تم النسخ');
+      notify(`تم نسخ الكود: ${code}`, 'success');
     }
 
     function startEditPromo(id) {
@@ -1019,8 +1018,8 @@
       const type = document.getElementById('p-type').value;
       const val = parseFloat(document.getElementById('p-amt').value) || 0;
 
-      if (!code) return adminToast('أدخل كود البرومو أولاً', 'minus', 'بيانات ناقصة');
-      if (!title) return adminToast('أدخل عنوان العرض أولاً', 'minus', 'بيانات ناقصة');
+      if (!code) return notify('أدخل كود البرومو أولاً', 'warning');
+      if (!title) return notify('أدخل عنوان العرض أولاً', 'warning');
 
       const payload = {
         code,
@@ -1042,34 +1041,36 @@
         payload.id = editingId;
       }
 
-      const res = await adminApi('/api/nexoadmin/promos', 'POST', payload);
-      if (!res || res.error) {
-        return adminToast(res?.error || 'حدث خطأ أثناء حفظ الكود', 'minus', 'خطأ');
-      }
-
-      adminToast(
-        editingId !== null ? `تم تحديث الكود ${code} بنجاح` : `تم نشر الكود ${code} بنجاح`,
-        'plus',
-        editingId !== null ? 'تم التحديث' : 'تم النشر'
-      );
-      resetForm();
-      loadPromos();
+      try {
+        await adminApi('/promos', 'POST', payload);
+        notify(
+          editingId !== null ? `تم تحديث الكود ${code} بنجاح` : `تم نشر الكود ${code} بنجاح`,
+          'success'
+        );
+        resetForm();
+        loadPromos();
+      } catch (err) {}
     }
 
-    async function deletePromo(id, code) {
-      if (!confirm(`هل أنت متأكد من حذف الكود "${code}" نهائياً؟`)) return;
-      const res = await adminApi('/api/nexoadmin/promos', 'POST', { action: 'delete', id });
-      if (!res || res.error) {
-        return adminToast(res?.error || 'تعذر حذف الكود', 'minus', 'خطأ');
-      }
-      if (editingId === Number(id)) resetForm();
-      adminToast(`تم حذف الكود ${code}`, 'plus', 'تم الحذف');
-      loadPromos();
+    async function deletePromo(id) {
+      const target = allPromos.find((item) => Number(item.id) === Number(id));
+      const codeLabel = target ? target.code : `#${id}`;
+      if (!confirm(`هل أنت متأكد من حذف الكود "${codeLabel}" نهائياً؟`)) return;
+
+      try {
+        await adminApi('/promos', 'POST', { action: 'delete', id: Number(id) });
+        if (editingId === Number(id)) resetForm();
+        notify(`تم حذف الكود ${codeLabel}`, 'warning');
+        loadPromos();
+      } catch (err) {}
     }
 
-    loadPlatformGames();
-    updateLivePreview();
-    loadPromos();
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.AdminApp) AdminApp.renderSidebar('promos');
+      loadPlatformGames();
+      updateLivePreview();
+      loadPromos();
+    });
   </script>
 </body>
 </html>

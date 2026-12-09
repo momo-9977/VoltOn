@@ -28,13 +28,12 @@
       min-height: 100vh;
     }
 
-    .admin-wrapper { display: flex; min-height: calc(100vh - 56px); }
+    .admin-wrapper { display: flex; min-height: 100vh; }
 
     .sidebar {
       width: 265px;
       background: #0B0B0D;
       border-left: 1px solid var(--border);
-      padding: 14px 10px;
       flex-shrink: 0;
     }
 
@@ -179,7 +178,7 @@
       box-shadow: 0 8px 22px rgba(255, 255, 255, 0.15);
     }
     .btn-white:hover { background: #E4E4E7; transform: translateY(-1px); }
-    .btn-white:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-white:disabled, .btn-dark:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
     .btn-dark {
       background: var(--card);
@@ -309,7 +308,7 @@
 </head>
 <body>
   <div class="admin-wrapper">
-    <aside class="sidebar" id="admin-sidebar"></aside>
+    <aside class="sidebar" id="nexo-sidebar-mount"></aside>
 
     <main class="main">
       <div class="page-header">
@@ -319,13 +318,12 @@
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <a href="games.html" class="btn btn-dark">إدارة جميع الألعاب ↗</a>
-          <button class="btn btn-white" id="top-publish-btn" onclick="submitNewGame()">◆ نشر اللعبة الآن</button>
+          <button type="button" class="btn btn-white" id="top-publish-btn" onclick="submitNewGame()">◆ نشر اللعبة الآن</button>
         </div>
       </div>
 
       <div class="layout-grid">
         <div>
-          <!-- 1. المعلومات الأساسية وصورة الغلاف -->
           <div class="panel">
             <h3><span>1. المعلومات الأساسية وصورة الغلاف</span><span style="font-size:11px;color:var(--muted);">بيانات العرض</span></h3>
             <div class="row-2">
@@ -361,7 +359,6 @@
             </div>
           </div>
 
-          <!-- 2. ربط محرك السيرفر والمحفظة الرئيسية -->
           <div class="panel">
             <h3>
               <span>2. محرك السيرفر والربط بالمحفظة الرئيسية</span>
@@ -386,7 +383,6 @@
             </div>
           </div>
 
-          <!-- 3. اختيار التصنيفات المتعددة -->
           <div class="panel">
             <h3>
               <span>3. تصنيفات اللعبة (اختيار متعدد)</span>
@@ -406,12 +402,11 @@
             </div>
 
             <div style="display:flex;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
-              <input type="text" id="new-cat-name" placeholder="إنشاء تصنيف جديد (مثال: ألعاب حصرية، ألعاب مصغرة...)" />
-              <button type="button" class="btn btn-dark" style="white-space:nowrap;" onclick="createNewCategory()">+ إضافة تصنيف</button>
+              <input type="text" id="new-cat-name" placeholder="إنشاء تصنيف جديد (مثال: ألعاب حصرية، ألعاب مصغرة...)" onkeydown="if(event.key==='Enter'){event.preventDefault();createNewCategory();}" />
+              <button type="button" class="btn btn-dark" id="add-cat-btn" style="white-space:nowrap;" onclick="createNewCategory()">+ إضافة تصنيف</button>
             </div>
           </div>
 
-          <!-- 4. كود HTML الكامل للعبة -->
           <div class="panel">
             <h3>
               <span>4. كود HTML الكامل للعبة</span>
@@ -425,8 +420,7 @@
           </div>
         </div>
 
-        <!-- العمود الجانبي: معاينة بطاقة اللعبة على المنصة -->
-        <div class="panel" style="position:sticky;top:76px;">
+        <div class="panel" style="position:sticky;top:22px;">
           <h3>معاينة على المنصة</h3>
           <p style="font-size:11.5px;color:var(--muted);text-align:center;">هكذا ستظهر بطاقة اللعبة في الصفحة الرئيسية وقسم الكازينو:</p>
 
@@ -444,27 +438,70 @@
             <strong style="color:var(--plus);" id="prev-rtp">96.0%</strong>
           </div>
 
-          <button class="btn btn-white" id="side-publish-btn" style="width:100%;margin-top:14px;" onclick="submitNewGame()">◆ حفظ ونشر اللعبة</button>
+          <button type="button" class="btn btn-white" id="side-publish-btn" style="width:100%;margin-top:14px;" onclick="submitNewGame()">◆ حفظ ونشر اللعبة</button>
         </div>
       </div>
     </main>
   </div>
 
-  <!-- نافذة اختبار كود HTML -->
   <div class="modal-bg" id="test-modal">
     <div class="modal-box">
       <div class="modal-head">
         <span>معاينة حية لكود HTML</span>
-        <button class="btn btn-dark" style="padding:4px 10px;" onclick="closeTestModal()">✕ إغلاق</button>
+        <button type="button" class="btn btn-dark" style="padding:4px 10px;" onclick="closeTestModal()">✕ إغلاق</button>
       </div>
       <iframe id="test-frame" style="width:100%;height:74vh;border:none;background:#000;"></iframe>
     </div>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="js/admin-common.js"></script>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
-    renderAdminShell('add-games.html');
+    function esc(s) {
+      return window.AdminApp
+        ? AdminApp.escapeHtml(s)
+        : String(s ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function notify(msg, type = 'info') {
+      const normalized = type === 'plus' ? 'success' : type === 'minus' ? 'error' : type;
+      if (window.AdminApp && typeof AdminApp.toast === 'function') {
+        AdminApp.toast(msg, normalized);
+      } else if (typeof window.showToast === 'function') {
+        window.showToast(msg, normalized);
+      }
+    }
+
+    async function gamesRequest(subPath, method = 'GET', body = null) {
+      if (typeof adminApi === 'function') {
+        try {
+          return await adminApi(subPath, method, body, { silentError: true });
+        } catch (primaryErr) {
+          // مسار احتياطي في حال كان السيرفر يستجيب عبر /api/admin
+        }
+      }
+
+      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const opts = {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+        },
+      };
+      if (body) opts.body = JSON.stringify(body);
+
+      const res = await fetch('/api/admin' + subPath, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'تعذر إتمام الطلب');
+      }
+      return data;
+    }
 
     function toggleCheckStyle(cb) {
       cb.parentElement.classList.toggle('checked', cb.checked);
@@ -525,10 +562,11 @@
     });
 
     function fillAviatorTemplate() {
-      const name = document.getElementById('g-name').value.trim() || 'أفياتور كراش';
+      const rawName = document.getElementById('g-name').value.trim() || 'أفياتور كراش';
+      const safeName = esc(rawName);
       const slug =
         document.getElementById('g-slug').value.trim() ||
-        name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') ||
+        rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') ||
         'aviator-crash';
 
       document.getElementById('g-engine').value = 'crash';
@@ -539,7 +577,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>${name}</title>
+  <title>${safeName}</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     :root{--bg:#07090e;--surface:#0e121b;--panel:#131824;--panel-2:#192030;--ink:#f4f7fb;--mut:#8e9bb0;--line:rgba(255,255,255,.1);--acc:#e11d48;--acc2:#fb7185;--gold:#fbbf24;--good:#10b981;--bad:#f97316}
@@ -580,7 +618,7 @@
 <body>
   <div class="app">
     <div class="topbar">
-      <div class="brand"><div class="badge">✈</div><div><div style="font-weight:900;font-size:1.05rem">${name}</div><div style="font-size:.74rem;color:var(--mut)">محفظة المنصة الرئيسية</div></div></div>
+      <div class="brand"><div class="badge">✈</div><div><div style="font-weight:900;font-size:1.05rem">${safeName}</div><div style="font-size:.74rem;color:var(--mut)">محفظة المنصة الرئيسية</div></div></div>
       <div class="wallet"><small>الرصيد</small><b id="bal">0</b></div>
     </div>
     <div class="hbar"><span style="font-size:.75rem;color:var(--mut);font-weight:700">الجولات</span><div class="hist" id="hist"></div></div>
@@ -604,7 +642,7 @@
   </div>
   <script>
     const $=id=>document.getElementById(id),K=.12;
-    const SLUG=window.GAME_SLUG||new URLSearchParams(location.search).get('slug')||'${slug}';
+    const SLUG=window.GAME_SLUG||new URLSearchParams(location.search).get('slug')||${JSON.stringify(slug)};
     const API=window.CRASH_API||('/api/game/'+SLUG);
     const TOKEN=window.CRASH_TOKEN||window.GAME_TOKEN||localStorage.getItem('token')||new URLSearchParams(location.search).get('token')||'';
     const cv=$('cv'),cx=cv.getContext('2d');
@@ -689,7 +727,7 @@
 </html>`;
 
       document.getElementById('g-html').value = template;
-      adminToast('تم توليد كود أفياتور كراش وربطه بالمحفظة الرئيسية!', 'plus', 'قالب جاهز');
+      notify('تم توليد كود أفياتور كراش وربطه بالمحفظة الرئيسية!', 'success');
     }
 
     async function loadCustomCategories() {
@@ -700,8 +738,11 @@
         if (Array.isArray(data.custom_categories)) {
           const grid = document.getElementById('categories-checkboxes');
           data.custom_categories.forEach((c) => {
-            if (!grid.querySelector(`input[value="${c.slug}"]`)) {
-              grid.innerHTML += `<label class="cat-check"><input type="checkbox" value="${c.slug}" onchange="toggleCheckStyle(this)"> ${c.name}</label>`;
+            if (c.slug && !grid.querySelector(`input[value="${CSS.escape(c.slug)}"]`)) {
+              grid.insertAdjacentHTML(
+                'beforeend',
+                `<label class="cat-check"><input type="checkbox" value="${esc(c.slug)}" onchange="toggleCheckStyle(this)"> ${esc(c.name)}</label>`
+              );
             }
           });
         }
@@ -710,25 +751,34 @@
 
     async function createNewCategory() {
       const inp = document.getElementById('new-cat-name');
+      const btn = document.getElementById('add-cat-btn');
       const name = inp.value.trim();
-      if (!name) return adminToast('أدخل اسم التصنيف أولاً', 'minus', 'تنبيه');
+      if (!name) return notify('أدخل اسم التصنيف أولاً', 'warning');
 
       const slug =
         name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') ||
         'cat-' + Date.now().toString().slice(-4);
 
-      const res = await adminApi('/api/nexoadmin/categories', 'POST', { name, slug });
-      if (!res || res.error) return adminToast(res?.error || 'حدث خطأ أثناء الإضافة', 'minus', 'خطأ');
-
-      const grid = document.getElementById('categories-checkboxes');
-      grid.innerHTML += `<label class="cat-check checked"><input type="checkbox" value="${slug}" checked onchange="toggleCheckStyle(this)"> ${name}</label>`;
-      inp.value = '';
-      adminToast(`تمت إضافة تصنيف "${name}" بنجاح`, 'plus', 'تصنيف جديد');
+      btn.disabled = true;
+      try {
+        await gamesRequest('/categories', 'POST', { name, slug });
+        const grid = document.getElementById('categories-checkboxes');
+        grid.insertAdjacentHTML(
+          'beforeend',
+          `<label class="cat-check checked"><input type="checkbox" value="${esc(slug)}" checked onchange="toggleCheckStyle(this)"> ${esc(name)}</label>`
+        );
+        inp.value = '';
+        notify(`تمت إضافة تصنيف "${name}" بنجاح`, 'success');
+      } catch (err) {
+        notify(err.message || 'حدث خطأ أثناء إضافة التصنيف', 'error');
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function testHtmlCode() {
       const code = document.getElementById('g-html').value.trim();
-      if (!code) return adminToast('ألصق كود HTML الخاص باللعبة أولاً', 'minus', 'تنبيه');
+      if (!code) return notify('ألصق كود HTML الخاص باللعبة أولاً', 'warning');
       document.getElementById('test-frame').srcdoc = code;
       document.getElementById('test-modal').classList.add('open');
     }
@@ -759,8 +809,8 @@
         selectedCats.unshift('crash');
       }
 
-      if (!name) return adminToast('اسم اللعبة حقل إجباري', 'minus', 'بيانات ناقصة');
-      if (!selectedCats.length) return adminToast('اختر تصنيفاً واحداً على الأقل', 'minus', 'بيانات ناقصة');
+      if (!name) return notify('اسم اللعبة حقل إجباري', 'warning');
+      if (!selectedCats.length) return notify('اختر تصنيفاً واحداً على الأقل', 'warning');
 
       const topBtn = document.getElementById('top-publish-btn');
       const sideBtn = document.getElementById('side-publish-btn');
@@ -780,24 +830,28 @@
         players_online,
         rtp,
         is_active,
+        engine_type,
         custom_html
       };
 
-      const res = await adminApi('/api/nexoadmin/games', 'POST', payload);
-      if (!res || res.error) {
+      try {
+        await gamesRequest('/games', 'POST', payload);
+        notify('تم نشر اللعبة وربطها بالسيرفر والمحفظة بنجاح!', 'success');
+        setTimeout(() => {
+          window.location.href = 'games.html';
+        }, 650);
+      } catch (err) {
         topBtn.disabled = false;
         sideBtn.disabled = false;
         sideBtn.textContent = '◆ حفظ ونشر اللعبة';
-        return adminToast(res?.error || 'فشل نشر اللعبة', 'minus', 'خطأ في النشر');
+        notify(err.message || 'فشل نشر اللعبة', 'error');
       }
-
-      adminToast('تم نشر اللعبة وربطها بالسيرفر والمحفظة بنجاح!', 'plus', 'تم النشر');
-      setTimeout(() => {
-        window.location.href = 'games.html';
-      }, 650);
     }
 
-    loadCustomCategories();
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.AdminApp) AdminApp.renderSidebar('add-games');
+      loadCustomCategories();
+    });
   </script>
 </body>
 </html>

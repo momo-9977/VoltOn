@@ -37,14 +37,13 @@
 
     .admin-wrapper {
       display: flex;
-      min-height: calc(100vh - 56px);
+      min-height: 100vh;
     }
 
     .sidebar {
       width: 265px;
       background: #0B0B0D;
       border-left: 1px solid var(--border);
-      padding: 14px 10px;
       flex-shrink: 0;
     }
 
@@ -78,7 +77,6 @@
       margin-top: 2px;
     }
 
-    /* KPI Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -109,7 +107,6 @@
       color: #FFFFFF;
     }
 
-    /* Panels */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -219,7 +216,6 @@
       gap: 14px;
     }
 
-    /* Buttons */
     .btn {
       padding: 9px 15px;
       border-radius: 10px;
@@ -307,7 +303,6 @@
       transform: none;
     }
 
-    /* Switch */
     .switch-bar {
       display: flex;
       align-items: center;
@@ -362,7 +357,6 @@
       transform: translateX(20px);
     }
 
-    /* 1X2 Box */
     .odds-1x2-box {
       background: var(--card);
       border: 1px solid var(--border);
@@ -388,7 +382,6 @@
       margin-bottom: 4px;
     }
 
-    /* Custom Markets Builder (Over/Under & Extra Options) */
     .markets-box {
       background: var(--card);
       border: 1px solid var(--border);
@@ -430,7 +423,6 @@
       margin-bottom: 8px;
     }
 
-    /* Filter Toolbar & Table */
     .toolbar {
       display: flex;
       justify-content: space-between;
@@ -573,7 +565,6 @@
       flex-wrap: wrap;
     }
 
-    /* Settle Modal */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -614,7 +605,7 @@
 </head>
 <body>
   <div class="admin-wrapper">
-    <aside class="sidebar" id="admin-sidebar"></aside>
+    <aside class="sidebar" id="nexo-sidebar-mount"></aside>
 
     <main class="main">
       <div class="page-header">
@@ -628,7 +619,6 @@
         </div>
       </div>
 
-      <!-- مؤشرات الأداء -->
       <div class="kpi-grid">
         <div class="kpi-card">
           <span class="kpi-label">إجمالي المباريات النشطة</span>
@@ -648,7 +638,6 @@
         </div>
       </div>
 
-      <!-- 1. لوحة الجلب التلقائي من 1xBet -->
       <div class="panel">
         <h3>
           <span>1. مزامنة المباريات والأودز الحية من 1xBet</span>
@@ -699,7 +688,6 @@
         </div>
       </div>
 
-      <!-- 2. إضافة أو تعديل مباراة وأسواق الرهان يدوياً -->
       <div class="panel" id="match-builder-panel">
         <h3>
           <span id="builder-heading">2. إضافة مباراة جديدة أو تخصيص أسواق الرهان والأودز</span>
@@ -728,7 +716,6 @@
           </div>
         </div>
 
-        <!-- سوق 1 / X / 2 -->
         <div class="odds-1x2-box">
           <div class="odds-1x2-title">
             <span>سوق النتيجة الأساسية (1 / X / 2)</span>
@@ -750,7 +737,6 @@
           </div>
         </div>
 
-        <!-- أسواق الأهداف والخيارات الإضافية -->
         <div class="markets-box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <strong style="font-size:13px;">أسواق الأهداف والخيارات الإضافية (Over / Under وغيرها)</strong>
@@ -774,7 +760,6 @@
         </div>
       </div>
 
-      <!-- 3. جدول المباريات والأودز النشطة -->
       <div class="panel">
         <h3>
           <span>3. قائمة المباريات والأودز المعروضة للاعبين</span>
@@ -812,7 +797,6 @@
     </main>
   </div>
 
-  <!-- نافذة حسم نتيجة المباراة وتوزيع الأرباح -->
   <div class="modal-bg" id="settle-modal">
     <div class="modal-box">
       <h3 style="font-size:16px;font-weight:900;margin-bottom:6px;">حسم نتيجة المباراة وتوزيع الأرباح</h3>
@@ -835,38 +819,41 @@
 
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
         <button type="button" class="btn btn-dark" onclick="closeSettleModal()">إلغاء</button>
-        <button type="button" class="btn btn-white" onclick="confirmSettleMatch()">✓ تأكيد النتيجة وصرف الأرباح</button>
+        <button type="button" class="btn btn-white" id="confirm-settle-btn" onclick="confirmSettleMatch()">✓ تأكيد النتيجة وصرف الأرباح</button>
       </div>
     </div>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="js/admin-common.js"></script>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
-    renderAdminShell('sports.html');
-
     let allMatches = [];
     let editingMatchId = null;
     let settlingMatchId = null;
     let currentFilter = 'all';
 
-    const esc = (s) =>
-      String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function esc(s) {
+      return window.AdminApp ? AdminApp.escapeHtml(s) : String(s ?? '');
+    }
 
-    function notify(msg, type = 'plus', title = '') {
-      if (typeof adminToast === 'function') adminToast(msg, type, title);
-      else alert(msg);
+    function notify(msg, type = 'info') {
+      const normalized = type === 'plus' ? 'success' : type === 'minus' ? 'error' : type;
+      if (window.AdminApp && typeof AdminApp.toast === 'function') {
+        AdminApp.toast(msg, normalized);
+      } else if (typeof window.showToast === 'function') {
+        window.showToast(msg, normalized);
+      }
     }
 
     async function sportsApi(path, method = 'GET', body = null) {
       if (typeof adminApi === 'function') {
-        const res = await adminApi('/api/nexoadmin/sports' + path, method, body);
-        if (res && !res.error) return res;
+        try {
+          return await adminApi('/sports' + path, method, body, { silentError: true });
+        } catch (primaryErr) {
+          // في حال كان المسار في السيرفر تحت /api/admin/sports
+        }
       }
+
       const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
       const opts = {
         method,
@@ -876,8 +863,13 @@
         },
       };
       if (body) opts.body = JSON.stringify(body);
-      const r = await fetch('/api/admin/sports' + path, opts);
-      return await r.json();
+
+      const res = await fetch('/api/admin/sports' + path, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'تعذر إتمام الطلب');
+      }
+      return data;
     }
 
     function addMarketRow(group = '', label = '', odds = 1.9) {
@@ -920,20 +912,19 @@
         margin_pct: parseFloat(document.getElementById('sync-margin').value) || 0,
       };
 
-      const res = await sportsApi('/sync-1xbet', 'POST', payload);
-      btn1.disabled = btn2.disabled = false;
-      btn1.textContent = '⚡ جلب الآن من 1xBet';
-
-      if (!res || res.error) {
-        return notify(res?.error || 'تعذر الاتصال بمزود 1xBet حالياً', 'minus', 'خطأ في المزامنة');
+      try {
+        const res = await sportsApi('/sync-1xbet', 'POST', payload);
+        notify(
+          `تم جلب وتحديث ${res?.synced_count ?? res?.count ?? 0} مباراة بالأودز الحقيقية من 1xBet`,
+          'success'
+        );
+        loadMatches();
+      } catch (err) {
+        notify(err.message || 'تعذر الاتصال بمزود 1xBet حالياً', 'error');
+      } finally {
+        btn1.disabled = btn2.disabled = false;
+        btn1.textContent = '⚡ جلب الآن من 1xBet';
       }
-
-      notify(
-        `تم جلب وتحديث ${res.synced_count ?? res.count ?? 0} مباراة بالأودز الحقيقية من 1xBet`,
-        'plus',
-        '1xBet Feed'
-      );
-      loadMatches();
     }
 
     async function toggleAutoSync(enabled) {
@@ -941,34 +932,41 @@
       lbl.textContent = enabled ? 'مفعّلة (كل 60 ثانية)' : 'متوقفة حالياً';
       lbl.style.color = enabled ? 'var(--plus)' : 'var(--muted)';
 
-      await sportsApi('/auto-sync', 'POST', {
-        enabled: enabled ? 1 : 0,
-        provider: '1xbet',
-        sport: document.getElementById('sync-sport').value,
-        margin_pct: parseFloat(document.getElementById('sync-margin').value) || 0,
-      });
+      try {
+        await sportsApi('/auto-sync', 'POST', {
+          enabled: enabled ? 1 : 0,
+          provider: '1xbet',
+          sport: document.getElementById('sync-sport').value,
+          margin_pct: parseFloat(document.getElementById('sync-margin').value) || 0,
+        });
 
-      notify(
-        enabled ? 'تم تفعيل التحديث التلقائي من 1xBet' : 'تم إيقاف التحديث التلقائي',
-        enabled ? 'plus' : 'minus',
-        'المزامنة التلقائية'
-      );
+        notify(
+          enabled ? 'تم تفعيل التحديث التلقائي من 1xBet' : 'تم إيقاف التحديث التلقائي',
+          enabled ? 'success' : 'warning'
+        );
+      } catch (err) {
+        notify(err.message || 'تعذر تحديث إعدادات المزامنة التلقائية', 'error');
+      }
     }
 
     async function loadMatches() {
-      const res = await sportsApi('');
-      if (!res || !Array.isArray(res.matches)) return;
-      allMatches = res.matches;
+      const tbody = document.getElementById('matches-tbody');
+      try {
+        const res = await sportsApi('');
+        allMatches = Array.isArray(res?.matches) ? res.matches : Array.isArray(res) ? res : [];
 
-      document.getElementById('kpi-total').textContent = allMatches.length;
-      document.getElementById('kpi-live').textContent = allMatches.filter((m) => Number(m.is_live) === 1).length;
-      renderMatchesTable();
+        document.getElementById('kpi-total').textContent = allMatches.length;
+        document.getElementById('kpi-live').textContent = allMatches.filter((m) => Number(m.is_live) === 1).length;
+        renderMatchesTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--minus);padding:24px;">تعذر تحميل المباريات: ${esc(err.message)}</td></tr>`;
+      }
     }
 
     function setMatchFilter(filter, btn) {
       currentFilter = filter;
       document.querySelectorAll('#match-filter-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       renderMatchesTable();
     }
 
@@ -1112,7 +1110,7 @@
       const league = document.getElementById('m-league').value.trim() || 'بطولة عامة';
 
       if (!home_team || !away_team) {
-        return notify('أدخل اسم الفريق الأول والفريق الثاني أولاً', 'minus', 'بيانات ناقصة');
+        return notify('أدخل اسم الفريق الأول والفريق الثاني أولاً', 'warning');
       }
 
       const payload = {
@@ -1131,18 +1129,22 @@
         payload.id = editingMatchId;
       }
 
-      const res = await sportsApi('', 'POST', payload);
-      if (!res || res.error) {
-        return notify(res?.error || 'تعذر حفظ المباراة', 'minus', 'خطأ');
-      }
+      const btn = document.getElementById('save-match-btn');
+      btn.disabled = true;
 
-      notify(
-        editingMatchId !== null ? 'تم تحديث المباراة والأودز بنجاح' : 'تمت إضافة المباراة وأسواق الرهان بنجاح',
-        'plus',
-        'الرهانات الرياضية'
-      );
-      resetMatchForm();
-      loadMatches();
+      try {
+        await sportsApi('', 'POST', payload);
+        notify(
+          editingMatchId !== null ? 'تم تحديث المباراة والأودز بنجاح' : 'تمت إضافة المباراة وأسواق الرهان بنجاح',
+          'success'
+        );
+        resetMatchForm();
+        loadMatches();
+      } catch (err) {
+        notify(err.message || 'تعذر حفظ المباراة', 'error');
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function openSettleModal(id) {
@@ -1167,34 +1169,51 @@
       const score_home = parseInt(document.getElementById('settle-home-score').value, 10) || 0;
       const score_away = parseInt(document.getElementById('settle-away-score').value, 10) || 0;
 
-      const res = await sportsApi('/settle', 'POST', {
-        id: settlingMatchId,
-        score_home,
-        score_away,
-      });
+      const btn = document.getElementById('confirm-settle-btn');
+      btn.disabled = true;
 
-      if (!res || res.error) {
-        return notify(res?.error || 'تعذر حسم نتيجة المباراة', 'minus', 'خطأ');
+      try {
+        await sportsApi('/settle', 'POST', {
+          id: settlingMatchId,
+          score_home,
+          score_away,
+        });
+
+        closeSettleModal();
+        notify('تم حسم المباراة وتوزيع الأرباح على الرهانات الفائزة بنجاح', 'success');
+        loadMatches();
+      } catch (err) {
+        notify(err.message || 'تعذر حسم نتيجة المباراة', 'error');
+      } finally {
+        btn.disabled = false;
       }
-
-      closeSettleModal();
-      notify('تم حسم المباراة وتوزيع الأرباح على الرهانات الفائزة بنجاح', 'plus', 'تم الحسم');
-      loadMatches();
     }
 
     async function deleteMatch(id) {
       if (!confirm('هل أنت متأكد من حذف هذه المباراة نهائياً؟')) return;
-      const res = await sportsApi('', 'POST', { action: 'delete', id });
-      if (!res || res.error) return notify(res?.error || 'تعذر الحذف', 'minus', 'خطأ');
-      if (editingMatchId === Number(id)) resetMatchForm();
-      notify('تم حذف المباراة بنجاح', 'plus', 'تم الحذف');
-      loadMatches();
+      try {
+        await sportsApi('', 'POST', { action: 'delete', id: Number(id) });
+        if (editingMatchId === Number(id)) resetMatchForm();
+        notify('تم حذف المباراة بنجاح', 'warning');
+        loadMatches();
+      } catch (err) {
+        notify(err.message || 'تعذر حذف المباراة', 'error');
+      }
     }
 
-    // إضافة صفين افتراضيين جاهزين لأسواق الأهداف
-    addMarketRow('الأهداف (2.5)', 'أكثر من 2.5 هدف (Over 2.5)', 1.78);
-    addMarketRow('الأهداف (3.5)', 'أكثر من 3.5 هدف (Over 3.5)', 2.75);
-    loadMatches();
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.AdminApp) AdminApp.renderSidebar('sports');
+      addMarketRow('الأهداف (2.5)', 'أكثر من 2.5 هدف (Over 2.5)', 1.78);
+      addMarketRow('الأهداف (3.5)', 'أكثر من 3.5 هدف (Over 3.5)', 2.75);
+      loadMatches();
+
+      if (typeof io === 'function') {
+        try {
+          const s = io();
+          s.on('sports_updated', () => loadMatches());
+        } catch (e) {}
+      }
+    });
   </script>
 </body>
 </html>

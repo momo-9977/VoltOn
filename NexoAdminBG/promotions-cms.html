@@ -37,14 +37,13 @@
 
     .admin-wrapper {
       display: flex;
-      min-height: calc(100vh - 56px);
+      min-height: 100vh;
     }
 
     .sidebar {
       width: 265px;
       background: #0B0B0D;
       border-left: 1px solid var(--border);
-      padding: 14px 10px;
       flex-shrink: 0;
     }
 
@@ -78,7 +77,6 @@
       margin-top: 2px;
     }
 
-    /* KPI Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -109,7 +107,6 @@
       color: #FFFFFF;
     }
 
-    /* Panels */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -215,7 +212,6 @@
       align-items: end;
     }
 
-    /* Buttons */
     .btn {
       padding: 10px 16px;
       border-radius: 10px;
@@ -288,7 +284,6 @@
       transform: none;
     }
 
-    /* Sponsors Cards Grid */
     .sponsors-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -364,7 +359,6 @@
       margin-top: 2px;
     }
 
-    /* Filter Tabs */
     .filter-tabs {
       display: flex;
       gap: 8px;
@@ -396,7 +390,6 @@
       border-color: #FFFFFF;
     }
 
-    /* Promotions Table */
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -501,7 +494,7 @@
 </head>
 <body>
   <div class="admin-wrapper">
-    <aside class="sidebar" id="admin-sidebar"></aside>
+    <aside class="sidebar" id="nexo-sidebar-mount"></aside>
 
     <main class="main">
       <div class="page-header">
@@ -515,7 +508,6 @@
         </div>
       </div>
 
-      <!-- إحصائيات سريعة -->
       <div class="kpi-grid">
         <div class="kpi-card">
           <span class="kpi-label">إجمالي الرعاة الرسميين</span>
@@ -535,7 +527,6 @@
         </div>
       </div>
 
-      <!-- 1. روابط التواصل الاجتماعي والتطبيق -->
       <div class="panel">
         <h3>
           <span>1. روابط التواصل الاجتماعي وتحميل التطبيق</span>
@@ -571,7 +562,6 @@
         </div>
       </div>
 
-      <!-- 2. إدارة الرعاة (Sponsoring) -->
       <div class="panel" id="sponsor-panel">
         <h3>
           <span id="sponsor-heading">2. إدارة الرعاة الرسميين (Sponsoring)</span>
@@ -603,7 +593,6 @@
         <div id="sponsors-list" class="sponsors-grid"></div>
       </div>
 
-      <!-- 3. إدارة السحوبات والعروض الترويجية (Promotions) -->
       <div class="panel" id="promo-cms-panel">
         <h3>
           <span id="promo-cms-heading">3. إدارة السحوبات والعروض الترويجية (Promotions CMS)</span>
@@ -644,7 +633,6 @@
           </div>
         </div>
 
-        <!-- تبويبات الفلترة -->
         <div class="filter-tabs" id="cms-filter-tabs">
           <button type="button" class="tab-btn active" data-cat="all" onclick="setPromoCmsFilter('all', this)">الكل</button>
           <button type="button" class="tab-btn" data-cat="tirage_en_cours" onclick="setPromoCmsFilter('tirage_en_cours', this)">السحب الجاري</button>
@@ -674,10 +662,8 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="js/admin-common.js"></script>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
-    renderAdminShell('promotions-cms.html');
-
     let cmsState = {
       links: {},
       sponsors: [],
@@ -688,12 +674,17 @@
     let editingPromoCmsId = null;
     let activePromoFilter = 'all';
 
-    const esc = (s) =>
-      String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function esc(s) {
+      return window.AdminApp ? AdminApp.escapeHtml(s) : String(s ?? '');
+    }
+
+    function notify(msg, type = 'info') {
+      if (window.AdminApp && typeof AdminApp.toast === 'function') {
+        AdminApp.toast(msg, type);
+      } else if (typeof window.showToast === 'function') {
+        window.showToast(msg, type);
+      }
+    }
 
     const CAT_LABELS = {
       tirage_en_cours: 'السحب الجاري',
@@ -704,25 +695,30 @@
 
     function previewLink(inputId) {
       const url = document.getElementById(inputId).value.trim();
-      if (!url) return adminToast('أدخل الرابط أولاً للمعاينة', 'minus', 'تنبيه');
+      if (!url) return notify('أدخل الرابط أولاً للمعاينة', 'warning');
       window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     async function loadCms() {
-      const res = await adminApi('/api/nexoadmin/cms');
-      if (!res) return;
+      const tbody = document.getElementById('cms-promos-tbody');
+      try {
+        const res = await adminApi('/cms');
+        if (!res) return;
 
-      cmsState.links = res.links || {};
-      cmsState.sponsors = Array.isArray(res.sponsors) ? res.sponsors : [];
-      cmsState.promotions = Array.isArray(res.promotions) ? res.promotions : [];
+        cmsState.links = res.links || {};
+        cmsState.sponsors = Array.isArray(res.sponsors) ? res.sponsors : [];
+        cmsState.promotions = Array.isArray(res.promotions) ? res.promotions : [];
 
-      document.getElementById('lnk-tg').value = cmsState.links.telegram_url || '';
-      document.getElementById('lnk-wa').value = cmsState.links.whatsapp_url || '';
-      document.getElementById('lnk-app').value = cmsState.links.app_download_url || '';
+        document.getElementById('lnk-tg').value = cmsState.links.telegram_url || '';
+        document.getElementById('lnk-wa').value = cmsState.links.whatsapp_url || '';
+        document.getElementById('lnk-app').value = cmsState.links.app_download_url || '';
 
-      updateKpis();
-      renderSponsors();
-      renderPromosCmsTable();
+        updateKpis();
+        renderSponsors();
+        renderPromosCmsTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--minus);padding:22px;">تعذر تحميل البيانات: ${esc(err.message)}</td></tr>`;
+      }
     }
 
     function updateKpis() {
@@ -766,7 +762,7 @@
         .map((s) => {
           const initial = (String(s.name || 'S').trim()[0] || 'S').toUpperCase();
           const avatarHtml = s.logo_url
-            ? `<img src="${esc(s.logo_url)}" alt="${esc(s.name)}" onerror="this.parentElement.textContent='${esc(initial)}'">`
+            ? `<img src="${esc(s.logo_url)}" alt="${esc(s.name)}" data-initial="${esc(initial)}" onerror="this.parentElement.textContent=this.dataset.initial">`
             : esc(initial);
 
           return `
@@ -791,7 +787,7 @@
     function setPromoCmsFilter(cat, btn) {
       activePromoFilter = cat;
       document.querySelectorAll('#cms-filter-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       renderPromosCmsTable();
     }
 
@@ -832,21 +828,21 @@
       const btn2 = document.getElementById('save-links-top');
       btn1.disabled = btn2.disabled = true;
 
-      const res = await adminApi('/api/nexoadmin/cms', 'POST', {
-        entity: 'links',
-        data: {
-          telegram_url: document.getElementById('lnk-tg').value.trim(),
-          whatsapp_url: document.getElementById('lnk-wa').value.trim(),
-          app_download_url: document.getElementById('lnk-app').value.trim(),
-        },
-      });
-
-      btn1.disabled = btn2.disabled = false;
-      if (!res || res.error) {
-        return adminToast(res?.error || 'فشل حفظ الروابط', 'minus', 'خطأ');
+      try {
+        await adminApi('/cms', 'POST', {
+          entity: 'links',
+          data: {
+            telegram_url: document.getElementById('lnk-tg').value.trim(),
+            whatsapp_url: document.getElementById('lnk-wa').value.trim(),
+            app_download_url: document.getElementById('lnk-app').value.trim(),
+          },
+        });
+        notify('تم حفظ روابط المنصة والتطبيق بنجاح', 'success');
+        loadCms();
+      } catch (err) {
+      } finally {
+        btn1.disabled = btn2.disabled = false;
       }
-      adminToast('تم حفظ روابط المنصة والتطبيق بنجاح', 'plus', 'تم الحفظ');
-      loadCms();
     }
 
     function startEditSponsor(id) {
@@ -888,28 +884,25 @@
       const subtitle = document.getElementById('sp-sub').value.trim();
       const logo_url = document.getElementById('sp-logo').value.trim();
 
-      if (!name) return adminToast('أدخل اسم الراعي الرسمي أولاً', 'minus', 'بيانات ناقصة');
+      if (!name) return notify('أدخل اسم الراعي الرسمي أولاً', 'warning');
 
       const data = { name, subtitle, logo_url };
       if (editingSponsorId !== null) data.id = editingSponsorId;
 
-      const res = await adminApi('/api/nexoadmin/cms', 'POST', {
-        entity: 'sponsor',
-        action: editingSponsorId !== null ? 'update' : 'create',
-        data,
-      });
+      try {
+        await adminApi('/cms', 'POST', {
+          entity: 'sponsor',
+          action: editingSponsorId !== null ? 'update' : 'create',
+          data,
+        });
 
-      if (!res || res.error) {
-        return adminToast(res?.error || 'تعذر حفظ بيانات الراعي', 'minus', 'خطأ');
-      }
-
-      adminToast(
-        editingSponsorId !== null ? 'تم تحديث بيانات الراعي بنجاح' : 'تمت إضافة الراعي بنجاح',
-        'plus',
-        'Sponsoring'
-      );
-      resetSponsorForm();
-      loadCms();
+        notify(
+          editingSponsorId !== null ? 'تم تحديث بيانات الراعي بنجاح' : 'تمت إضافة الراعي بنجاح',
+          'success'
+        );
+        resetSponsorForm();
+        loadCms();
+      } catch (err) {}
     }
 
     function startEditPromoCms(id) {
@@ -957,47 +950,46 @@
       const description = document.getElementById('cms-desc').value.trim();
       const image_url = document.getElementById('cms-image').value.trim();
 
-      if (!title) return adminToast('أدخل عنوان السحب أو العرض أولاً', 'minus', 'بيانات ناقصة');
+      if (!title) return notify('أدخل عنوان السحب أو العرض أولاً', 'warning');
 
       const data = { category, title, prize_pool, description, image_url };
       if (editingPromoCmsId !== null) data.id = editingPromoCmsId;
 
-      const res = await adminApi('/api/nexoadmin/cms', 'POST', {
-        entity: 'promotion',
-        action: editingPromoCmsId !== null ? 'update' : 'create',
-        data,
-      });
+      try {
+        await adminApi('/cms', 'POST', {
+          entity: 'promotion',
+          action: editingPromoCmsId !== null ? 'update' : 'create',
+          data,
+        });
 
-      if (!res || res.error) {
-        return adminToast(res?.error || 'تعذر حفظ العرض الترويجي', 'minus', 'خطأ');
-      }
-
-      adminToast(
-        editingPromoCmsId !== null ? 'تم تحديث العرض بنجاح' : 'تمت إضافة العرض الترويجي بنجاح',
-        'plus',
-        'العروض والسحوبات'
-      );
-      resetPromoCmsForm();
-      loadCms();
+        notify(
+          editingPromoCmsId !== null ? 'تم تحديث العرض بنجاح' : 'تمت إضافة العرض الترويجي بنجاح',
+          'success'
+        );
+        resetPromoCmsForm();
+        loadCms();
+      } catch (err) {}
     }
 
     async function delCms(entity, id) {
       if (!confirm('هل أنت متأكد من حذف هذا العنصر نهائياً؟')) return;
-      const res = await adminApi('/api/nexoadmin/cms', 'POST', {
-        entity,
-        action: 'delete',
-        data: { id },
-      });
-      if (!res || res.error) {
-        return adminToast(res?.error || 'تعذر الحذف', 'minus', 'خطأ');
-      }
-      if (entity === 'sponsor' && editingSponsorId === Number(id)) resetSponsorForm();
-      if (entity === 'promotion' && editingPromoCmsId === Number(id)) resetPromoCmsForm();
-      adminToast('تم الحذف بنجاح', 'plus', 'تم الحذف');
-      loadCms();
+      try {
+        await adminApi('/cms', 'POST', {
+          entity,
+          action: 'delete',
+          data: { id: Number(id) },
+        });
+        if (entity === 'sponsor' && editingSponsorId === Number(id)) resetSponsorForm();
+        if (entity === 'promotion' && editingPromoCmsId === Number(id)) resetPromoCmsForm();
+        notify('تم الحذف بنجاح', 'warning');
+        loadCms();
+      } catch (err) {}
     }
 
-    loadCms();
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.AdminApp) AdminApp.renderSidebar('cms');
+      loadCms();
+    });
   </script>
 </body>
 </html>

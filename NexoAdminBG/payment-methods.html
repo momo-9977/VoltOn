@@ -30,14 +30,13 @@
 
     .admin-wrapper {
       display: flex;
-      min-height: calc(100vh - 56px);
+      min-height: 100vh;
     }
 
     .sidebar {
       width: 265px;
       background: #0B0B0D;
       border-left: 1px solid var(--border);
-      padding: 14px 10px;
       flex-shrink: 0;
     }
 
@@ -62,7 +61,6 @@
     .page-header h2 { font-size: 20px; font-weight: 900; }
     .page-header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* Top Section Tabs Bar (العناوين الفوقانية) */
     .top-sections-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -108,7 +106,6 @@
       transform: translateY(-1px);
     }
 
-    /* Collapsible / Tabbed Section Cards */
     .section-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -156,7 +153,6 @@
       display: none;
     }
 
-    /* Form Grid */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -199,7 +195,6 @@
       background: #141419;
     }
 
-    /* Buttons */
     .btn {
       padding: 9px 15px;
       border-radius: 9px;
@@ -237,7 +232,6 @@
     }
     .btn-del:hover { background: var(--minus); color: #FFFFFF; }
 
-    /* Instant Green / Red Toggle Switch (إيقاف وتشغيل) */
     .switch-wrap {
       display: inline-flex;
       align-items: center;
@@ -285,7 +279,6 @@
       min-width: 48px;
     }
 
-    /* Tables */
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; min-width: 760px; }
     th {
@@ -338,7 +331,6 @@
     }
     .json-area:focus { border-color: #FFFFFF; }
 
-    /* Modal for Editing Bank / Fiat Method */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -400,7 +392,7 @@
 </head>
 <body>
   <div class="admin-wrapper">
-    <aside class="sidebar" id="admin-sidebar"></aside>
+    <aside class="sidebar" id="nexo-sidebar-mount"></aside>
 
     <main class="main">
       <div class="page-header">
@@ -411,7 +403,6 @@
         <button class="btn btn-dark" onclick="loadPayConfig()">↻ تحديث البيانات</button>
       </div>
 
-      <!-- العناوين العلوية المقسمة -->
       <div class="top-sections-bar" id="top-sections-bar">
         <button class="sec-tab-btn active" id="tab-tip" onclick="selectSection('tip', this)">
           <span>🎁</span>
@@ -431,7 +422,6 @@
         </button>
       </div>
 
-      <!-- 1. قسم الحد الأدنى لتحويل الإكراميات -->
       <div class="section-card visible" id="sec-tip">
         <div class="section-head" onclick="toggleCollapse('tip')">
           <h3><span>🎁 الحد الأدنى لتحويل الإكراميات (Pourboire)</span></h3>
@@ -449,7 +439,6 @@
         </div>
       </div>
 
-      <!-- 2. قسم الحسابات البنكية للإيداع -->
       <div class="section-card" id="sec-banks">
         <div class="section-head" onclick="toggleCollapse('banks')">
           <h3><span>🏦 الحسابات البنكية للإيداع (CIH, BMCE, Attijariwafa...)</span></h3>
@@ -485,13 +474,14 @@
                   <th>تعديل وحذف</th>
                 </tr>
               </thead>
-              <tbody id="banks-tbody"></tbody>
+              <tbody id="banks-tbody">
+                <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted);">جاري التحميل...</td></tr>
+              </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- 3. قسم طرق الإيداع التقليدية -->
       <div class="section-card" id="sec-fiat">
         <div class="section-head" onclick="toggleCollapse('fiat')">
           <h3><span>💳 طرق الإيداع التقليدية (Fiat Methods)</span></h3>
@@ -532,13 +522,14 @@
                   <th>تعديل وحذف</th>
                 </tr>
               </thead>
-              <tbody id="fm-tbody"></tbody>
+              <tbody id="fm-tbody">
+                <tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted);">جاري التحميل...</td></tr>
+              </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- 4. قسم إعدادات العملات الرقمية -->
       <div class="section-card" id="sec-crypto">
         <div class="section-head" onclick="toggleCollapse('crypto')">
           <h3><span>🪙 إعدادات العملات الرقمية (الحد الأدنى للسحب، الرسوم 0 = مجانا، وعناوين الإيداع)</span></h3>
@@ -557,7 +548,9 @@
                   <th>حفظ</th>
                 </tr>
               </thead>
-              <tbody id="crypto-tbody"></tbody>
+              <tbody id="crypto-tbody">
+                <tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted);">جاري التحميل...</td></tr>
+              </tbody>
             </table>
           </div>
         </div>
@@ -565,7 +558,6 @@
     </main>
   </div>
 
-  <!-- نافذة تعديل بنك أو وسيلة إيداع تقليدية -->
   <div class="modal-bg" id="edit-item-modal" onclick="if(event.target===this) closeEditItemModal()">
     <div class="modal-box">
       <div class="modal-head">
@@ -579,8 +571,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
-    renderAdminShell('payment-methods.html');
-
     let payState = {
       fiatBanks: [],
       fiatMethods: [],
@@ -589,6 +579,18 @@
     };
 
     let editingTarget = null;
+
+    function esc(str) {
+      return window.AdminApp ? AdminApp.escapeHtml(str) : String(str ?? '');
+    }
+
+    function notify(msg, type = 'info') {
+      if (window.AdminApp && typeof AdminApp.toast === 'function') {
+        AdminApp.toast(msg, type);
+      } else if (typeof window.showToast === 'function') {
+        window.showToast(msg, type);
+      }
+    }
 
     function selectSection(secKey, btn) {
       document.querySelectorAll('.sec-tab-btn').forEach(b => b.classList.remove('active'));
@@ -609,18 +611,20 @@
     }
 
     async function loadPayConfig() {
-      const res = await adminApi('/api/nexoadmin/payments-config');
-      if (!res) return;
+      try {
+        const res = await adminApi('/payments-config');
+        if (!res) return;
 
-      payState.fiatBanks = res.fiatBanks || [];
-      payState.fiatMethods = res.fiatMethods || [];
-      payState.cryptos = res.cryptos || [];
-      payState.min_tip_usd = res.min_tip_usd ?? 10;
+        payState.fiatBanks = res.fiatBanks || [];
+        payState.fiatMethods = res.fiatMethods || [];
+        payState.cryptos = res.cryptos || [];
+        payState.min_tip_usd = res.min_tip_usd ?? 10;
 
-      document.getElementById('min-tip-input').value = payState.min_tip_usd;
-      renderBanks();
-      renderFiatMethods();
-      renderCryptos();
+        document.getElementById('min-tip-input').value = payState.min_tip_usd;
+        renderBanks();
+        renderFiatMethods();
+        renderCryptos();
+      } catch (err) {}
     }
 
     function renderBanks() {
@@ -634,9 +638,9 @@
         const active = Number(b.is_active ?? 1) === 1;
         return `
           <tr>
-            <td><strong>${b.bank_name}</strong></td>
-            <td>${b.beneficiary_name}</td>
-            <td><code style="direction:ltr;display:inline-block;">${b.rib_number}</code></td>
+            <td><strong>${esc(b.bank_name)}</strong></td>
+            <td>${esc(b.beneficiary_name)}</td>
+            <td><code style="direction:ltr;display:inline-block;">${esc(b.rib_number)}</code></td>
             <td>
               <label class="switch-wrap">
                 <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleItemActive('fiat_bank', ${b.id}, this.checked)" />
@@ -666,10 +670,10 @@
         const active = Number(m.is_active ?? 1) === 1;
         return `
           <tr>
-            <td><strong>${m.name}</strong></td>
-            <td><span style="background:var(--card);border:1px solid var(--border);padding:2px 8px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px;">${m.logo_text || '-'}</span></td>
-            <td style="font-family:'JetBrains Mono',monospace;">${m.min_amount}</td>
-            <td style="font-family:'JetBrains Mono',monospace;">${m.max_amount}</td>
+            <td><strong>${esc(m.name)}</strong></td>
+            <td><span style="background:var(--card);border:1px solid var(--border);padding:2px 8px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px;">${esc(m.logo_text || '-')}</span></td>
+            <td style="font-family:'JetBrains Mono',monospace;">${esc(m.min_amount)}</td>
+            <td style="font-family:'JetBrains Mono',monospace;">${esc(m.max_amount)}</td>
             <td>
               <label class="switch-wrap">
                 <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleItemActive('fiat_method', ${m.id}, this.checked)" />
@@ -697,20 +701,21 @@
 
       tbody.innerHTML = payState.cryptos.map(c => {
         const active = Number(c.is_active ?? 1) === 1;
+        const currSafe = esc(c.currency);
         return `
           <tr>
-            <td><strong style="font-size:13.5px;">${c.currency}</strong><br/><small style="color:var(--muted);">${c.name || ''}</small></td>
-            <td><input type="number" step="0.0001" class="num-inp" id="cmin-${c.currency}" value="${c.min_withdraw}" style="width:105px;" /></td>
-            <td><input type="number" step="0.0001" class="num-inp" id="cfee-${c.currency}" value="${c.withdraw_fee}" style="width:105px;" /></td>
-            <td style="min-width:250px;"><textarea class="json-area" id="caddr-${c.currency}">${c.addresses_json}</textarea></td>
+            <td><strong style="font-size:13.5px;">${currSafe}</strong><br/><small style="color:var(--muted);">${esc(c.name || '')}</small></td>
+            <td><input type="number" step="0.0001" class="num-inp" id="cmin-${currSafe}" value="${Number(c.min_withdraw ?? 0)}" style="width:105px;" /></td>
+            <td><input type="number" step="0.0001" class="num-inp" id="cfee-${currSafe}" value="${Number(c.withdraw_fee ?? 0)}" style="width:105px;" /></td>
+            <td style="min-width:250px;"><textarea class="json-area" id="caddr-${currSafe}">${esc(c.addresses_json || '{}')}</textarea></td>
             <td>
               <label class="switch-wrap">
-                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleCryptoActive('${c.currency}', this.checked)" />
+                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleCryptoActive('${currSafe}', this.checked)" />
                 <span class="switch-track"><span class="switch-thumb"></span></span>
                 <span class="switch-txt" style="color:${active ? 'var(--plus)' : 'var(--minus)'};">${active ? 'مفعّل' : 'متوقف'}</span>
               </label>
             </td>
-            <td><button class="btn btn-white" onclick="saveCrypto('${c.currency}')">حفظ</button></td>
+            <td><button class="btn btn-white" onclick="saveCrypto('${currSafe}')">حفظ</button></td>
           </tr>
         `;
       }).join('');
@@ -718,14 +723,14 @@
 
     async function saveMinTip() {
       const val = parseFloat(document.getElementById('min-tip-input').value);
-      if (isNaN(val) || val < 0) return adminToast('أدخل قيمة صحيحة للإكرامية', 'minus', 'تنبيه');
-      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
-        entity: 'min_tip',
-        data: { min_tip_usd: val }
-      });
-      if (res && !res.error) {
-        adminToast(`تم حفظ الحد الأدنى للإكرامية ($${val} USD)`, 'plus', 'تم الحفظ');
-      }
+      if (isNaN(val) || val < 0) return notify('أدخل قيمة صحيحة للإكرامية', 'warning');
+      try {
+        await adminApi('/payments-config', 'POST', {
+          entity: 'min_tip',
+          data: { min_tip_usd: val }
+        });
+        notify(`تم حفظ الحد الأدنى للإكرامية ($${val} USD)`, 'success');
+      } catch (err) {}
     }
 
     async function addBank() {
@@ -733,21 +738,21 @@
       const beneficiary_name = document.getElementById('bank-ben').value.trim();
       const rib_number = document.getElementById('bank-rib').value.trim();
       if (!bank_name || !beneficiary_name || !rib_number) {
-        return adminToast('يرجى تعبئة اسم البنك والمستفيد ورقم الحساب', 'minus', 'بيانات ناقصة');
+        return notify('يرجى تعبئة اسم البنك والمستفيد ورقم الحساب', 'warning');
       }
 
-      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
-        entity: 'fiat_bank',
-        action: 'create',
-        data: { bank_name, beneficiary_name, rib_number }
-      });
-      if (res && !res.error) {
+      try {
+        await adminApi('/payments-config', 'POST', {
+          entity: 'fiat_bank',
+          action: 'create',
+          data: { bank_name, beneficiary_name, rib_number }
+        });
         document.getElementById('bank-name').value = '';
         document.getElementById('bank-ben').value = '';
         document.getElementById('bank-rib').value = '';
-        adminToast('تمت إضافة الحساب البنكي بنجاح', 'plus', 'تمت الإضافة (+)');
+        notify('تمت إضافة الحساب البنكي بنجاح', 'success');
         loadPayConfig();
-      }
+      } catch (err) {}
     }
 
     async function addFiatMethod() {
@@ -755,21 +760,21 @@
       const logo_text = document.getElementById('fm-logo').value.trim() || name.toUpperCase();
       const min_amount = parseFloat(document.getElementById('fm-min').value) || 10;
       const max_amount = parseFloat(document.getElementById('fm-max').value) || 10000;
-      if (!name) return adminToast('يرجى إدخال اسم الوسيلة', 'minus', 'بيانات ناقصة');
+      if (!name) return notify('يرجى إدخال اسم الوسيلة', 'warning');
 
-      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
-        entity: 'fiat_method',
-        action: 'create',
-        data: { name, logo_text, min_amount, max_amount }
-      });
-      if (res && !res.error) {
+      try {
+        await adminApi('/payments-config', 'POST', {
+          entity: 'fiat_method',
+          action: 'create',
+          data: { name, logo_text, min_amount, max_amount }
+        });
         document.getElementById('fm-name').value = '';
         document.getElementById('fm-logo').value = '';
         document.getElementById('fm-min').value = '';
         document.getElementById('fm-max').value = '';
-        adminToast('تمت إضافة وسيلة الإيداع بنجاح', 'plus', 'تمت الإضافة (+)');
+        notify('تمت إضافة وسيلة الإيداع بنجاح', 'success');
         loadPayConfig();
-      }
+      } catch (err) {}
     }
 
     function openEditBank(id) {
@@ -779,11 +784,11 @@
       document.getElementById('edit-item-title').textContent = `تعديل الحساب البنكي — ${b.bank_name}`;
       document.getElementById('edit-item-form').innerHTML = `
         <label>اسم البنك</label>
-        <input type="text" id="ed-bank-name" value="${b.bank_name}" />
+        <input type="text" id="ed-bank-name" value="${esc(b.bank_name)}" />
         <label>الاسم الكامل للمستفيد</label>
-        <input type="text" id="ed-bank-ben" value="${b.beneficiary_name}" />
+        <input type="text" id="ed-bank-ben" value="${esc(b.beneficiary_name)}" />
         <label>رقم الحساب (RIB)</label>
-        <input type="text" id="ed-bank-rib" value="${b.rib_number}" dir="ltr" />
+        <input type="text" id="ed-bank-rib" value="${esc(b.rib_number)}" dir="ltr" />
         <div style="display:flex;gap:10px;margin-top:16px;">
           <button class="btn btn-white" style="flex:1;" onclick="submitEditItem()">💾 حفظ التعديلات</button>
           <button class="btn btn-dark" onclick="closeEditItemModal()">إلغاء</button>
@@ -799,13 +804,13 @@
       document.getElementById('edit-item-title').textContent = `تعديل وسيلة الإيداع — ${m.name}`;
       document.getElementById('edit-item-form').innerHTML = `
         <label>اسم الوسيلة</label>
-        <input type="text" id="ed-fm-name" value="${m.name}" />
+        <input type="text" id="ed-fm-name" value="${esc(m.name)}" />
         <label>نص الشعار</label>
-        <input type="text" id="ed-fm-logo" value="${m.logo_text || ''}" dir="ltr" />
+        <input type="text" id="ed-fm-logo" value="${esc(m.logo_text || '')}" dir="ltr" />
         <label>الحد الأدنى</label>
-        <input type="number" id="ed-fm-min" value="${m.min_amount}" />
+        <input type="number" id="ed-fm-min" value="${Number(m.min_amount ?? 0)}" />
         <label>الحد الأقصى</label>
-        <input type="number" id="ed-fm-max" value="${m.max_amount}" />
+        <input type="number" id="ed-fm-max" value="${Number(m.max_amount ?? 0)}" />
         <div style="display:flex;gap:10px;margin-top:16px;">
           <button class="btn btn-white" style="flex:1;" onclick="submitEditItem()">💾 حفظ التعديلات</button>
           <button class="btn btn-dark" onclick="closeEditItemModal()">إلغاء</button>
@@ -834,54 +839,56 @@
         data.max_amount = parseFloat(document.getElementById('ed-fm-max').value) || 0;
       }
 
-      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
-        entity: editingTarget.entity,
-        action: 'update',
-        data
-      });
+      try {
+        await adminApi('/payments-config', 'POST', {
+          entity: editingTarget.entity,
+          action: 'update',
+          data
+        });
 
-      if (res && !res.error) {
         closeEditItemModal();
-        adminToast('تم حفظ التعديلات بنجاح', 'plus', 'تم التحديث');
+        notify('تم حفظ التعديلات بنجاح', 'success');
         loadPayConfig();
-      } else {
-        adminToast('تعذر حفظ التعديل', 'minus', 'خطأ');
-      }
+      } catch (err) {}
     }
 
     async function toggleItemActive(entity, id, isChecked) {
-      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
-        entity,
-        action: 'toggle_active',
-        data: { id, is_active: isChecked ? 1 : 0 }
-      });
-      if (res && !res.error) {
-        adminToast(isChecked ? 'تم تشغيل الوسيلة/البنك بنجاح' : 'تم إيقاف الوسيلة/البنك مؤقتاً', isChecked ? 'plus' : 'minus', 'تحديث الحالة');
+      try {
+        await adminApi('/payments-config', 'POST', {
+          entity,
+          action: 'toggle_active',
+          data: { id, is_active: isChecked ? 1 : 0 }
+        });
+        notify(isChecked ? 'تم تشغيل الوسيلة/البنك بنجاح' : 'تم إيقاف الوسيلة/البنك مؤقتاً', isChecked ? 'success' : 'warning');
+        loadPayConfig();
+      } catch (err) {
         loadPayConfig();
       }
     }
 
     async function toggleCryptoActive(currency, isChecked) {
-      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
-        entity: 'crypto_toggle',
-        data: { currency, is_active: isChecked ? 1 : 0 }
-      });
-      if (res && !res.error) {
-        adminToast(isChecked ? `تم تشغيل عملة ${currency}` : `تم إيقاف عملة ${currency}`, isChecked ? 'plus' : 'minus', 'العملات الرقمية');
+      try {
+        await adminApi('/payments-config', 'POST', {
+          entity: 'crypto_toggle',
+          data: { currency, is_active: isChecked ? 1 : 0 }
+        });
+        notify(isChecked ? `تم تشغيل عملة ${currency}` : `تم إيقاف عملة ${currency}`, isChecked ? 'success' : 'warning');
+        loadPayConfig();
+      } catch (err) {
         loadPayConfig();
       }
     }
 
     async function delEntity(entity, id) {
-      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
-        entity,
-        action: 'delete',
-        data: { id }
-      });
-      if (res && !res.error) {
-        adminToast('تم الحذف بنجاح', 'minus', 'تم الحذف (-)');
+      try {
+        await adminApi('/payments-config', 'POST', {
+          entity,
+          action: 'delete',
+          data: { id }
+        });
+        notify('تم الحذف بنجاح', 'warning');
         loadPayConfig();
-      }
+      } catch (err) {}
     }
 
     async function saveCrypto(currency) {
@@ -889,25 +896,27 @@
       try {
         parsedAddresses = JSON.parse(document.getElementById('caddr-' + currency).value);
       } catch (e) {
-        return adminToast('صيغة JSON لعناوين الشبكات غير صحيحة', 'minus', 'خطأ JSON');
+        return notify('صيغة JSON لعناوين الشبكات غير صحيحة', 'error');
       }
 
-      const res = await adminApi('/api/nexoadmin/payments-config', 'POST', {
-        entity: 'crypto',
-        data: {
-          currency,
-          min_withdraw: parseFloat(document.getElementById('cmin-' + currency).value),
-          withdraw_fee: parseFloat(document.getElementById('cfee-' + currency).value),
-          addresses: parsedAddresses
-        }
-      });
-
-      if (res && !res.error) {
-        adminToast(`تم حفظ إعدادات ${currency} بنجاح`, 'plus', 'تم الحفظ');
-      }
+      try {
+        await adminApi('/payments-config', 'POST', {
+          entity: 'crypto',
+          data: {
+            currency,
+            min_withdraw: parseFloat(document.getElementById('cmin-' + currency).value),
+            withdraw_fee: parseFloat(document.getElementById('cfee-' + currency).value),
+            addresses: parsedAddresses
+          }
+        });
+        notify(`تم حفظ إعدادات ${currency} بنجاح`, 'success');
+      } catch (err) {}
     }
 
-    loadPayConfig();
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.AdminApp) AdminApp.renderSidebar('payments');
+      loadPayConfig();
+    });
   </script>
 </body>
 </html>
