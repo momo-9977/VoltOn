@@ -6,22 +6,34 @@
   <title>VoltOn — Échange de devises</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #060910;
-      --surface: #0C111D;
-      --card: #121929;
-      --elev: #182236;
-      --input-bg: #080C15;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
-      --text: #F8FAFC;
-      --muted: #8A99B5;
-      --gold: #F59E0B;
-      --gold-dark: #D97706;
-      --emerald: #10B981;
+      --bg-body: #090C10;
+      --bg-surface: #0F141C;
+      --bg-card: #151C26;
+      --bg-elevated: #1C2533;
+      --bg-input: #0B0F15;
+      --border-color: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #FFFFFF;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      /* Global Tier-1 Accent: Emerald Volt + Electric Cyan */
+      --accent: #00E701;
+      --accent-hover: #2BFF2C;
+      --accent-dark: #00B801;
+      --accent-gradient: linear-gradient(135deg, #00E701 0%, #00B801 100%);
+      --accent-glow: rgba(0, 231, 1, 0.25);
+
+      --cyan: #06B6D4;
+      --cyan-gradient: linear-gradient(135deg, #06B6D4 0%, #0284C7 100%);
+      --cyan-glow: rgba(6, 182, 212, 0.25);
       --danger: #EF4444;
+
+      --topbar-h: 58px;
+      --transition: 0.24s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     * {
@@ -32,189 +44,196 @@
     }
 
     html, body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 13.5px;
+      line-height: 1.5;
       min-height: 100vh;
       overflow-x: hidden;
     }
 
-    html[dir="rtl"] body {
-      font-family: 'Cairo', sans-serif;
+    html[dir="rtl"], html[dir="rtl"] body {
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; outline: none; }
+
+    /* Top Slide Progress Bar */
+    #volton-slide-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 10000;
+      background: linear-gradient(90deg, var(--cyan), var(--accent), #FFFFFF);
+      box-shadow: 0 0 12px var(--accent-glow);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    #volton-slide-bar.active {
+      opacity: 1;
+      animation: topSlideProgress 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes topSlideProgress {
+      0% { width: 0%; }
+      100% { width: 100%; }
     }
 
     /* Page Slide Transition */
     .page-stage {
       min-height: 100vh;
       padding-bottom: 48px;
-      animation: pageSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: pageSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-
     .page-stage.slide-leave {
-      animation: pageSlideOut 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+      animation: pageSlideOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
       pointer-events: none;
     }
-
     @keyframes pageSlideIn {
-      from { opacity: 0; transform: translateX(26px); }
+      from { opacity: 0; transform: translateX(22px); }
       to { opacity: 1; transform: translateX(0); }
     }
-
     @keyframes pageSlideOut {
       from { opacity: 1; transform: translateX(0); }
-      to { opacity: 0; transform: translateX(-26px); }
+      to { opacity: 0; transform: translateX(-22px); }
     }
 
-    /* Topbar */
+    /* ================= TOPBAR ================= */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 120;
-      height: 62px;
-      background: rgba(12, 17, 29, 0.9);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
+      height: var(--topbar-h);
+      background: rgba(15, 20, 28, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
     }
 
     .topbar-inner {
       max-width: 1360px;
       height: 100%;
       margin: 0 auto;
-      padding: 0 18px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.4px;
+      gap: 8px;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.6px;
       cursor: pointer;
       user-select: none;
+      color: #FFFFFF;
       flex-shrink: 0;
     }
 
-    .brand img {
-      width: 28px;
-      height: 28px;
+    .brand-logo-wrap {
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
-      object-fit: cover;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
     }
+    .brand-logo-wrap.has-img { display: flex; }
+    .brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .brand span b { color: var(--accent); font-weight: 900; }
 
-    .brand span b {
-      color: var(--gold);
-      font-weight: 800;
-    }
-
-    /* Desktop Top Navigation (No icons, no slashes) */
+    /* Desktop Top Navigation */
     .desktop-nav {
       display: flex;
       align-items: center;
       gap: 4px;
     }
-
     .desktop-nav a {
-      text-decoration: none;
-      color: var(--muted);
+      color: var(--text-secondary);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 8px 13px;
       border-radius: 9px;
-      transition: all 0.2s ease;
+      transition: var(--transition);
       white-space: nowrap;
     }
-
     .desktop-nav a:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.04);
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.05);
     }
-
     .desktop-nav a.active {
-      color: var(--text);
-      background: var(--elev);
-      box-shadow: inset 0 0 0 1px var(--border-strong);
+      color: #050806;
+      background: var(--accent-gradient);
+      box-shadow: 0 4px 14px var(--accent-glow);
     }
 
     /* Topbar Right Controls */
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
 
-    .wallet-dropdown {
+    .wallet-pill {
+      display: flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
       position: relative;
     }
 
     .wallet-trigger {
-      background: var(--card);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      height: 36px;
-      padding: 0 12px;
-      border-radius: 10px;
-      font-family: inherit;
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      padding: 5px 9px;
+      border-radius: 8px;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
-      transition: border-color 0.2s;
+      transition: background 0.2s;
     }
-
-    .wallet-trigger:hover {
-      border-color: var(--gold);
-    }
-
-    .wallet-trigger .cur-tag {
-      color: var(--gold);
-      font-weight: 800;
-    }
-
-    .wallet-trigger .caret {
-      font-size: 9px;
-      color: var(--muted);
-      transition: transform 0.2s;
-    }
-
-    .wallet-dropdown.open .caret {
-      transform: rotate(180deg);
-    }
+    .wallet-trigger:hover { background: rgba(255, 255, 255, 0.06); }
+    .wallet-trigger .cur-tag { color: var(--accent); font-weight: 900; }
+    .wallet-trigger .caret { transition: transform 0.2s; color: var(--text-secondary); }
+    .wallet-pill.open .caret { transform: rotate(180deg); }
 
     .wallet-menu {
       position: absolute;
-      top: calc(100% + 8px);
+      top: calc(100% + 9px);
       right: 0;
       min-width: 215px;
-      background: var(--surface);
+      background: var(--bg-surface);
       border: 1px solid var(--border-strong);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 6px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.72);
       display: none;
       flex-direction: column;
       gap: 2px;
-      z-index: 200;
+      z-index: 250;
     }
-
-    html[dir="rtl"] .wallet-menu {
-      right: auto;
-      left: 0;
-    }
-
-    .wallet-dropdown.open .wallet-menu {
+    html[dir="rtl"] .wallet-menu { right: auto; left: 0; }
+    .wallet-pill.open .wallet-menu {
       display: flex;
       animation: dropFade 0.18s ease;
     }
-
     @keyframes dropFade {
       from { opacity: 0; transform: translateY(-6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -223,10 +242,9 @@
     .wallet-item {
       background: transparent;
       border: none;
-      color: var(--text);
-      font-family: inherit;
+      color: #FFFFFF;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 9px 11px;
       border-radius: 8px;
       display: flex;
@@ -235,59 +253,31 @@
       cursor: pointer;
       text-align: inherit;
     }
-
-    .wallet-item:hover, .wallet-item.active {
-      background: var(--elev);
-    }
-
-    .wallet-item.active span:first-child {
-      color: var(--gold);
-      font-weight: 800;
-    }
-
-    .btn-lang {
-      height: 36px;
-      padding: 0 11px;
-      border-radius: 10px;
-      background: var(--card);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: border-color 0.2s;
-    }
-
-    .btn-lang:hover {
-      border-color: var(--gold);
-    }
+    .wallet-item:hover, .wallet-item.active { background: var(--bg-elevated); }
+    .wallet-item.active span:first-child { color: var(--accent); font-weight: 900; }
 
     .btn-deposit {
-      height: 36px;
-      padding: 0 15px;
-      border-radius: 10px;
+      background: var(--accent-gradient);
+      color: #050806;
       border: none;
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #060910;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       cursor: pointer;
-      transition: transform 0.18s, box-shadow 0.18s;
+      transition: var(--transition);
       white-space: nowrap;
     }
+    .btn-deposit:hover { filter: brightness(1.07); }
 
-    .btn-deposit:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32);
-    }
-
-    /* Main Container */
+    /* ================= CONTAINER ================= */
     .container {
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
-      padding: 24px 18px;
+      padding: 22px 16px;
     }
 
     /* Wallet Sub-Navigation Strip */
@@ -296,84 +286,181 @@
       gap: 7px;
       overflow-x: auto;
       padding-bottom: 6px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       scrollbar-width: none;
     }
-
-    .sub-nav::-webkit-scrollbar {
-      display: none;
-    }
+    .sub-nav::-webkit-scrollbar { display: none; }
 
     .sub-nav a {
-      text-decoration: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 15px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 8px 14px;
       border-radius: 10px;
       font-size: 12.5px;
-      font-weight: 700;
-      white-space: nowrap;
-      transition: all 0.2s;
-    }
-
-    .sub-nav a:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
-    .sub-nav a.active {
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #060910;
-      border-color: transparent;
       font-weight: 800;
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+    .sub-nav a:hover {
+      color: #FFFFFF;
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+    }
+    .sub-nav a.active {
+      background: var(--accent-gradient);
+      color: #050806;
+      border-color: transparent;
+      font-weight: 900;
+      box-shadow: 0 4px 14px var(--accent-glow);
     }
 
-    /* Swap Card */
+    /* Live Market Ticker Strip */
+    .ticker-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .ticker-chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .ticker-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+      transform: translateY(-1px);
+    }
+    .ticker-chip.selected {
+      border-color: rgba(0, 231, 1, 0.4);
+      background: rgba(0, 231, 1, 0.05);
+    }
+
+    .ticker-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+    .ticker-code { color: #FFFFFF; }
+    .ticker-chg {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .ticker-chg.up { color: var(--accent); }
+    .ticker-chg.down { color: var(--danger); }
+    .ticker-chg.fixed { color: var(--cyan); }
+
+    .ticker-price {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    /* ================= SWAP CARD ================= */
     .swap-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--bg-surface) 0%, #0B0F16 100%);
+      border: 1px solid var(--border-strong);
       border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      padding: 22px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.6);
     }
 
     .swap-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      padding-bottom: 15px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
     }
 
     .swap-head h1 {
       font-size: 18px;
-      font-weight: 800;
+      font-weight: 900;
       letter-spacing: -0.3px;
+      color: #FFFFFF;
+    }
+
+    .live-badge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .instant-tag {
-      background: rgba(16, 185, 129, 0.12);
-      color: var(--emerald);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 231, 1, 0.1);
+      border: 1px solid rgba(0, 231, 1, 0.28);
+      color: var(--accent);
       font-size: 11px;
       font-weight: 800;
       padding: 4px 10px;
       border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulseLive 1.8s infinite;
+    }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .btn-refresh-rate {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-refresh-rate:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .btn-refresh-rate.spinning svg {
+      animation: spinOnce 0.65s linear infinite;
+    }
+    @keyframes spinOnce {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     /* Swap Leg Box */
     .leg-box {
-      background: var(--card);
+      background: var(--bg-card);
       border: 1px solid var(--border-strong);
-      border-radius: 15px;
+      border-radius: 16px;
       padding: 15px 16px;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-
     .leg-box:focus-within {
-      border-color: rgba(245, 158, 11, 0.5);
+      border-color: rgba(0, 231, 1, 0.55);
+      box-shadow: 0 0 0 3px rgba(0, 231, 1, 0.08);
     }
 
     .leg-top {
@@ -381,21 +468,19 @@
       align-items: center;
       justify-content: space-between;
       font-size: 12px;
-      color: var(--muted);
+      color: var(--text-secondary);
+      font-weight: 700;
       margin-bottom: 10px;
     }
 
     .leg-bal {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11.5px;
-      color: var(--muted);
+      color: var(--text-secondary);
       cursor: pointer;
       transition: color 0.2s;
     }
-
-    .leg-bal:hover {
-      color: var(--gold);
-    }
+    .leg-bal:hover { color: var(--accent); }
 
     .leg-main {
       display: flex;
@@ -404,20 +489,27 @@
       gap: 12px;
     }
 
-    .leg-input {
+    .leg-input-col {
       flex: 1;
       min-width: 0;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 22px;
-      font-weight: 700;
-      outline: none;
     }
 
-    .leg-input[readonly] {
-      color: var(--emerald);
+    .leg-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 23px;
+      font-weight: 800;
+    }
+    .leg-input[readonly] { color: var(--accent); }
+
+    .leg-usd-est {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
     /* Click-to-Open Currency Selector inside Swap Box */
@@ -427,70 +519,65 @@
     }
 
     .coin-trigger {
-      background: var(--elev);
+      background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
-      color: var(--text);
-      height: 42px;
+      color: #FFFFFF;
+      height: 44px;
       padding: 0 13px;
-      border-radius: 11px;
-      font-family: inherit;
+      border-radius: 12px;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 900;
       display: flex;
       align-items: center;
       gap: 9px;
       cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
+      transition: var(--transition);
     }
-
     .coin-trigger:hover, .coin-picker.open .coin-trigger {
-      border-color: var(--gold);
-      background: #1F2B42;
+      border-color: var(--accent);
+      background: #222D3E;
     }
 
     .coin-badge {
-      font-size: 11px;
-      font-weight: 800;
-      color: #060910;
-      background: var(--gold);
-      padding: 2px 6px;
-      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #050806;
+      background: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .coin-caret {
-      font-size: 10px;
-      color: var(--muted);
+      color: var(--text-secondary);
       transition: transform 0.2s;
     }
-
     .coin-picker.open .coin-caret {
       transform: rotate(180deg);
-      color: var(--gold);
+      color: var(--accent);
     }
 
     .coin-menu {
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      min-width: 220px;
-      background: var(--surface);
+      min-width: 245px;
+      background: var(--bg-surface);
       border: 1px solid var(--border-strong);
-      border-radius: 13px;
+      border-radius: 14px;
       padding: 6px;
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.82);
       display: none;
       flex-direction: column;
       gap: 3px;
       z-index: 95;
-      max-height: 260px;
+      max-height: 280px;
       overflow-y: auto;
     }
-
-    html[dir="rtl"] .coin-menu {
-      right: auto;
-      left: 0;
-    }
-
+    html[dir="rtl"] .coin-menu { right: auto; left: 0; }
     .coin-picker.open .coin-menu {
       display: flex;
       animation: dropFade 0.18s ease;
@@ -502,22 +589,17 @@
       border: 1px solid transparent;
       border-radius: 9px;
       padding: 9px 11px;
-      color: var(--text);
-      font-family: inherit;
+      color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
       text-align: inherit;
     }
-
-    .coin-option:hover {
-      background: var(--card);
-    }
-
+    .coin-option:hover { background: var(--bg-card); }
     .coin-option.active {
-      background: rgba(245, 158, 11, 0.1);
-      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(0, 231, 1, 0.09);
+      border-color: rgba(0, 231, 1, 0.35);
     }
 
     .coin-opt-left strong {
@@ -525,17 +607,25 @@
       font-size: 13px;
       font-weight: 800;
     }
-
     .coin-opt-left span {
       font-size: 11px;
-      color: var(--muted);
+      color: var(--text-secondary);
     }
 
+    .coin-opt-right {
+      text-align: end;
+    }
     .coin-opt-bal {
+      display: block;
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
-      font-weight: 700;
-      color: var(--emerald);
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .coin-opt-usd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
     }
 
     /* Quick Percentage Pills */
@@ -545,72 +635,66 @@
       gap: 7px;
       margin-top: 12px;
       padding-top: 10px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--border-color);
     }
 
     .pct-btn {
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 5px 0;
-      border-radius: 7px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 6px 0;
+      border-radius: 8px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       transition: all 0.16s;
     }
-
     .pct-btn:hover {
-      border-color: var(--gold);
-      color: var(--gold);
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 231, 1, 0.06);
     }
 
     /* Center Flip Button */
     .flip-divider {
       display: flex;
       justify-content: center;
-      margin: -12px 0;
+      margin: -13px 0;
       position: relative;
       z-index: 10;
     }
 
     .flip-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--elev);
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
-      color: var(--gold);
-      font-size: 15px;
-      font-weight: 800;
+      color: var(--accent);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
       transition: transform 0.25s ease, border-color 0.2s, background 0.2s;
     }
-
     .flip-btn:hover {
-      border-color: var(--gold);
-      background: #1F2B42;
+      border-color: var(--accent);
+      background: #222D3E;
     }
-
-    .flip-btn.rotated {
-      transform: rotate(180deg);
-    }
+    .flip-btn.rotated { transform: rotate(180deg); }
 
     /* Rate & Fee Breakdown */
     .rate-panel {
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 13px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
       padding: 13px 15px;
       margin: 16px 0 18px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
       font-size: 12.5px;
     }
 
@@ -618,34 +702,35 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      color: var(--muted);
+      gap: 10px;
+      color: var(--text-secondary);
+      font-weight: 700;
     }
 
     .rate-row strong {
       font-family: 'JetBrains Mono', monospace;
-      color: var(--text);
+      color: #FFFFFF;
       font-size: 12px;
+      font-weight: 800;
     }
 
     .btn-submit {
       width: 100%;
       padding: 14px 18px;
-      border-radius: 12px;
+      border-radius: 13px;
       border: none;
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #060910;
-      font-family: inherit;
+      background: var(--accent-gradient);
+      color: #050806;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
-      transition: transform 0.18s, box-shadow 0.18s;
+      transition: var(--transition);
+      box-shadow: 0 8px 24px var(--accent-glow);
     }
-
     .btn-submit:hover {
+      filter: brightness(1.06);
       transform: translateY(-1px);
-      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.28);
     }
-
     .btn-submit:disabled {
       opacity: 0.5;
       cursor: not-allowed;
@@ -655,92 +740,97 @@
     /* Toast */
     .toast-box {
       position: fixed;
-      top: 74px;
-      right: 18px;
+      top: 72px;
+      right: 16px;
       z-index: 9999;
       display: flex;
       flex-direction: column;
       gap: 8px;
       pointer-events: none;
     }
-
-    html[dir="rtl"] .toast-box {
-      right: auto;
-      left: 18px;
-    }
+    html[dir="rtl"] .toast-box { right: auto; left: 16px; }
 
     .toast-msg {
-      background: var(--card);
-      border: 1px solid var(--gold);
-      color: var(--text);
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      color: #FFFFFF;
       padding: 11px 16px;
       border-radius: 11px;
       font-size: 12.5px;
-      font-weight: 700;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+      font-weight: 800;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
       animation: pageSlideIn 0.22s ease;
     }
 
-    /* Mobile Bottom Bar (No icons, Menu opens slide-up drawer) */
+    /* ================= MOBILE BOTTOM BAR (SVG ICONS + LABELS) ================= */
     .mob-bar {
       display: none;
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 58px;
-      background: rgba(12, 17, 29, 0.96);
+      height: 60px;
+      background: rgba(15, 20, 28, 0.97);
       backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-color);
       justify-content: space-around;
       align-items: center;
       z-index: 150;
-      padding: 0 6px;
+      padding: 0 4px;
     }
 
     .mob-bar button {
-      background: none;
+      flex: 1;
+      background: transparent;
       border: none;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 8px 10px;
-      border-radius: 9px;
+      padding: 6px 4px;
+      border-radius: 10px;
       cursor: pointer;
+      transition: color 0.2s, background 0.2s;
     }
-
-    .mob-bar button.active {
-      color: var(--gold);
-      background: rgba(245, 158, 11, 0.1);
+    .mob-bar button svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
+    .mob-bar button.active { color: var(--accent); }
+    .mob-bar button.active svg { filter: drop-shadow(0 0 6px var(--accent-glow)); }
 
-    /* Mobile Slide-Up Navigation Drawer */
+    /* ================= MOBILE SLIDE-UP MENU SHEET ================= */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 9, 16, 0.74);
+      background: rgba(9, 12, 16, 0.76);
       backdrop-filter: blur(6px);
       z-index: 300;
       display: none;
       align-items: flex-end;
     }
-
-    .sheet-backdrop.open {
-      display: flex;
-    }
+    .sheet-backdrop.open { display: flex; }
 
     .slide-sheet {
       width: 100%;
-      max-height: 82vh;
-      background: var(--surface);
+      max-height: 84vh;
+      background: var(--bg-surface);
       border-top: 1px solid var(--border-strong);
       border-radius: 22px 22px 0 0;
-      padding: 14px 18px 28px;
+      padding: 14px 16px 28px;
       overflow-y: auto;
       animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-
     @keyframes sheetSlideUp {
       from { transform: translateY(100%); }
       to { transform: translateY(0); }
@@ -758,23 +848,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-color);
     }
-
-    .sheet-head span {
-      font-size: 14px;
-      font-weight: 800;
-    }
+    .sheet-head span { font-size: 14.5px; font-weight: 900; }
 
     .sheet-close {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: #FFFFFF;
       padding: 5px 11px;
       border-radius: 8px;
-      font-family: inherit;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -782,10 +867,10 @@
 
     .sheet-group-title {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.6px;
-      color: var(--muted);
+      color: var(--text-muted);
       margin: 12px 0 8px;
     }
 
@@ -794,59 +879,64 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
-
     .sheet-links a {
-      text-decoration: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 13px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: #FFFFFF;
+      padding: 10px 12px;
       border-radius: 10px;
       font-size: 12.5px;
       font-weight: 700;
+      transition: var(--transition);
     }
-
     .sheet-links a.active {
-      border-color: var(--gold);
-      color: var(--gold);
-      background: rgba(245, 158, 11, 0.08);
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 231, 1, 0.08);
     }
 
+    /* ================= MOBILE RESPONSIVE ================= */
     @media (max-width: 960px) {
-      .desktop-nav {
-        display: none;
-      }
-      .mob-bar {
-        display: flex;
-      }
-      .page-stage {
-        padding-bottom: 76px;
-      }
+      .desktop-nav { display: none; }
+      .mob-bar { display: flex; }
+      .page-stage { padding-bottom: 78px; }
     }
 
-    @media (max-width: 540px) {
-      .swap-card {
-        padding: 18px 15px;
+    @media (max-width: 640px) {
+      :root { --topbar-h: 54px; }
+      body { font-size: 12.5px; }
+      .topbar-inner { padding: 0 11px; }
+      .brand { font-size: 19px; }
+      .container { padding: 13px 10px; }
+      .ticker-strip {
+        display: flex;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
       }
-      .leg-input {
-        font-size: 19px;
-      }
+      .ticker-strip::-webkit-scrollbar { display: none; }
+      .ticker-chip { min-width: 112px; flex-shrink: 0; }
+      .swap-card { padding: 16px 13px; border-radius: 16px; }
+      .leg-input { font-size: 19px; }
     }
   </style>
 </head>
 <body>
+  <div id="volton-slide-bar"></div>
   <div class="toast-box" id="toast-box"></div>
 
   <div class="page-stage" id="page-stage">
-    <!-- Topbar -->
+    <!-- Topbar (No Language Toggle Here — Controlled Globally from Homepage Footer) -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand" onclick="slideTo('/index.html')">
-          <img id="api-logo" src="" alt="VoltOn" style="display:none;" />
+          <div class="brand-logo-wrap" id="brand-logo-wrap">
+            <img id="api-logo" src="" alt="VoltOn" />
+          </div>
           <span>Volt<b>On</b></span>
         </div>
 
-        <!-- Desktop Top Navigation (Clean text only, no icons, no slashes) -->
+        <!-- Desktop Top Navigation -->
         <nav class="desktop-nav">
           <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="nav_home">Accueil</a>
           <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="nav_casino">Casino</a>
@@ -857,18 +947,20 @@
           <a href="/partners.html" onclick="slideTo('/partners.html', event)" data-i18n="nav_partners">Partenaires</a>
         </nav>
 
-        <!-- Right Controls -->
+        <!-- Right Controls: Wallet Selector + Deposit CTA -->
         <div class="topbar-right">
-          <div class="wallet-dropdown" id="wallet-dropdown">
+          <div class="wallet-pill" id="wallet-dropdown">
             <button type="button" class="wallet-trigger" onclick="toggleDropdown('wallet-dropdown', event)">
               <span class="cur-tag" id="top-cur-code">USDT</span>
               <span id="top-cur-bal">0.00</span>
-              <span class="caret">▼</span>
+              <svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <button type="button" class="btn-deposit" onclick="slideTo('/deposit.html')">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span data-i18n="btn_deposit">Dépôt</span>
             </button>
             <div class="wallet-menu" id="top-wallet-menu"></div>
           </div>
-          <button type="button" class="btn-lang" id="lang-toggle-btn" onclick="toggleLang()">AR</button>
-          <button type="button" class="btn-deposit" onclick="slideTo('/deposit.html')" data-i18n="btn_deposit">Dépôt</button>
         </div>
       </div>
     </header>
@@ -886,11 +978,22 @@
         <a href="/transactions.html" onclick="slideTo('/transactions.html', event)" data-i18n="transactions">Transactions</a>
       </div>
 
+      <!-- Live Spot Market Ticker Strip -->
+      <div class="ticker-strip" id="live-ticker-strip"></div>
+
       <!-- Exchange Card -->
       <section class="swap-card">
         <div class="swap-head">
           <h1 data-i18n="title">Échanger des cryptomonnaies</h1>
-          <span class="instant-tag" data-i18n="instant_badge">Conversion instantanée</span>
+          <div class="live-badge-wrap">
+            <span class="instant-tag">
+              <span class="live-dot"></span>
+              <span id="live-status-text" data-i18n="instant_badge">Taux en direct</span>
+            </span>
+            <button type="button" class="btn-refresh-rate" id="refresh-rate-btn" onclick="fetchLiveMarketRates(true)" title="Actualiser">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+          </div>
         </div>
 
         <!-- FROM LEG -->
@@ -900,12 +1003,15 @@
             <span class="leg-bal" id="from-bal" onclick="setPercent(1)">Solde : 0.0000 USDT</span>
           </div>
           <div class="leg-main">
-            <input type="number" id="swap-amount" class="leg-input" min="0.0001" step="any" value="10" oninput="recalcSwap()" />
+            <div class="leg-input-col">
+              <input type="number" id="swap-amount" class="leg-input" min="0.0001" step="any" value="10" oninput="recalcSwap()" />
+              <div class="leg-usd-est" id="from-usd-est" dir="ltr">≈ $10.00 USD</div>
+            </div>
             <div class="coin-picker" id="from-picker">
               <button type="button" class="coin-trigger" onclick="toggleDropdown('from-picker', event)">
                 <span class="coin-badge" id="from-badge">$</span>
                 <span id="from-code">USDT</span>
-                <span class="coin-caret">▼</span>
+                <svg class="coin-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
               <div class="coin-menu" id="from-menu"></div>
             </div>
@@ -920,7 +1026,9 @@
 
         <!-- FLIP BUTTON -->
         <div class="flip-divider">
-          <button type="button" class="flip-btn" id="flip-btn" onclick="flipCurrencies()" aria-label="Inverser">⇅</button>
+          <button type="button" class="flip-btn" id="flip-btn" onclick="flipCurrencies()" aria-label="Inverser">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+          </button>
         </div>
 
         <!-- TO LEG -->
@@ -930,12 +1038,15 @@
             <span class="leg-bal" id="to-bal" style="cursor:default;">Solde : 0.0000 SOL</span>
           </div>
           <div class="leg-main">
-            <input type="text" id="receive-amount" class="leg-input" readonly value="0.000000" />
+            <div class="leg-input-col">
+              <input type="text" id="receive-amount" class="leg-input" readonly value="0.000000" />
+              <div class="leg-usd-est" id="to-usd-est" dir="ltr">≈ $9.95 USD</div>
+            </div>
             <div class="coin-picker" id="to-picker">
               <button type="button" class="coin-trigger" onclick="toggleDropdown('to-picker', event)">
                 <span class="coin-badge" id="to-badge">◎</span>
                 <span id="to-code">SOL</span>
-                <span class="coin-caret">▼</span>
+                <svg class="coin-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
               <div class="coin-menu" id="to-menu"></div>
             </div>
@@ -945,8 +1056,12 @@
         <!-- RATE & FEE SUMMARY -->
         <div class="rate-panel">
           <div class="rate-row">
-            <span data-i18n="rate_lbl">Taux de conversion</span>
+            <span data-i18n="rate_lbl">Taux de conversion en direct</span>
             <strong id="rate-display" dir="ltr">1 USDT = 0.006667 SOL</strong>
+          </div>
+          <div class="rate-row">
+            <span data-i18n="market_ref_lbl">Prix du marché (USD)</span>
+            <strong id="market-ref-display" dir="ltr">USDT $1.00 (Fixe) • SOL $150.00</strong>
           </div>
           <div class="rate-row">
             <span data-i18n="fee_lbl">Frais de conversion (0.5%)</span>
@@ -959,13 +1074,28 @@
     </main>
   </div>
 
-  <!-- Mobile Bottom Bar (No icons, Menu opens slide-up sheet) -->
+  <!-- Mobile Bottom Navigation Bar (SVG Icons + Translated Labels) -->
   <nav class="mob-bar">
-    <button type="button" onclick="slideTo('/index.html')" data-i18n="nav_home">Accueil</button>
-    <button type="button" onclick="slideTo('/casino.html')" data-i18n="nav_casino">Casino</button>
-    <button type="button" onclick="slideTo('/sports.html')" data-i18n="nav_sports">Sports</button>
-    <button type="button" onclick="slideTo('/deposit.html')" data-i18n="btn_deposit">Dépôt</button>
-    <button type="button" class="active" onclick="openMobileMenu()" data-i18n="nav_menu">Menu</button>
+    <button type="button" onclick="slideTo('/index.html')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="nav_home">Accueil</span>
+    </button>
+    <button type="button" onclick="slideTo('/casino.html')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/><circle cx="12" cy="12" r="1.2"/></svg>
+      <span data-i18n="nav_casino">Casino</span>
+    </button>
+    <button type="button" onclick="slideTo('/sports.html')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
+      <span data-i18n="nav_sports">Sports</span>
+    </button>
+    <button type="button" onclick="slideTo('/deposit.html')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="17" cy="14.5" r="1.2"/></svg>
+      <span data-i18n="btn_deposit">Dépôt</span>
+    </button>
+    <button type="button" class="active" onclick="openMobileMenu()">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span data-i18n="nav_menu">Menu</span>
+    </button>
   </nav>
 
   <!-- Mobile Slide-Up Navigation Drawer -->
@@ -1011,12 +1141,12 @@
   </div>
 
   <script>
-    let lang = localStorage.getItem('volton_lang') || 'fr';
     const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
     if (!token) window.location.href = '/index.html';
 
     const I18N = {
       fr: {
+        page_title: 'VoltOn — Échange de devises',
         nav_home: 'Accueil',
         nav_casino: 'Casino',
         nav_sports: 'Sports',
@@ -1044,15 +1174,57 @@
         currency: 'Devises',
         transactions: 'Transactions',
         title: 'Échanger des cryptomonnaies',
-        instant_badge: 'Conversion instantanée',
+        instant_badge: 'Taux en direct',
         from: 'Vous envoyez',
         to: 'Vous recevez (estimé)',
-        rate_lbl: 'Taux de conversion',
+        rate_lbl: 'Taux de conversion en direct',
+        market_ref_lbl: 'Prix du marché (USD)',
         fee_lbl: 'Frais de conversion (0.5%)',
         submit: 'Convertir maintenant',
-        bal_prefix: 'Solde :'
+        bal_prefix: 'Solde :',
+        fixed_tag: 'Fixe'
+      },
+      en: {
+        page_title: 'VoltOn — Crypto Exchange',
+        nav_home: 'Home',
+        nav_casino: 'Casino',
+        nav_sports: 'Sports',
+        nav_bets: 'My Bets',
+        nav_promos: 'Promotions',
+        nav_vip: 'Elite Club',
+        nav_partners: 'Partners',
+        nav_menu: 'Menu',
+        btn_deposit: 'Deposit',
+        btn_close: 'Close',
+        menu_title: 'VoltOn Navigation',
+        menu_group_play: 'Games & Sports',
+        menu_group_wallet: 'Wallet',
+        menu_group_rewards: 'VIP & Partners',
+        nav_rewards: 'Rewards',
+        nav_referrals: 'Referrals',
+        nav_partners_dash: 'Partner Portal',
+        nav_stats: 'Statistics',
+        nav_settings: 'Settings',
+        deposit: 'Deposit',
+        withdraw: 'Withdraw',
+        tip: 'Tip',
+        vault: 'Vault',
+        exchange: 'Exchange',
+        currency: 'Currency',
+        transactions: 'Transactions',
+        title: 'Swap Cryptocurrencies',
+        instant_badge: 'Live Spot Rate',
+        from: 'You send',
+        to: 'You receive (estimated)',
+        rate_lbl: 'Live spot conversion rate',
+        market_ref_lbl: 'Live market price (USD)',
+        fee_lbl: 'Conversion fee (0.5%)',
+        submit: 'Convert Now',
+        bal_prefix: 'Balance:',
+        fixed_tag: 'Fixed'
       },
       ar: {
+        page_title: 'VoltOn — تحويل وتبادل العملات',
         nav_home: 'الرئيسية',
         nav_casino: 'الكازينو',
         nav_sports: 'الرياضة',
@@ -1080,23 +1252,39 @@
         currency: 'العملات',
         transactions: 'المعاملات',
         title: 'تحويل وتبادل العملات الرقمية',
-        instant_badge: 'تحويل فوري',
+        instant_badge: 'سعر الصرف الفوري',
         from: 'المبلغ المرسل',
         to: 'المبلغ المستلم (تقديري)',
-        rate_lbl: 'سعر الصرف الفوري',
+        rate_lbl: 'سعر الصرف الفوري المباشر',
+        market_ref_lbl: 'سعر السوق المباشر (USD)',
         fee_lbl: 'عمولة التحويل (0.5%)',
         submit: 'تحويل العملة الآن',
-        bal_prefix: 'الرصيد :'
+        bal_prefix: 'الرصيد :',
+        fixed_tag: 'ثابت'
       }
     };
 
+    // USDT stays strictly pegged at $1.00; BTC, ETH, SOL, TRX fetch live spot prices dynamically
     const COINS = [
-      { code: 'USDT', name: 'Tether USD', symbol: '$', usdPrice: 1 },
-      { code: 'BTC', name: 'Bitcoin', symbol: '₿', usdPrice: 95000 },
-      { code: 'ETH', name: 'Ethereum', symbol: 'Ξ', usdPrice: 3200 },
-      { code: 'SOL', name: 'Solana', symbol: '◎', usdPrice: 150 },
-      { code: 'TRX', name: 'TRON', symbol: 'T', usdPrice: 0.25 }
+      { code: 'USDT', name: 'Tether USD', symbol: '$', cgId: null, binanceSym: null, usdPrice: 1.0, change24h: 0, isStable: true },
+      { code: 'BTC', name: 'Bitcoin', symbol: '₿', cgId: 'bitcoin', binanceSym: 'BTCUSDT', usdPrice: 95000, change24h: 0, isStable: false },
+      { code: 'ETH', name: 'Ethereum', symbol: 'Ξ', cgId: 'ethereum', binanceSym: 'ETHUSDT', usdPrice: 3200, change24h: 0, isStable: false },
+      { code: 'SOL', name: 'Solana', symbol: '◎', cgId: 'solana', binanceSym: 'SOLUSDT', usdPrice: 150, change24h: 0, isStable: false },
+      { code: 'TRX', name: 'TRON', symbol: 'T', cgId: 'tron', binanceSym: 'TRXUSDT', usdPrice: 0.25, change24h: 0, isStable: false }
     ];
+
+    // Load cached live rates immediately if available so first paint is instant
+    try {
+      const cachedRates = JSON.parse(localStorage.getItem('volton_live_rates') || 'null');
+      if (cachedRates && typeof cachedRates === 'object') {
+        COINS.forEach((c) => {
+          if (!c.isStable && cachedRates[c.code]?.usdPrice > 0) {
+            c.usdPrice = Number(cachedRates[c.code].usdPrice);
+            c.change24h = Number(cachedRates[c.code].change24h || 0);
+          }
+        });
+      }
+    } catch (e) {}
 
     let activeCur = localStorage.getItem('volton_currency') || 'USDT';
     let userWallets = [];
@@ -1104,6 +1292,16 @@
     let fromCur = 'USDT';
     let toCur = 'SOL';
     let isFlipped = false;
+
+    function getLang() {
+      const saved = localStorage.getItem('volton_lang') || 'fr';
+      return I18N[saved] ? saved : 'fr';
+    }
+
+    function t(key) {
+      const l = getLang();
+      return I18N[l][key] || I18N.fr[key] || key;
+    }
 
     function esc(s) {
       return String(s ?? '')
@@ -1122,10 +1320,23 @@
       setTimeout(() => el.remove(), 3200);
     }
 
+    function formatUsdPrice(price) {
+      const p = Number(price || 0);
+      if (p >= 1000) return `$${p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if (p >= 1) return `$${p.toFixed(2)}`;
+      return `$${p.toFixed(4)}`;
+    }
+
     // Smooth Slide Page Navigation
     function slideTo(url, event) {
       if (event) event.preventDefault();
       closeMobileMenu();
+      const bar = document.getElementById('volton-slide-bar');
+      if (bar) {
+        bar.classList.remove('active');
+        void bar.offsetWidth;
+        bar.classList.add('active');
+      }
       const stage = document.getElementById('page-stage');
       stage.classList.add('slide-leave');
       setTimeout(() => {
@@ -1186,21 +1397,135 @@
         .join('');
     }
 
-    function applyLanguage() {
-      const dict = I18N[lang === 'ar' ? 'ar' : 'fr'];
-      document.documentElement.lang = lang === 'ar' ? 'ar' : 'fr';
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    function applyGlobalLang() {
+      const l = getLang();
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('page_title');
       document.querySelectorAll('[data-i18n]').forEach((el) => {
-        if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
+        const val = t(el.dataset.i18n);
+        if (val) el.textContent = val;
       });
-      document.getElementById('lang-toggle-btn').textContent = lang === 'ar' ? 'FR' : 'AR';
+      renderTickerStrip();
+      renderCoinMenus();
       recalcSwap();
     }
 
-    function toggleLang() {
-      lang = lang === 'ar' ? 'fr' : 'ar';
-      localStorage.setItem('volton_lang', lang);
-      applyLanguage();
+    // Live Spot Exchange Rate Fetcher (USDT fixed at $1.00; BTC, ETH, SOL, TRX live from market feeds)
+    async function fetchLiveMarketRates(isManual = false) {
+      const btn = document.getElementById('refresh-rate-btn');
+      if (btn) btn.classList.add('spinning');
+
+      let updated = false;
+
+      // 1) Primary Live Market Feed: CoinGecko Spot USD API
+      try {
+        const res = await fetch(
+          'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,tron&vs_currencies=usd&include_24hr_change=true',
+          { cache: 'no-store' }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          COINS.forEach((c) => {
+            if (!c.isStable && c.cgId && data[c.cgId]?.usd > 0) {
+              c.usdPrice = Number(data[c.cgId].usd);
+              c.change24h = Number(data[c.cgId].usd_24h_change || 0);
+              updated = true;
+            }
+          });
+        }
+      } catch (e) {}
+
+      // 2) Secondary Fallback Live Feed: Binance Public 24hr Ticker API
+      if (!updated) {
+        try {
+          const res = await fetch(
+            'https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22,%22ETHUSDT%22,%22SOLUSDT%22,%22TRXUSDT%22%5D',
+            { cache: 'no-store' }
+          );
+          if (res.ok) {
+            const list = await res.json();
+            if (Array.isArray(list)) {
+              list.forEach((item) => {
+                const coin = COINS.find((c) => c.binanceSym === item.symbol);
+                if (coin && Number(item.lastPrice) > 0) {
+                  coin.usdPrice = Number(item.lastPrice);
+                  coin.change24h = Number(item.priceChangePercent || 0);
+                  updated = true;
+                }
+              });
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Always keep USDT strictly fixed at $1.00
+      const usdtCoin = COINS.find((c) => c.code === 'USDT');
+      if (usdtCoin) {
+        usdtCoin.usdPrice = 1.0;
+        usdtCoin.change24h = 0;
+      }
+
+      if (updated) {
+        const snapshot = {};
+        COINS.forEach((c) => {
+          snapshot[c.code] = { usdPrice: c.usdPrice, change24h: c.change24h };
+        });
+        try {
+          localStorage.setItem('volton_live_rates', JSON.stringify(snapshot));
+        } catch (e) {}
+
+        if (isManual) {
+          const l = getLang();
+          showToast(
+            l === 'ar'
+              ? 'تم تحديث أسعار الصرف الفورية بنجاح'
+              : l === 'en'
+              ? 'Live spot exchange rates updated'
+              : 'Taux de change en direct mis à jour'
+          );
+        }
+      }
+
+      renderTickerStrip();
+      renderCoinMenus();
+      recalcSwap();
+
+      if (btn) setTimeout(() => btn.classList.remove('spinning'), 350);
+    }
+
+    function renderTickerStrip() {
+      const strip = document.getElementById('live-ticker-strip');
+      if (!strip) return;
+      strip.innerHTML = COINS.map((c) => {
+        const isSelected = c.code === fromCur || c.code === toCur;
+        let badgeHtml = '';
+        if (c.isStable) {
+          badgeHtml = `<span class="ticker-chg fixed">${esc(t('fixed_tag'))}</span>`;
+        } else {
+          const chg = Number(c.change24h || 0);
+          const sign = chg >= 0 ? '+' : '';
+          badgeHtml = `<span class="ticker-chg ${chg >= 0 ? 'up' : 'down'}" dir="ltr">${sign}${chg.toFixed(2)}%</span>`;
+        }
+
+        return `
+          <div class="ticker-chip ${isSelected ? 'selected' : ''}" onclick="quickPickTicker('${esc(c.code)}')">
+            <div class="ticker-top">
+              <span class="ticker-code">${esc(c.code)}</span>
+              ${badgeHtml}
+            </div>
+            <div class="ticker-price" dir="ltr">${formatUsdPrice(c.usdPrice)}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function quickPickTicker(code) {
+      if (code === fromCur) return;
+      if (code === toCur) {
+        flipCurrencies();
+        return;
+      }
+      selectSwapCoin('to', code);
     }
 
     function selectSwapCoin(side, code) {
@@ -1213,6 +1538,7 @@
         toCur = code;
         document.getElementById('to-picker').classList.remove('open');
       }
+      renderTickerStrip();
       renderCoinMenus();
       recalcSwap();
     }
@@ -1230,13 +1556,19 @@
         COINS.map((c) => {
           const bal = Number(walletsMap[c.code] || 0);
           const dec = ['BTC', 'ETH'].includes(c.code) ? 6 : 4;
+          const usdLabel = c.isStable
+            ? `${formatUsdPrice(c.usdPrice)} (${t('fixed_tag')})`
+            : formatUsdPrice(c.usdPrice);
           return `
             <button type="button" class="coin-option ${c.code === currentCode ? 'active' : ''}" onclick="selectSwapCoin('${side}', '${esc(c.code)}')">
               <div class="coin-opt-left">
                 <strong>${esc(c.code)}</strong>
                 <span>${esc(c.name)}</span>
               </div>
-              <span class="coin-opt-bal">${bal.toFixed(dec)}</span>
+              <div class="coin-opt-right">
+                <span class="coin-opt-bal">${bal.toFixed(dec)}</span>
+                <span class="coin-opt-usd" dir="ltr">${esc(usdLabel)}</span>
+              </div>
             </button>`;
         }).join('');
 
@@ -1257,12 +1589,12 @@
       toCur = tmp;
       isFlipped = !isFlipped;
       document.getElementById('flip-btn').classList.toggle('rotated', isFlipped);
+      renderTickerStrip();
       renderCoinMenus();
       recalcSwap();
     }
 
     function recalcSwap() {
-      const dict = I18N[lang === 'ar' ? 'ar' : 'fr'];
       const fromObj = COINS.find((c) => c.code === fromCur) || COINS[0];
       const toObj = COINS.find((c) => c.code === toCur) || COINS[3];
       const amt = Math.max(0, parseFloat(document.getElementById('swap-amount').value) || 0);
@@ -1270,21 +1602,50 @@
       const fromBal = Number(walletsMap[fromCur] || 0);
       const toBal = Number(walletsMap[toCur] || 0);
 
-      document.getElementById('from-bal').textContent = `${dict.bal_prefix} ${fromBal.toFixed(4)} ${fromCur}`;
-      document.getElementById('to-bal').textContent = `${dict.bal_prefix} ${toBal.toFixed(4)} ${toCur}`;
+      document.getElementById('from-bal').textContent = `${t('bal_prefix')} ${fromBal.toFixed(4)} ${fromCur}`;
+      document.getElementById('to-bal').textContent = `${t('bal_prefix')} ${toBal.toFixed(4)} ${toCur}`;
 
-      const rate = (fromObj.usdPrice || 1) / (toObj.usdPrice || 1);
+      const fromPrice = fromObj.isStable ? 1.0 : Number(fromObj.usdPrice || 1);
+      const toPrice = toObj.isStable ? 1.0 : Number(toObj.usdPrice || 1);
+
+      const rate = fromPrice / toPrice;
       const fee = amt * 0.005;
       const net = amt * rate * 0.995;
 
-      document.getElementById('receive-amount').value = net.toFixed(6);
-      document.getElementById('rate-display').textContent = `1 ${fromCur} = ${rate.toFixed(6)} ${toCur}`;
+      const fromUsdTotal = amt * fromPrice;
+      const toUsdTotal = net * toPrice;
+
+      const rateDecimals = rate >= 100 ? 2 : rate >= 1 ? 4 : 6;
+      const netDecimals = ['BTC', 'ETH'].includes(toCur) ? 7 : 6;
+
+      document.getElementById('receive-amount').value = net.toFixed(netDecimals);
+      document.getElementById('from-usd-est').textContent = `≈ $${fromUsdTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+      document.getElementById('to-usd-est').textContent = `≈ $${toUsdTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+
+      document.getElementById('rate-display').textContent = `1 ${fromCur} = ${rate.toFixed(rateDecimals)} ${toCur}`;
+
+      const fromRef = fromObj.isStable ? `${formatUsdPrice(1)} (${t('fixed_tag')})` : formatUsdPrice(fromPrice);
+      const toRef = toObj.isStable ? `${formatUsdPrice(1)} (${t('fixed_tag')})` : formatUsdPrice(toPrice);
+      document.getElementById('market-ref-display').textContent = `${fromCur} ${fromRef} • ${toCur} ${toRef}`;
+
       document.getElementById('fee-display').textContent = `${fee.toFixed(4)} ${fromCur}`;
     }
 
+    // Sync instantly if language or currency changes from Homepage or another tab
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'volton_lang') {
+        applyGlobalLang();
+      }
+      if (e.key === 'volton_currency' && e.newValue) {
+        activeCur = e.newValue;
+        renderTopWallets();
+      }
+    });
+
     async function initPage() {
-      applyLanguage();
-      renderCoinMenus();
+      applyGlobalLang();
+      fetchLiveMarketRates(false);
+
       try {
         const [meRes, bootRes] = await Promise.all([
           fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } }),
@@ -1306,22 +1667,34 @@
           if (boot.settings?.logo_url) {
             const img = document.getElementById('api-logo');
             img.src = boot.settings.logo_url;
-            img.style.display = 'block';
+            document.getElementById('brand-logo-wrap')?.classList.add('has-img');
           }
         }
       } catch (e) {}
+
       renderCoinMenus();
       recalcSwap();
     }
 
     async function executeSwap() {
+      const l = getLang();
       const amount = parseFloat(document.getElementById('swap-amount').value) || 0;
       if (fromCur === toCur) {
-        return showToast(lang === 'ar' ? 'اختر عملتين مختلفتين' : 'Choisissez deux devises différentes');
+        return showToast(
+          l === 'ar' ? 'اختر عملتين مختلفتين' : l === 'en' ? 'Select two different currencies' : 'Choisissez deux devises différentes'
+        );
       }
       if (amount <= 0) {
-        return showToast(lang === 'ar' ? 'أدخل مبلغاً صحيحاً' : 'Montant invalide');
+        return showToast(
+          l === 'ar' ? 'أدخل مبلغاً صحيحاً' : l === 'en' ? 'Enter a valid amount' : 'Montant invalide'
+        );
       }
+
+      const fromObj = COINS.find((c) => c.code === fromCur) || COINS[0];
+      const toObj = COINS.find((c) => c.code === toCur) || COINS[3];
+      const fromPrice = fromObj.isStable ? 1.0 : Number(fromObj.usdPrice || 1);
+      const toPrice = toObj.isStable ? 1.0 : Number(toObj.usdPrice || 1);
+      const liveRate = fromPrice / toPrice;
 
       const btn = document.getElementById('swap-btn');
       btn.disabled = true;
@@ -1329,23 +1702,45 @@
         const res = await fetch('/api/wallet/exchange', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-          body: JSON.stringify({ from_currency: fromCur, to_currency: toCur, amount })
+          body: JSON.stringify({
+            from_currency: fromCur,
+            to_currency: toCur,
+            amount,
+            live_rate: liveRate,
+            usd_prices: {
+              USDT: 1.0,
+              BTC: COINS.find((c) => c.code === 'BTC')?.usdPrice,
+              ETH: COINS.find((c) => c.code === 'ETH')?.usdPrice,
+              SOL: COINS.find((c) => c.code === 'SOL')?.usdPrice,
+              TRX: COINS.find((c) => c.code === 'TRX')?.usdPrice
+            }
+          })
         });
         const data = await res.json();
         if (data.error) {
           showToast(data.error);
         } else {
-          showToast(lang === 'ar' ? 'تم تحويل العملة بنجاح' : 'Conversion effectuée avec succès');
+          showToast(
+            l === 'ar'
+              ? 'تم تحويل العملة بنجاح بالسعر الفوري'
+              : l === 'en'
+              ? 'Currency swapped successfully at spot rate'
+              : 'Conversion effectuée avec succès au taux en direct'
+          );
           await initPage();
         }
       } catch (e) {
-        showToast(lang === 'ar' ? 'تعذر الاتصال بالسيرفر' : 'Erreur de connexion au serveur');
+        showToast(
+          l === 'ar' ? 'تعذر الاتصال بالسيرفر' : l === 'en' ? 'Server connection error' : 'Erreur de connexion au serveur'
+        );
       } finally {
         btn.disabled = false;
       }
     }
 
     initPage();
+    // Auto-refresh live spot prices every 30 seconds
+    setInterval(() => fetchLiveMarketRates(false), 30000);
   </script>
 </body>
 </html>

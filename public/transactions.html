@@ -6,26 +6,36 @@
   <title>VoltOn — Transactions</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #060910;
-      --surface: #0C111D;
-      --card: #121929;
-      --elev: #182236;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
-      --text: #F8FAFC;
-      --muted: #8A99B5;
-      --gold: #F59E0B;
-      --gold-hover: #FBBF24;
-      --gold-dark: #D97706;
-      --gold-glow: rgba(245, 158, 11, 0.25);
-      --sapphire: #3B82F6;
-      --sapphire-dark: #1D4ED8;
-      --sapphire-glow: rgba(59, 130, 246, 0.25);
-      --emerald: #10B981;
+      --bg-body: #090C10;
+      --bg-surface: #0F141C;
+      --bg-card: #151C26;
+      --bg-elevated: #1C2533;
+      --bg-input: #0B0F15;
+      --border-color: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #FFFFFF;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      /* Global Tier-1 Accent: Emerald Volt + Electric Cyan */
+      --accent: #00E701;
+      --accent-hover: #2BFF2C;
+      --accent-dark: #00B801;
+      --accent-gradient: linear-gradient(135deg, #00E701 0%, #00B801 100%);
+      --accent-glow: rgba(0, 231, 1, 0.25);
+
+      --cyan: #06B6D4;
+      --cyan-gradient: linear-gradient(135deg, #06B6D4 0%, #0284C7 100%);
+      --cyan-glow: rgba(6, 182, 212, 0.25);
+
+      --amber: #F59E0B;
       --danger: #EF4444;
+
+      --topbar-h: 58px;
+      --transition: 0.24s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     * {
@@ -36,8 +46,8 @@
     }
 
     html, body {
-      background: var(--bg);
-      color: var(--text);
+      background-color: var(--bg-body);
+      color: var(--text-primary);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 13.5px;
       line-height: 1.5;
@@ -45,7 +55,7 @@
       overflow-x: hidden;
     }
 
-    html[dir="rtl"] body {
+    html[dir="rtl"], html[dir="rtl"] body {
       font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
     }
 
@@ -59,27 +69,51 @@
       outline: none;
     }
 
+    /* Top Slide Progress Bar */
+    #volton-slide-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 10000;
+      background: linear-gradient(90deg, var(--cyan), var(--accent), #FFFFFF);
+      box-shadow: 0 0 12px var(--accent-glow);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    #volton-slide-bar.active {
+      opacity: 1;
+      animation: topSlideProgress 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes topSlideProgress {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
     /* Page Slide Transition */
     .page-stage {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      animation: pageSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: pageSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .page-stage.slide-leave {
-      animation: pageSlideOut 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+      animation: pageSlideOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
       pointer-events: none;
     }
 
     @keyframes pageSlideIn {
-      from { opacity: 0; transform: translateX(26px); }
+      from { opacity: 0; transform: translateX(22px); }
       to { opacity: 1; transform: translateX(0); }
     }
 
     @keyframes pageSlideOut {
       from { opacity: 1; transform: translateX(0); }
-      to { opacity: 0; transform: translateX(-26px); }
+      to { opacity: 0; transform: translateX(-22px); }
     }
 
     @keyframes dropFade {
@@ -92,49 +126,65 @@
       position: sticky;
       top: 0;
       z-index: 120;
-      height: 62px;
-      background: rgba(12, 17, 29, 0.9);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
+      height: var(--topbar-h);
+      background: rgba(15, 20, 28, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
     }
 
     .topbar-inner {
       max-width: 1360px;
       height: 100%;
       margin: 0 auto;
-      padding: 0 18px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.4px;
+      gap: 8px;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.6px;
       cursor: pointer;
       user-select: none;
+      color: #FFFFFF;
       flex-shrink: 0;
     }
 
-    .brand img {
-      width: 28px;
-      height: 28px;
+    .brand-logo-wrap {
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .brand-logo-wrap.has-img {
+      display: flex;
+    }
+
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
     }
 
     .brand span b {
-      color: var(--gold);
-      font-weight: 800;
+      color: var(--accent);
+      font-weight: 900;
     }
 
-    /* Desktop Top Navigation (Pure text only, no icons, no slashes) */
+    /* Desktop Top Navigation */
     .desktop-nav {
       display: flex;
       align-items: center;
@@ -142,24 +192,24 @@
     }
 
     .desktop-nav a {
-      color: var(--muted);
+      color: var(--text-secondary);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 8px 13px;
       border-radius: 9px;
-      transition: all 0.2s ease;
+      transition: var(--transition);
       white-space: nowrap;
     }
 
     .desktop-nav a:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.04);
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.05);
     }
 
     .desktop-nav a.active {
-      color: var(--text);
-      background: var(--elev);
-      box-shadow: inset 0 0 0 1px var(--border-strong);
+      color: #050806;
+      background: var(--accent-gradient);
+      box-shadow: 0 4px 14px var(--accent-glow);
     }
 
     .topbar-right {
@@ -182,7 +232,7 @@
       font-weight: 800;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: var(--transition);
       white-space: nowrap;
     }
 
@@ -193,14 +243,14 @@
     }
 
     .btn-dark {
-      background: var(--card);
+      background: var(--bg-card);
       border-color: var(--border-strong);
-      color: var(--text);
+      color: #FFFFFF;
     }
 
     .btn-dark:hover:not(:disabled) {
-      background: var(--elev);
-      border-color: var(--gold);
+      background: var(--bg-elevated);
+      border-color: var(--accent);
     }
 
     .btn-dark:disabled {
@@ -209,13 +259,15 @@
     }
 
     .btn-accent {
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #060910;
+      background: var(--accent-gradient);
+      color: #050806;
+      font-weight: 900;
     }
 
     .btn-accent:hover {
+      filter: brightness(1.06);
       transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.3);
+      box-shadow: 0 6px 18px var(--accent-glow);
     }
 
     .btn-danger {
@@ -234,20 +286,20 @@
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: var(--card);
+      background: var(--bg-card);
       border: 1px solid var(--border-strong);
-      color: var(--text);
+      color: var(--accent);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: var(--transition);
     }
 
     .icon-pill:hover {
-      background: var(--elev);
-      border-color: var(--gold);
-      color: var(--gold);
+      background: var(--bg-elevated);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
     }
 
     .svg-ico {
@@ -261,56 +313,38 @@
       flex-shrink: 0;
     }
 
-    .btn-lang {
-      height: 36px;
-      padding: 0 11px;
-      border-radius: 10px;
-      background: var(--card);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: border-color 0.2s;
-    }
-
-    .btn-lang:hover {
-      border-color: var(--gold);
-    }
-
     /* Click-to-Open Dropdowns */
     .dropdown-box {
       position: relative;
     }
 
     .wallet-trigger {
-      background: var(--card);
+      background: var(--bg-card);
       border: 1px solid var(--border-strong);
-      color: var(--text);
+      color: #FFFFFF;
       height: 36px;
       padding: 0 12px;
       border-radius: 10px;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       cursor: pointer;
       transition: border-color 0.2s;
     }
 
     .wallet-trigger:hover, .dropdown-box.open .wallet-trigger {
-      border-color: var(--gold);
+      border-color: var(--accent);
     }
 
     .wallet-trigger .cur-tag {
-      color: var(--gold);
-      font-weight: 800;
+      color: var(--accent);
+      font-weight: 900;
     }
 
     .wallet-trigger .caret {
-      font-size: 9px;
-      color: var(--muted);
+      color: var(--text-secondary);
       transition: transform 0.2s;
     }
 
@@ -320,14 +354,14 @@
 
     .dropdown-panel {
       position: absolute;
-      top: calc(100% + 8px);
+      top: calc(100% + 9px);
       right: 0;
       min-width: 220px;
-      background: var(--surface);
+      background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: 13px;
       padding: 7px;
-      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.78);
       display: none;
       flex-direction: column;
       gap: 2px;
@@ -347,9 +381,9 @@
     .wallet-item {
       background: transparent;
       border: none;
-      color: var(--text);
+      color: #FFFFFF;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 9px 11px;
       border-radius: 8px;
       display: flex;
@@ -360,12 +394,12 @@
     }
 
     .wallet-item:hover, .wallet-item.active {
-      background: var(--elev);
+      background: var(--bg-elevated);
     }
 
     .wallet-item.active span:first-child {
-      color: var(--gold);
-      font-weight: 800;
+      color: var(--accent);
+      font-weight: 900;
     }
 
     .profile-panel {
@@ -374,8 +408,8 @@
     }
 
     .vip-mini-card {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(59, 130, 246, 0.12));
-      border: 1px solid rgba(245, 158, 11, 0.28);
+      background: linear-gradient(135deg, rgba(0, 231, 1, 0.12), rgba(6, 182, 212, 0.12));
+      border: 1px solid rgba(0, 231, 1, 0.28);
       border-radius: 10px;
       padding: 10px;
       margin-bottom: 8px;
@@ -392,7 +426,7 @@
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      background: var(--accent-gradient);
       border-radius: 99px;
     }
 
@@ -403,15 +437,15 @@
       padding: 8px 10px;
       border-radius: 8px;
       font-size: 12.5px;
-      font-weight: 600;
-      color: var(--muted);
+      font-weight: 700;
+      color: var(--text-secondary);
       cursor: pointer;
       transition: all 0.18s;
     }
 
     .menu-link:hover, .menu-link.active {
-      background: var(--elev);
-      color: var(--text);
+      background: var(--bg-elevated);
+      color: #FFFFFF;
     }
 
     .menu-link.danger {
@@ -428,16 +462,18 @@
       width: 100%;
       max-width: 1120px;
       margin: 0 auto;
-      padding: 24px 18px 50px;
+      padding: 22px 16px 50px;
       flex: 1;
     }
 
     .card {
-      background: var(--surface);
+      background: radial-gradient(circle at 90% 10%, rgba(0, 231, 1, 0.06), transparent 45%),
+                  radial-gradient(circle at 10% 90%, rgba(6, 182, 212, 0.06), transparent 45%),
+                  var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: 18px;
       padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
     .filter-bar {
@@ -450,7 +486,7 @@
     }
 
     .page-heading {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 900;
       color: #FFFFFF;
     }
@@ -471,9 +507,9 @@
     .f-tab {
       padding: 7px 14px;
       border-radius: 99px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
@@ -482,15 +518,16 @@
     }
 
     .f-tab:hover {
-      color: var(--text);
-      border-color: var(--gold);
+      color: #FFFFFF;
+      border-color: var(--accent);
     }
 
     .f-tab.active {
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #060910;
+      background: var(--accent-gradient);
+      color: #050806;
       border-color: transparent;
-      box-shadow: 0 4px 14px var(--gold-glow);
+      font-weight: 900;
+      box-shadow: 0 4px 14px var(--accent-glow);
     }
 
     .scroll-arrows {
@@ -503,7 +540,7 @@
       width: 34px;
       height: 34px;
       border-radius: 9px;
-      background: var(--card);
+      background: var(--bg-card);
       border: 1px solid var(--border-strong);
       color: #FFFFFF;
       font-size: 12px;
@@ -513,17 +550,17 @@
     }
 
     .arrow-btn:hover {
-      border-color: var(--gold);
-      color: var(--gold);
-      background: var(--elev);
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--bg-elevated);
     }
 
     .table-scroller {
       overflow-x: auto;
       scroll-behavior: smooth;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-color);
       border-radius: 14px;
-      background: var(--card);
+      background: var(--bg-card);
     }
 
     table {
@@ -535,14 +572,14 @@
 
     th, td {
       padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-color);
       text-align: start;
       white-space: nowrap;
     }
 
     th {
-      background: var(--elev);
-      color: var(--muted);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -559,7 +596,7 @@
 
     .mono-id {
       font-family: 'JetBrains Mono', monospace;
-      color: var(--muted);
+      color: var(--text-secondary);
       font-size: 12px;
       font-weight: 700;
     }
@@ -568,9 +605,9 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       font-weight: 800;
-      color: var(--gold);
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.25);
+      color: var(--cyan);
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.25);
       padding: 2px 8px;
       border-radius: 6px;
       text-transform: uppercase;
@@ -592,9 +629,9 @@
     }
 
     .st-completed, .st-approved, .st-won {
-      background: rgba(16, 185, 129, 0.16);
-      color: #34D399;
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      background: rgba(0, 231, 1, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(0, 231, 1, 0.3);
     }
 
     .st-pending {
@@ -617,14 +654,14 @@
       gap: 10px;
       margin-top: 16px;
       font-size: 12px;
-      color: var(--muted);
+      color: var(--text-secondary);
     }
 
     /* ================= MODALS ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 9, 16, 0.78);
+      background: rgba(9, 12, 16, 0.8);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
@@ -640,19 +677,19 @@
     .modal-box {
       width: 100%;
       max-width: 390px;
-      background: var(--surface);
+      background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: 18px;
       padding: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
       animation: pageSlideIn 0.24s ease;
     }
 
     /* ================= FOOTER ================= */
     .global-footer {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 22px 18px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      padding: 20px 16px;
       margin-top: auto;
     }
 
@@ -665,7 +702,7 @@
       flex-wrap: wrap;
       gap: 12px;
       font-size: 12px;
-      color: var(--muted);
+      color: var(--text-secondary);
     }
 
     .badge-18 {
@@ -677,43 +714,65 @@
       font-size: 11px;
     }
 
-    /* ================= MOBILE BAR & SLIDE-UP SHEET ================= */
+    /* ================= MOBILE BAR (SVG ICONS + LABELS) ================= */
     .mob-bar {
       display: none;
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 58px;
-      background: rgba(12, 17, 29, 0.96);
+      height: 60px;
+      background: rgba(15, 20, 28, 0.97);
       backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-color);
       justify-content: space-around;
       align-items: center;
       z-index: 150;
-      padding: 0 6px;
+      padding: 0 4px;
     }
 
     .mob-bar button {
-      background: none;
+      flex: 1;
+      background: transparent;
       border: none;
-      color: var(--muted);
-      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 8px 10px;
-      border-radius: 9px;
+      padding: 6px 4px;
+      border-radius: 10px;
       cursor: pointer;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .mob-bar button svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .mob-bar button.active {
-      color: var(--gold);
-      background: rgba(245, 158, 11, 0.1);
+      color: var(--accent);
     }
 
+    .mob-bar button.active svg {
+      filter: drop-shadow(0 0 6px var(--accent-glow));
+    }
+
+    /* ================= MOBILE SLIDE-UP MENU SHEET ================= */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 9, 16, 0.74);
+      background: rgba(9, 12, 16, 0.76);
       backdrop-filter: blur(6px);
       z-index: 320;
       display: none;
@@ -727,10 +786,10 @@
     .slide-sheet {
       width: 100%;
       max-height: 84vh;
-      background: var(--surface);
+      background: var(--bg-surface);
       border-top: 1px solid var(--border-strong);
       border-radius: 22px 22px 0 0;
-      padding: 14px 18px 28px;
+      padding: 14px 16px 28px;
       overflow-y: auto;
       animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
@@ -752,20 +811,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-color);
     }
 
     .sheet-head span {
-      font-size: 14px;
-      font-weight: 800;
+      font-size: 14.5px;
+      font-weight: 900;
     }
 
     .sheet-close {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: #FFFFFF;
       padding: 5px 11px;
       border-radius: 8px;
       font-size: 12px;
@@ -775,10 +834,10 @@
 
     .sheet-group-title {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.6px;
-      color: var(--muted);
+      color: var(--text-muted);
       margin: 12px 0 8px;
     }
 
@@ -789,20 +848,20 @@
     }
 
     .sheet-links a {
-      text-decoration: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 13px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: #FFFFFF;
+      padding: 10px 12px;
       border-radius: 10px;
       font-size: 12.5px;
       font-weight: 700;
+      transition: var(--transition);
     }
 
     .sheet-links a.active {
-      border-color: var(--gold);
-      color: var(--gold);
-      background: rgba(245, 158, 11, 0.08);
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 231, 1, 0.08);
     }
 
     @media (max-width: 960px) {
@@ -817,38 +876,48 @@
       }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
+      :root {
+        --topbar-h: 54px;
+      }
+      body {
+        font-size: 12.5px;
+      }
       .topbar-inner {
-        padding: 0 12px;
-        gap: 8px;
+        padding: 0 11px;
+        gap: 7px;
       }
       .brand {
-        font-size: 18px;
+        font-size: 19px;
       }
       .main-container {
-        padding: 16px 12px 34px;
+        padding: 14px 10px 34px;
       }
       .card {
         padding: 16px 14px;
         border-radius: 15px;
       }
       .page-heading {
-        font-size: 16px;
+        font-size: 16.5px;
       }
     }
   </style>
 </head>
 <body>
+  <div id="volton-slide-bar"></div>
+
   <div class="page-stage" id="page-stage">
-    <!-- TOPBAR -->
+    <!-- TOPBAR (No Language Toggle Here — Controlled Globally from Homepage/Settings) -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand" onclick="slideTo('/index.html')">
-          <img id="api-logo" src="" alt="VoltOn" style="display:none;" />
+          <div class="brand-logo-wrap" id="brand-logo-wrap">
+            <img id="api-logo" src="" alt="VoltOn" />
+          </div>
           <span>Volt<b>On</b></span>
         </div>
 
-        <!-- Desktop Top Navigation (Pure text only, no icons, no slashes) -->
+        <!-- Desktop Top Navigation -->
         <nav class="desktop-nav">
           <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
           <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
@@ -865,30 +934,28 @@
             <button type="button" class="wallet-trigger" onclick="toggleDropdown('wallet-dropdown', event)">
               <span class="cur-tag" id="top-cur-code">USDT</span>
               <span id="top-cur-bal">0.00</span>
-              <span class="caret">▼</span>
+              <svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <div class="dropdown-panel" id="top-wallet-menu"></div>
           </div>
 
           <button type="button" class="btn btn-accent" onclick="slideTo('/deposit.html')" data-i18n="deposit">Dépôt</button>
 
-          <button type="button" class="btn-lang" id="lang-toggle-btn" onclick="toggleLang()">AR</button>
-
           <!-- User Profile Dropdown -->
           <div class="dropdown-box" id="profile-dropdown">
-            <button type="button" class="icon-pill" onclick="toggleDropdown('profile-dropdown', event)" style="border-color:var(--gold);color:var(--gold);">
+            <button type="button" class="icon-pill" onclick="toggleDropdown('profile-dropdown', event)" aria-label="Profil">
               <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </button>
             <div class="dropdown-panel profile-panel">
               <div class="vip-mini-card">
                 <div style="display:flex;justify-content:space-between;font-size:12px;">
                   <strong id="menu-username">Joueur</strong>
-                  <span id="menu-vip-tier" style="color:var(--gold);font-weight:800;">Bronze I</span>
+                  <span id="menu-vip-tier" style="color:var(--accent);font-weight:900;">Bronze I</span>
                 </div>
                 <div class="progress-bar"><div class="progress-fill" id="menu-vip-bar" style="width:12%"></div></div>
-                <div style="font-size:10.5px;color:var(--muted);margin-top:4px;" id="menu-vip-pct">Progression VIP active</div>
+                <div style="font-size:10.5px;color:var(--text-secondary);margin-top:4px;" id="menu-vip-pct" data-i18n="vip_active">Progression VIP active</div>
               </div>
-              <div style="padding:5px 10px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;">
+              <div style="padding:5px 10px;font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;">
                 <span data-i18n="total_balance">Solde total</span>
                 <strong id="menu-total-balance" style="color:#FFFFFF;">0.00 USDT</strong>
               </div>
@@ -904,7 +971,7 @@
               <div class="menu-link" onclick="slideTo('/referrals.html')" data-i18n="refer_friend">Parrainage</div>
               <div class="menu-link" onclick="slideTo('/stats.html')" data-i18n="my_stats">Statistiques</div>
               <div class="menu-link" onclick="slideTo('/settings.html')" data-i18n="settings">Paramètres</div>
-              <hr style="border-color:var(--border);margin:6px 0;" />
+              <hr style="border-color:var(--border-color);margin:6px 0;" />
               <div class="menu-link danger" onclick="openLogoutConfirmModal()" data-i18n="logout">Se déconnecter</div>
             </div>
           </div>
@@ -918,7 +985,7 @@
         <div class="filter-bar">
           <h1 class="page-heading" data-i18n="title">Historique complet des transactions</h1>
           <div class="scroll-arrows">
-            <span style="font-size:11.5px;color:var(--muted);" data-i18n="scroll_hint">Défiler :</span>
+            <span style="font-size:11.5px;color:var(--text-secondary);" data-i18n="scroll_hint">Défiler :</span>
             <button type="button" class="arrow-btn" onclick="scrollTable(-240)" aria-label="Scroll left">◀</button>
             <button type="button" class="arrow-btn" onclick="scrollTable(240)" aria-label="Scroll right">▶</button>
           </div>
@@ -950,7 +1017,7 @@
             </thead>
             <tbody id="tx-table-body">
               <tr>
-                <td colspan="7" style="text-align:center;color:var(--muted);padding:26px;" data-i18n="loading_tx">Chargement des transactions...</td>
+                <td colspan="7" style="text-align:center;color:var(--text-secondary);padding:26px;" data-i18n="loading_tx">Chargement des transactions...</td>
               </tr>
             </tbody>
           </table>
@@ -970,7 +1037,7 @@
     <!-- GLOBAL FOOTER -->
     <footer class="global-footer">
       <div class="footer-bottom">
-        <div>© 2026 VoltOn. Tous droits réservés.</div>
+        <div data-i18n="footer_copy">© 2026 VoltOn. Tous droits réservés.</div>
         <div style="display:flex;align-items:center;gap:10px;">
           <span class="badge-18">18+</span>
           <span>Provably Fair Verified</span>
@@ -979,13 +1046,28 @@
     </footer>
   </div>
 
-  <!-- MOBILE BOTTOM BAR (Pure text, no icons, Menu opens slide-up sheet) -->
+  <!-- MOBILE BOTTOM BAR (SVG ICONS + Translated Labels) -->
   <nav class="mob-bar">
-    <button type="button" onclick="slideTo('/index.html')" data-i18n="home">Accueil</button>
-    <button type="button" onclick="slideTo('/casino.html')" data-i18n="casino">Casino</button>
-    <button type="button" onclick="slideTo('/sports.html')" data-i18n="sports">Sports</button>
-    <button type="button" class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})" data-i18n="transactions">Transactions</button>
-    <button type="button" onclick="openMobileMenu()" data-i18n="nav_menu">Menu</button>
+    <button type="button" onclick="slideTo('/index.html')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="home">Accueil</span>
+    </button>
+    <button type="button" onclick="slideTo('/casino.html')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/><circle cx="12" cy="12" r="1.2"/></svg>
+      <span data-i18n="casino">Casino</span>
+    </button>
+    <button type="button" onclick="slideTo('/sports.html')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
+      <span data-i18n="sports">Sports</span>
+    </button>
+    <button type="button" class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span data-i18n="transactions">Transactions</span>
+    </button>
+    <button type="button" onclick="openMobileMenu()">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span data-i18n="nav_menu">Menu</span>
+    </button>
   </nav>
 
   <!-- MOBILE SLIDE-UP NAVIGATION DRAWER -->
@@ -1033,8 +1115,8 @@
   <!-- MODAL: LOGOUT CONFIRMATION -->
   <div class="modal-backdrop" id="logout-modal">
     <div class="modal-box" style="text-align:center;">
-      <h3 style="font-size:16px;font-weight:800;margin-bottom:8px;" data-i18n="logout_confirm_title">Confirmation de déconnexion</h3>
-      <p style="color:var(--muted);font-size:13px;margin-bottom:18px;" data-i18n="logout_confirm_msg">Êtes-vous sûr de vouloir vous déconnecter ?</p>
+      <h3 style="font-size:16px;font-weight:900;margin-bottom:8px;" data-i18n="logout_confirm_title">Confirmation de déconnexion</h3>
+      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:18px;" data-i18n="logout_confirm_msg">Êtes-vous sûr de vouloir vous déconnecter ?</p>
       <div style="display:flex;gap:10px;">
         <button type="button" class="btn btn-dark btn-block" onclick="closeModal('logout-modal')" data-i18n="cancel">Annuler</button>
         <button type="button" class="btn btn-danger btn-block" onclick="confirmLogoutSafe()" data-i18n="yes_confirm">Oui, confirmer</button>
@@ -1048,7 +1130,6 @@
       window.location.href = '/index.html';
     }
 
-    let lang = localStorage.getItem('volton_lang') || 'fr';
     let activeCur = localStorage.getItem('volton_currency') || 'USDT';
     let userWallets = [];
     let allRecords = [];
@@ -1058,6 +1139,7 @@
 
     const I18N = {
       fr: {
+        doc_title: 'VoltOn — Transactions',
         home: 'Accueil',
         casino: 'Casino',
         sports: 'Sports',
@@ -1085,6 +1167,7 @@
         settings: 'Paramètres',
         logout: 'Se déconnecter',
         total_balance: 'Solde total',
+        vip_active: 'Progression VIP active',
         title: 'Historique complet des transactions',
         scroll_hint: 'Défiler :',
         all: 'Tout',
@@ -1111,9 +1194,70 @@
         logout_confirm_title: 'Confirmation de déconnexion',
         logout_confirm_msg: 'Êtes-vous sûr de vouloir vous déconnecter ?',
         cancel: 'Annuler',
-        yes_confirm: 'Oui, confirmer'
+        yes_confirm: 'Oui, confirmer',
+        footer_copy: '© 2026 VoltOn. Tous droits réservés.'
+      },
+      en: {
+        doc_title: 'VoltOn — Transactions',
+        home: 'Home',
+        casino: 'Casino',
+        sports: 'Sports',
+        my_bets: 'My Bets',
+        promotions: 'Promotions',
+        elite_club: 'Elite Club',
+        partners: 'Partners',
+        partners_dash: 'Partner Portal',
+        nav_menu: 'Menu',
+        btn_close: 'Close',
+        menu_title: 'VoltOn Navigation',
+        menu_group_play: 'Games & Sports',
+        menu_group_wallet: 'Wallet',
+        menu_group_rewards: 'VIP & Partners',
+        deposit: 'Deposit',
+        withdraw: 'Withdraw',
+        exchange: 'Exchange',
+        currency: 'Currency',
+        vault: 'Vault',
+        tips: 'Tip',
+        transactions: 'Transactions',
+        rewards: 'Rewards',
+        refer_friend: 'Referrals',
+        my_stats: 'Statistics',
+        settings: 'Settings',
+        logout: 'Log Out',
+        total_balance: 'Total Balance',
+        vip_active: 'VIP progress active',
+        title: 'Full Transaction History',
+        scroll_hint: 'Scroll:',
+        all: 'All',
+        deposit_tab: 'Deposits',
+        withdraw_tab: 'Withdrawals',
+        games: 'Games',
+        bonus: 'Bonus & Rain',
+        sport_tab: 'Sports',
+        col_cat: 'Category',
+        col_desc: 'Details / Game',
+        col_amt: 'Amount',
+        col_cur: 'Currency',
+        col_status: 'Status',
+        col_date: 'Date',
+        loading_tx: 'Loading transactions...',
+        empty_tx: 'No transactions found',
+        prev_btn: '← Previous',
+        next_btn: 'Next →',
+        default_deposit: 'Deposit',
+        default_withdraw: 'Withdrawal',
+        default_tx: 'Transaction',
+        default_casino: 'Casino',
+        default_sport: 'Sports Bet',
+        logout_confirm_title: 'Confirm Log Out',
+        logout_confirm_msg: 'Are you sure you want to log out?',
+        cancel: 'Cancel',
+        yes_confirm: 'Yes, confirm',
+        footer_copy: '© 2026 VoltOn. All rights reserved.'
       },
       ar: {
+        doc_title: 'VoltOn — المعاملات',
         home: 'الرئيسية',
         casino: 'الكازينو',
         sports: 'الرياضة',
@@ -1141,6 +1285,7 @@
         settings: 'الإعدادات',
         logout: 'تسجيل الخروج',
         total_balance: 'الرصيد الإجمالي',
+        vip_active: 'تقدم VIP نشط',
         title: 'سجل المعاملات الشامل',
         scroll_hint: 'تمرير الجدول :',
         all: 'الكل',
@@ -1167,9 +1312,20 @@
         logout_confirm_title: 'تأكيد تسجيل الخروج',
         logout_confirm_msg: 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
         cancel: 'إلغاء',
-        yes_confirm: 'نعم، تأكيد'
+        yes_confirm: 'نعم، تأكيد',
+        footer_copy: '© 2026 VoltOn. جميع الحقوق محفوظة.'
       }
     };
+
+    function getLang() {
+      const saved = localStorage.getItem('volton_lang') || 'fr';
+      return I18N[saved] ? saved : 'fr';
+    }
+
+    function t(key) {
+      const l = getLang();
+      return I18N[l][key] || I18N.fr[key] || key;
+    }
 
     function esc(s) {
       return String(s ?? '')
@@ -1182,6 +1338,12 @@
     function slideTo(url, event) {
       if (event) event.preventDefault();
       closeMobileMenu();
+      const bar = document.getElementById('volton-slide-bar');
+      if (bar) {
+        bar.classList.remove('active');
+        void bar.offsetWidth;
+        bar.classList.add('active');
+      }
       const stage = document.getElementById('page-stage');
       stage.classList.add('slide-leave');
       setTimeout(() => {
@@ -1259,23 +1421,27 @@
         .join('');
     }
 
-    function applyLanguage() {
-      const dict = I18N[lang === 'ar' ? 'ar' : 'fr'];
-      document.documentElement.lang = lang === 'ar' ? 'ar' : 'fr';
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    function applyGlobalLang() {
+      const l = getLang();
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('doc_title');
       document.querySelectorAll('[data-i18n]').forEach((el) => {
-        if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
+        const val = t(el.dataset.i18n);
+        if (val) el.textContent = val;
       });
-      const langBtn = document.getElementById('lang-toggle-btn');
-      if (langBtn) langBtn.textContent = lang === 'ar' ? 'FR' : 'AR';
       renderTable();
     }
 
-    function toggleLang() {
-      lang = lang === 'ar' ? 'fr' : 'ar';
-      localStorage.setItem('volton_lang', lang);
-      applyLanguage();
-    }
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'volton_lang') {
+        applyGlobalLang();
+      }
+      if (e.key === 'volton_currency' && e.newValue) {
+        activeCur = e.newValue;
+        renderTopWallets();
+      }
+    });
 
     function scrollTable(px) {
       const dir = document.documentElement.dir === 'rtl' ? -px : px;
@@ -1307,7 +1473,7 @@
     }
 
     function renderTable() {
-      const dict = I18N[lang === 'ar' ? 'ar' : 'fr'];
+      const l = getLang();
       const filtered = getFilteredRecords();
       const maxPage = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
       if (currentPage > maxPage) currentPage = maxPage;
@@ -1317,26 +1483,34 @@
       const body = document.getElementById('tx-table-body');
       if (!body) return;
 
-      document.getElementById('tx-count-label').textContent =
-        lang === 'ar'
-          ? `عرض ${slice.length} من أصل ${filtered.length} سجل (15 في الصفحة)`
-          : `Affichage de ${slice.length} sur ${filtered.length} enregistrements (15 par page)`;
+      const countEl = document.getElementById('tx-count-label');
+      if (countEl) {
+        if (l === 'ar') {
+          countEl.textContent = `عرض ${slice.length} من أصل ${filtered.length} سجل (15 في الصفحة)`;
+        } else if (l === 'en') {
+          countEl.textContent = `Showing ${slice.length} of ${filtered.length} records (15 per page)`;
+        } else {
+          countEl.textContent = `Affichage de ${slice.length} sur ${filtered.length} enregistrements (15 par page)`;
+        }
+      }
 
       document.getElementById('page-indicator').textContent = `${currentPage} / ${maxPage}`;
       document.getElementById('prev-page-btn').disabled = currentPage <= 1;
       document.getElementById('next-page-btn').disabled = currentPage >= maxPage;
 
       if (!slice.length) {
-        body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:26px;">${dict.empty_tx}</td></tr>`;
+        body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-secondary);padding:26px;">${esc(t('empty_tx'))}</td></tr>`;
         return;
       }
+
+      const locale = l === 'ar' ? 'ar-MA' : l === 'en' ? 'en-US' : 'fr-FR';
 
       body.innerHTML = slice
         .map((r) => {
           const isPlus = Number(r.amount) >= 0 && r.category !== 'withdraw';
           const stCls = `st-${String(r.status || 'completed').toLowerCase()}`;
           const dateStr = r.created_at
-            ? new Date(r.created_at).toLocaleString(lang === 'ar' ? 'ar-MA' : 'fr-FR')
+            ? new Date(r.created_at).toLocaleString(locale)
             : '-';
 
           return `
@@ -1344,17 +1518,16 @@
               <td class="mono-id">#${esc(r.id)}</td>
               <td><span class="cat-tag">${esc(r.category)}</span></td>
               <td style="font-weight:700;color:#FFFFFF;">${esc(r.details)}</td>
-              <td class="amt-cell" style="color:${isPlus ? 'var(--emerald)' : '#F87171'};">${isPlus ? '+' : ''}${Number(r.amount).toFixed(2)}</td>
+              <td class="amt-cell" style="color:${isPlus ? 'var(--accent)' : '#F87171'};">${isPlus ? '+' : ''}${Number(r.amount).toFixed(2)}</td>
               <td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#CBD5E1;">${esc(r.currency || 'USDT')}</td>
               <td><span class="badge ${stCls}">${esc(r.status || 'completed')}</span></td>
-              <td style="color:var(--muted);font-size:11.5px;font-family:'JetBrains Mono',monospace;">${esc(dateStr)}</td>
+              <td style="color:var(--text-secondary);font-size:11.5px;font-family:'JetBrains Mono',monospace;">${esc(dateStr)}</td>
             </tr>`;
         })
         .join('');
     }
 
     async function loadAllTransactions() {
-      const dict = I18N[lang === 'ar' ? 'ar' : 'fr'];
       try {
         const [bootRes, meRes, txRes, betsRes] = await Promise.all([
           fetch('/api/public/bootstrap'),
@@ -1369,7 +1542,7 @@
             const logoEl = document.getElementById('api-logo');
             if (logoEl) {
               logoEl.src = boot.settings.logo_url;
-              logoEl.style.display = 'block';
+              document.getElementById('brand-logo-wrap')?.classList.add('has-img');
             }
           }
         }
@@ -1395,7 +1568,7 @@
             merged.push({
               id: 'D-' + d.id,
               category: 'deposit',
-              details: d.method_name || dict.default_deposit,
+              details: d.method_name || t('default_deposit'),
               amount: Math.abs(Number(d.amount || 0)),
               currency: d.currency || 'USDT',
               status: d.status || 'pending',
@@ -1406,28 +1579,28 @@
             merged.push({
               id: 'W-' + w.id,
               category: 'withdraw',
-              details: w.method_name || dict.default_withdraw,
+              details: w.method_name || t('default_withdraw'),
               amount: -Math.abs(Number(w.amount || 0)),
               currency: w.currency || 'USDT',
               status: w.status || 'pending',
               created_at: w.created_at
             })
           );
-          (txData.transactions || []).forEach((t) => {
-            const tp = String(t.type || '').toLowerCase();
+          (txData.transactions || []).forEach((tx) => {
+            const tp = String(tx.type || '').toLowerCase();
             let cat = 'bonus';
             if (tp.includes('deposit')) cat = 'deposit';
             else if (tp.includes('withdraw')) cat = 'withdraw';
             else if (tp.includes('casino') || tp.includes('bet')) cat = 'casino';
             else if (tp.includes('sport')) cat = 'sport';
             merged.push({
-              id: 'T-' + t.id,
+              id: 'T-' + tx.id,
               category: cat,
-              details: t.description || t.type || dict.default_tx,
-              amount: Number(t.amount || 0),
-              currency: t.currency || 'USDT',
-              status: t.status || 'completed',
-              created_at: t.created_at
+              details: tx.description || tx.type || t('default_tx'),
+              amount: Number(tx.amount || 0),
+              currency: tx.currency || 'USDT',
+              status: tx.status || 'completed',
+              created_at: tx.created_at
             });
           });
         }
@@ -1438,7 +1611,7 @@
             merged.push({
               id: 'C-' + b.id,
               category: 'casino',
-              details: `${b.game_name || dict.default_casino} (${Number(b.multiplier || 0).toFixed(2)}x)`,
+              details: `${b.game_name || t('default_casino')} (${Number(b.multiplier || 0).toFixed(2)}x)`,
               amount: Number(b.payout || 0) > 0 ? Number(b.payout) : -Number(b.bet_amount || 0),
               currency: b.currency || 'USDT',
               status: Number(b.payout || 0) > 0 ? 'won' : 'lost',
@@ -1449,7 +1622,7 @@
             merged.push({
               id: 'S-' + s.id,
               category: 'sport',
-              details: s.match_name || dict.default_sport,
+              details: s.match_name || t('default_sport'),
               amount: s.status === 'won' ? Number(s.potential_win || 0) : -Number(s.stake || 0),
               currency: s.currency || 'USDT',
               status: s.status || 'pending',
@@ -1465,7 +1638,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      applyLanguage();
+      applyGlobalLang();
       loadAllTransactions();
     });
   </script>
