@@ -3,158 +3,1449 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoltOn — Récompenses & Codes Promo / المكافآت</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>VoltOn — Récompenses & Codes Promo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-body: #080B12; --bg-surface: #0F1420; --bg-card: #151C2C; --bg-elevated: #1C253A; --bg-input: #0C101B;
-      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
-      --text: #FFFFFF; --muted: #94A3B8; --accent: #F59E0B; --sapphire: #3B82F6; --success: #10B981;
+      --bg: #060910;
+      --surface: #0C111D;
+      --card: #121929;
+      --elev: #182236;
+      --input-bg: #080C15;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text: #F8FAFC;
+      --muted: #8A99B5;
+      --gold: #F59E0B;
+      --gold-hover: #FBBF24;
+      --gold-dark: #D97706;
+      --gold-glow: rgba(245, 158, 11, 0.25);
+      --sapphire: #3B82F6;
+      --sapphire-dark: #1D4ED8;
+      --sapphire-glow: rgba(59, 130, 246, 0.25);
+      --emerald: #10B981;
+      --danger: #EF4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg-body); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; min-height: 100vh; padding-top: 66px; }
-    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
-    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: rgba(15,20,32,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; }
-    .logo { font-size: 20px; font-weight: 800; color: #FFF; text-decoration: none; }
-    .container { max-width: 860px; margin: 0 auto; padding: 18px 14px 50px; }
-    .card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
-    .promo-form { display: flex; gap: 10px; margin-top: 12px; }
-    input { flex: 1; background: var(--bg-input); border: 1px solid var(--border-strong); color: #FFF; padding: 11px 14px; border-radius: 10px; font-size: 14px; font-weight: 700; outline: none; text-transform: uppercase; }
-    input:focus { border-color: var(--accent); }
-    .rewards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-    .rew-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-    .btn { padding: 10px 18px; border-radius: 10px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn-accent { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; }
-    .btn-sapphire { background: linear-gradient(135deg,#3B82F6,#1D4ED8); color: #FFF; width: 100%; }
-    .btn-dark { background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFF; text-decoration: none; padding: 7px 12px; font-size: 12px; }
-    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--bg-elevated); border: 1px solid var(--accent); color: #FFF; padding: 10px 16px; border-radius: 10px; font-weight: 700; display: none; z-index: 999; }
-    @media (max-width: 600px) { .promo-form { flex-direction: column; } }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    html[dir="rtl"] body {
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font-family: inherit;
+      outline: none;
+    }
+
+    /* Page Slide Transition */
+    .page-stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      animation: pageSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .page-stage.slide-leave {
+      animation: pageSlideOut 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes pageSlideIn {
+      from { opacity: 0; transform: translateX(26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes pageSlideOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(-26px); }
+    }
+
+    @keyframes dropFade {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= TOPBAR ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      height: 62px;
+      background: rgba(12, 17, 29, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .brand span b {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    /* Desktop Top Navigation (Pure text only, no icons, no slashes) */
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .desktop-nav a {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 9px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .desktop-nav a:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .desktop-nav a.active {
+      color: var(--text);
+      background: var(--elev);
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-lg {
+      height: 44px;
+      padding: 0 22px;
+      font-size: 13.5px;
+      border-radius: 11px;
+    }
+
+    .btn-block {
+      width: 100%;
+      height: 42px;
+      font-size: 13.5px;
+    }
+
+    .btn-dark {
+      background: var(--card);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-dark:hover {
+      background: var(--elev);
+      border-color: var(--gold);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #060910;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-accent:disabled, .btn-sapphire:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-sapphire {
+      background: linear-gradient(135deg, var(--sapphire), var(--sapphire-dark));
+      color: #FFFFFF;
+    }
+
+    .btn-sapphire:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px var(--sapphire-glow);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .icon-pill {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .icon-pill:hover {
+      background: var(--elev);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .svg-ico {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .btn-lang {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .btn-lang:hover {
+      border-color: var(--gold);
+    }
+
+    /* Click-to-Open Dropdowns */
+    .dropdown-box {
+      position: relative;
+    }
+
+    .wallet-trigger {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .wallet-trigger:hover, .dropdown-box.open .wallet-trigger {
+      border-color: var(--gold);
+    }
+
+    .wallet-trigger .cur-tag {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .wallet-trigger .caret {
+      font-size: 9px;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+
+    .dropdown-box.open .caret {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 220px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 7px;
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.72);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 250;
+    }
+
+    html[dir="rtl"] .dropdown-panel {
+      right: auto;
+      left: 0;
+    }
+
+    .dropdown-box.open .dropdown-panel {
+      display: flex;
+      animation: dropFade 0.18s ease;
+    }
+
+    .wallet-item {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 11px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: inherit;
+    }
+
+    .wallet-item:hover, .wallet-item.active {
+      background: var(--elev);
+    }
+
+    .wallet-item.active span:first-child {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .profile-panel {
+      width: 255px;
+      padding: 10px;
+    }
+
+    .vip-mini-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(59, 130, 246, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      border-radius: 99px;
+    }
+
+    .menu-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .menu-link:hover, .menu-link.active {
+      background: var(--elev);
+      color: var(--text);
+    }
+
+    .menu-link.danger {
+      color: #F87171;
+    }
+
+    .menu-link.danger:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #FCA5A5;
+    }
+
+    /* ================= MAIN CONTAINER ================= */
+    .main-container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 18px 50px;
+      flex: 1;
+    }
+
+    /* Hero Banner */
+    .rewards-hero {
+      position: relative;
+      background: radial-gradient(circle at 86% 20%, rgba(245, 158, 11, 0.22), transparent 48%),
+                  radial-gradient(circle at 12% 85%, rgba(59, 130, 246, 0.18), transparent 48%),
+                  linear-gradient(135deg, #101625 0%, #0A0E18 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 28px 30px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--gold-hover);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.25;
+      margin-bottom: 6px;
+      letter-spacing: -0.3px;
+    }
+
+    .hero-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.38);
+    }
+
+    .card-highlight {
+      background: radial-gradient(circle at 95% 15%, rgba(245, 158, 11, 0.12), transparent 50%),
+                  linear-gradient(135deg, #101625 0%, #0C111D 100%);
+      border-color: var(--border-strong);
+    }
+
+    .card-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 5px;
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 15px;
+      line-height: 1.5;
+    }
+
+    /* Promo Code Form */
+    .promo-form {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .promo-input {
+      flex: 1;
+      height: 44px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 0 15px;
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .promo-input::placeholder {
+      color: #556480;
+      font-weight: 600;
+    }
+
+    .promo-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
+    }
+
+    /* Rewards Grid */
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .rew-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .rew-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .rew-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .rew-tag.gold {
+      color: var(--gold);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+
+    .rew-tag.emerald {
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .rew-tag.sapphire {
+      color: #60A5FA;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .rew-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+    }
+
+    .rew-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* ================= MODALS & TOAST ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 16, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 400;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      animation: pageSlideIn 0.24s ease;
+    }
+
+    .toast-box {
+      position: fixed;
+      top: 74px;
+      right: 18px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    html[dir="rtl"] .toast-box {
+      right: auto;
+      left: 18px;
+    }
+
+    .toast-msg {
+      background: var(--card);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+      animation: pageSlideIn 0.22s ease;
+    }
+
+    .toast-msg.error {
+      border-color: var(--danger);
+      color: #FCA5A5;
+    }
+
+    /* ================= FOOTER ================= */
+    .global-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 22px 18px;
+      margin-top: auto;
+    }
+
+    .footer-bottom {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .badge-18 {
+      border: 1px solid var(--border-strong);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+      color: #FFFFFF;
+      font-size: 11px;
+    }
+
+    /* ================= MOBILE BAR & SLIDE-UP SHEET ================= */
+    .mob-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      background: rgba(12, 17, 29, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      justify-content: space-around;
+      align-items: center;
+      z-index: 150;
+      padding: 0 6px;
+    }
+
+    .mob-bar button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .mob-bar button.active {
+      color: var(--gold);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 16, 0.74);
+      backdrop-filter: blur(6px);
+      z-index: 320;
+      display: none;
+      align-items: flex-end;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .slide-sheet {
+      width: 100%;
+      max-height: 84vh;
+      background: var(--surface);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 18px 28px;
+      overflow-y: auto;
+      animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-head span {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .sheet-close {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sheet-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin: 12px 0 8px;
+    }
+
+    .sheet-links {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .sheet-links a {
+      text-decoration: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .sheet-links a.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    @media (max-width: 960px) {
+      .desktop-nav {
+        display: none;
+      }
+      .mob-bar {
+        display: flex;
+      }
+      .global-footer {
+        padding-bottom: 78px;
+      }
+      .rewards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 0 12px;
+        gap: 8px;
+      }
+      .brand {
+        font-size: 18px;
+      }
+      .main-container {
+        padding: 16px 12px 34px;
+      }
+      .rewards-hero {
+        padding: 20px 16px;
+        border-radius: 16px;
+      }
+      .hero-title {
+        font-size: 20px;
+      }
+      .card {
+        padding: 16px 14px;
+        border-radius: 15px;
+      }
+      .promo-form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <a href="/index.html" class="logo">Volt<span style="color:var(--accent)">On</span></a>
-    <div style="display:flex;align-items:center;gap:10px;">
-      <span id="hdr-bal" style="background:var(--bg-card);border:1px solid var(--border-strong);padding:6px 11px;border-radius:9px;font-weight:800;color:var(--success);">$0.00</span>
-      <a href="/index.html" class="btn btn-dark" id="back-btn">← Accueil</a>
-    </div>
-  </header>
+  <div class="toast-box" id="toast-box"></div>
 
-  <div class="container">
-    <!-- قسم تفعيل كود الخصم / البونص -->
-    <div class="card" style="background:linear-gradient(135deg,#121829,#0E1320);">
-      <h2 style="font-size:17px;font-weight:800;margin-bottom:4px;" data-t="promo_title">🎟️ Activer un Code de Réduction / Bonus</h2>
-      <p style="font-size:12.5px;color:var(--muted);" data-t="promo_sub">Entrez votre code promotionnel VoltOn pour recevoir instantanément votre bonus ou vos tours gratuits.</p>
-      <form class="promo-form" onsubmit="redeemPromoCode(event)">
-        <input type="text" id="promo-code-input" placeholder="EX: VOLTON2026" required />
-        <button type="submit" class="btn btn-accent" id="redeem-btn" data-t="redeem_btn">🎁 Réclamer le code</button>
-      </form>
-    </div>
-
-    <!-- المكافآت اليومية والأسبوعية -->
-    <div class="card">
-      <h3 style="font-size:16px;font-weight:800;margin-bottom:14px;" data-t="daily_title">💎 Vos récompenses disponibles</h3>
-      <div class="rewards-grid">
-        <div class="rew-card">
-          <div>
-            <div style="font-size:12px;color:var(--accent);font-weight:800;margin-bottom:4px;">BONUS QUOTIDIEN</div>
-            <div style="font-size:15px;font-weight:800;margin-bottom:6px;">Coffre Quotidien VoltOn</div>
-            <p style="font-size:12px;color:var(--muted);">Réclamez votre récompense gratuite toutes les 24 heures.</p>
-          </div>
-          <button type="button" class="btn btn-sapphire" onclick="claimReward('daily')" data-t="claim">Réclamer maintenant</button>
+  <div class="page-stage" id="page-stage">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" onclick="slideTo('/index.html')">
+          <img id="api-logo" src="" alt="VoltOn" style="display:none;" />
+          <span>Volt<b>On</b></span>
         </div>
 
-        <div class="rew-card">
-          <div>
-            <div style="font-size:12px;color:var(--success);font-weight:800;margin-bottom:4px;">RAKEBACK INSTANTANÉ</div>
-            <div style="font-size:15px;font-weight:800;margin-bottom:6px;">Retour sur mises (Rakeback)</div>
-            <p style="font-size:12px;color:var(--muted);">Récupérez un pourcentage sur chacune de vos mises au casino.</p>
-          </div>
-          <button type="button" class="btn btn-sapphire" onclick="claimReward('rakeback')" data-t="claim">Réclamer maintenant</button>
-        </div>
+        <!-- Desktop Top Navigation (Pure text only, no icons, no slashes) -->
+        <nav class="desktop-nav">
+          <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
+          <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
+          <a href="/sports.html" onclick="slideTo('/sports.html', event)" data-i18n="sports">Sports</a>
+          <a href="/my-bets.html" onclick="slideTo('/my-bets.html', event)" data-i18n="my_bets">Mes Paris</a>
+          <a href="/promotions.html" onclick="slideTo('/promotions.html', event)" data-i18n="promotions">Promotions</a>
+          <a href="/elite-club.html" onclick="slideTo('/elite-club.html', event)" data-i18n="elite_club">Club Élite</a>
+          <a href="/partners.html" onclick="slideTo('/partners.html', event)" data-i18n="partners">Partenaires</a>
+        </nav>
 
-        <div class="rew-card">
-          <div>
-            <div style="font-size:12px;color:#60A5FA;font-weight:800;margin-bottom:4px;">CASHBACK HEBDOMADAIRE</div>
-            <div style="font-size:15px;font-weight:800;margin-bottom:6px;">Cashback VIP Hebdo</div>
-            <p style="font-size:12px;color:var(--muted);">Calculé automatiquement selon votre niveau VoltOn Elite Club.</p>
+        <!-- Authenticated Controls -->
+        <div class="topbar-right">
+          <div class="dropdown-box" id="wallet-dropdown">
+            <button type="button" class="wallet-trigger" onclick="toggleDropdown('wallet-dropdown', event)">
+              <span class="cur-tag" id="top-cur-code">USDT</span>
+              <span id="top-cur-bal">0.00</span>
+              <span class="caret">▼</span>
+            </button>
+            <div class="dropdown-panel" id="top-wallet-menu"></div>
           </div>
-          <button type="button" class="btn btn-sapphire" onclick="claimReward('weekly')" data-t="claim">Réclamer maintenant</button>
+
+          <button type="button" class="btn btn-accent" onclick="slideTo('/deposit.html')" data-i18n="deposit">Dépôt</button>
+
+          <button type="button" class="btn-lang" id="lang-toggle-btn" onclick="toggleLang()">AR</button>
+
+          <!-- User Profile Dropdown -->
+          <div class="dropdown-box" id="profile-dropdown">
+            <button type="button" class="icon-pill" onclick="toggleDropdown('profile-dropdown', event)" style="border-color:var(--gold);color:var(--gold);">
+              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </button>
+            <div class="dropdown-panel profile-panel">
+              <div class="vip-mini-card">
+                <div style="display:flex;justify-content:space-between;font-size:12px;">
+                  <strong id="menu-username">Joueur</strong>
+                  <span id="menu-vip-tier" style="color:var(--gold);font-weight:800;">Bronze I</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="menu-vip-bar" style="width:12%"></div></div>
+                <div style="font-size:10.5px;color:var(--muted);margin-top:4px;" id="menu-vip-pct">Progression VIP active</div>
+              </div>
+              <div style="padding:5px 10px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;">
+                <span data-i18n="total_balance">Solde total</span>
+                <strong id="menu-total-balance" style="color:#FFFFFF;">0.00 USDT</strong>
+              </div>
+              <div class="menu-link" onclick="slideTo('/deposit.html')" data-i18n="deposit">Dépôt</div>
+              <div class="menu-link" onclick="slideTo('/withdraw.html')" data-i18n="withdraw">Retrait</div>
+              <div class="menu-link" onclick="slideTo('/exchange.html')" data-i18n="exchange">Échange</div>
+              <div class="menu-link" onclick="slideTo('/currency.html')" data-i18n="currency">Devises</div>
+              <div class="menu-link" onclick="slideTo('/vault.html')" data-i18n="vault">Coffre-fort</div>
+              <div class="menu-link" onclick="slideTo('/tip.html')" data-i18n="tips">Pourboires</div>
+              <div class="menu-link" onclick="slideTo('/transactions.html')" data-i18n="transactions">Transactions</div>
+              <div class="menu-link" onclick="slideTo('/my-bets.html')" data-i18n="my_bets">Mes Paris</div>
+              <div class="menu-link active" onclick="slideTo('/rewards.html')" data-i18n="rewards">Récompenses</div>
+              <div class="menu-link" onclick="slideTo('/referrals.html')" data-i18n="refer_friend">Parrainage</div>
+              <div class="menu-link" onclick="slideTo('/stats.html')" data-i18n="my_stats">Statistiques</div>
+              <div class="menu-link" onclick="slideTo('/settings.html')" data-i18n="settings">Paramètres</div>
+              <hr style="border-color:var(--border);margin:6px 0;" />
+              <div class="menu-link danger" onclick="openLogoutConfirmModal()" data-i18n="logout">Se déconnecter</div>
+            </div>
+          </div>
         </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-container">
+      <!-- Hero Banner -->
+      <section class="rewards-hero">
+        <div>
+          <div class="hero-badge" data-i18n="hero_badge">CENTRE DE RÉCOMPENSES</div>
+          <h1 class="hero-title" data-i18n="hero_title">Récompenses VIP & Codes Promotionnels</h1>
+          <p class="hero-sub" data-i18n="hero_sub">
+            Activez vos codes promotionnels et réclamez vos bonus quotidiens, rakeback instantané et cashback hebdomadaire en un seul clic.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-sapphire" onclick="slideTo('/elite-club.html')" data-i18n="elite_club">Club Élite</button>
+          <button type="button" class="btn btn-dark" onclick="slideTo('/promotions.html')" data-i18n="promotions">Promotions</button>
+        </div>
+      </section>
+
+      <!-- Promo Code Redemption Card -->
+      <section class="card card-highlight">
+        <h2 class="card-title" data-i18n="promo_title">Activer un Code de Réduction ou Bonus</h2>
+        <p class="card-sub" data-i18n="promo_sub">Entrez votre code promotionnel VoltOn pour recevoir instantanément votre bonus ou vos tours gratuits sur votre solde.</p>
+        <form class="promo-form" onsubmit="redeemPromoCode(event)">
+          <input type="text" class="promo-input" id="promo-code-input" placeholder="EX: VOLTON2026" autocomplete="off" required />
+          <button type="submit" class="btn btn-accent btn-lg" id="redeem-btn" data-i18n="redeem_btn">Réclamer le code</button>
+        </form>
+      </section>
+
+      <!-- Daily & Weekly Rewards Card -->
+      <section class="card">
+        <h3 class="card-title" data-i18n="daily_title">Vos récompenses disponibles</h3>
+        <p class="card-sub" data-i18n="daily_sub">Sélectionnez une récompense éligible pour créditer directement votre portefeuille principal.</p>
+
+        <div class="rewards-grid">
+          <div class="rew-card">
+            <div>
+              <span class="rew-tag gold" data-i18n="tag_daily">BONUS QUOTIDIEN</span>
+              <h4 class="rew-title" data-i18n="card1_title">Coffre Quotidien VoltOn</h4>
+              <p class="rew-desc" data-i18n="card1_desc">Réclamez votre récompense gratuite toutes les 24 heures directement sur votre compte.</p>
+            </div>
+            <button type="button" class="btn btn-sapphire btn-block" id="btn-claim-daily" onclick="claimReward('daily', this)" data-i18n="claim">Réclamer maintenant</button>
+          </div>
+
+          <div class="rew-card">
+            <div>
+              <span class="rew-tag emerald" data-i18n="tag_rakeback">RAKEBACK INSTANTANÉ</span>
+              <h4 class="rew-title" data-i18n="card2_title">Retour sur mises (Rakeback)</h4>
+              <p class="rew-desc" data-i18n="card2_desc">Récupérez un pourcentage sur chacune de vos mises effectuées au casino en temps réel.</p>
+            </div>
+            <button type="button" class="btn btn-sapphire btn-block" id="btn-claim-rakeback" onclick="claimReward('rakeback', this)" data-i18n="claim">Réclamer maintenant</button>
+          </div>
+
+          <div class="rew-card">
+            <div>
+              <span class="rew-tag sapphire" data-i18n="tag_weekly">CASHBACK HEBDOMADAIRE</span>
+              <h4 class="rew-title" data-i18n="card3_title">Cashback VIP Hebdo</h4>
+              <p class="rew-desc" data-i18n="card3_desc">Calculé automatiquement chaque semaine selon votre activité et votre rang VoltOn Elite Club.</p>
+            </div>
+            <button type="button" class="btn btn-sapphire btn-block" id="btn-claim-weekly" onclick="claimReward('weekly', this)" data-i18n="claim">Réclamer maintenant</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- GLOBAL FOOTER -->
+    <footer class="global-footer">
+      <div class="footer-bottom">
+        <div>© 2026 VoltOn. Tous droits réservés.</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge-18">18+</span>
+          <span>Provably Fair Verified</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MOBILE BOTTOM BAR (Pure text, no icons, Menu opens slide-up sheet) -->
+  <nav class="mob-bar">
+    <button type="button" onclick="slideTo('/index.html')" data-i18n="home">Accueil</button>
+    <button type="button" onclick="slideTo('/casino.html')" data-i18n="casino">Casino</button>
+    <button type="button" onclick="slideTo('/sports.html')" data-i18n="sports">Sports</button>
+    <button type="button" class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})" data-i18n="rewards">Récompenses</button>
+    <button type="button" onclick="openMobileMenu()" data-i18n="nav_menu">Menu</button>
+  </nav>
+
+  <!-- MOBILE SLIDE-UP NAVIGATION DRAWER -->
+  <div class="sheet-backdrop" id="mobile-sheet" onclick="if(event.target === this) closeMobileMenu()">
+    <div class="slide-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <span data-i18n="menu_title">Navigation VoltOn</span>
+        <button type="button" class="sheet-close" onclick="closeMobileMenu()" data-i18n="btn_close">Fermer</button>
+      </div>
+
+      <div class="sheet-group-title" data-i18n="menu_group_play">Jeux et Paris</div>
+      <div class="sheet-links">
+        <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
+        <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
+        <a href="/sports.html" onclick="slideTo('/sports.html', event)" data-i18n="sports">Sports</a>
+        <a href="/my-bets.html" onclick="slideTo('/my-bets.html', event)" data-i18n="my_bets">Mes Paris</a>
+      </div>
+
+      <div class="sheet-group-title" data-i18n="menu_group_wallet">Portefeuille</div>
+      <div class="sheet-links">
+        <a href="/deposit.html" onclick="slideTo('/deposit.html', event)" data-i18n="deposit">Dépôt</a>
+        <a href="/withdraw.html" onclick="slideTo('/withdraw.html', event)" data-i18n="withdraw">Retrait</a>
+        <a href="/exchange.html" onclick="slideTo('/exchange.html', event)" data-i18n="exchange">Échange</a>
+        <a href="/currency.html" onclick="slideTo('/currency.html', event)" data-i18n="currency">Devises</a>
+        <a href="/vault.html" onclick="slideTo('/vault.html', event)" data-i18n="vault">Coffre-fort</a>
+        <a href="/transactions.html" onclick="slideTo('/transactions.html', event)" data-i18n="transactions">Transactions</a>
+        <a href="/tip.html" onclick="slideTo('/tip.html', event)" data-i18n="tips">Pourboires</a>
+      </div>
+
+      <div class="sheet-group-title" data-i18n="menu_group_rewards">VIP et Partenaires</div>
+      <div class="sheet-links">
+        <a href="/promotions.html" onclick="slideTo('/promotions.html', event)" data-i18n="promotions">Promotions</a>
+        <a href="/rewards.html" class="active" onclick="closeMobileMenu()" data-i18n="rewards">Récompenses</a>
+        <a href="/elite-club.html" onclick="slideTo('/elite-club.html', event)" data-i18n="elite_club">Club Élite</a>
+        <a href="/referrals.html" onclick="slideTo('/referrals.html', event)" data-i18n="refer_friend">Parrainage</a>
+        <a href="/partners.html" onclick="slideTo('/partners.html', event)" data-i18n="partners">Partenaires</a>
+        <a href="/partners-dashboard.html" onclick="slideTo('/partners-dashboard.html', event)" data-i18n="partners_dash">Espace Partenaire</a>
+        <a href="/stats.html" onclick="slideTo('/stats.html', event)" data-i18n="my_stats">Statistiques</a>
+        <a href="/settings.html" onclick="slideTo('/settings.html', event)" data-i18n="settings">Paramètres</a>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- MODAL: LOGOUT CONFIRMATION -->
+  <div class="modal-backdrop" id="logout-modal">
+    <div class="modal-box" style="text-align:center;">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:8px;" data-i18n="logout_confirm_title">Confirmation de déconnexion</h3>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:18px;" data-i18n="logout_confirm_msg">Êtes-vous sûr de vouloir vous déconnecter ?</p>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn btn-dark btn-block" onclick="closeModal('logout-modal')" data-i18n="cancel">Annuler</button>
+        <button type="button" class="btn btn-danger btn-block" onclick="confirmLogoutSafe()" data-i18n="yes_confirm">Oui, confirmer</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const lang = localStorage.getItem('volton_lang') || 'fr';
-    if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
-    const T = {
-      fr: { promo_title:'🎟️ Activer un Code de Réduction / Bonus', promo_sub:'Entrez votre code promotionnel VoltOn pour recevoir instantanément votre bonus.', redeem_btn:'🎁 Réclamer le code', daily_title:'💎 Vos récompenses disponibles', claim:'Réclamer maintenant', back:'← Accueil' },
-      ar: { promo_title:'🎟️ تفعيل كود الخصم أو البونص', promo_sub:'أدخل كود المكافأة الخاص بك للحصول على رصيد مجاني أو دورات مجانية فوراً.', redeem_btn:'🎁 تفعيل الكود الآن', daily_title:'💎 المكافآت المتاحة لحسابك', claim:'استلام المكافأة', back:'الرئيسية →' }
-    }[lang === 'ar' ? 'ar' : 'fr'];
-    document.querySelectorAll('[data-t]').forEach(el => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
-    document.getElementById('back-btn').textContent = T.back;
-
     const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
-    if (!token) window.location.href = '/index.html';
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg; t.style.display = 'block';
-      setTimeout(() => t.style.display = 'none', 3200);
+    if (!token) {
+      window.location.href = '/index.html';
     }
 
-    async function refreshBal() {
-      const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
-      if (res.ok) {
-        const me = await res.json();
-        const w = (me.wallets || []).find(x => x.currency === 'USDT') || (me.wallets || [])[0];
-        if (w) document.getElementById('hdr-bal').textContent = `$${Number(w.balance).toFixed(2)}`;
+    let lang = localStorage.getItem('volton_lang') || 'fr';
+    let activeCur = localStorage.getItem('volton_currency') || 'USDT';
+    let userWallets = [];
+
+    const I18N = {
+      fr: {
+        home: 'Accueil',
+        casino: 'Casino',
+        sports: 'Sports',
+        my_bets: 'Mes Paris',
+        promotions: 'Promotions',
+        elite_club: 'Club Élite',
+        partners: 'Partenaires',
+        partners_dash: 'Espace Partenaire',
+        nav_menu: 'Menu',
+        btn_close: 'Fermer',
+        menu_title: 'Navigation VoltOn',
+        menu_group_play: 'Jeux et Paris',
+        menu_group_wallet: 'Portefeuille',
+        menu_group_rewards: 'VIP et Partenaires',
+        deposit: 'Dépôt',
+        withdraw: 'Retrait',
+        exchange: 'Échange',
+        currency: 'Devises',
+        vault: 'Coffre-fort',
+        tips: 'Pourboires',
+        transactions: 'Transactions',
+        rewards: 'Récompenses',
+        refer_friend: 'Parrainage',
+        my_stats: 'Statistiques',
+        settings: 'Paramètres',
+        logout: 'Se déconnecter',
+        total_balance: 'Solde total',
+        hero_badge: 'CENTRE DE RÉCOMPENSES',
+        hero_title: 'Récompenses VIP & Codes Promotionnels',
+        hero_sub: 'Activez vos codes promotionnels et réclamez vos bonus quotidiens, rakeback instantané et cashback hebdomadaire en un seul clic.',
+        promo_title: 'Activer un Code de Réduction ou Bonus',
+        promo_sub: 'Entrez votre code promotionnel VoltOn pour recevoir instantanément votre bonus ou vos tours gratuits sur votre solde.',
+        redeem_btn: 'Réclamer le code',
+        daily_title: 'Vos récompenses disponibles',
+        daily_sub: 'Sélectionnez une récompense éligible pour créditer directement votre portefeuille principal.',
+        tag_daily: 'BONUS QUOTIDIEN',
+        card1_title: 'Coffre Quotidien VoltOn',
+        card1_desc: 'Réclamez votre récompense gratuite toutes les 24 heures directement sur votre compte.',
+        tag_rakeback: 'RAKEBACK INSTANTANÉ',
+        card2_title: 'Retour sur mises (Rakeback)',
+        card2_desc: 'Récupérez un pourcentage sur chacune de vos mises effectuées au casino en temps réel.',
+        tag_weekly: 'CASHBACK HEBDOMADAIRE',
+        card3_title: 'Cashback VIP Hebdo',
+        card3_desc: 'Calculé automatiquement chaque semaine selon votre activité et votre rang VoltOn Elite Club.',
+        claim: 'Réclamer maintenant',
+        logout_confirm_title: 'Confirmation de déconnexion',
+        logout_confirm_msg: 'Êtes-vous sûr de vouloir vous déconnecter ?',
+        cancel: 'Annuler',
+        yes_confirm: 'Oui, confirmer'
+      },
+      ar: {
+        home: 'الرئيسية',
+        casino: 'الكازينو',
+        sports: 'الرياضة',
+        my_bets: 'رهاناتي',
+        promotions: 'العروض',
+        elite_club: 'نادي النخبة',
+        partners: 'الشركاء',
+        partners_dash: 'لوحة الشريك',
+        nav_menu: 'القائمة',
+        btn_close: 'إغلاق',
+        menu_title: 'قائمة VoltOn',
+        menu_group_play: 'الألعاب والرهانات',
+        menu_group_wallet: 'المحفظة',
+        menu_group_rewards: 'النخبة والشركاء',
+        deposit: 'إيداع',
+        withdraw: 'سحب',
+        exchange: 'تحويل',
+        currency: 'العملات',
+        vault: 'الخزنة',
+        tips: 'الإكراميات',
+        transactions: 'المعاملات',
+        rewards: 'المكافآت',
+        refer_friend: 'الإحالات',
+        my_stats: 'الإحصائيات',
+        settings: 'الإعدادات',
+        logout: 'تسجيل الخروج',
+        total_balance: 'الرصيد الإجمالي',
+        hero_badge: 'مركز المكافآت والعروض',
+        hero_title: 'مكافآت كبار الشخصيات وأكواد البونص',
+        hero_sub: 'قم بتفعيل أكواد الخصم واستلم مكافآتك اليومية واسترداد الرهانات الفوري والكاش باك الأسبوعي بضغطة زر.',
+        promo_title: 'تفعيل كود الخصم أو البونص',
+        promo_sub: 'أدخل كود المكافأة الخاص بك للحصول على رصيد إضافي أو دورات مجانية في حسابك فوراً.',
+        redeem_btn: 'تفعيل الكود الآن',
+        daily_title: 'المكافآت المتاحة لحسابك',
+        daily_sub: 'اختر المكافأة المتاحة لإضافة قيمتها مباشرة إلى رصيدك الرئيسي.',
+        tag_daily: 'مكافأة يومية',
+        card1_title: 'صندوق VoltOn اليومي',
+        card1_desc: 'استلم مكافأتك المجانية كل 24 ساعة مباشرة في محفظتك الرئيسية.',
+        tag_rakeback: 'استرداد فوري',
+        card2_title: 'استرداد الرهانات (Rakeback)',
+        card2_desc: 'استرجع نسبة مئوية من كل رهان تقوم به في ألعاب الكازينو في الوقت الفعلي.',
+        tag_weekly: 'كاش باك أسبوعي',
+        card3_title: 'كاش باك VIP الأسبوعي',
+        card3_desc: 'يُحتسب تلقائياً كل أسبوع حسب نشاطك ومستواك في نادي النخبة VoltOn.',
+        claim: 'استلام المكافأة',
+        logout_confirm_title: 'تأكيد تسجيل الخروج',
+        logout_confirm_msg: 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
+        cancel: 'إلغاء',
+        yes_confirm: 'نعم، تأكيد'
       }
+    };
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'toast-msg' + (isError ? ' error' : '');
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function slideTo(url, event) {
+      if (event) event.preventDefault();
+      closeMobileMenu();
+      const stage = document.getElementById('page-stage');
+      stage.classList.add('slide-leave');
+      setTimeout(() => {
+        window.location.href = url;
+      }, 240);
+    }
+
+    function openMobileMenu() {
+      document.getElementById('mobile-sheet').classList.add('open');
+    }
+
+    function closeMobileMenu() {
+      document.getElementById('mobile-sheet').classList.remove('open');
+    }
+
+    function toggleDropdown(id, e) {
+      e.stopPropagation();
+      ['wallet-dropdown', 'profile-dropdown'].forEach((otherId) => {
+        if (otherId !== id) document.getElementById(otherId)?.classList.remove('open');
+      });
+      document.getElementById(id)?.classList.toggle('open');
+    }
+
+    document.addEventListener('click', () => {
+      ['wallet-dropdown', 'profile-dropdown'].forEach((id) => {
+        document.getElementById(id)?.classList.remove('open');
+      });
+    });
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove('open');
+    }
+
+    function openLogoutConfirmModal() {
+      document.getElementById('profile-dropdown')?.classList.remove('open');
+      document.getElementById('logout-modal').classList.add('open');
+    }
+
+    function confirmLogoutSafe() {
+      localStorage.removeItem('volton_token');
+      localStorage.removeItem('token');
+      closeModal('logout-modal');
+      window.location.href = '/index.html';
+    }
+
+    function selectTopCurrency(cur) {
+      activeCur = cur;
+      localStorage.setItem('volton_currency', cur);
+      renderTopWallets();
+      document.getElementById('wallet-dropdown')?.classList.remove('open');
+    }
+
+    function renderTopWallets() {
+      if (!userWallets.length) {
+        document.getElementById('top-cur-code').textContent = activeCur;
+        document.getElementById('top-cur-bal').textContent = '0.00';
+        return;
+      }
+      const w = userWallets.find((x) => x.currency === activeCur) || userWallets[0];
+      activeCur = w.currency;
+      const dec = ['BTC', 'ETH', 'SOL'].includes(activeCur) ? 5 : 2;
+      document.getElementById('top-cur-code').textContent = w.currency;
+      document.getElementById('top-cur-bal').textContent = Number(w.balance || 0).toFixed(dec);
+      document.getElementById('menu-total-balance').textContent = `${Number(w.balance || 0).toFixed(dec)} ${w.currency}`;
+
+      document.getElementById('top-wallet-menu').innerHTML = userWallets
+        .map((item) => {
+          const d = ['BTC', 'ETH', 'SOL'].includes(item.currency) ? 5 : 2;
+          return `
+            <button type="button" class="wallet-item ${item.currency === activeCur ? 'active' : ''}" onclick="selectTopCurrency('${esc(item.currency)}')">
+              <span>${esc(item.currency)}</span>
+              <span>${Number(item.balance || 0).toFixed(d)}</span>
+            </button>`;
+        })
+        .join('');
+    }
+
+    function applyLanguage() {
+      const dict = I18N[lang === 'ar' ? 'ar' : 'fr'];
+      document.documentElement.lang = lang === 'ar' ? 'ar' : 'fr';
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
+      });
+      const langBtn = document.getElementById('lang-toggle-btn');
+      if (langBtn) langBtn.textContent = lang === 'ar' ? 'FR' : 'AR';
+    }
+
+    function toggleLang() {
+      lang = lang === 'ar' ? 'fr' : 'ar';
+      localStorage.setItem('volton_lang', lang);
+      applyLanguage();
+    }
+
+    async function refreshAccount() {
+      try {
+        const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+        if (!res.ok) {
+          if (res.status === 401) window.location.href = '/index.html';
+          return;
+        }
+        const me = await res.json();
+        if (me.user) {
+          document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
+          document.getElementById('menu-vip-tier').textContent = me.user.vip_tier || 'Bronze I';
+        }
+        userWallets = Array.isArray(me.wallets) ? me.wallets : [];
+        renderTopWallets();
+      } catch (e) {}
     }
 
     async function redeemPromoCode(e) {
       e.preventDefault();
-      const code = document.getElementById('promo-code-input').value.trim().toUpperCase();
+      const inputEl = document.getElementById('promo-code-input');
+      const code = inputEl.value.trim().toUpperCase();
       if (!code) return;
+
       const btn = document.getElementById('redeem-btn');
       btn.disabled = true;
       try {
         const res = await fetch('/api/promo/redeem', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + token
+          },
           body: JSON.stringify({ code })
         });
         const data = await res.json();
-        if (data.error) showToast(data.error);
-        else {
-          showToast(lang === 'ar' ? `✅ تم تفعيل الكود (+$${Number(data.amount || 0).toFixed(2)})` : `✅ Code activé ! +$${Number(data.amount || 0).toFixed(2)}`);
-          document.getElementById('promo-code-input').value = '';
-          refreshBal();
+        if (data.error) {
+          showToast(data.error, true);
+        } else {
+          const amt = Number(data.amount || 0).toFixed(2);
+          showToast(
+            lang === 'ar'
+              ? `تم تفعيل الكود بنجاح (+$${amt})`
+              : `Code activé avec succès (+$${amt})`
+          );
+          inputEl.value = '';
+          refreshAccount();
         }
-      } catch (err) { showToast('Erreur réseau'); }
-      finally { btn.disabled = false; }
+      } catch (err) {
+        showToast(lang === 'ar' ? 'خطأ في الاتصال بالشبكة' : 'Erreur réseau', true);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
-    async function claimReward(type) {
+    async function claimReward(type, btnEl) {
+      if (btnEl) btnEl.disabled = true;
       try {
         const res = await fetch('/api/rewards/claim', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + token
+          },
           body: JSON.stringify({ type })
         });
         const data = await res.json();
-        if (data.error) showToast(data.error);
-        else {
-          showToast(lang === 'ar' ? `✅ تم استلام المكافأة (+$${Number(data.amount || 0).toFixed(2)})` : `✅ Récompense créditée : +$${Number(data.amount || 0).toFixed(2)}`);
-          refreshBal();
+        if (data.error) {
+          showToast(data.error, true);
+        } else {
+          const amt = Number(data.amount || 0).toFixed(2);
+          showToast(
+            lang === 'ar'
+              ? `تم استلام المكافأة وإضافتها لرصيدك (+$${amt})`
+              : `Récompense créditée sur votre solde (+$${amt})`
+          );
+          refreshAccount();
         }
-      } catch (e) { showToast('Erreur réseau'); }
+      } catch (e) {
+        showToast(lang === 'ar' ? 'خطأ في الاتصال بالشبكة' : 'Erreur réseau', true);
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+      }
     }
 
-    refreshBal();
+    async function initPage() {
+      applyLanguage();
+      try {
+        const bootRes = await fetch('/api/public/bootstrap');
+        if (bootRes && bootRes.ok) {
+          const boot = await bootRes.json();
+          if (boot.settings && boot.settings.logo_url) {
+            const logoEl = document.getElementById('api-logo');
+            if (logoEl) {
+              logoEl.src = boot.settings.logo_url;
+              logoEl.style.display = 'block';
+            }
+          }
+        }
+      } catch (e) {}
+      await refreshAccount();
+    }
+
+    document.addEventListener('DOMContentLoaded', initPage);
   </script>
 </body>
 </html>
