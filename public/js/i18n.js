@@ -707,7 +707,6 @@ const I18N = {
 
   en: {
     dir: 'ltr',
-    // Navigation & General
     home: 'Home',
     login: 'Log In',
     register: 'Sign Up',
@@ -768,8 +767,6 @@ const I18N = {
     net_amount: 'Net Amount',
     loading: 'Loading...',
     no_data: 'No data available',
-
-    // Hero & Live Wins Table
     hero_headline: 'Play, Bet & Win Instantly on <span>VoltOn</span>',
     hero_sub: 'Provably Fair Crypto & Fiat Casino, Exclusive Slots, and Live Sportsbook.',
     live_wins: 'Live Wins',
@@ -781,8 +778,6 @@ const I18N = {
     multiplier: 'Multiplier',
     payout: 'Payout',
     hidden_player: 'Hidden',
-
-    // Auth & Account Security
     username: 'Username',
     email: 'Email Address',
     phone: 'Phone Number',
@@ -812,8 +807,6 @@ const I18N = {
     logout: 'Log Out',
     logout_confirm_title: 'Confirm Logout',
     logout_confirm_msg: 'Are you sure you want to log out?',
-
-    // Wallet, Deposit & Withdraw
     wallet: 'Wallet',
     total_balance: 'Total Balance',
     main_balance: 'Main Balance',
@@ -858,8 +851,6 @@ const I18N = {
     remaining_wager: 'Remaining Wager Required',
     withdraw_disabled: 'Withdrawals are temporarily disabled on this account.',
     insufficient_balance: 'Insufficient balance.',
-
-    // Vault, Tips & Exchange
     vault: 'Vault',
     vault_title: 'VoltOn Secure Vault',
     vault_desc: 'Keep your winnings safe and separate from your active playing balance.',
@@ -885,8 +876,6 @@ const I18N = {
     exchange_rate: 'Exchange Rate',
     swap_fee: 'Swap Fee (0.5%)',
     swap_now: 'Swap Now',
-
-    // Transactions & Bet History
     transactions: 'Transactions',
     tx_history: 'Transaction History',
     all_transactions: 'All',
@@ -914,8 +903,6 @@ const I18N = {
     potential_win: 'Potential Win',
     result: 'Result',
     no_bets_found: 'No bets placed yet.',
-
-    // Rewards, Promo Codes & VIP Elite Club
     rewards_center: 'Rewards Center',
     claim: 'Claim',
     claimed: 'Claimed',
@@ -947,8 +934,6 @@ const I18N = {
     tier_platinum: 'Platinum',
     tier_diamond: 'Diamond',
     tier_elite: 'VoltOn Elite',
-
-    // Settings & Statistics
     settings: 'Settings',
     display_currency: 'Display Currency',
     profile_settings: 'Profile & Preferences',
@@ -968,8 +953,6 @@ const I18N = {
     win_rate: 'Win Rate',
     casino_stats: 'Casino Statistics',
     sports_stats: 'Sports Statistics',
-
-    // Casino Games & Provably Fair
     play_now: 'Play Now',
     demo_mode: 'Demo Mode',
     real_mode: 'Real Mode',
@@ -1009,8 +992,6 @@ const I18N = {
     nonce: 'Nonce',
     you_won: 'Congratulations, you won!',
     you_lost: 'Better luck next time!',
-
-    // Sportsbook
     bet_slip: 'Bet Slip',
     place_bet: 'Place Bet',
     live_matches: 'Live Matches',
@@ -1025,8 +1006,6 @@ const I18N = {
     clear_slip: 'Clear Slip',
     empty_slip: 'Select any odds to add to your bet slip.',
     bet_placed_success: 'Your sports bet has been placed!',
-
-    // Chat, Rain, Support & Partners
     live_chat: 'Live Chat',
     type_message: 'Type your message...',
     send: 'Send',
@@ -1058,19 +1037,20 @@ const I18N = {
     copy_link: 'Copy Link'
   }
 };
+
 let currentLang = localStorage.getItem('volton_lang') || 'fr';
 
 function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.fr[key] || key;
 }
 
-function applyLanguage(lang) {
-  if (!I18N[lang]) return;
-  currentLang = lang;
-  localStorage.setItem('volton_lang', lang);
+function applyI18nBundle(lang) {
+  const targetLang = I18N[lang] ? lang : (I18N[currentLang] ? currentLang : 'fr');
+  currentLang = targetLang;
+  localStorage.setItem('volton_lang', targetLang);
 
-  const dir = I18N[lang].dir;
-  document.documentElement.lang = lang;
+  const dir = I18N[targetLang].dir;
+  document.documentElement.lang = targetLang;
   document.documentElement.dir = dir;
   if (document.body) {
     document.body.dir = dir;
@@ -1079,25 +1059,31 @@ function applyLanguage(lang) {
 
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const k = el.getAttribute('data-i18n');
-    if (k === 'hero_headline') el.innerHTML = t(k);
-    else el.textContent = t(k);
+    if (I18N[targetLang] && Object.prototype.hasOwnProperty.call(I18N[targetLang], k)) {
+      if (k === 'hero_headline') el.innerHTML = t(k);
+      else el.textContent = t(k);
+    }
   });
 
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
     const k = el.getAttribute('data-i18n-placeholder');
-    el.setAttribute('placeholder', t(k));
+    if (I18N[targetLang] && Object.prototype.hasOwnProperty.call(I18N[targetLang], k)) {
+      el.setAttribute('placeholder', t(k));
+    }
   });
 
   document.querySelectorAll('[data-i18n-title]').forEach((el) => {
     const k = el.getAttribute('data-i18n-title');
-    el.setAttribute('title', t(k));
+    if (I18N[targetLang] && Object.prototype.hasOwnProperty.call(I18N[targetLang], k)) {
+      el.setAttribute('title', t(k));
+    }
   });
 }
 
 window.I18N = I18N;
 window.t = t;
-window.applyLanguage = applyLanguage;
+window.applyI18nBundle = applyI18nBundle;
 
 document.addEventListener('DOMContentLoaded', () => {
-  applyLanguage(currentLang);
+  applyI18nBundle(currentLang);
 });

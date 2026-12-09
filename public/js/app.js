@@ -30,9 +30,10 @@ const DISPLAY_FX = {
 };
 
 function getSafeLang() {
-  return typeof currentLang !== 'undefined' && currentLang
-    ? currentLang
-    : (localStorage.getItem('volton_lang') || 'fr');
+  if (typeof window.currentLang === 'string' && window.currentLang) {
+    return window.currentLang;
+  }
+  return localStorage.getItem('volton_lang') || 'fr';
 }
 
 function tr(key) {
@@ -45,6 +46,8 @@ function tr(key) {
 function applyLangSafe(lang) {
   if (typeof window.applyLanguage === 'function') {
     window.applyLanguage(lang);
+  } else if (typeof window.applyI18nBundle === 'function') {
+    window.applyI18nBundle(lang);
   }
 }
 
@@ -74,20 +77,24 @@ function escHtml(str) {
 }
 
 async function api(url, method = 'GET', body = null, isFormData = false) {
-  const headers = {};
-  if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
-  if (!isFormData && body) headers['Content-Type'] = 'application/json';
-
-  const res = await fetch(url, {
-    method,
-    headers,
-    body: isFormData ? body : (body ? JSON.stringify(body) : null)
-  });
-
   try {
-    return await res.json();
-  } catch (e) {
-    return { error: `Erreur serveur (${res.status})` };
+    const headers = {};
+    if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+    if (!isFormData && body) headers['Content-Type'] = 'application/json';
+
+    const res = await fetch(url, {
+      method,
+      headers,
+      body: isFormData ? body : (body ? JSON.stringify(body) : null)
+    });
+
+    try {
+      return await res.json();
+    } catch (e) {
+      return { error: `Erreur serveur (${res.status})` };
+    }
+  } catch (err) {
+    return { error: 'Erreur réseau' };
   }
 }
 
@@ -146,32 +153,40 @@ function formatMoney(usdAmount, rawCryptoAmount = null, currencyCode = 'USDT') {
 
 // ================= INITIALIZATION =================
 async function initApp() {
-  const urlParams = new URLSearchParams(window.location.search);
-  const ref = urlParams.get('ref');
-  if (ref) localStorage.setItem('volton_ref', ref);
+  try {
+    const urlParams = new URLSearchParams(window.location.search);
+    const ref = urlParams.get('ref');
+    if (ref) localStorage.setItem('volton_ref', ref);
 
-  const lang = getSafeLang();
-  const langSel = document.getElementById('sidebar-lang-select');
-  if (langSel) langSel.value = lang;
-  applyLangSafe(lang);
+    const lang = getSafeLang();
+    const langSel = document.getElementById('sidebar-lang-select');
+    if (langSel) langSel.value = lang;
+    applyLangSafe(lang);
 
-  const boot = await api('/api/public/bootstrap');
-  if (boot && !boot.error) {
-    state.bootstrap = Object.assign({}, state.bootstrap, boot);
-    const tgEl = document.getElementById('sidebar-telegram');
-    if (tgEl && boot.settings?.telegram_url) tgEl.href = boot.settings.telegram_url;
-    if (boot.sponsors && boot.sponsors.length > 0) {
-      setDisplay('sidebar-sponsoring', 'flex');
+    await navigate('home');
+
+    const boot = await api('/api/public/bootstrap');
+    if (boot && !boot.error) {
+      state.bootstrap = Object.assign({}, state.bootstrap, boot);
+      const tgEl = document.getElementById('sidebar-telegram');
+      if (tgEl && boot.settings?.telegram_url) tgEl.href = boot.settings.telegram_url;
+      if (boot.sponsors && boot.sponsors.length > 0) {
+        setDisplay('sidebar-sponsoring', 'flex');
+      }
+      if (state.currentView === 'home') {
+        await navigate('home');
+      }
     }
-  }
 
-  if (state.token) {
-    await loadUserState();
-  } else {
-    updateAuthUI();
+    if (state.token) {
+      await loadUserState();
+    } else {
+      updateAuthUI();
+    }
+  } catch (e) {
+    console.error('initApp error:', e);
+    await navigate('home');
   }
-
-  navigate('home');
 }
 
 async function loadUserState() {
