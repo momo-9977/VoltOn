@@ -63,7 +63,7 @@
     a { color: inherit; text-decoration: none; }
     button, input, select, textarea { font-family: inherit; outline: none; }
 
-    /* ================= CLEAN SLIDE TRANSITION (NO ICON / NO POPUP) ================= */
+    /* ================= CLEAN SLIDE TRANSITION ================= */
     #volton-slide-curtain {
       position: fixed;
       inset: 0;
@@ -195,8 +195,9 @@
     .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #FCA5A5; }
     .btn-danger:hover { background: var(--danger); color: #FFF; }
 
-    /* Wallet Pill */
+    /* Wallet Pill + Currency Switcher Dropdown */
     .wallet-pill {
+      position: relative;
       display: flex;
       align-items: center;
       background: var(--bg-card);
@@ -235,6 +236,84 @@
     }
     .wallet-deposit-btn:hover { filter: brightness(1.06); }
 
+    .wallet-currencies-menu {
+      position: absolute;
+      top: calc(100% + 9px);
+      right: 0;
+      left: auto;
+      min-width: 225px;
+      max-height: 320px;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 7px;
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.78);
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      z-index: 1250;
+      animation: fadeDrop 0.18s ease;
+    }
+    html[dir="rtl"] .wallet-currencies-menu {
+      right: auto;
+      left: 0;
+    }
+    .wallet-currencies-menu.open { display: flex; }
+
+    .wallet-currency-option {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #FFFFFF;
+      padding: 8px 10px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: inherit;
+      transition: var(--transition);
+    }
+    .wallet-currency-option:hover {
+      background: var(--bg-elevated);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .wallet-currency-option.active {
+      background: rgba(0, 231, 1, 0.1);
+      border-color: rgba(0, 231, 1, 0.35);
+    }
+    .wallet-currency-option .cur-code {
+      color: var(--accent);
+      font-weight: 900;
+    }
+    .wallet-currency-option .cur-bal {
+      font-family: 'Plus Jakarta Sans', monospace;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+    .wallet-currency-option.has-balance .cur-bal {
+      color: var(--accent);
+    }
+    .wallet-manage-link {
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 3px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--cyan);
+      cursor: pointer;
+      border-radius: 7px;
+    }
+    .wallet-manage-link:hover { background: var(--bg-elevated); }
+
     /* Profile Dropdown */
     .dropdown-wrap { position: relative; }
     .profile-menu {
@@ -243,6 +322,7 @@
       right: 0;
       left: auto;
       width: 250px;
+      max-width: calc(100vw - 20px);
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: 14px;
@@ -364,7 +444,7 @@
     html[dir="rtl"] .main-content { margin-left: 0; margin-right: var(--sidebar-w); }
     html[dir="rtl"] body.sidebar-collapsed .main-content { margin-left: 0; margin-right: var(--sidebar-collapsed-w); }
 
-    /* ================= 1. HERO BANNER (LIKE VIDEO TOP SECTION) ================= */
+    /* ================= 1. HERO BANNER ================= */
     .volton-hero {
       position: relative;
       background:
@@ -415,7 +495,7 @@
     }
     .hero-social-pill:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
 
-    /* ================= 2. DUAL LOBBY CARDS (CASINO & SPORTS WITH LIVE COUNTERS) ================= */
+    /* ================= 2. DUAL LOBBY CARDS ================= */
     .dual-lobby-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -536,7 +616,7 @@
       background: linear-gradient(120deg, rgba(6, 182, 212, 0.14), rgba(0, 231, 1, 0.12));
     }
 
-    /* ================= 4. HORIZONTAL CAROUSEL SECTIONS (POPULAR, SPORTS, BIG WINS, NEW) ================= */
+    /* ================= 4. HORIZONTAL CAROUSEL SECTIONS ================= */
     .carousel-section { margin-bottom: 20px; }
     .section-head {
       display: flex;
@@ -592,7 +672,7 @@
     }
     .h-scroll-row::-webkit-scrollbar { display: none; }
 
-    /* Game Card (3:4 Portrait Poster like Video) */
+    /* Game Card (3:4 Portrait Poster) */
     .game-poster-card {
       flex: 0 0 132px;
       display: flex;
@@ -644,20 +724,38 @@
       background: var(--accent);
     }
 
-    /* Sport Category Poster Cards */
+    /* Sport Category Poster Cards with Real Photography */
     .sport-poster-card {
-      flex: 0 0 132px;
+      flex: 0 0 138px;
       aspect-ratio: 3 / 4;
       border-radius: 12px;
       position: relative;
       overflow: hidden;
       border: 1px solid var(--border-strong);
+      background: var(--bg-card);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       padding: 12px;
       cursor: pointer;
       transition: var(--transition);
+    }
+    .sport-poster-card img.sport-bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      transition: transform 0.3s ease;
+    }
+    .sport-poster-card:hover img.sport-bg-photo { transform: scale(1.06); }
+    .sport-poster-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(6, 9, 14, 0.92) 0%, rgba(6, 9, 14, 0.25) 55%, rgba(6, 9, 14, 0.1) 100%);
+      z-index: 1;
     }
     .sport-poster-card:hover { transform: translateY(-3px); border-color: var(--cyan); }
     .sport-poster-card span {
@@ -671,9 +769,9 @@
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
     }
 
-    /* Recent Big Wins Horizontal Strip */
+    /* Recent Big Wins Horizontal Cards */
     .big-win-card {
-      flex: 0 0 104px;
+      flex: 0 0 112px;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: 11px;
@@ -691,11 +789,21 @@
       color: #FFFFFF;
       padding: 6px;
       position: relative;
+      overflow: hidden;
     }
-    .big-win-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.78; }
+    .big-win-cover span { position: relative; z-index: 2; text-shadow: 0 2px 6px rgba(0,0,0,0.85); }
+    .big-win-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; z-index: 1; }
     .big-win-meta { padding: 6px 5px; }
-    .big-win-user { font-size: 10.5px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .big-win-amount { font-size: 11px; font-weight: 900; color: var(--accent); }
+    .big-win-user {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .big-win-amount { font-size: 11px; font-weight: 900; color: var(--accent); margin-top: 2px; }
 
     /* Explorer Filter Grid */
     .explorer-frame {
@@ -834,7 +942,7 @@
     }
     .payout-emerald { color: var(--accent); font-weight: 800; }
 
-    /* ================= 6. GLOBAL ACCORDION FOOTER (LIKE VIDEO) ================= */
+    /* ================= 6. GLOBAL ACCORDION FOOTER ================= */
     .global-footer {
       background: var(--bg-surface);
       border-top: 1px solid var(--border-color);
@@ -937,7 +1045,7 @@
       font-size: 11px;
     }
 
-    /* ================= FULL-SCREEN MOBILE AUTH MODAL (LIKE VIDEO 00:31 - 00:42) ================= */
+    /* ================= MODALS & DRAWERS ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -997,8 +1105,8 @@
     .modal-header h3 { font-size: 17px; font-weight: 900; color: #FFFFFF; }
     .modal-close {
       background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      color: #FFFFFF;
       width: 32px;
       height: 32px;
       border-radius: 9px;
@@ -1006,8 +1114,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
     }
-    .modal-close:hover { color: #FFFFFF; border-color: var(--accent); }
+    .modal-close:hover { color: var(--accent); border-color: var(--accent); background: var(--bg-elevated); }
 
     .tabs { display: flex; gap: 6px; background: var(--bg-input); padding: 4px; border-radius: 11px; margin-bottom: 14px; }
     .tab-btn {
@@ -1051,23 +1161,33 @@
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     label { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 5px; }
 
-    /* Drawers & Support (Unchanged Backend Logic) */
+    /* Drawers & Chat */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 12, 16, 0.58);
+      backdrop-filter: blur(3px);
+      z-index: 1040;
+    }
+    .drawer-backdrop.open { display: block; }
+
     .right-drawer {
       position: fixed;
       top: var(--topbar-h);
       right: 0;
       left: auto;
       bottom: 0;
-      width: 330px;
-      max-width: 92vw;
+      width: 340px;
+      max-width: 95vw;
       background: var(--bg-surface);
       border-left: 1px solid var(--border-strong);
       display: flex;
       flex-direction: column;
       transform: translateX(100%);
       transition: transform var(--transition);
-      z-index: 1050;
-      box-shadow: -15px 0 40px rgba(0, 0, 0, 0.55);
+      z-index: 1060;
+      box-shadow: -15px 0 40px rgba(0, 0, 0, 0.65);
     }
     html[dir="rtl"] .right-drawer {
       right: auto;
@@ -1162,7 +1282,7 @@
     }
     .sidebar-mobile-backdrop.open { display: block; }
 
-    /* ================= MOBILE RESPONSIVE (MATCHING VIDEO LAYOUT) ================= */
+    /* ================= MOBILE RESPONSIVE ================= */
     @media (max-width: 900px) {
       .footer-grid { grid-template-columns: 1fr 1fr; }
     }
@@ -1175,6 +1295,43 @@
       .icon-btn { width: 32px; height: 32px; border-radius: 8px; }
       .svg-ico { width: 16px; height: 16px; }
       .btn { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+
+      .wallet-balance-btn { padding: 4px 7px; font-size: 11.5px; gap: 4px; }
+      .wallet-deposit-btn { padding: 5px 9px; font-size: 11px; }
+      .wallet-currencies-menu {
+        position: fixed;
+        top: calc(var(--topbar-h) + 6px);
+        right: 10px;
+        left: 10px;
+        min-width: auto;
+        max-width: calc(100vw - 20px);
+      }
+      html[dir="rtl"] .wallet-currencies-menu {
+        right: 10px;
+        left: 10px;
+      }
+
+      .profile-menu {
+        position: fixed;
+        top: calc(var(--topbar-h) + 6px);
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-width: calc(100vw - 20px);
+      }
+      html[dir="rtl"] .profile-menu {
+        right: 10px;
+        left: 10px;
+      }
+
+      .right-drawer {
+        top: var(--topbar-h);
+        bottom: 58px;
+        width: 100%;
+        max-width: 100vw;
+        border-left: none;
+        border-right: none;
+      }
 
       .sidebar {
         width: 245px !important;
@@ -1199,7 +1356,7 @@
       .volton-hero { padding: 18px 16px; border-radius: 14px; }
       .hero-title { font-size: 20px; margin-bottom: 12px; }
       .game-poster-card { flex: 0 0 112px; }
-      .sport-poster-card { flex: 0 0 112px; }
+      .sport-poster-card { flex: 0 0 118px; }
       .games-grid-compact { grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
       /* Mobile Accordion Footer */
@@ -1217,7 +1374,7 @@
       .footer-links { display: none; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-color); }
       .footer-col.open .footer-links { display: flex; }
 
-      /* Full-screen Mobile Auth Modal like Video */
+      /* Full-screen Mobile Auth Modal */
       #auth-modal { padding: 0; }
       #auth-modal .modal-box {
         max-width: 100%;
@@ -1242,6 +1399,9 @@
   <!-- MOBILE SIDEBAR BACKDROP -->
   <div class="sidebar-mobile-backdrop" id="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
 
+  <!-- DRAWER BACKDROP FOR CHAT / BETSLIP -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeAllDrawers()"></div>
+
   <!-- TOP NAVBAR -->
   <header class="topbar">
     <div class="topbar-left">
@@ -1264,34 +1424,44 @@
 
     <!-- Authenticated Controls -->
     <div id="auth-controls" style="display:none;align-items:center;gap:7px;">
-      <div class="wallet-pill">
-        <button class="wallet-balance-btn" onclick="navigateWithGlass('currency')">
+      <div class="wallet-pill" id="wallet-pill-box">
+        <button type="button" class="wallet-balance-btn" id="wallet-dropdown-btn" onclick="toggleWalletCurrenciesMenu(event)">
           <span id="active-currency-badge" style="color:var(--accent);font-weight:900;">USDT</span>
           <span id="active-balance-display">0.00</span>
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <button class="wallet-deposit-btn" onclick="navigateWithGlass('deposit')">
+        <button type="button" class="wallet-deposit-btn" onclick="navigateWithGlass('deposit')">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span data-i18n="deposit">Dépôt</span>
         </button>
+
+        <div class="wallet-currencies-menu" id="wallet-currencies-menu">
+          <div id="wallet-currencies-list">
+            <button type="button" class="wallet-currency-option active" onclick="selectWalletCurrency('USDT')">
+              <span class="cur-code">USDT</span>
+              <span class="cur-bal">0.00</span>
+            </button>
+          </div>
+          <div class="wallet-manage-link" onclick="navigateWithGlass('currency')" data-i18n="display_currency">Devise affichée</div>
+        </div>
       </div>
 
-      <button class="icon-btn hide-mobile" onclick="navigateWithGlass('rewards')" title="Récompenses">
+      <button type="button" class="icon-btn hide-mobile" onclick="navigateWithGlass('rewards')" title="Récompenses">
         <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
       </button>
 
-      <button class="icon-btn hide-mobile" onclick="toggleDrawer('chat-drawer')" title="Chat">
+      <button type="button" class="icon-btn hide-mobile" onclick="toggleDrawer('chat-drawer')" title="Chat">
         <svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       </button>
 
-      <button class="icon-btn" onclick="toggleDrawer('betslip-drawer')" title="Coupon de pari">
+      <button type="button" class="icon-btn" onclick="toggleDrawer('betslip-drawer')" title="Coupon de pari">
         <svg class="svg-ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
         <span id="betslip-count" style="position:absolute;top:-4px;right:-4px;background:var(--accent);color:#050806;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;">0</span>
       </button>
 
       <!-- User Profile Dropdown -->
-      <div class="dropdown-wrap">
-        <button class="icon-btn" onclick="toggleProfileMenu()" style="border-color:var(--accent);color:var(--accent);">
+      <div class="dropdown-wrap" id="profile-dropdown-wrap">
+        <button type="button" class="icon-btn" onclick="toggleProfileMenu(event)" style="border-color:var(--accent);color:var(--accent);" aria-label="Profil">
           <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </button>
         <div class="profile-menu" id="profile-menu">
@@ -1410,6 +1580,7 @@
         </div>
         <div class="nav-sub open" id="sports-sub">
           <div class="nav-item" onclick="navigateWithGlass('sports', 'football')"><div class="nav-item-left"><span class="nav-label" data-i18n="football">Football</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('sports', 'basketball')"><div class="nav-item-left"><span class="nav-label" data-i18n="basketball">Basketball</span></div></div>
           <div class="nav-item" onclick="navigateWithGlass('sports', 'tennis')"><div class="nav-item-left"><span class="nav-label" data-i18n="tennis">Tennis</span></div></div>
         </div>
       </div>
@@ -1444,7 +1615,7 @@
 
     <!-- MAIN CONTENT CONTAINER -->
     <main class="main-content" id="main-view">
-      <!-- 1. HERO SECTION (MATCHING VIDEO STYLE) -->
+      <!-- 1. HERO SECTION -->
       <section class="volton-hero">
         <div>
           <div class="hero-eyebrow" data-i18n="hero_eyebrow">PREPARE TO</div>
@@ -1485,7 +1656,7 @@
       </section>
 
       <!-- 3. SEARCH BAR & PROMO STRIP -->
-      <div class="quick-search-bar">
+      <div class="quick-search-bar" id="home-search-wrap">
         <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="text" id="home-explorer-search" placeholder="Rechercher un jeu..." oninput="renderHomeExplorer()" />
       </div>
@@ -1501,7 +1672,7 @@
       </section>
 
       <!-- 4. POPULAR GAMES HORIZONTAL CAROUSEL -->
-      <section class="carousel-section">
+      <section class="carousel-section" id="popular-games-section">
         <div class="section-head">
           <div class="section-title">
             <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><path d="M12 2c.5 3.5-2 5.5-2 9a4 4 0 0 0 8 0c0-2.5-1.5-4.5-2-6 .5 1.5-.5 2.5-1.5 2.5S13 6 12 2z"/></svg>
@@ -1516,8 +1687,8 @@
         <div class="h-scroll-row" id="popular-row"></div>
       </section>
 
-      <!-- 5. POPULAR SPORTS CAROUSEL -->
-      <section class="carousel-section">
+      <!-- 5. POPULAR SPORTS CAROUSEL (REAL PHOTOS FOR FOOTBALL, BASKETBALL, TENNIS) -->
+      <section class="carousel-section" id="popular-sports-section">
         <div class="section-head">
           <div class="section-title">
             <svg class="svg-ico" style="color:var(--cyan);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
@@ -1527,21 +1698,24 @@
             <button class="sec-all-btn" onclick="navigateWithGlass('sports')">Tout</button>
           </div>
         </div>
-        <div class="h-scroll-row">
-          <div class="sport-poster-card" style="background:linear-gradient(160deg,#059669 0%,#064E3B 100%);" onclick="navigateWithGlass('sports', 'football')">
+        <div class="h-scroll-row" id="popular-sports-row">
+          <div class="sport-poster-card" onclick="navigateWithGlass('sports', 'football')">
+            <Image src="image_agent_tag_234328442160399579" alt="Football stadium pitch under lights" caption="Football stadium pitch" />
             <span>FOOTBALL</span>
           </div>
-          <div class="sport-poster-card" style="background:linear-gradient(160deg,#D97706 0%,#78350F 100%);" onclick="navigateWithGlass('sports', 'basketball')">
+          <div class="sport-poster-card" onclick="navigateWithGlass('sports', 'basketball')">
+            <Image src="image_agent_tag_234328442160400600" alt="Basketball court hoop and ball" caption="Basketball court hoop" />
             <span>BASKETBALL</span>
           </div>
-          <div class="sport-poster-card" style="background:linear-gradient(160deg,#0284C7 0%,#0C4A6E 100%);" onclick="navigateWithGlass('sports', 'tennis')">
+          <div class="sport-poster-card" onclick="navigateWithGlass('sports', 'tennis')">
+            <Image src="image_agent_tag_234328442160401621" alt="Tennis racket hitting ball on court" caption="Tennis court action" />
             <span>TENNIS</span>
           </div>
         </div>
       </section>
 
-      <!-- 6. RECENT BIG WINS HORIZONTAL CARDS -->
-      <section class="carousel-section">
+      <!-- 6. RECENT BIG WINS HORIZONTAL CARDS (FIRST LETTER + STARS + SLOT NAME) -->
+      <section class="carousel-section" id="recent-big-wins-section">
         <div class="section-head">
           <div class="section-title">
             <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
@@ -1551,7 +1725,7 @@
         <div class="h-scroll-row" id="recent-big-wins-row"></div>
       </section>
 
-      <!-- 7. ALL GAMES EXPLORER -->
+      <!-- 7. ALL GAMES EXPLORER (ADMIN CONTROLLED) -->
       <section class="explorer-frame" id="explorer-section">
         <div class="section-head">
           <div class="section-title">
@@ -1577,8 +1751,8 @@
         <div class="games-grid-compact" id="explorer-games-grid"></div>
       </section>
 
-      <!-- 8. BETS & LEADERBOARDS TABBED TABLE -->
-      <section class="live-wins-section">
+      <!-- 8. BETS & LEADERBOARDS TABBED TABLE (ADMIN CONTROLLED) -->
+      <section class="live-wins-section" id="live-wins-section">
         <div class="section-head" style="margin-bottom:8px;">
           <div class="section-title">
             <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -1606,7 +1780,7 @@
         </div>
       </section>
 
-      <!-- 9. ACCORDION FOOTER (MATCHING MOBILE VIDEO) -->
+      <!-- 9. ACCORDION FOOTER -->
       <footer class="global-footer">
         <div class="footer-about-box">
           <h3>VoltOn Online Casino & Sportsbook</h3>
@@ -1646,6 +1820,7 @@
             <div class="footer-col-head"><span>Sports</span><span class="acc-ico">▾</span></div>
             <div class="footer-links">
               <span onclick="navigateWithGlass('sports', 'football')">Football</span>
+              <span onclick="navigateWithGlass('sports', 'basketball')">Basketball</span>
               <span onclick="navigateWithGlass('sports', 'tennis')">Tennis</span>
               <span onclick="navigateWithGlass('my-bets')">Mes mises</span>
             </div>
@@ -1681,44 +1856,44 @@
     </main>
   </div>
 
-  <!-- MOBILE BOTTOM NAVIGATION BAR (5 TABS LIKE VIDEO) -->
-  <nav class="mobile-bottom-bar">
-    <button class="mob-nav-btn" onclick="handleSidebarToggle()">
+  <!-- MOBILE BOTTOM NAVIGATION BAR (5 TABS) -->
+  <nav class="mobile-bottom-bar" id="mobile-bottom-bar">
+    <button type="button" class="mob-nav-btn" onclick="handleSidebarToggle()">
       <svg class="svg-ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       <span>Menu</span>
     </button>
-    <button class="mob-nav-btn" onclick="openSearchModal()">
+    <button type="button" class="mob-nav-btn" onclick="openSearchModal()">
       <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <span>Explorer</span>
     </button>
-    <button class="mob-nav-btn active" onclick="navigateWithGlass('casino')">
+    <button type="button" class="mob-nav-btn active" onclick="navigateWithGlass('casino')">
       <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/></svg>
       <span>Casino</span>
     </button>
-    <button class="mob-nav-btn" onclick="navigateWithGlass('sports', 'football')">
+    <button type="button" class="mob-nav-btn" onclick="navigateWithGlass('sports', 'football')">
       <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
       <span>Sports</span>
     </button>
-    <button class="mob-nav-btn" onclick="toggleDrawer('chat-drawer')">
+    <button type="button" class="mob-nav-btn" id="mob-chat-btn" onclick="toggleDrawer('chat-drawer')">
       <svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       <span>Chat</span>
     </button>
   </nav>
 
-  <!-- LIVE COMMUNITY CHAT DRAWER (PRESERVED) -->
+  <!-- LIVE COMMUNITY CHAT DRAWER -->
   <aside class="right-drawer" id="chat-drawer">
-    <div style="padding:12px 14px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
+    <div style="padding:12px 14px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;gap:6px;">
       <div style="display:flex;gap:6px;">
-        <button class="btn btn-sm btn-accent" id="chat-room-global" onclick="switchLiveChatRoom('Global')">Global</button>
-        <button class="btn btn-sm btn-dark" id="chat-room-sport" onclick="switchLiveChatRoom('Sport')">Sport</button>
+        <button type="button" class="btn btn-sm btn-accent" id="chat-room-global" onclick="switchLiveChatRoom('Global')">Global</button>
+        <button type="button" class="btn btn-sm btn-dark" id="chat-room-sport" onclick="switchLiveChatRoom('Sport')">Sport</button>
       </div>
-      <div style="display:flex;gap:6px;">
-        <button class="btn btn-sm btn-cyan" onclick="openRainDropModal()">🌧️ Rain</button>
-        <button class="modal-close" onclick="toggleDrawer('chat-drawer')">✕</button>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="btn btn-sm btn-cyan" onclick="openRainDropModal()">🌧️ Rain</button>
+        <button type="button" class="modal-close" onclick="closeAllDrawers()" aria-label="Fermer le chat" title="Fermer">✕</button>
       </div>
     </div>
     <div class="chat-messages" id="chat-messages-list"></div>
-    <form onsubmit="sendLiveChatMsg(event)" style="padding:10px;border-top:1px solid var(--border-color);display:flex;gap:8px;">
+    <form onsubmit="sendLiveChatMsg(event)" style="padding:10px;border-top:1px solid var(--border-color);display:flex;gap:8px;background:var(--bg-surface);">
       <input type="text" id="chat-input" placeholder="Écrire un message..." autocomplete="off" />
       <button type="submit" class="btn btn-accent btn-sm" id="chat-send-btn">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
@@ -1730,7 +1905,7 @@
   <aside class="right-drawer" id="betslip-drawer">
     <div style="padding:12px 14px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
       <strong>Coupon de pari</strong>
-      <button class="modal-close" onclick="toggleDrawer('betslip-drawer')">✕</button>
+      <button type="button" class="modal-close" onclick="closeAllDrawers()" aria-label="Fermer" title="Fermer">✕</button>
     </div>
     <div id="betslip-items" style="flex:1;overflow-y:auto;padding:12px;">
       <div style="text-align:center;color:var(--text-muted);font-size:12px;margin-top:30px;">Aucune sélection dans votre coupon.</div>
@@ -1748,7 +1923,7 @@
         <span>Gain potentiel</span>
         <strong id="betslip-potential" style="color:var(--accent);">5.00 USDT</strong>
       </div>
-      <button class="btn btn-accent btn-block" onclick="if(typeof submitSportsBet==='function') submitSportsBet(); else navigateWithGlass('sports');">Placer le pari</button>
+      <button type="button" class="btn btn-accent btn-block" onclick="if(typeof submitSportsBet==='function') submitSportsBet(); else navigateWithGlass('sports');">Placer le pari</button>
     </div>
   </aside>
 
@@ -1757,7 +1932,7 @@
     <div class="modal-box" style="max-width:410px;">
       <div class="modal-header">
         <h3>🌧️ Faire pleuvoir (Rain USDT)</h3>
-        <button class="modal-close" onclick="closeModal('rain-modal')">✕</button>
+        <button type="button" class="modal-close" onclick="closeModal('rain-modal')">✕</button>
       </div>
       <div style="margin-bottom:11px;">
         <label>Montant total (USDT — Minimum 5.00 $)</label>
@@ -1775,12 +1950,12 @@
     </div>
   </div>
 
-  <!-- LIVE SUPPORT MODAL (PRESERVED) -->
+  <!-- LIVE SUPPORT MODAL -->
   <div class="modal-backdrop" id="live-support-modal">
     <div class="modal-box" style="max-width:480px;">
       <div class="modal-header">
         <h3>🎧 Assistance en direct 24/7</h3>
-        <button class="modal-close" onclick="closeLiveSupportOverlay()">✕</button>
+        <button type="button" class="modal-close" onclick="closeLiveSupportOverlay()">✕</button>
       </div>
       <div class="support-social-grid">
         <a id="sup-tg-link" href="https://t.me/volton_official" target="_blank" rel="noopener" class="support-social-btn"><span>Telegram</span></a>
@@ -1809,14 +1984,14 @@
     </div>
   </div>
 
-  <!-- AUTH MODAL (FULL-SCREEN ON MOBILE LIKE VIDEO 00:31 & 00:41) -->
+  <!-- AUTH MODAL -->
   <div class="modal-backdrop" id="auth-modal">
     <div class="modal-box">
       <div class="modal-header">
         <div class="logo" style="font-size:20px;">
           <span>Volt<span style="color:var(--accent)">On</span></span>
         </div>
-        <button class="modal-close" onclick="closeModal('auth-modal')">✕</button>
+        <button type="button" class="modal-close" onclick="closeModal('auth-modal')">✕</button>
       </div>
 
       <div class="auth-welcome-banner" id="auth-welcome-banner">
@@ -1830,8 +2005,8 @@
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" id="tab-login" onclick="switchAuthTab('login')" data-i18n="login">Connexion</button>
-        <button class="tab-btn" id="tab-register" onclick="switchAuthTab('register')" data-i18n="register">S'inscrire</button>
+        <button type="button" class="tab-btn active" id="tab-login" onclick="switchAuthTab('login')" data-i18n="login">Connexion</button>
+        <button type="button" class="tab-btn" id="tab-register" onclick="switchAuthTab('register')" data-i18n="register">S'inscrire</button>
       </div>
 
       <form id="login-form" onsubmit="handleLogin(event)">
@@ -1890,8 +2065,8 @@
       <h3 style="margin-bottom:8px;">Confirmation de déconnexion</h3>
       <p style="color:var(--text-secondary);font-size:13px;margin-bottom:18px;">Êtes-vous sûr de vouloir vous déconnecter ?</p>
       <div style="display:flex;gap:10px;">
-        <button class="btn btn-dark btn-block" onclick="closeModal('logout-modal')">Annuler</button>
-        <button class="btn btn-danger btn-block" onclick="confirmLogout()">Oui, confirmer</button>
+        <button type="button" class="btn btn-dark btn-block" onclick="closeModal('logout-modal')">Annuler</button>
+        <button type="button" class="btn btn-danger btn-block" onclick="confirmLogout()">Oui, confirmer</button>
       </div>
     </div>
   </div>
@@ -1901,7 +2076,7 @@
     <div class="modal-box wide">
       <div class="modal-header">
         <h3 id="game-modal-title">VoltOn Game</h3>
-        <button class="modal-close" onclick="closeGameModalSafe()">✕</button>
+        <button type="button" class="modal-close" onclick="closeGameModalSafe()">✕</button>
       </div>
       <div id="game-arena-body"></div>
     </div>
@@ -1912,7 +2087,7 @@
     <div class="modal-box">
       <div class="modal-header">
         <h3 id="generic-modal-title">Rechercher un jeu</h3>
-        <button class="modal-close" onclick="closeModal('generic-modal')">✕</button>
+        <button type="button" class="modal-close" onclick="closeModal('generic-modal')">✕</button>
       </div>
       <div id="generic-modal-body"></div>
     </div>
@@ -1930,10 +2105,10 @@
     let homeRecentWins = [];
     let activeExplorerCategory = 'all';
     let currentUserData = null;
+    let userWalletsList = [];
     let activeChatRoom = 'Global';
     let chatPollInterval = null;
     let supportPollInterval = null;
-    let liveSocket = null;
 
     const LOCAL_I18N = {
       fr: {
@@ -1942,7 +2117,7 @@
         popular_games: 'Jeux populaires', new_games: 'Nouveaux jeux', slots: 'Machines à sous',
         crash_games: 'Jeux de Crash', live_casino: 'Casino en direct', game_shows: 'Jeu télévisé',
         blackjack: 'Blackjack', roulette: 'Roulette', baccarat: 'Baccara', bonus_buy: 'Achat de Bonus',
-        sports: 'Sports', football: 'Football', tennis: 'Tennis', promo_code: 'Code de Réduction',
+        sports: 'Sports', football: 'Football', basketball: 'Basketball', tennis: 'Tennis', promo_code: 'Code de Réduction',
         refer_friend: 'Parrainer un Ami', download_app: "Télécharger l'App", sponsoring: 'Sponsoring',
         live_support: 'Assistance en direct', language: 'Langue', login: 'Connexion', register: "S'inscrire",
         deposit: 'Dépôt', withdraw: 'Retirer', tips: 'Pourboires', vault: 'Coffre-fort',
@@ -1957,7 +2132,7 @@
         popular_games: 'الألعاب الشائعة', new_games: 'ألعاب جديدة', slots: 'ماكينات السلوتس',
         crash_games: 'ألعاب الكراش', live_casino: 'كازينو مباشر', game_shows: 'عروض الألعاب',
         blackjack: 'بلاك جاك', roulette: 'روليت', baccarat: 'باكارا', bonus_buy: 'شراء البونص',
-        sports: 'الرياضة', football: 'كرة القدم', tennis: 'التنس', promo_code: 'كود الخصم',
+        sports: 'الرياضة', football: 'كرة القدم', basketball: 'كرة السلة', tennis: 'التنس', promo_code: 'كود الخصم',
         refer_friend: 'إحالة صديق', download_app: 'تحميل التطبيق', sponsoring: 'الرعاة والشراكات',
         live_support: 'المساعدة المباشرة', language: 'اللغة', login: 'تسجيل الدخول', register: 'إنشاء حساب',
         deposit: 'إيداع', withdraw: 'سحب', tips: 'إكراميات', vault: 'الخزنة',
@@ -1972,7 +2147,7 @@
         popular_games: 'Popular Games', new_games: 'New Games', slots: 'Slots',
         crash_games: 'Crash Games', live_casino: 'Live Casino', game_shows: 'Game Shows',
         blackjack: 'Blackjack', roulette: 'Roulette', baccarat: 'Baccarat', bonus_buy: 'Bonus Buy',
-        sports: 'Sports', football: 'Football', tennis: 'Tennis', promo_code: 'Promo Code',
+        sports: 'Sports', football: 'Football', basketball: 'Basketball', tennis: 'Tennis', promo_code: 'Promo Code',
         refer_friend: 'Refer a Friend', download_app: 'Download App', sponsoring: 'Sponsoring',
         live_support: 'Live Support', language: 'Language', login: 'Log In', register: 'Sign Up',
         deposit: 'Deposit', withdraw: 'Withdraw', tips: 'Tips', vault: 'Vault',
@@ -1999,12 +2174,19 @@
       localStorage.removeItem('token');
       document.cookie = 'volton_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
       currentUserData = null;
+      userWalletsList = [];
     }
 
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function maskWinnerName(name) {
+      const clean = String(name || 'Player').trim();
+      if (!clean) return 'P***';
+      return clean.charAt(0).toUpperCase() + '***';
     }
 
     function showVoltToast(msg) {
@@ -2023,6 +2205,11 @@
       if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
     }
 
+    function closeAllDrawers() {
+      document.querySelectorAll('.right-drawer').forEach(d => d.classList.remove('open'));
+      document.getElementById('drawer-backdrop')?.classList.remove('open');
+    }
+
     function toggleDrawer(id) {
       const target = document.getElementById(id);
       if (!target) return;
@@ -2030,15 +2217,91 @@
       document.querySelectorAll('.right-drawer').forEach(d => d.classList.remove('open'));
       if (willOpen) {
         target.classList.add('open');
+        document.getElementById('drawer-backdrop')?.classList.add('open');
         if (id === 'chat-drawer') fetchLiveChatMessages(true);
+      } else {
+        document.getElementById('drawer-backdrop')?.classList.remove('open');
       }
     }
 
-    function toggleProfileMenu() { document.getElementById('profile-menu')?.classList.toggle('open'); }
+    function toggleWalletCurrenciesMenu(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('profile-menu')?.classList.remove('open');
+      const menu = document.getElementById('wallet-currencies-menu');
+      if (menu) {
+        renderWalletCurrenciesMenu();
+        menu.classList.toggle('open');
+      }
+    }
+
+    function renderWalletCurrenciesMenu() {
+      const listEl = document.getElementById('wallet-currencies-list');
+      if (!listEl) return;
+      const cur = localStorage.getItem('volton_currency') || 'USDT';
+
+      if (!userWalletsList.length) {
+        listEl.innerHTML = `
+          <button type="button" class="wallet-currency-option active" onclick="selectWalletCurrency('${escapeHtml(cur)}')">
+            <span class="cur-code">${escapeHtml(cur)}</span>
+            <span class="cur-bal">0.00</span>
+          </button>`;
+        return;
+      }
+
+      listEl.innerHTML = userWalletsList.map(w => {
+        const bal = Number(w.balance || 0);
+        const dec = ['BTC', 'ETH', 'SOL'].includes(w.currency) ? 5 : 2;
+        const isActive = w.currency === cur;
+        return `
+          <button type="button" class="wallet-currency-option ${isActive ? 'active' : ''} ${bal > 0 ? 'has-balance' : ''}" onclick="selectWalletCurrency('${escapeHtml(w.currency)}')">
+            <span class="cur-code">${escapeHtml(w.currency)}</span>
+            <span class="cur-bal">${bal.toFixed(dec)}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function selectWalletCurrency(currencyCode) {
+      if (!currencyCode) return;
+      localStorage.setItem('volton_currency', currencyCode);
+      document.getElementById('wallet-currencies-menu')?.classList.remove('open');
+      applyActiveWalletDisplay();
+      if (typeof window.setCurrency === 'function') {
+        try { window.setCurrency(currencyCode); } catch (e) {}
+      }
+    }
+
+    function applyActiveWalletDisplay() {
+      const cur = localStorage.getItem('volton_currency') || 'USDT';
+      const w = userWalletsList.find(x => x.currency === cur) || userWalletsList[0];
+      if (w) {
+        localStorage.setItem('volton_currency', w.currency);
+        const dec = ['BTC', 'ETH', 'SOL'].includes(w.currency) ? 5 : 2;
+        const balStr = Number(w.balance || 0).toFixed(dec);
+        document.getElementById('active-currency-badge').textContent = w.currency;
+        document.getElementById('active-balance-display').textContent = balStr;
+        document.getElementById('menu-total-balance').textContent = `${balStr} ${w.currency}`;
+      } else {
+        document.getElementById('active-currency-badge').textContent = cur;
+        document.getElementById('active-balance-display').textContent = '0.00';
+        document.getElementById('menu-total-balance').textContent = `0.00 ${cur}`;
+      }
+      renderWalletCurrenciesMenu();
+    }
+
+    function toggleProfileMenu(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('wallet-currencies-menu')?.classList.remove('open');
+      document.getElementById('profile-menu')?.classList.toggle('open');
+    }
+
     document.addEventListener('click', (e) => {
-      const wrap = document.querySelector('.dropdown-wrap');
+      const pWrap = document.getElementById('profile-dropdown-wrap');
       const pm = document.getElementById('profile-menu');
-      if (pm && wrap && !wrap.contains(e.target)) pm.classList.remove('open');
+      if (pm && pWrap && !pWrap.contains(e.target)) pm.classList.remove('open');
+
+      const wBox = document.getElementById('wallet-pill-box');
+      const wMenu = document.getElementById('wallet-currencies-menu');
+      if (wMenu && wBox && !wBox.contains(e.target)) wMenu.classList.remove('open');
     });
 
     function toggleFooterAbout(btn) {
@@ -2191,7 +2454,9 @@
 
     function navigateWithGlass(view, param) {
       closeMobileSidebar();
+      closeAllDrawers();
       document.getElementById('profile-menu')?.classList.remove('open');
+      document.getElementById('wallet-currencies-menu')?.classList.remove('open');
       if (!view || view === 'home') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if (param) filterHomeExplorer(param);
@@ -2232,18 +2497,49 @@
       }
     }
 
-    /* ================= CAROUSELS, EXPLORER & BETS TABLE ================= */
+    /* ================= ADMIN SECTION CONTROL & RENDERING ================= */
+    function applyAdminSectionSettings(settings) {
+      if (!settings || typeof settings !== 'object') return;
+
+      const sections = settings.sections || settings.home_sections || settings;
+      const toggleEl = (id, flag) => {
+        const el = document.getElementById(id);
+        if (el && typeof flag === 'boolean') {
+          el.style.display = flag ? '' : 'none';
+        }
+      };
+
+      toggleEl('explorer-section', sections.show_explorer ?? sections.explorer_enabled);
+      toggleEl('live-wins-section', sections.show_live_wins ?? sections.live_wins_enabled);
+      toggleEl('recent-big-wins-section', sections.show_recent_big_wins ?? sections.big_wins_enabled);
+      toggleEl('popular-sports-section', sections.show_popular_sports ?? sections.sports_enabled);
+      toggleEl('popular-games-section', sections.show_popular_games ?? sections.popular_enabled);
+
+      if (typeof settings.casino_playing_count === 'number' || typeof settings.casino_playing_count === 'string') {
+        const cEl = document.getElementById('casino-playing-count');
+        if (cEl) cEl.textContent = String(settings.casino_playing_count);
+      }
+      if (typeof settings.sports_playing_count === 'number' || typeof settings.sports_playing_count === 'string') {
+        const sEl = document.getElementById('sports-playing-count');
+        if (sEl) sEl.textContent = String(settings.sports_playing_count);
+      }
+      if (settings.footer_about) {
+        const fEl = document.getElementById('footer-about-text');
+        if (fEl) fEl.textContent = settings.footer_about;
+      }
+    }
+
     function renderCarousels() {
       const popRow = document.getElementById('popular-row');
       if (popRow) {
         const popGames = homeBootstrapGames.slice(0, 12);
         popRow.innerHTML = popGames.map(g => `
-          <div class="game-poster-card" onclick="launchVoltOnGame('${g.slug}')">
+          <div class="game-poster-card" onclick="launchVoltOnGame('${escapeHtml(g.slug)}')">
             <div class="poster-thumb">
               ${g.is_new ? `<span class="poster-badge">NEW</span>` : ''}
-              ${g.image_url ? `<img src="${g.image_url}" alt="${escapeHtml(g.name)}" loading="lazy" />` : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#1E293B,#0F172A);display:flex;align-items:center;justify-content:center;font-weight:800;padding:8px;text-align:center;">${escapeHtml(g.name)}</div>`}
+              ${g.image_url ? `<img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" loading="lazy" />` : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#1E293B,#0F172A);display:flex;align-items:center;justify-content:center;font-weight:800;padding:8px;text-align:center;">${escapeHtml(g.name)}</div>`}
             </div>
-            <div class="poster-players">${g.players_online || 180} Players</div>
+            <div class="poster-players">${escapeHtml(g.players_online || 180)} Players</div>
           </div>
         `).join('');
       }
@@ -2253,10 +2549,13 @@
         const wins = homeRecentWins.slice(0, 10);
         bigRow.innerHTML = wins.length ? wins.map(w => `
           <div class="big-win-card">
-            <div class="big-win-cover"><span>${escapeHtml(w.game_name)}</span></div>
+            <div class="big-win-cover">
+              ${w.game_image ? `<img src="${escapeHtml(w.game_image)}" alt="${escapeHtml(w.game_name)}" loading="lazy" />` : ''}
+              <span>${escapeHtml(w.game_name)}</span>
+            </div>
             <div class="big-win-meta">
-              <div class="big-win-user">${escapeHtml(w.username)}</div>
-              <div class="big-win-amount">${Number(w.payout).toFixed(2)} ${escapeHtml(w.currency)}</div>
+              <div class="big-win-user">${escapeHtml(maskWinnerName(w.username))}</div>
+              <div class="big-win-amount">${Number(w.payout).toFixed(2)} ${escapeHtml(w.currency || 'USDT')}</div>
             </div>
           </div>
         `).join('') : `<div style="color:var(--text-muted);font-size:12px;">Aucun gain récent.</div>`;
@@ -2277,12 +2576,12 @@
       if (!grid) return;
       const query = (document.getElementById('home-explorer-search')?.value || '').trim().toLowerCase();
       const filtered = homeBootstrapGames.filter(g => {
-        if (query && !g.name.toLowerCase().includes(query)) return false;
+        if (query && !String(g.name || '').toLowerCase().includes(query)) return false;
         if (activeExplorerCategory === 'all') return true;
-        const cats = (g.categories || g.category || '').split(',');
-        if (activeExplorerCategory === 'popular') return g.is_popular === 1 || cats.includes('popular');
-        if (activeExplorerCategory === 'new') return g.is_new === 1 || cats.includes('new');
-        if (activeExplorerCategory === 'bonus_buy') return g.has_bonus_buy === 1 || cats.includes('bonus_buy');
+        const cats = String(g.categories || g.category || '').split(',').map(s => s.trim());
+        if (activeExplorerCategory === 'popular') return g.is_popular === 1 || g.is_popular === true || cats.includes('popular');
+        if (activeExplorerCategory === 'new') return g.is_new === 1 || g.is_new === true || cats.includes('new');
+        if (activeExplorerCategory === 'bonus_buy') return g.has_bonus_buy === 1 || g.has_bonus_buy === true || cats.includes('bonus_buy');
         return cats.includes(activeExplorerCategory);
       });
 
@@ -2293,13 +2592,13 @@
 
       grid.innerHTML = filtered.map(g => {
         const imgTag = g.image_url
-          ? `<img class="game-cover-img" src="${g.image_url}" alt="${escapeHtml(g.name)}" loading="lazy" />`
-          : `<div style="width:100%;height:100%;background:${g.image_color || 'linear-gradient(135deg,#1E293B,#0F172A)'};"></div>`;
+          ? `<img class="game-cover-img" src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" loading="lazy" />`
+          : `<div style="width:100%;height:100%;background:${escapeHtml(g.image_color || 'linear-gradient(135deg,#1E293B,#0F172A)')};"></div>`;
         return `
-          <div class="game-card-pro" onclick="launchVoltOnGame('${g.slug}')">
+          <div class="game-card-pro" onclick="launchVoltOnGame('${escapeHtml(g.slug)}')">
             ${imgTag}
             <div class="game-card-overlay">
-              <span class="game-live-dot">${g.players_online || 120}</span>
+              <span class="game-live-dot">${escapeHtml(g.players_online || 120)}</span>
               <div class="game-card-title-float">${escapeHtml(g.name)}</div>
             </div>
           </div>
@@ -2327,8 +2626,8 @@
       winsBody.innerHTML = list.slice(0, 8).map(w => `
         <tr>
           <td style="font-weight:700;">${escapeHtml(w.game_name)}</td>
-          <td><span class="mult-pill">${Number(w.multiplier).toFixed(2)}x</span></td>
-          <td class="payout-emerald">${Number(w.payout).toFixed(2)} ${escapeHtml(w.currency)}</td>
+          <td><span class="mult-pill">${Number(w.multiplier || 1).toFixed(2)}x</span></td>
+          <td class="payout-emerald">${Number(w.payout || 0).toFixed(2)} ${escapeHtml(w.currency || 'USDT')}</td>
         </tr>
       `).join('');
     }
@@ -2349,12 +2648,12 @@
       const container = document.getElementById('modal-game-search-results');
       if (!container) return;
       const term = String(q || '').trim().toLowerCase();
-      const matches = homeBootstrapGames.filter(g => !term || g.name.toLowerCase().includes(term)).slice(0, 18);
+      const matches = homeBootstrapGames.filter(g => !term || String(g.name || '').toLowerCase().includes(term)).slice(0, 18);
       container.innerHTML = matches.length ? matches.map(g => `
-        <div class="game-card-pro" onclick="closeModal('generic-modal');launchVoltOnGame('${g.slug}')">
-          ${g.image_url ? `<img class="game-cover-img" src="${g.image_url}" alt="${escapeHtml(g.name)}" />` : `<div style="width:100%;height:100%;background:#1C2533;"></div>`}
+        <div class="game-card-pro" onclick="closeModal('generic-modal');launchVoltOnGame('${escapeHtml(g.slug)}')">
+          ${g.image_url ? `<img class="game-cover-img" src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" />` : `<div style="width:100%;height:100%;background:#1C2533;"></div>`}
           <div class="game-card-overlay">
-            <span class="game-live-dot">${g.players_online || 120}</span>
+            <span class="game-live-dot">${escapeHtml(g.players_online || 120)}</span>
             <div class="game-card-title-float">${escapeHtml(g.name)}</div>
           </div>
         </div>
@@ -2379,7 +2678,7 @@
       document.getElementById('game-arena-body').innerHTML = '';
     }
 
-    /* ================= CHAT & SUPPORT (PRESERVED BACKEND INTEGRATION) ================= */
+    /* ================= CHAT & SUPPORT ================= */
     function getOrCreateGuestSupportId() {
       let gid = parseInt(localStorage.getItem('volton_guest_support_id') || '0', 10);
       if (!gid || gid <= 0) {
@@ -2391,6 +2690,7 @@
 
     function openLiveSupportOverlay() {
       closeMobileSidebar();
+      closeAllDrawers();
       document.getElementById('live-support-modal').classList.add('open');
       const tok = getAuthToken();
       const guestEmail = localStorage.getItem('volton_guest_support_email') || '';
@@ -2555,6 +2855,8 @@
         if (meRes && meRes.ok) {
           const me = await meRes.json();
           currentUserData = me.user || null;
+          userWalletsList = Array.isArray(me.wallets) ? me.wallets : [];
+
           document.getElementById('guest-controls').style.display = 'none';
           document.getElementById('auth-controls').style.display = 'flex';
           document.getElementById('auth-sidebar-links').style.display = 'block';
@@ -2570,13 +2872,7 @@
             document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
             document.getElementById('menu-vip-tier').textContent = me.user.vip_tier || 'Bronze';
           }
-          const cur = localStorage.getItem('volton_currency') || 'USDT';
-          const w = (me.wallets || []).find(x => x.currency === cur) || (me.wallets || [])[0];
-          if (w) {
-            document.getElementById('active-currency-badge').textContent = w.currency;
-            document.getElementById('active-balance-display').textContent = Number(w.balance).toFixed(2);
-            document.getElementById('menu-total-balance').textContent = Number(w.balance).toFixed(2) + ' ' + w.currency;
-          }
+          applyActiveWalletDisplay();
         } else if (meRes && meRes.status === 401) {
           clearAuthSession();
         }
@@ -2586,23 +2882,26 @@
         const res = await fetch('/api/public/bootstrap');
         if (res.ok) {
           const data = await res.json();
-          if (data.settings?.logo_url) {
-            const el = document.getElementById('platform-api-logo');
-            if (el) { el.src = data.settings.logo_url; el.style.display = 'block'; }
-            document.getElementById('topbar-logo-wrap')?.classList.add('has-img');
+          if (data.settings) {
+            applyAdminSectionSettings(data.settings);
+            if (data.settings.logo_url) {
+              const el = document.getElementById('platform-api-logo');
+              if (el) { el.src = data.settings.logo_url; el.style.display = 'block'; }
+              document.getElementById('topbar-logo-wrap')?.classList.add('has-img');
+            }
+            if (data.settings.banner_url) {
+              const bannerSlot = document.getElementById('hero-banner-slot');
+              bannerSlot.innerHTML = `<a href="${escapeHtml(data.settings.banner_link || '/promotions.html')}" style="display:block;width:100%;"><img src="${escapeHtml(data.settings.banner_url)}" alt="VoltOn Banner" /></a>`;
+            }
+            if (data.settings.telegram_url) {
+              document.getElementById('sidebar-telegram').href = data.settings.telegram_url;
+              document.getElementById('footer-telegram').href = data.settings.telegram_url;
+              document.getElementById('hero-tg-pill').href = data.settings.telegram_url;
+            }
+            if (data.settings.whatsapp_url) document.getElementById('footer-whatsapp').href = data.settings.whatsapp_url;
+            if (data.settings.instagram_url) document.getElementById('footer-instagram').href = data.settings.instagram_url;
+            if (data.settings.twitter_url) document.getElementById('footer-twitter').href = data.settings.twitter_url;
           }
-          if (data.settings?.banner_url) {
-            const bannerSlot = document.getElementById('hero-banner-slot');
-            bannerSlot.innerHTML = `<a href="${data.settings.banner_link || '/promotions.html'}" style="display:block;width:100%;"><img src="${data.settings.banner_url}" alt="VoltOn Banner" /></a>`;
-          }
-          if (data.settings?.telegram_url) {
-            document.getElementById('sidebar-telegram').href = data.settings.telegram_url;
-            document.getElementById('footer-telegram').href = data.settings.telegram_url;
-            document.getElementById('hero-tg-pill').href = data.settings.telegram_url;
-          }
-          if (data.settings?.whatsapp_url) document.getElementById('footer-whatsapp').href = data.settings.whatsapp_url;
-          if (data.settings?.instagram_url) document.getElementById('footer-instagram').href = data.settings.instagram_url;
-          if (data.settings?.twitter_url) document.getElementById('footer-twitter').href = data.settings.twitter_url;
 
           homeBootstrapGames = data.games || [];
           homeRecentWins = data.recentWins || [];
