@@ -5,7 +5,16 @@ const state = {
   activeRewards: [],
   availableDepositBonuses: [],
   activeCurrency: localStorage.getItem('volton_active_cur') || 'USDT',
-  bootstrap: { settings: {}, games: [], promotions: [], sponsors: [], cryptos: [], fiatMethods: [], fiatBanks: [], recentWins: [] },
+  bootstrap: {
+    settings: {},
+    games: [],
+    promotions: [],
+    sponsors: [],
+    cryptos: [],
+    fiatMethods: [],
+    fiatBanks: [],
+    recentWins: []
+  },
   currentView: 'home',
   chatRoom: 'Global',
   fiatDepositStep: 1,
@@ -20,6 +29,50 @@ const DISPLAY_FX = {
   AUCUN: { symbol: '', rate: null }
 };
 
+function getSafeLang() {
+  return typeof currentLang !== 'undefined' && currentLang
+    ? currentLang
+    : (localStorage.getItem('volton_lang') || 'fr');
+}
+
+function tr(key) {
+  if (typeof window.t === 'function') {
+    return window.t(key);
+  }
+  return key;
+}
+
+function applyLangSafe(lang) {
+  if (typeof window.applyLanguage === 'function') {
+    window.applyLanguage(lang);
+  }
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+function setHtml(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = val;
+}
+
+function setDisplay(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = val;
+}
+
+function escHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
 async function api(url, method = 'GET', body = null, isFormData = false) {
   const headers = {};
   if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
@@ -30,29 +83,56 @@ async function api(url, method = 'GET', body = null, isFormData = false) {
     headers,
     body: isFormData ? body : (body ? JSON.stringify(body) : null)
   });
-  return res.json();
+
+  try {
+    return await res.json();
+  } catch (e) {
+    return { error: `Erreur serveur (${res.status})` };
+  }
 }
 
 function showToast(msg) {
   const el = document.getElementById('toast');
+  if (!el) return;
   el.textContent = msg;
   el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 3600);
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => el.classList.remove('show'), 3600);
 }
 
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('open');
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+}
+
 function toggleSidebar() {
   const sb = document.getElementById('sidebar');
+  if (!sb) return;
   if (window.innerWidth <= 860) sb.classList.toggle('mobile-open');
   else sb.classList.toggle('collapsed');
 }
-function toggleSubmenu(id) { document.getElementById(id).classList.toggle('open'); }
-function toggleProfileMenu() { document.getElementById('profile-menu').classList.toggle('open'); }
+
+function toggleSubmenu(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+
+function toggleProfileMenu() {
+  const el = document.getElementById('profile-menu');
+  if (el) el.classList.toggle('open');
+}
+
 function toggleDrawer(id) {
-  document.getElementById(id).classList.toggle('open');
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('open');
   if (id === 'chat-drawer') loadChatMessages();
-  if (id === 'betslip-drawer') renderBetSlip();
+  if (id === 'betslip-drawer' && typeof renderBetSlip === 'function') renderBetSlip();
 }
 
 function formatMoney(usdAmount, rawCryptoAmount = null, currencyCode = 'USDT') {
@@ -70,15 +150,18 @@ async function initApp() {
   const ref = urlParams.get('ref');
   if (ref) localStorage.setItem('volton_ref', ref);
 
-  document.getElementById('sidebar-lang-select').value = currentLang;
-  applyLanguage(currentLang);
+  const lang = getSafeLang();
+  const langSel = document.getElementById('sidebar-lang-select');
+  if (langSel) langSel.value = lang;
+  applyLangSafe(lang);
 
   const boot = await api('/api/public/bootstrap');
   if (boot && !boot.error) {
-    state.bootstrap = boot;
-    if (boot.settings.telegram_url) document.getElementById('sidebar-telegram').href = boot.settings.telegram_url;
+    state.bootstrap = Object.assign({}, state.bootstrap, boot);
+    const tgEl = document.getElementById('sidebar-telegram');
+    if (tgEl && boot.settings?.telegram_url) tgEl.href = boot.settings.telegram_url;
     if (boot.sponsors && boot.sponsors.length > 0) {
-      document.getElementById('sidebar-sponsoring').style.display = 'flex';
+      setDisplay('sidebar-sponsoring', 'flex');
     }
   }
 
@@ -93,51 +176,64 @@ async function initApp() {
 
 async function loadUserState() {
   const res = await api('/api/me');
-  if (!res || res.error) {
+  if (!res || res.error || !res.user) {
     state.token = null;
+    state.user = null;
     localStorage.removeItem('volton_token');
     updateAuthUI();
     return;
   }
-  state.user = res.user;
-  state.wallets = res.wallets;
-  state.activeRewards = res.activeRewards;
-  state.availableDepositBonuses = res.availableDepositBonuses;
 
-  if (res.user.language && res.user.language !== currentLang) {
-    document.getElementById('sidebar-lang-select').value = res.user.language;
-    applyLanguage(res.user.language);
+  state.user = res.user;
+  state.wallets = res.wallets || [];
+  state.activeRewards = res.activeRewards || [];
+  state.availableDepositBonuses = res.availableDepositBonuses || [];
+
+  const curLang = getSafeLang();
+  if (res.user.language && res.user.language !== curLang) {
+    const langSel = document.getElementById('sidebar-lang-select');
+    if (langSel) langSel.value = res.user.language;
+    applyLangSafe(res.user.language);
   }
+
   updateAuthUI();
 }
 
 function updateAuthUI() {
   const loggedIn = !!state.user;
-  document.getElementById('guest-controls').style.display = loggedIn ? 'none' : 'flex';
-  document.getElementById('auth-controls').style.display = loggedIn ? 'flex' : 'none';
-  document.getElementById('auth-sidebar-links').style.display = loggedIn ? 'block' : 'none';
-  document.getElementById('auth-mybets-link').style.display = loggedIn ? 'block' : 'none';
+  setDisplay('guest-controls', loggedIn ? 'none' : 'flex');
+  setDisplay('auth-controls', loggedIn ? 'flex' : 'none');
+  setDisplay('auth-sidebar-links', loggedIn ? 'block' : 'none');
+  setDisplay('auth-mybets-link', loggedIn ? 'block' : 'none');
 
   if (loggedIn) {
-    document.getElementById('menu-username').textContent = state.user.username;
-    document.getElementById('menu-vip-tier').textContent = state.user.vip_tier;
-    document.getElementById('menu-vip-bar').style.width = `${state.user.vip_pct || 5}%`;
-    document.getElementById('menu-vip-pct').textContent = `${Math.round(state.user.vip_pct || 0)}% vers le niveau suivant`;
+    setText('menu-username', state.user.username || '');
+    setText('menu-vip-tier', state.user.vip_tier || 'Bronze');
+    const barEl = document.getElementById('menu-vip-bar');
+    if (barEl) barEl.style.width = `${state.user.vip_pct || 5}%`;
+    setText('menu-vip-pct', `${Math.round(state.user.vip_pct || 0)}% vers le niveau suivant`);
 
-    const activeWallet = state.wallets.find(w => w.currency === state.activeCurrency) || state.wallets[0] || { currency: 'USDT', balance: 0, bonus_balance: 0, usd_rate: 1 };
+    const activeWallet =
+      state.wallets.find((w) => w.currency === state.activeCurrency) ||
+      state.wallets[0] || { currency: 'USDT', balance: 0, bonus_balance: 0, usd_rate: 1 };
+
     state.activeCurrency = activeWallet.currency;
-    document.getElementById('active-currency-badge').textContent = activeWallet.currency;
+    setText('active-currency-badge', activeWallet.currency);
 
-    const activeUsd = (activeWallet.balance + activeWallet.bonus_balance) * (activeWallet.usd_rate || 1);
-    document.getElementById('active-balance-display').textContent = formatMoney(activeUsd, activeWallet.balance + activeWallet.bonus_balance, activeWallet.currency);
+    const activeRaw = Number(activeWallet.balance || 0) + Number(activeWallet.bonus_balance || 0);
+    const activeUsd = activeRaw * Number(activeWallet.usd_rate || 1);
+    setText('active-balance-display', formatMoney(activeUsd, activeRaw, activeWallet.currency));
 
-    const totalUsd = state.wallets.reduce((sum, w) => sum + ((w.balance + w.bonus_balance) * (w.usd_rate || 1)), 0);
-    document.getElementById('menu-total-balance').textContent = formatMoney(totalUsd, totalUsd, 'USD');
+    const totalUsd = state.wallets.reduce(
+      (sum, w) => sum + ((Number(w.balance || 0) + Number(w.bonus_balance || 0)) * Number(w.usd_rate || 1)),
+      0
+    );
+    setText('menu-total-balance', formatMoney(totalUsd, totalUsd, 'USD'));
   }
 }
 
 async function changeLanguage(lang) {
-  applyLanguage(lang);
+  applyLangSafe(lang);
   if (state.token) {
     await api('/api/user/settings', 'POST', { language: lang });
   }
@@ -148,24 +244,25 @@ async function changeLanguage(lang) {
 function openAuthModal(tab = 'login') {
   switchAuthTab(tab);
   const savedRef = localStorage.getItem('volton_ref');
-  if (savedRef && document.getElementById('reg-ref')) {
-    document.getElementById('reg-ref').value = savedRef;
-  }
+  const refInput = document.getElementById('reg-ref');
+  if (savedRef && refInput) refInput.value = savedRef;
   openModal('auth-modal');
 }
 
 function switchAuthTab(tab) {
-  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
-  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
-  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
-  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
-  document.getElementById('auth-modal-title').textContent = tab === 'login' ? 'Connexion à VoltOn' : 'Créer un compte VoltOn';
+  const tabLogin = document.getElementById('tab-login');
+  const tabReg = document.getElementById('tab-register');
+  if (tabLogin) tabLogin.classList.toggle('active', tab === 'login');
+  if (tabReg) tabReg.classList.toggle('active', tab === 'register');
+  setDisplay('login-form', tab === 'login' ? 'block' : 'none');
+  setDisplay('register-form', tab === 'register' ? 'block' : 'none');
+  setText('auth-modal-title', tab === 'login' ? 'Connexion à VoltOn' : 'Créer un compte VoltOn');
 }
 
 async function handleLogin(e) {
   e.preventDefault();
-  const identifier = document.getElementById('login-identifier').value;
-  const password = document.getElementById('login-password').value;
+  const identifier = document.getElementById('login-identifier')?.value || '';
+  const password = document.getElementById('login-password')?.value || '';
   const res = await api('/api/auth/login', 'POST', { identifier, password });
   if (!res || res.error) return showToast(res?.error || 'Identifiants invalides');
 
@@ -179,23 +276,25 @@ async function handleLogin(e) {
 
 async function handleRegister(e) {
   e.preventDefault();
-  const username = document.getElementById('reg-username').value;
-  const email = document.getElementById('reg-email').value;
-  const password = document.getElementById('reg-password').value;
-  const ref = document.getElementById('reg-ref').value;
+  const username = document.getElementById('reg-username')?.value || '';
+  const email = document.getElementById('reg-email')?.value || '';
+  const password = document.getElementById('reg-password')?.value || '';
+  const ref = document.getElementById('reg-ref')?.value || '';
+
   const res = await api('/api/auth/register', 'POST', { username, email, password, ref });
-  if (!res || res.error) return showToast(res?.error || 'Erreur lors de l\'inscription');
+  if (!res || res.error) return showToast(res?.error || "Erreur lors de l'inscription");
 
   state.token = res.token;
   localStorage.setItem('volton_token', res.token);
   closeModal('auth-modal');
   await loadUserState();
-  showToast(`Compte créé ! Code de vérification e-mail : ${res.verify_code_preview}`);
+  showToast(`Compte créé ! Code de vérification e-mail : ${res.verify_code_preview || ''}`);
   navigate('home');
 }
 
 function openLogoutConfirmModal() {
-  document.getElementById('profile-menu').classList.remove('open');
+  const pm = document.getElementById('profile-menu');
+  if (pm) pm.classList.remove('open');
   openModal('logout-modal');
 }
 
@@ -218,47 +317,46 @@ function filterCasino(category) {
 async function navigate(viewName, param = null) {
   state.currentView = viewName;
   const view = document.getElementById('main-view');
+  if (!view) return;
 
   if (viewName === 'home') {
     let games = state.bootstrap.games || [];
-    if (param === 'popular') games = games.filter(g => g.is_popular);
-    else if (param === 'new') games = games.filter(g => g.is_new);
-    else if (param === 'bonus_buy') games = games.filter(g => g.has_bonus_buy);
-    else if (param && param !== 'recent') games = games.filter(g => g.category === param);
+    if (param === 'popular') games = games.filter((g) => g.is_popular);
+    else if (param === 'new') games = games.filter((g) => g.is_new);
+    else if (param === 'bonus_buy') games = games.filter((g) => g.has_bonus_buy);
+    else if (param && param !== 'recent') games = games.filter((g) => g.category === param);
 
     const wins = state.bootstrap.recentWins || [];
+
     view.innerHTML = `
       <div class="hero-banner">
         <div>
-          <div class="hero-title" data-i18n="hero_headline">${t('hero_headline')}</div>
-          <p style="color:var(--text-secondary);font-size:14px;max-width:560px;margin-bottom:16px;" data-i18n="hero_sub">${t('hero_sub')}</p>
+          <div class="hero-title" data-i18n="hero_headline">${tr('hero_headline')}</div>
+          <p style="color:var(--text-secondary);font-size:14px;max-width:560px;margin-bottom:16px;" data-i18n="hero_sub">${tr('hero_sub')}</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             ${state.user
-              ? `<button class="btn btn-accent" onclick="openWalletModal('deposit')">⚡ ${t('deposit')}</button>
-                 <button class="btn btn-dark" onclick="navigate('sports', 'football')">⚽ ${t('sports')}</button>`
-              : `<button class="btn btn-accent" onclick="openAuthModal('register')">⚡ ${t('register')}</button>
-                 <button class="btn btn-dark" onclick="openAuthModal('login')">${t('login')}</button>`
-            }
+              ? `<button class="btn btn-accent" onclick="openWalletModal('deposit')">⚡ ${tr('deposit')}</button>
+                 <button class="btn btn-dark" onclick="navigate('sports', 'football')">⚽ ${tr('sports')}</button>`
+              : `<button class="btn btn-accent" onclick="openAuthModal('register')">⚡ ${tr('register')}</button>
+                 <button class="btn btn-dark" onclick="openAuthModal('login')">${tr('login')}</button>`}
           </div>
         </div>
         <div style="font-size:74px;">⚡🎰</div>
       </div>
-
       ${wins.length > 0 ? `
         <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;">🔥 DERNIERS GAINS EN DIRECT</div>
         <div class="wins-ticker">
-          ${wins.map(w => `
+          ${wins.map((w) => `
             <div class="win-chip">
-              <div style="font-weight:800;color:var(--accent);">${w.game_name}</div>
-              <div style="color:var(--text-secondary);">${w.username}</div>
-              <div style="color:var(--success);font-weight:700;">+${Number(w.payout).toFixed(2)} ${w.currency}</div>
+              <div style="font-weight:800;color:var(--accent);">${escHtml(w.game_name)}</div>
+              <div style="color:var(--text-secondary);">${escHtml(w.username)}</div>
+              <div style="color:var(--success);font-weight:700;">+${Number(w.payout || 0).toFixed(2)} ${escHtml(w.currency)}</div>
             </div>
           `).join('')}
         </div>
       ` : ''}
-
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h3>🎰 ${param ? param.toUpperCase() : 'Jeux VoltOn Originals & Slots'}</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+        <h3>🎰 ${param ? escHtml(String(param).toUpperCase()) : 'Jeux VoltOn Originals & Slots'}</h3>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-sm btn-dark" onclick="navigate('home')">Tout</button>
           <button class="btn btn-sm btn-dark" onclick="navigate('home','slots')">Slots</button>
@@ -266,19 +364,18 @@ async function navigate(viewName, param = null) {
           <button class="btn btn-sm btn-dark" onclick="navigate('home','roulette')">Roulette</button>
         </div>
       </div>
-
       <div class="games-grid">
-        ${games.map(g => `
-          <div class="game-card" onclick="openGameArena('${g.slug}')">
-            <div class="game-cover" style="background:${g.image_color};">
+        ${games.map((g) => `
+          <div class="game-card" onclick="openGameArena('${escHtml(g.slug)}')">
+            <div class="game-cover" style="background:${escHtml(g.image_color || '#1b202b')};">
               ${g.is_new ? '<span class="game-badge">NOUVEAU</span>' : (g.has_bonus_buy ? '<span class="game-badge">BONUS BUY</span>' : '')}
-              <span>${g.icon}</span>
+              <span>${escHtml(g.icon || '🎮')}</span>
             </div>
             <div class="game-info">
-              <div class="game-title">${g.name}</div>
+              <div class="game-title">${escHtml(g.name)}</div>
               <div class="game-meta">
-                <span>${g.provider}</span>
-                <span style="color:var(--success);">● ${g.players_online}</span>
+                <span>${escHtml(g.provider || 'VoltOn')}</span>
+                <span style="color:var(--success);">● ${Number(g.players_online || 12)}</span>
               </div>
             </div>
           </div>
@@ -286,19 +383,19 @@ async function navigate(viewName, param = null) {
       </div>
     `;
   } else if (viewName === 'sports') {
-    await renderSportsView(param || 'football');
+    if (typeof renderSportsView === 'function') await renderSportsView(param || 'football');
   } else if (viewName === 'promotions') {
     const promos = state.bootstrap.promotions || [];
     view.innerHTML = `
       <h2 style="margin-bottom:16px;">🏆 Promotions & Tirages au Sort VoltOn</h2>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
-        ${promos.map(p => `
+        ${promos.map((p) => `
           <div class="card" style="border-color:rgba(198,241,53,0.3);">
-            <span style="background:var(--accent);color:#000;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px;">${p.badge}</span>
-            <h3 style="margin:10px 0 4px;">${p.title}</h3>
-            <div style="font-size:22px;font-weight:900;color:var(--accent);margin-bottom:6px;">${p.prize_pool}</div>
-            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">${p.subtitle}</p>
-            <p style="font-size:12px;color:var(--text-primary);">${p.description}</p>
+            <span style="background:var(--accent);color:#000;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px;">${escHtml(p.badge || 'PROMO')}</span>
+            <h3 style="margin:10px 0 4px;">${escHtml(p.title)}</h3>
+            <div style="font-size:22px;font-weight:900;color:var(--accent);margin-bottom:6px;">${escHtml(p.prize_pool)}</div>
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">${escHtml(p.subtitle)}</p>
+            <p style="font-size:12px;color:var(--text-primary);">${escHtml(p.description)}</p>
           </div>
         `).join('')}
       </div>
@@ -307,30 +404,34 @@ async function navigate(viewName, param = null) {
     if (!state.token) return openAuthModal('login');
     await loadUserState();
     view.innerHTML = `
-      <h2 style="margin-bottom:16px;">🎁 ${t('rewards')} & Code de Réduction</h2>
+      <h2 style="margin-bottom:16px;">🎁 ${tr('rewards')} & Code de Réduction</h2>
       <div class="card">
         <label>Entrer un code promo / code de réduction (Ex: VOLT5SPINS)</label>
         <div style="display:flex;gap:10px;margin-top:6px;">
           <input type="text" id="promo-code-input" placeholder="Entrez votre code ici..." />
-          <button class="btn btn-accent" onclick="claimPromoCode()">${t('claim')}</button>
+          <button class="btn btn-accent" onclick="claimPromoCode()">${tr('claim')}</button>
         </div>
       </div>
       <h3 style="margin:16px 0 10px;">Récompenses disponibles (${state.activeRewards.length})</h3>
-      ${state.activeRewards.length === 0 ? '<div class="card" style="color:var(--text-secondary);">Aucune récompense active pour le moment.</div>' : state.activeRewards.map(r => `
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-color:var(--accent);">
-          <div>
-            <strong style="color:var(--accent);font-size:15px;">${r.title}</strong>
-            <div style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;">
-              ${r.reward_type === 'free_spins'
-                ? `Tours restants: <strong>${r.free_spins_left}</strong> • Jeu: <strong>${r.game_slug}</strong>`
-                : `Montant Bonus: <strong>$${r.bonus_amount}</strong> • Mise requise: <strong>$${r.wagering_progress.toFixed(2)} / $${r.wagering_required.toFixed(2)}</strong> (x${r.wagering_multiplier})`}
-              • Gain Max Retirable: <strong>$${r.max_win_cap}</strong>
+      ${state.activeRewards.length === 0
+        ? '<div class="card" style="color:var(--text-secondary);">Aucune récompense active pour le moment.</div>'
+        : state.activeRewards.map((r) => `
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-color:var(--accent);">
+            <div>
+              <strong style="color:var(--accent);font-size:15px;">${escHtml(r.title)}</strong>
+              <div style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;">
+                ${r.reward_type === 'free_spins'
+                  ? `Tours restants: <strong>${Number(r.free_spins_left || 0)}</strong> • Jeu: <strong>${escHtml(r.game_slug)}</strong>`
+                  : `Montant Bonus: <strong>$${Number(r.bonus_amount || 0)}</strong> • Mise requise: <strong>$${Number(r.wagering_progress || 0).toFixed(2)} / $${Number(r.wagering_required || 0).toFixed(2)}</strong> (x${Number(r.wagering_multiplier || 1)})`}
+                • Gain Max Retirable: <strong>$${Number(r.max_win_cap || 0)}</strong>
+              </div>
+              <div style="font-size:11px;color:var(--warning);margin-top:3px;">Expire le : ${r.expires_at ? new Date(r.expires_at).toLocaleString() : '-'}</div>
             </div>
-            <div style="font-size:11px;color:var(--warning);margin-top:3px;">Expire le : ${new Date(r.expires_at).toLocaleString()}</div>
+            ${r.reward_type === 'free_spins'
+              ? `<button class="btn btn-accent btn-sm" onclick="openGameArena('${escHtml(r.game_slug)}')">🎰 Jouer maintenant</button>`
+              : ''}
           </div>
-          ${r.reward_type === 'free_spins' ? `<button class="btn btn-accent btn-sm" onclick="openGameArena('${r.game_slug}')">🎰 Jouer maintenant</button>` : ''}
-        </div>
-      `).join('')}
+        `).join('')}
     `;
   } else if (viewName === 'elite-club') {
     const tiers = [
@@ -343,7 +444,7 @@ async function navigate(viewName, param = null) {
     view.innerHTML = `
       <h2 style="margin-bottom:14px;">👑 VoltOn Elite Club VIP</h2>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;">
-        ${tiers.map(tier => `
+        ${tiers.map((tier) => `
           <div class="card">
             <h3 style="color:var(--accent);margin-bottom:4px;">${tier.name}</h3>
             <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">Requis: ${tier.xp}</div>
@@ -355,29 +456,30 @@ async function navigate(viewName, param = null) {
   } else if (viewName === 'referrals') {
     if (!state.token) return openAuthModal('login');
     const refData = await api('/api/referral/stats');
-    const link = `${window.location.origin}/?ref=${refData.referral_code}`;
+    if (!refData || refData.error) return showToast(refData?.error || 'Erreur');
+    const link = `${window.location.origin}/?ref=${encodeURIComponent(refData.referral_code || '')}`;
     view.innerHTML = `
       <h2 style="margin-bottom:14px;">👥 Parrainez & Gagnez</h2>
       <div class="card">
         <label>Votre lien d'invitation personnel</label>
         <div style="display:flex;gap:8px;margin-top:6px;">
-          <input type="text" readonly value="${link}" id="my-ref-link" />
+          <input type="text" readonly value="${escHtml(link)}" id="my-ref-link" />
           <button class="btn btn-accent" onclick="navigator.clipboard.writeText(document.getElementById('my-ref-link').value);showToast('Lien copié !')">Copier</button>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
         <div class="card">
           <div style="font-size:12px;color:var(--text-secondary);">Prêt à réclamer</div>
-          <div style="font-size:26px;font-weight:900;color:var(--accent);margin:6px 0;">$${refData.claimable}</div>
+          <div style="font-size:26px;font-weight:900;color:var(--accent);margin:6px 0;">$${Number(refData.claimable || 0).toFixed(2)}</div>
           <button class="btn btn-accent btn-sm" onclick="claimReferralRewards()">Récupérer</button>
         </div>
         <div class="card">
           <div style="font-size:12px;color:var(--text-secondary);">Total gagné</div>
-          <div style="font-size:26px;font-weight:900;margin:6px 0;">$${refData.total_earned}</div>
+          <div style="font-size:26px;font-weight:900;margin:6px 0;">$${Number(refData.total_earned || 0).toFixed(2)}</div>
         </div>
         <div class="card">
           <div style="font-size:12px;color:var(--text-secondary);">Amis parrainés</div>
-          <div style="font-size:26px;font-weight:900;margin:6px 0;">${refData.invited_count}</div>
+          <div style="font-size:26px;font-weight:900;margin:6px 0;">${Number(refData.invited_count || 0)}</div>
         </div>
       </div>
     `;
@@ -386,22 +488,22 @@ async function navigate(viewName, param = null) {
     const res = await api('/api/transactions');
     const txs = res?.transactions || [];
     view.innerHTML = `
-      <h2 style="margin-bottom:14px;">📜 ${t('transactions')}</h2>
+      <h2 style="margin-bottom:14px;">📜 ${tr('transactions')}</h2>
       <div class="card table-wrap">
         <table>
           <thead>
             <tr><th>Réf</th><th>Type</th><th>Devise</th><th>Montant</th><th>Détails</th><th>Statut</th><th>Date</th></tr>
           </thead>
           <tbody>
-            ${txs.map(tx => `
+            ${txs.map((tx) => `
               <tr>
-                <td><strong>${tx.reference_id}</strong></td>
-                <td>${tx.type}</td>
-                <td>${tx.currency}</td>
-                <td style="color:${tx.amount >= 0 ? 'var(--success)' : 'var(--danger)'};font-weight:700;">${tx.amount}</td>
-                <td>${tx.details}</td>
-                <td><span style="color:var(--accent);">${tx.status}</span></td>
-                <td>${new Date(tx.created_at).toLocaleString()}</td>
+                <td><strong>${escHtml(tx.reference_id)}</strong></td>
+                <td>${escHtml(tx.type)}</td>
+                <td>${escHtml(tx.currency)}</td>
+                <td style="color:${Number(tx.amount) >= 0 ? 'var(--success)' : 'var(--danger)'};font-weight:700;">${Number(tx.amount || 0)}</td>
+                <td>${escHtml(tx.details)}</td>
+                <td><span style="color:var(--accent);">${escHtml(tx.status)}</span></td>
+                <td>${tx.created_at ? new Date(tx.created_at).toLocaleString() : '-'}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -414,31 +516,33 @@ async function navigate(viewName, param = null) {
     const cBets = res?.casinoBets || [];
     const sBets = res?.sportsBets || [];
     view.innerHTML = `
-      <h2 style="margin-bottom:14px;">🎲 ${t('my_bets')}</h2>
+      <h2 style="margin-bottom:14px;">🎲 ${tr('my_bets')}</h2>
       <h3 style="margin-bottom:10px;">Paris Sportifs (${sBets.length})</h3>
-      ${sBets.map(b => `
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-            <strong>Ticket #${b.id} (${b.bet_type.toUpperCase()})</strong>
-            <span style="color:${b.status === 'won' ? 'var(--success)' : b.status === 'lost' ? 'var(--danger)' : 'var(--warning)'};font-weight:800;">${b.status.toUpperCase()}</span>
+      ${sBets.map((b) => {
+        const sels = Array.isArray(b.selections) ? b.selections : [];
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <strong>Ticket #${escHtml(b.id)} (${escHtml(String(b.bet_type || 'simple').toUpperCase())})</strong>
+              <span style="color:${b.status === 'won' ? 'var(--success)' : b.status === 'lost' ? 'var(--danger)' : 'var(--warning)'};font-weight:800;">${escHtml(String(b.status || '').toUpperCase())}</span>
+            </div>
+            ${sels.map((s) => `<div style="font-size:12.5px;color:var(--text-secondary);">• ${escHtml(s.match_name)} — Choix: <strong>${escHtml(s.pick)}</strong> (@${escHtml(s.odd)})</div>`).join('')}
+            <div style="margin-top:8px;font-size:13px;">Mise: <strong>${escHtml(b.stake)} ${escHtml(b.currency)}</strong> • Cote: <strong>${escHtml(b.total_odds)}</strong> • Gain potentiel: <strong style="color:var(--accent);">${escHtml(b.potential_win)} ${escHtml(b.currency)}</strong></div>
           </div>
-          ${b.selections.map(s => `<div style="font-size:12.5px;color:var(--text-secondary);">• ${s.match_name} — Choix: <strong>${s.pick}</strong> (@${s.odd})</div>`).join('')}
-          <div style="margin-top:8px;font-size:13px;">Mise: <strong>${b.stake} ${b.currency}</strong> • Cote: <strong>${b.total_odds}</strong> • Gain potentiel: <strong style="color:var(--accent);">${b.potential_win} ${b.currency}</strong></div>
-        </div>
-      `).join('')}
-
+        `;
+      }).join('')}
       <h3 style="margin:18px 0 10px;">Mises Casino (${cBets.length})</h3>
       <div class="card table-wrap">
         <table>
           <thead><tr><th>Jeu</th><th>Mise</th><th>Multiplicateur</th><th>Paiement</th><th>Date</th></tr></thead>
           <tbody>
-            ${cBets.map(c => `
+            ${cBets.map((c) => `
               <tr>
-                <td><strong>${c.game_name}</strong></td>
-                <td>${c.bet_amount} ${c.currency}</td>
-                <td>${c.multiplier}x</td>
-                <td style="color:${c.payout > 0 ? 'var(--success)' : 'var(--text-secondary)'};">${c.payout} ${c.currency}</td>
-                <td>${new Date(c.created_at).toLocaleString()}</td>
+                <td><strong>${escHtml(c.game_name)}</strong></td>
+                <td>${escHtml(c.bet_amount)} ${escHtml(c.currency)}</td>
+                <td>${escHtml(c.multiplier)}x</td>
+                <td style="color:${Number(c.payout) > 0 ? 'var(--success)' : 'var(--text-secondary)'};">${escHtml(c.payout)} ${escHtml(c.currency)}</td>
+                <td>${c.created_at ? new Date(c.created_at).toLocaleString() : '-'}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -448,13 +552,13 @@ async function navigate(viewName, param = null) {
   } else if (viewName === 'sponsors') {
     const sponsors = state.bootstrap.sponsors || [];
     view.innerHTML = `
-      <h2 style="margin-bottom:14px;">🤝 ${t('sponsoring')}</h2>
+      <h2 style="margin-bottom:14px;">🤝 ${tr('sponsoring')}</h2>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;">
-        ${sponsors.map(s => `
+        ${sponsors.map((s) => `
           <div class="card">
-            <div style="font-size:32px;margin-bottom:8px;">${s.logo_url}</div>
-            <h3>${s.name}</h3>
-            <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">${s.subtitle}</p>
+            <div style="font-size:32px;margin-bottom:8px;">${escHtml(s.logo_url || '🤝')}</div>
+            <h3>${escHtml(s.name)}</h3>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">${escHtml(s.subtitle)}</p>
           </div>
         `).join('')}
       </div>
@@ -464,34 +568,38 @@ async function navigate(viewName, param = null) {
 
 // ================= CURRENCY & DISPLAY CURRENCY MODAL =================
 function openCurrencyModal() {
-  document.getElementById('profile-menu').classList.remove('open');
-  document.getElementById('display-currency-select').value = (state.user && state.user.display_currency) || 'USD';
+  const pm = document.getElementById('profile-menu');
+  if (pm) pm.classList.remove('open');
+  const dcSel = document.getElementById('display-currency-select');
+  if (dcSel) dcSel.value = (state.user && state.user.display_currency) || 'USD';
   renderCurrencyList();
   openModal('currency-modal');
 }
 
 function renderCurrencyList() {
-  const q = (document.getElementById('currency-search').value || '').toLowerCase();
-  const hideZero = document.getElementById('hide-zero-toggle').checked;
+  const q = (document.getElementById('currency-search')?.value || '').toLowerCase();
+  const hideZero = Boolean(document.getElementById('hide-zero-toggle')?.checked);
   const list = document.getElementById('currency-list');
+  if (!list) return;
 
-  const filtered = state.wallets.filter(w => {
-    if (q && !w.currency.toLowerCase().includes(q) && !w.name.toLowerCase().includes(q)) return false;
-    if (hideZero && (w.balance + w.bonus_balance) <= 0) return false;
+  const filtered = (state.wallets || []).filter((w) => {
+    if (q && !String(w.currency).toLowerCase().includes(q) && !String(w.name).toLowerCase().includes(q)) return false;
+    if (hideZero && (Number(w.balance || 0) + Number(w.bonus_balance || 0)) <= 0) return false;
     return true;
   });
 
-  list.innerHTML = filtered.map(w => {
+  list.innerHTML = filtered.map((w) => {
     const isSelected = w.currency === state.activeCurrency;
-    const totalUsd = (w.balance + w.bonus_balance) * (w.usd_rate || 1);
+    const rawTotal = Number(w.balance || 0) + Number(w.bonus_balance || 0);
+    const totalUsd = rawTotal * Number(w.usd_rate || 1);
     return `
-      <div onclick="selectActiveCurrency('${w.currency}')" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:${isSelected ? 'rgba(198,241,53,0.12)' : 'var(--bg-input)'};border:1px solid ${isSelected ? 'var(--accent)' : 'var(--border-color)'};border-radius:10px;cursor:pointer;">
+      <div onclick="selectActiveCurrency('${escHtml(w.currency)}')" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:${isSelected ? 'rgba(198,241,53,0.12)' : 'var(--bg-input)'};border:1px solid ${isSelected ? 'var(--accent)' : 'var(--border-color)'};border-radius:10px;cursor:pointer;">
         <div>
-          <strong>${w.currency}</strong> <span style="font-size:12px;color:var(--text-secondary);">(${w.name})</span>
-          <div style="font-size:11px;color:var(--text-secondary);">Solde: ${Number(w.balance).toFixed(4)} • Bonus: ${Number(w.bonus_balance).toFixed(4)}</div>
+          <strong>${escHtml(w.currency)}</strong> <span style="font-size:12px;color:var(--text-secondary);">(${escHtml(w.name)})</span>
+          <div style="font-size:11px;color:var(--text-secondary);">Solde: ${Number(w.balance || 0).toFixed(4)} • Bonus: ${Number(w.bonus_balance || 0).toFixed(4)}</div>
         </div>
         <div style="text-align:end;">
-          <strong style="color:var(--accent);">${formatMoney(totalUsd, w.balance + w.bonus_balance, w.currency)}</strong>
+          <strong style="color:var(--accent);">${formatMoney(totalUsd, rawTotal, w.currency)}</strong>
         </div>
       </div>
     `;
@@ -516,23 +624,27 @@ async function updateDisplayCurrency(val) {
 
 // ================= WALLET MODAL (DEPOSIT, BUY, TIP, EXCHANGE) =================
 function openWalletModal(tab = 'deposit') {
-  document.getElementById('profile-menu').classList.remove('open');
+  const pm = document.getElementById('profile-menu');
+  if (pm) pm.classList.remove('open');
   state.fiatDepositStep = 1;
   switchWalletTab(tab);
   openModal('wallet-modal');
 }
 
 function switchWalletTab(tab) {
-  ['deposit', 'buy', 'tip', 'exchange'].forEach(tName => {
-    document.getElementById(`wtab-${tName}`).classList.toggle('active', tName === tab);
+  ['deposit', 'buy', 'tip', 'exchange'].forEach((tName) => {
+    const btn = document.getElementById(`wtab-${tName}`);
+    if (btn) btn.classList.toggle('active', tName === tab);
   });
+
   const body = document.getElementById('wallet-modal-body');
+  if (!body) return;
 
   if (tab === 'deposit') {
     body.innerHTML = `
       <div class="tabs">
-        <button class="tab-btn active" id="dep-sub-fiat" onclick="renderDepositSubtab('fiat')">💵 ${t('fiat_currency')}</button>
-        <button class="tab-btn" id="dep-sub-crypto" onclick="renderDepositSubtab('crypto')">🪙 ${t('crypto_currency')}</button>
+        <button class="tab-btn active" id="dep-sub-fiat" onclick="renderDepositSubtab('fiat')">💵 ${tr('fiat_currency')}</button>
+        <button class="tab-btn" id="dep-sub-crypto" onclick="renderDepositSubtab('crypto')">🪙 ${tr('crypto_currency')}</button>
       </div>
       <div id="deposit-sub-body"></div>
     `;
@@ -548,18 +660,18 @@ function switchWalletTab(tab) {
         <div style="margin-bottom:12px;">
           <label>Crypto à recevoir</label>
           <select id="buy-crypto">
-            ${state.bootstrap.cryptos.map(c => `<option value="${c.currency}">${c.currency} — ${c.name}</option>`).join('')}
+            ${(state.bootstrap.cryptos || []).map((c) => `<option value="${escHtml(c.currency)}">${escHtml(c.currency)} — ${escHtml(c.name)}</option>`).join('')}
           </select>
         </div>
         <button class="btn btn-accent btn-block" onclick="showToast('Redirection vers la passerelle sécurisée MoonPay / Banxa...')">Continuer l'achat</button>
       </div>
     `;
   } else if (tab === 'tip') {
-    const minTip = state.bootstrap.settings.min_tip_usd || 10;
+    const minTip = state.bootstrap.settings?.min_tip_usd || 10;
     body.innerHTML = `
       <form onsubmit="submitTip(event)">
         <div style="background:rgba(198,241,53,0.1);border:1px solid var(--accent);padding:10px;border-radius:8px;font-size:12.5px;margin-bottom:12px;">
-          Montant minimum de transfert (Pourboire) : <strong>$${minTip} USD</strong>
+          Montant minimum de transfert (Pourboire) : <strong>$${escHtml(minTip)} USD</strong>
         </div>
         <div style="margin-bottom:12px;">
           <label>Nom d'utilisateur du destinataire</label>
@@ -569,7 +681,7 @@ function switchWalletTab(tab) {
           <div>
             <label>Devise</label>
             <select id="tip-currency">
-              ${state.bootstrap.cryptos.map(c => `<option value="${c.currency}">${c.currency}</option>`).join('')}
+              ${(state.bootstrap.cryptos || []).map((c) => `<option value="${escHtml(c.currency)}">${escHtml(c.currency)}</option>`).join('')}
             </select>
           </div>
           <div>
@@ -587,13 +699,13 @@ function switchWalletTab(tab) {
           <div>
             <label>De (Source)</label>
             <select id="ex-from">
-              ${state.bootstrap.cryptos.map(c => `<option value="${c.currency}">${c.currency}</option>`).join('')}
+              ${(state.bootstrap.cryptos || []).map((c) => `<option value="${escHtml(c.currency)}">${escHtml(c.currency)}</option>`).join('')}
             </select>
           </div>
           <div>
             <label>Vers (Cible)</label>
             <select id="ex-to">
-              ${state.bootstrap.cryptos.map((c, i) => `<option value="${c.currency}" ${i===1?'selected':''}>${c.currency}</option>`).join('')}
+              ${(state.bootstrap.cryptos || []).map((c, i) => `<option value="${escHtml(c.currency)}" ${i === 1 ? 'selected' : ''}>${escHtml(c.currency)}</option>`).join('')}
             </select>
           </div>
         </div>
@@ -608,9 +720,13 @@ function switchWalletTab(tab) {
 }
 
 function renderDepositSubtab(sub) {
-  document.getElementById('dep-sub-fiat').classList.toggle('active', sub === 'fiat');
-  document.getElementById('dep-sub-crypto').classList.toggle('active', sub === 'crypto');
+  const subFiat = document.getElementById('dep-sub-fiat');
+  const subCrypto = document.getElementById('dep-sub-crypto');
+  if (subFiat) subFiat.classList.toggle('active', sub === 'fiat');
+  if (subCrypto) subCrypto.classList.toggle('active', sub === 'crypto');
+
   const container = document.getElementById('deposit-sub-body');
+  if (!container) return;
 
   if (sub === 'fiat') {
     const methods = state.bootstrap.fiatMethods || [];
@@ -629,7 +745,7 @@ function renderDepositSubtab(sub) {
         <div style="margin-bottom:12px;">
           <label>Méthode de paiement</label>
           <select id="fiat-method">
-            ${methods.map(m => `<option value="${m.name}">${m.name} (Min: ${m.min_amount} - Max: ${m.max_amount})</option>`).join('')}
+            ${methods.map((m) => `<option value="${escHtml(m.name)}">${escHtml(m.name)} (Min: ${escHtml(m.min_amount)} - Max: ${escHtml(m.max_amount)})</option>`).join('')}
           </select>
         </div>
         <div style="margin-bottom:12px;">
@@ -644,13 +760,13 @@ function renderDepositSubtab(sub) {
         </div>
         <div style="margin-bottom:12px;">
           <label>Numéro de téléphone</label>
-          <input type="text" id="fiat-phone" value="${state.user?.phone || ''}" placeholder="+212 6XX XXX XXX" required />
+          <input type="text" id="fiat-phone" value="${escHtml(state.user?.phone || '')}" placeholder="+212 6XX XXX XXX" required />
         </div>
         <div style="margin-bottom:14px;">
           <label>Sélectionner un Bonus de dépôt</label>
           <select id="fiat-bonus">
             <option value="">Je ne veux pas de bonus</option>
-            ${bonuses.map(b => `<option value="${b.id}">${b.title} (${b.bonus_percent > 0 ? '+'+b.bonus_percent+'%' : '$'+b.bonus_amount})</option>`).join('')}
+            ${bonuses.map((b) => `<option value="${escHtml(b.id)}">${escHtml(b.title)} (${b.bonus_percent > 0 ? '+' + b.bonus_percent + '%' : '$' + b.bonus_amount})</option>`).join('')}
           </select>
         </div>
         <button class="btn btn-accent btn-block" onclick="goToFiatStep2()">Continuer →</button>
@@ -664,20 +780,19 @@ function renderDepositSubtab(sub) {
             <div style="margin-bottom:10px;">
               <label>Choisir la banque destinataire</label>
               <select id="fiat-bank-select" onchange="updateSelectedBankDetails()">
-                ${banks.map((b, i) => `<option value="${i}">${b.bank_name}</option>`).join('')}
+                ${banks.map((b, i) => `<option value="${i}">${escHtml(b.bank_name)}</option>`).join('')}
               </select>
             </div>
             <div style="font-size:12.5px;margin-bottom:6px;">
               <span style="color:var(--text-secondary);">Nom du compte bénéficiaire :</span><br/>
-              <strong id="bank-ben-name" style="color:var(--accent);">${firstBank.beneficiary_name}</strong>
+              <strong id="bank-ben-name" style="color:var(--accent);">${escHtml(firstBank.beneficiary_name)}</strong>
             </div>
             <div style="font-size:12.5px;">
               <span style="color:var(--text-secondary);">Numéro de compte bénéficiaire (RIB) :</span><br/>
-              <strong id="bank-ben-rib" style="font-family:monospace;font-size:14px;">${firstBank.rib_number}</strong>
+              <strong id="bank-ben-rib" style="font-family:monospace;font-size:14px;">${escHtml(firstBank.rib_number)}</strong>
               <button type="button" class="btn btn-dark btn-sm" style="margin-inline-start:8px;" onclick="navigator.clipboard.writeText(document.getElementById('bank-ben-rib').textContent);showToast('RIB copié !')">Copier RIB</button>
             </div>
           </div>
-
           <div style="margin-bottom:10px;">
             <label>Votre nom complet (Compte émetteur)</label>
             <input type="text" id="fiat-sender-name" required placeholder="Nom et Prénom" />
@@ -700,26 +815,27 @@ function renderDepositSubtab(sub) {
   } else {
     const cryptos = state.bootstrap.cryptos || [];
     const first = cryptos[0];
+    const firstNet = first?.networks?.[0] || 'TRON';
     container.innerHTML = `
       <form onsubmit="submitCryptoDeposit(event)">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
           <div>
             <label>Crypto-monnaie</label>
             <select id="crypto-dep-cur" onchange="updateCryptoDepositNetwork()">
-              ${cryptos.map(c => `<option value="${c.currency}">${c.currency} — ${c.name}</option>`).join('')}
+              ${cryptos.map((c) => `<option value="${escHtml(c.currency)}">${escHtml(c.currency)} — ${escHtml(c.name)}</option>`).join('')}
             </select>
           </div>
           <div>
             <label>Réseau (Network)</label>
             <select id="crypto-dep-net" onchange="updateCryptoDepositAddress()">
-              ${(first?.networks || ['TRON']).map(n => `<option value="${n}">${n}</option>`).join('')}
+              ${(first?.networks || ['TRON']).map((n) => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('')}
             </select>
           </div>
         </div>
         <div class="card" style="background:var(--bg-input);text-align:center;">
           <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">Adresse de dépôt officielle VoltOn</div>
           <div id="crypto-dep-addr" style="font-family:monospace;font-size:13px;word-break:break-all;color:var(--accent);font-weight:700;margin-bottom:8px;">
-            ${first?.addresses?.[first.networks[0]] || ''}
+            ${escHtml(first?.addresses?.[firstNet] || '')}
           </div>
           <button type="button" class="btn btn-dark btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('crypto-dep-addr').textContent.trim());showToast('Adresse copiée !')">📋 Copier l'adresse</button>
         </div>
@@ -741,41 +857,42 @@ function renderDepositSubtab(sub) {
 
 function goToFiatStep2() {
   state.fiatDepositDraft = {
-    currency: document.getElementById('fiat-cur').value,
-    method_name: document.getElementById('fiat-method').value,
-    amount: document.getElementById('fiat-amount').value,
-    phone: document.getElementById('fiat-phone').value,
-    bonus_id: document.getElementById('fiat-bonus').value
+    currency: document.getElementById('fiat-cur')?.value || 'MAD',
+    method_name: document.getElementById('fiat-method')?.value || '',
+    amount: document.getElementById('fiat-amount')?.value || 0,
+    phone: document.getElementById('fiat-phone')?.value || '',
+    bonus_id: document.getElementById('fiat-bonus')?.value || ''
   };
   state.fiatDepositStep = 2;
   renderDepositSubtab('fiat');
 }
 
 function updateSelectedBankDetails() {
-  const idx = document.getElementById('fiat-bank-select').value;
-  const bank = state.bootstrap.fiatBanks[idx];
+  const idx = document.getElementById('fiat-bank-select')?.value;
+  const bank = (state.bootstrap.fiatBanks || [])[idx];
   if (bank) {
-    document.getElementById('bank-ben-name').textContent = bank.beneficiary_name;
-    document.getElementById('bank-ben-rib').textContent = bank.rib_number;
+    setText('bank-ben-name', bank.beneficiary_name || '');
+    setText('bank-ben-rib', bank.rib_number || '');
   }
 }
 
 async function submitFiatDeposit(e) {
   e.preventDefault();
-  const idx = document.getElementById('fiat-bank-select').value;
-  const bank = state.bootstrap.fiatBanks[idx];
+  const idx = document.getElementById('fiat-bank-select')?.value;
+  const bank = (state.bootstrap.fiatBanks || [])[idx];
   const fd = new FormData();
-  fd.append('currency', state.fiatDepositDraft.currency);
-  fd.append('method_name', state.fiatDepositDraft.method_name);
-  fd.append('amount', state.fiatDepositDraft.amount);
-  fd.append('phone', state.fiatDepositDraft.phone);
-  fd.append('bonus_id', state.fiatDepositDraft.bonus_id);
+  fd.append('currency', state.fiatDepositDraft.currency || 'MAD');
+  fd.append('method_name', state.fiatDepositDraft.method_name || '');
+  fd.append('amount', state.fiatDepositDraft.amount || 0);
+  fd.append('phone', state.fiatDepositDraft.phone || '');
+  fd.append('bonus_id', state.fiatDepositDraft.bonus_id || '');
   fd.append('bank_selected', bank ? bank.bank_name : 'Bank Transfer');
-  fd.append('sender_name', document.getElementById('fiat-sender-name').value);
-  fd.append('sender_rib', document.getElementById('fiat-sender-rib').value);
+  fd.append('sender_name', document.getElementById('fiat-sender-name')?.value || '');
+  fd.append('sender_rib', document.getElementById('fiat-sender-rib')?.value || '');
   const fileInput = document.getElementById('fiat-screenshot');
-  if (fileInput.files[0]) fd.append('screenshot', fileInput.files[0]);
-
+  if (fileInput && fileInput.files && fileInput.files[0]) {
+    fd.append('screenshot', fileInput.files[0]);
+  }
   const res = await api('/api/wallet/deposit/fiat', 'POST', fd, true);
   if (!res || res.error) return showToast(res?.error || 'Erreur lors du dépôt');
   closeModal('wallet-modal');
@@ -783,27 +900,29 @@ async function submitFiatDeposit(e) {
 }
 
 function updateCryptoDepositNetwork() {
-  const cur = document.getElementById('crypto-dep-cur').value;
-  const c = state.bootstrap.cryptos.find(x => x.currency === cur);
+  const cur = document.getElementById('crypto-dep-cur')?.value;
+  const c = (state.bootstrap.cryptos || []).find((x) => x.currency === cur);
   const netSel = document.getElementById('crypto-dep-net');
-  netSel.innerHTML = (c?.networks || []).map(n => `<option value="${n}">${n}</option>`).join('');
+  if (netSel) {
+    netSel.innerHTML = (c?.networks || []).map((n) => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('');
+  }
   updateCryptoDepositAddress();
 }
 
 function updateCryptoDepositAddress() {
-  const cur = document.getElementById('crypto-dep-cur').value;
-  const net = document.getElementById('crypto-dep-net').value;
-  const c = state.bootstrap.cryptos.find(x => x.currency === cur);
-  document.getElementById('crypto-dep-addr').textContent = c?.addresses?.[net] || '';
+  const cur = document.getElementById('crypto-dep-cur')?.value;
+  const net = document.getElementById('crypto-dep-net')?.value;
+  const c = (state.bootstrap.cryptos || []).find((x) => x.currency === cur);
+  setText('crypto-dep-addr', c?.addresses?.[net] || '');
 }
 
 async function submitCryptoDeposit(e) {
   e.preventDefault();
   const res = await api('/api/wallet/deposit/crypto', 'POST', {
-    currency: document.getElementById('crypto-dep-cur').value,
-    network: document.getElementById('crypto-dep-net').value,
-    amount: document.getElementById('crypto-dep-amt').value,
-    tx_id: document.getElementById('crypto-dep-txid').value
+    currency: document.getElementById('crypto-dep-cur')?.value,
+    network: document.getElementById('crypto-dep-net')?.value,
+    amount: document.getElementById('crypto-dep-amt')?.value,
+    tx_id: document.getElementById('crypto-dep-txid')?.value
   });
   if (!res || res.error) return showToast(res?.error || 'Erreur');
   closeModal('wallet-modal');
@@ -813,9 +932,9 @@ async function submitCryptoDeposit(e) {
 async function submitTip(e) {
   e.preventDefault();
   const res = await api('/api/wallet/tip', 'POST', {
-    recipient_username: document.getElementById('tip-username').value,
-    currency: document.getElementById('tip-currency').value,
-    amount: document.getElementById('tip-amount').value
+    recipient_username: document.getElementById('tip-username')?.value,
+    currency: document.getElementById('tip-currency')?.value,
+    amount: document.getElementById('tip-amount')?.value
   });
   if (!res || res.error) return showToast(res?.error || 'Erreur lors du transfert');
   closeModal('wallet-modal');
@@ -826,57 +945,57 @@ async function submitTip(e) {
 async function submitExchange(e) {
   e.preventDefault();
   const res = await api('/api/wallet/exchange', 'POST', {
-    from_currency: document.getElementById('ex-from').value,
-    to_currency: document.getElementById('ex-to').value,
-    amount: document.getElementById('ex-amount').value
+    from_currency: document.getElementById('ex-from')?.value,
+    to_currency: document.getElementById('ex-to')?.value,
+    amount: document.getElementById('ex-amount')?.value
   });
-  if (!res || res.error) return showToast(res?.error || 'Erreur lors de l\'échange');
+  if (!res || res.error) return showToast(res?.error || "Erreur lors de l'échange");
   closeModal('wallet-modal');
   await loadUserState();
   showToast(`🔄 Échange réussi : +${res.received_amount}`);
 }
 
-// ================= WITHDRAW MODAL (WAGER & EMAIL LOCKED) =================
+// ================= WITHDRAW MODAL =================
 async function openWithdrawModal() {
-  document.getElementById('profile-menu').classList.remove('open');
+  const pm = document.getElementById('profile-menu');
+  if (pm) pm.classList.remove('open');
   openModal('withdraw-modal');
   const body = document.getElementById('withdraw-modal-body');
+  if (!body) return;
   body.innerHTML = '<p>Vérification de votre éligibilité au retrait...</p>';
 
   const elig = await api('/api/wallet/withdraw/eligibility');
   if (!elig) return;
 
-  // 1. Check Email Verification
   if (!elig.email_verified) {
     body.innerHTML = `
       <div style="text-align:center;padding:20px;">
         <div style="font-size:46px;margin-bottom:10px;">📧</div>
         <h3 style="color:var(--warning);margin-bottom:8px;">Vérification E-mail Requise</h3>
-        <p style="color:var(--text-secondary);font-size:14px;margin-bottom:16px;" data-i18n="email_verify_required">${t('email_verify_required')}</p>
+        <p style="color:var(--text-secondary);font-size:14px;margin-bottom:16px;" data-i18n="email_verify_required">${tr('email_verify_required')}</p>
         <button class="btn btn-accent" onclick="closeModal('withdraw-modal');openSettingsModal();">Aller dans Paramètres pour vérifier</button>
       </div>
     `;
     return;
   }
 
-  // 2. Check 100% Deposit Wagering Requirement BEFORE showing address/IBAN form
   if (!elig.wager_unlocked) {
-    const pct = elig.deposit_wager_required > 0 ? Math.min(100, Math.round((elig.deposit_wagered / elig.deposit_wager_required) * 100)) : 0;
+    const pct = elig.deposit_wager_required > 0
+      ? Math.min(100, Math.round((Number(elig.deposit_wagered || 0) / Number(elig.deposit_wager_required || 1)) * 100))
+      : 0;
     body.innerHTML = `
       <div style="text-align:center;padding:22px;background:var(--bg-input);border:1px solid var(--warning);border-radius:14px;">
         <div style="font-size:48px;margin-bottom:10px;">🔒</div>
-        <h3 style="color:var(--warning);margin-bottom:8px;" data-i18n="wager_lock_title">${t('wager_lock_title')}</h3>
-        <p style="color:var(--text-secondary);font-size:14px;max-width:460px;margin:0 auto 16px;" data-i18n="wager_lock_msg">
-          ${t('wager_lock_msg')}
-        </p>
+        <h3 style="color:var(--warning);margin-bottom:8px;" data-i18n="wager_lock_title">${tr('wager_lock_title')}</h3>
+        <p style="color:var(--text-secondary);font-size:14px;max-width:460px;margin:0 auto 16px;" data-i18n="wager_lock_msg">${tr('wager_lock_msg')}</p>
         <div style="max-width:400px;margin:0 auto 14px;">
           <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
             <span>Progression de mise</span>
-            <strong style="color:var(--accent);">$${Number(elig.deposit_wagered).toFixed(2)} / $${Number(elig.deposit_wager_required).toFixed(2)} (${pct}%)</strong>
+            <strong style="color:var(--accent);">$${Number(elig.deposit_wagered || 0).toFixed(2)} / $${Number(elig.deposit_wager_required || 0).toFixed(2)} (${pct}%)</strong>
           </div>
           <div class="progress-bar" style="height:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
           <div style="font-size:12px;color:var(--danger);margin-top:8px;">
-            Montant restant à jouer : <strong>$${Number(elig.remaining_wager).toFixed(2)} USD</strong>
+            Montant restant à jouer : <strong>$${Number(elig.remaining_wager || 0).toFixed(2)} USD</strong>
           </div>
         </div>
         <button class="btn btn-accent" onclick="closeModal('withdraw-modal');navigate('home');">🎰 Jouer maintenant</button>
@@ -885,11 +1004,10 @@ async function openWithdrawModal() {
     return;
   }
 
-  // Unlocked! Render Fiat (USD only) & Crypto Withdrawal tabs
   body.innerHTML = `
     <div class="tabs">
-      <button class="tab-btn active" id="wdr-tab-crypto" onclick="renderWithdrawSubtab('crypto')">🪙 ${t('crypto_currency')}</button>
-      <button class="tab-btn" id="wdr-tab-fiat" onclick="renderWithdrawSubtab('fiat')">💵 ${t('fiat_currency')} (USD)</button>
+      <button class="tab-btn active" id="wdr-tab-crypto" onclick="renderWithdrawSubtab('crypto')">🪙 ${tr('crypto_currency')}</button>
+      <button class="tab-btn" id="wdr-tab-fiat" onclick="renderWithdrawSubtab('fiat')">💵 ${tr('fiat_currency')} (USD)</button>
     </div>
     <div id="withdraw-sub-body"></div>
   `;
@@ -897,9 +1015,13 @@ async function openWithdrawModal() {
 }
 
 function renderWithdrawSubtab(sub) {
-  document.getElementById('wdr-tab-crypto').classList.toggle('active', sub === 'crypto');
-  document.getElementById('wdr-tab-fiat').classList.toggle('active', sub === 'fiat');
+  const tabC = document.getElementById('wdr-tab-crypto');
+  const tabF = document.getElementById('wdr-tab-fiat');
+  if (tabC) tabC.classList.toggle('active', sub === 'crypto');
+  if (tabF) tabF.classList.toggle('active', sub === 'fiat');
+
   const box = document.getElementById('withdraw-sub-body');
+  if (!box) return;
 
   if (sub === 'fiat') {
     box.innerHTML = `
@@ -940,13 +1062,13 @@ function renderWithdrawSubtab(sub) {
           <div>
             <label>Crypto-monnaie</label>
             <select id="wdr-crypto-cur" onchange="updateWithdrawCryptoMeta()">
-              ${cryptos.map(c => `<option value="${c.currency}">${c.currency}</option>`).join('')}
+              ${cryptos.map((c) => `<option value="${escHtml(c.currency)}">${escHtml(c.currency)}</option>`).join('')}
             </select>
           </div>
           <div>
             <label>Réseau</label>
             <select id="wdr-crypto-net">
-              ${(first?.networks || ['TRON']).map(n => `<option value="${n}">${n}</option>`).join('')}
+              ${(first?.networks || ['TRON']).map((n) => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('')}
             </select>
           </div>
         </div>
@@ -970,11 +1092,11 @@ function renderWithdrawSubtab(sub) {
         <div class="card" style="background:var(--bg-input);font-size:12.5px;">
           <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
             <span style="color:var(--text-secondary);">Retrait minimum :</span>
-            <strong id="wdr-min-display">${first?.min_withdraw || 10} ${first?.currency || 'USDT'}</strong>
+            <strong id="wdr-min-display">${escHtml(first?.min_withdraw || 10)} ${escHtml(first?.currency || 'USDT')}</strong>
           </div>
           <div style="display:flex;justify-content:space-between;">
             <span style="color:var(--text-secondary);">Frais de transaction :</span>
-            <strong id="wdr-fee-display" style="color:var(--success);">${(first?.withdraw_fee || 0) === 0 ? t('free_fee') : `${first.withdraw_fee} ${first.currency}`}</strong>
+            <strong id="wdr-fee-display" style="color:var(--success);">${Number(first?.withdraw_fee || 0) === 0 ? tr('free_fee') : `${escHtml(first.withdraw_fee)} ${escHtml(first.currency)}`}</strong>
           </div>
         </div>
         <button type="submit" class="btn btn-accent btn-block">Retirer maintenant</button>
@@ -984,36 +1106,42 @@ function renderWithdrawSubtab(sub) {
 }
 
 function updateWithdrawCryptoMeta() {
-  const cur = document.getElementById('wdr-crypto-cur').value;
-  const c = state.bootstrap.cryptos.find(x => x.currency === cur);
+  const cur = document.getElementById('wdr-crypto-cur')?.value;
+  const c = (state.bootstrap.cryptos || []).find((x) => x.currency === cur);
   if (!c) return;
-  document.getElementById('wdr-crypto-net').innerHTML = c.networks.map(n => `<option value="${n}">${n}</option>`).join('');
-  document.getElementById('wdr-min-display').textContent = `${c.min_withdraw} ${c.currency}`;
+  const netSel = document.getElementById('wdr-crypto-net');
+  if (netSel) netSel.innerHTML = (c.networks || []).map((n) => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('');
+  setText('wdr-min-display', `${c.min_withdraw} ${c.currency}`);
   const feeEl = document.getElementById('wdr-fee-display');
-  if (Number(c.withdraw_fee) === 0) {
-    feeEl.textContent = t('free_fee');
-    feeEl.style.color = 'var(--success)';
-  } else {
-    feeEl.textContent = `${c.withdraw_fee} ${c.currency}`;
-    feeEl.style.color = 'var(--text-primary)';
+  if (feeEl) {
+    if (Number(c.withdraw_fee) === 0) {
+      feeEl.textContent = tr('free_fee');
+      feeEl.style.color = 'var(--success)';
+    } else {
+      feeEl.textContent = `${c.withdraw_fee} ${c.currency}`;
+      feeEl.style.color = 'var(--text-primary)';
+    }
   }
 }
 
 async function pasteWithdrawAddress() {
   try {
     const txt = await navigator.clipboard.readText();
-    document.getElementById('wdr-crypto-addr').value = txt;
+    const inp = document.getElementById('wdr-crypto-addr');
+    if (inp) inp.value = txt;
   } catch (e) {
     showToast('Utilisez Ctrl+V pour coller votre adresse.');
   }
 }
 
 function setWithdrawPct(pct) {
-  const cur = document.getElementById('wdr-crypto-cur').value;
-  const c = state.bootstrap.cryptos.find(x => x.currency === cur);
-  const w = state.wallets.find(x => x.currency === cur);
-  if (pct === 0 && c) document.getElementById('wdr-crypto-amt').value = c.min_withdraw;
-  else if (w) document.getElementById('wdr-crypto-amt').value = (w.balance * pct).toFixed(4);
+  const cur = document.getElementById('wdr-crypto-cur')?.value;
+  const c = (state.bootstrap.cryptos || []).find((x) => x.currency === cur);
+  const w = (state.wallets || []).find((x) => x.currency === cur);
+  const amtInp = document.getElementById('wdr-crypto-amt');
+  if (!amtInp) return;
+  if (pct === 0 && c) amtInp.value = c.min_withdraw;
+  else if (w) amtInp.value = (Number(w.balance || 0) * pct).toFixed(4);
 }
 
 async function submitWithdraw(e, type) {
@@ -1021,19 +1149,19 @@ async function submitWithdraw(e, type) {
   const payload = type === 'fiat'
     ? {
         method_type: 'fiat',
-        method_name: document.getElementById('wdr-fiat-method').value,
+        method_name: document.getElementById('wdr-fiat-method')?.value,
         currency: 'USD',
-        amount: document.getElementById('wdr-fiat-amount').value,
-        destination: document.getElementById('wdr-fiat-iban').value,
-        account_holder: document.getElementById('wdr-fiat-holder').value
+        amount: document.getElementById('wdr-fiat-amount')?.value,
+        destination: document.getElementById('wdr-fiat-iban')?.value,
+        account_holder: document.getElementById('wdr-fiat-holder')?.value
       }
     : {
         method_type: 'crypto',
-        method_name: document.getElementById('wdr-crypto-cur').value,
-        currency: document.getElementById('wdr-crypto-cur').value,
-        network: document.getElementById('wdr-crypto-net').value,
-        amount: document.getElementById('wdr-crypto-amt').value,
-        destination: document.getElementById('wdr-crypto-addr').value
+        method_name: document.getElementById('wdr-crypto-cur')?.value,
+        currency: document.getElementById('wdr-crypto-cur')?.value,
+        network: document.getElementById('wdr-crypto-net')?.value,
+        amount: document.getElementById('wdr-crypto-amt')?.value,
+        destination: document.getElementById('wdr-crypto-addr')?.value
       };
 
   const res = await api('/api/wallet/withdraw', 'POST', payload);
@@ -1043,30 +1171,31 @@ async function submitWithdraw(e, type) {
   showToast(res.moved_to_vault ? '🔐 Transféré vers VoltOn Vault !' : '💸 Demande de retrait enregistrée !');
 }
 
-// ================= VAULT MODAL (COFFRE-FORT) =================
+// ================= VAULT MODAL =================
 function openVaultModal() {
-  document.getElementById('profile-menu').classList.remove('open');
-  const w = state.wallets.find(x => x.currency === state.activeCurrency) || state.wallets[0];
-  document.getElementById('vault-modal-body').innerHTML = `
+  const pm = document.getElementById('profile-menu');
+  if (pm) pm.classList.remove('open');
+  const w = (state.wallets || []).find((x) => x.currency === state.activeCurrency) || state.wallets?.[0] || { currency: 'USDT', vault_balance: 0, balance: 0 };
+  setHtml('vault-modal-body', `
     <div class="card" style="background:var(--bg-input);text-align:center;">
-      <div style="font-size:12px;color:var(--text-secondary);">Solde dans votre Coffre-fort (${w.currency})</div>
-      <div style="font-size:28px;font-weight:900;color:var(--accent);margin:6px 0;">${Number(w.vault_balance).toFixed(4)} ${w.currency}</div>
-      <div style="font-size:12px;color:var(--text-secondary);">Disponible : ${Number(w.balance).toFixed(4)} ${w.currency}</div>
+      <div style="font-size:12px;color:var(--text-secondary);">Solde dans votre Coffre-fort (${escHtml(w.currency)})</div>
+      <div style="font-size:28px;font-weight:900;color:var(--accent);margin:6px 0;">${Number(w.vault_balance || 0).toFixed(4)} ${escHtml(w.currency)}</div>
+      <div style="font-size:12px;color:var(--text-secondary);">Disponible : ${Number(w.balance || 0).toFixed(4)} ${escHtml(w.currency)}</div>
     </div>
     <div style="margin-bottom:12px;">
-      <label>Montant (${w.currency})</label>
+      <label>Montant (${escHtml(w.currency)})</label>
       <input type="number" step="0.0001" id="vault-amount" placeholder="0.00" />
     </div>
     <div style="display:flex;gap:10px;">
-      <button class="btn btn-accent btn-block" onclick="vaultAction('deposit', '${w.currency}')">Déposer dans le coffre</button>
-      <button class="btn btn-dark btn-block" onclick="vaultAction('withdraw', '${w.currency}')">Retirer du coffre</button>
+      <button class="btn btn-accent btn-block" onclick="vaultAction('deposit', '${escHtml(w.currency)}')">Déposer dans le coffre</button>
+      <button class="btn btn-dark btn-block" onclick="vaultAction('withdraw', '${escHtml(w.currency)}')">Retirer du coffre</button>
     </div>
-  `;
+  `);
   openModal('vault-modal');
 }
 
 async function vaultAction(action, currency) {
-  const amount = document.getElementById('vault-amount').value;
+  const amount = document.getElementById('vault-amount')?.value;
   const res = await api('/api/wallet/vault', 'POST', { action, currency, amount });
   if (!res || res.error) return showToast(res?.error || 'Erreur');
   await loadUserState();
@@ -1076,15 +1205,21 @@ async function vaultAction(action, currency) {
 
 // ================= SETTINGS & STATS MODALS =================
 function openSettingsModal() {
-  document.getElementById('profile-menu').classList.remove('open');
+  const pm = document.getElementById('profile-menu');
+  if (pm) pm.classList.remove('open');
   switchSettingsTab('general');
   openModal('settings-modal');
 }
 
 function switchSettingsTab(tab) {
-  document.getElementById('stab-general').classList.toggle('active', tab === 'general');
-  document.getElementById('stab-security').classList.toggle('active', tab === 'security');
+  const stGen = document.getElementById('stab-general');
+  const stSec = document.getElementById('stab-security');
+  if (stGen) stGen.classList.toggle('active', tab === 'general');
+  if (stSec) stSec.classList.toggle('active', tab === 'security');
+
   const body = document.getElementById('settings-modal-body');
+  if (!body || !state.user) return;
+  const lang = getSafeLang();
 
   if (tab === 'general') {
     body.innerHTML = `
@@ -1092,32 +1227,32 @@ function switchSettingsTab(tab) {
         <div>
           <label>Langue préférée</label>
           <select onchange="changeLanguage(this.value)">
-            <option value="fr" ${currentLang==='fr'?'selected':''}>Français</option>
-            <option value="ar" ${currentLang==='ar'?'selected':''}>العربية</option>
-            <option value="en" ${currentLang==='en'?'selected':''}>English</option>
+            <option value="fr" ${lang === 'fr' ? 'selected' : ''}>Français</option>
+            <option value="ar" ${lang === 'ar' ? 'selected' : ''}>العربية</option>
+            <option value="en" ${lang === 'en' ? 'selected' : ''}>English</option>
           </select>
         </div>
         <div>
           <label>Mode Fantôme (Masquer le pseudo)</label>
           <select onchange="api('/api/user/settings','POST',{ghost_mode:this.value==='1'}).then(loadUserState)">
-            <option value="0" ${!state.user.ghost_mode?'selected':''}>Désactivé (Public)</option>
-            <option value="1" ${state.user.ghost_mode?'selected':''}>Activé (Masqué)</option>
+            <option value="0" ${!state.user.ghost_mode ? 'selected' : ''}>Désactivé (Public)</option>
+            <option value="1" ${state.user.ghost_mode ? 'selected' : ''}>Activé (Masqué)</option>
           </select>
         </div>
       </div>
-
       <div class="card" style="background:var(--bg-input);">
         <label>Nom d'utilisateur (Modifiable 1 seule fois)</label>
         <div style="display:flex;gap:8px;">
-          <input type="text" id="set-username" value="${state.user.username}" ${state.user.username_changed ? 'disabled' : ''} />
-          ${!state.user.username_changed ? `<button class="btn btn-dark" onclick="updateUsernameOnce()">Modifier</button>` : '<span style="font-size:12px;color:var(--text-secondary);align-self:center;">Déjà modifié</span>'}
+          <input type="text" id="set-username" value="${escHtml(state.user.username)}" ${state.user.username_changed ? 'disabled' : ''} />
+          ${!state.user.username_changed
+            ? `<button class="btn btn-dark" onclick="updateUsernameOnce()">Modifier</button>`
+            : '<span style="font-size:12px;color:var(--text-secondary);align-self:center;">Déjà modifié</span>'}
         </div>
       </div>
-
       <div class="card" style="background:var(--bg-input);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <div>
-            <strong>Adresse E-mail : ${state.user.email}</strong>
+            <strong>Adresse E-mail : ${escHtml(state.user.email)}</strong>
             <div style="font-size:12px;color:${state.user.email_verified ? 'var(--success)' : 'var(--warning)'};">
               ${state.user.email_verified ? '✅ Vérifiée à 100%' : '⚠️ Non vérifiée (Requise pour retirer)'}
             </div>
@@ -1131,11 +1266,10 @@ function switchSettingsTab(tab) {
           </div>
         ` : ''}
       </div>
-
       <div class="card" style="background:var(--bg-input);">
         <label>Numéro de téléphone</label>
         <div style="display:flex;gap:8px;">
-          <input type="text" id="set-phone" value="${state.user.phone || ''}" placeholder="+212 6XX XXX XXX" />
+          <input type="text" id="set-phone" value="${escHtml(state.user.phone || '')}" placeholder="+212 6XX XXX XXX" />
           <button class="btn btn-dark" onclick="savePhoneNumber()">Vérifier & Enregistrer</button>
         </div>
       </div>
@@ -1164,24 +1298,25 @@ function switchSettingsTab(tab) {
 }
 
 async function updateUsernameOnce() {
-  const val = document.getElementById('set-username').value;
+  const val = document.getElementById('set-username')?.value;
   const res = await api('/api/user/settings', 'POST', { new_username: val });
   if (!res || res.error) return showToast(res?.error || 'Erreur');
   await loadUserState();
   switchSettingsTab('general');
-  showToast('Nom d\'utilisateur mis à jour !');
+  showToast("Nom d'utilisateur mis à jour !");
 }
 
 async function requestEmailCode() {
   const res = await api('/api/user/verify-email/request', 'POST');
   if (res?.code) {
-    document.getElementById('email-verify-code').value = res.code;
+    const inp = document.getElementById('email-verify-code');
+    if (inp) inp.value = res.code;
     showToast(`Code envoyé à votre e-mail : ${res.code}`);
   }
 }
 
 async function confirmEmailCode() {
-  const code = document.getElementById('email-verify-code').value;
+  const code = document.getElementById('email-verify-code')?.value;
   const res = await api('/api/user/verify-email/confirm', 'POST', { code });
   if (!res || res.error) return showToast('Code invalide');
   await loadUserState();
@@ -1190,7 +1325,7 @@ async function confirmEmailCode() {
 }
 
 async function savePhoneNumber() {
-  const phone = document.getElementById('set-phone').value;
+  const phone = document.getElementById('set-phone')?.value;
   await api('/api/user/settings', 'POST', { phone });
   await loadUserState();
   showToast('✅ Numéro de téléphone vérifié !');
@@ -1198,7 +1333,7 @@ async function savePhoneNumber() {
 
 async function updatePassword(e) {
   e.preventDefault();
-  const new_password = document.getElementById('sec-new-pass').value;
+  const new_password = document.getElementById('sec-new-pass')?.value;
   const res = await api('/api/user/security', 'POST', { new_password });
   if (!res || res.error) return showToast(res?.error || 'Erreur');
   showToast('✅ Mot de passe mis à jour !');
@@ -1212,46 +1347,49 @@ async function toggle2FA() {
 }
 
 async function openStatsModal() {
-  document.getElementById('profile-menu').classList.remove('open');
+  const pm = document.getElementById('profile-menu');
+  if (pm) pm.classList.remove('open');
   openModal('stats-modal');
   const s = await api('/api/stats');
-  document.getElementById('stats-modal-body').innerHTML = `
+  if (!s || s.error) return;
+  setHtml('stats-modal-body', `
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;">
       <div class="card" style="background:var(--bg-input);">
         <h4 style="color:var(--accent);margin-bottom:8px;">🎰 Statistiques Casino</h4>
-        <div>Total des paris : <strong>${s.casino.total}</strong></div>
-        <div style="color:var(--success);">Victoires : <strong>${s.casino.wins}</strong></div>
-        <div style="color:var(--danger);">Défaites : <strong>${s.casino.losses}</strong></div>
-        <div>Total misé : <strong>$${s.casino.wagered}</strong></div>
+        <div>Total des paris : <strong>${Number(s.casino?.total || 0)}</strong></div>
+        <div style="color:var(--success);">Victoires : <strong>${Number(s.casino?.wins || 0)}</strong></div>
+        <div style="color:var(--danger);">Défaites : <strong>${Number(s.casino?.losses || 0)}</strong></div>
+        <div>Total misé : <strong>$${Number(s.casino?.wagered || 0)}</strong></div>
       </div>
       <div class="card" style="background:var(--bg-input);">
         <h4 style="color:var(--accent);margin-bottom:8px;">⚽ Statistiques Sports</h4>
-        <div>Total des paris : <strong>${s.sports.total}</strong></div>
-        <div style="color:var(--success);">Victoires : <strong>${s.sports.wins}</strong></div>
-        <div style="color:var(--danger);">Défaites : <strong>${s.sports.losses}</strong></div>
-        <div>Total misé : <strong>$${s.sports.wagered}</strong></div>
+        <div>Total des paris : <strong>${Number(s.sports?.total || 0)}</strong></div>
+        <div style="color:var(--success);">Victoires : <strong>${Number(s.sports?.wins || 0)}</strong></div>
+        <div style="color:var(--danger);">Défaites : <strong>${Number(s.sports?.losses || 0)}</strong></div>
+        <div>Total misé : <strong>$${Number(s.sports?.wagered || 0)}</strong></div>
       </div>
     </div>
-  `;
+  `);
 }
 
 // ================= AFFILIATE / PARTNERS FLOW =================
 function handleAffiliateClick() {
-  document.getElementById('profile-menu').classList.remove('open');
+  const pm = document.getElementById('profile-menu');
+  if (pm) pm.classList.remove('open');
   if (!state.user) return openAuthModal('login');
   if (state.user.partner_status === 'approved') {
     window.location.href = '/partners-dashboard.html';
     return;
   }
   if (state.user.partner_status === 'pending') {
-    document.getElementById('affiliate-modal-text').textContent = t('partner_pending_msg');
-    document.getElementById('affiliate-modal-actions').innerHTML = `<button class="btn btn-dark btn-block" onclick="closeModal('affiliate-modal')">OK</button>`;
+    setText('affiliate-modal-text', tr('partner_pending_msg'));
+    setHtml('affiliate-modal-actions', `<button class="btn btn-dark btn-block" onclick="closeModal('affiliate-modal')">OK</button>`);
   } else {
-    document.getElementById('affiliate-modal-text').textContent = t('partner_confirm_msg');
-    document.getElementById('affiliate-modal-actions').innerHTML = `
-      <button class="btn btn-dark btn-block" onclick="closeModal('affiliate-modal')">${t('cancel')}</button>
-      <button class="btn btn-accent btn-block" onclick="submitPartnerRequest()">${t('yes_confirm')}</button>
-    `;
+    setText('affiliate-modal-text', tr('partner_confirm_msg'));
+    setHtml('affiliate-modal-actions', `
+      <button class="btn btn-dark btn-block" onclick="closeModal('affiliate-modal')">${tr('cancel')}</button>
+      <button class="btn btn-accent btn-block" onclick="submitPartnerRequest()">${tr('yes_confirm')}</button>
+    `);
   }
   openModal('affiliate-modal');
 }
@@ -1269,21 +1407,20 @@ async function submitPartnerRequest() {
 
 // ================= PROMO CLAIM, CHAT, SEARCH & HELPERS =================
 async function claimPromoCode() {
-  const code = document.getElementById('promo-code-input').value;
+  const code = document.getElementById('promo-code-input')?.value;
   const res = await api('/api/rewards/claim', 'POST', { code });
   if (!res || res.error) return showToast(res?.error || 'Code invalide');
-
-  document.getElementById('generic-modal-title').textContent = '🎉 Félicitations !';
-  document.getElementById('generic-modal-body').innerHTML = `
+  setText('generic-modal-title', '🎉 Félicitations !');
+  setHtml('generic-modal-body', `
     <div style="text-align:center;padding:12px;">
       <div style="font-size:48px;margin-bottom:10px;">🎁</div>
-      <h3 style="color:var(--accent);margin-bottom:6px;">${res.reward.title}</h3>
+      <h3 style="color:var(--accent);margin-bottom:6px;">${escHtml(res.reward?.title || '')}</h3>
       <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
-        Condition de mise : <strong>x${res.reward.wagering_multiplier}</strong> • Gain Max Retirable : <strong>$${res.reward.max_win_cap}</strong>
+        Condition de mise : <strong>x${escHtml(res.reward?.wagering_multiplier || 1)}</strong> • Gain Max Retirable : <strong>$${escHtml(res.reward?.max_win_cap || 0)}</strong>
       </p>
       <button class="btn btn-accent btn-block" onclick="closeModal('generic-modal');navigate('rewards');">Super !</button>
     </div>
-  `;
+  `);
   openModal('generic-modal');
   await loadUserState();
 }
@@ -1293,26 +1430,29 @@ async function claimReferralRewards() {
   if (!res || res.error) return showToast(res?.error || 'Aucun gain disponible');
   await loadUserState();
   navigate('referrals');
-  showToast(`💰 $${res.claimed.toFixed(2)} transférés vers votre solde principal !`);
+  showToast(`💰 $${Number(res.claimed || 0).toFixed(2)} transférés vers votre solde principal !`);
 }
 
 function switchChatRoom(room) {
   state.chatRoom = room;
-  document.getElementById('chat-room-global').className = `btn btn-sm ${room === 'Global' ? 'btn-accent' : 'btn-dark'}`;
-  document.getElementById('chat-room-sport').className = `btn btn-sm ${room === 'Sport' ? 'btn-accent' : 'btn-dark'}`;
+  const gBtn = document.getElementById('chat-room-global');
+  const sBtn = document.getElementById('chat-room-sport');
+  if (gBtn) gBtn.className = `btn btn-sm ${room === 'Global' ? 'btn-accent' : 'btn-dark'}`;
+  if (sBtn) sBtn.className = `btn btn-sm ${room === 'Sport' ? 'btn-accent' : 'btn-dark'}`;
   loadChatMessages();
 }
 
 async function loadChatMessages() {
-  const res = await api(`/api/chat?room=${state.chatRoom}`);
+  const res = await api(`/api/chat?room=${encodeURIComponent(state.chatRoom)}`);
   const box = document.getElementById('chat-messages-list');
-  box.innerHTML = (res?.messages || []).map(m => `
+  if (!box) return;
+  box.innerHTML = (res?.messages || []).map((m) => `
     <div class="chat-msg ${m.is_rain ? 'rain' : ''}">
       <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;">
-        <strong style="color:var(--accent);">${m.username}</strong>
-        <span style="color:var(--text-secondary);">${m.vip_tier}</span>
+        <strong style="color:var(--accent);">${escHtml(m.username)}</strong>
+        <span style="color:var(--text-secondary);">${escHtml(m.vip_tier)}</span>
       </div>
-      <div>${m.message}</div>
+      <div>${escHtml(m.message)}</div>
     </div>
   `).join('');
   box.scrollTop = box.scrollHeight;
@@ -1322,6 +1462,7 @@ async function sendChatMessage(e) {
   e.preventDefault();
   if (!state.token) return openAuthModal('login');
   const inp = document.getElementById('chat-input');
+  if (!inp) return;
   const msg = inp.value;
   if (!msg.trim()) return;
   inp.value = '';
@@ -1331,8 +1472,8 @@ async function sendChatMessage(e) {
 
 function openRainModal() {
   if (!state.token) return openAuthModal('login');
-  document.getElementById('generic-modal-title').textContent = '🌧️ Faire pleuvoir (Rain USDT)';
-  document.getElementById('generic-modal-body').innerHTML = `
+  setText('generic-modal-title', '🌧️ Faire pleuvoir (Rain USDT)');
+  setHtml('generic-modal-body', `
     <div style="margin-bottom:12px;">
       <label>Montant total (USDT)</label>
       <input type="number" id="rain-amt" value="10" />
@@ -1342,13 +1483,13 @@ function openRainModal() {
       <input type="number" id="rain-users" min="1" max="53" value="10" />
     </div>
     <button class="btn btn-accent btn-block" onclick="sendRain()">🌧️ Lancer la pluie</button>
-  `;
+  `);
   openModal('generic-modal');
 }
 
 async function sendRain() {
-  const rain_amount = document.getElementById('rain-amt').value;
-  const rain_users = document.getElementById('rain-users').value;
+  const rain_amount = document.getElementById('rain-amt')?.value;
+  const rain_users = document.getElementById('rain-users')?.value;
   const res = await api('/api/chat', 'POST', { room: state.chatRoom, is_rain: true, rain_amount, rain_users });
   if (!res || res.error) return showToast(res?.error || 'Solde insuffisant');
   closeModal('generic-modal');
@@ -1357,41 +1498,41 @@ async function sendRain() {
 }
 
 function openSearchModal() {
-  document.getElementById('generic-modal-title').textContent = '🔍 Explorer les jeux VoltOn';
-  document.getElementById('generic-modal-body').innerHTML = `
+  setText('generic-modal-title', '🔍 Explorer les jeux VoltOn');
+  setHtml('generic-modal-body', `
     <input type="text" placeholder="Rechercher un jeu..." oninput="filterSearchModal(this.value)" style="margin-bottom:12px;" />
     <div id="search-modal-results" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;"></div>
-  `;
+  `);
   filterSearchModal('');
   openModal('generic-modal');
 }
 
 function filterSearchModal(q) {
-  const games = (state.bootstrap.games || []).filter(g => g.name.toLowerCase().includes(q.toLowerCase()));
-  document.getElementById('search-modal-results').innerHTML = games.map(g => `
-    <div onclick="closeModal('generic-modal');openGameArena('${g.slug}')" style="display:flex;justify-content:space-between;padding:10px;background:var(--bg-input);border-radius:8px;cursor:pointer;">
-      <span>${g.icon} <strong>${g.name}</strong></span>
+  const games = (state.bootstrap.games || []).filter((g) => String(g.name || '').toLowerCase().includes(String(q || '').toLowerCase()));
+  setHtml('search-modal-results', games.map((g) => `
+    <div onclick="closeModal('generic-modal');openGameArena('${escHtml(g.slug)}')" style="display:flex;justify-content:space-between;padding:10px;background:var(--bg-input);border-radius:8px;cursor:pointer;">
+      <span>${escHtml(g.icon || '🎮')} <strong>${escHtml(g.name)}</strong></span>
       <span style="color:var(--accent);font-size:12px;">Jouer →</span>
     </div>
-  `).join('');
+  `).join(''));
 }
 
 function openEliteBenefitsModal() {
-  document.getElementById('generic-modal-title').textContent = '🎁 Avantages du Club Élite';
-  document.getElementById('generic-modal-body').innerHTML = `
+  setText('generic-modal-title', '🎁 Avantages du Club Élite');
+  setHtml('generic-modal-body', `
     <div class="card" style="background:var(--bg-input);"><strong>⚡ Rakeback Instantané</strong><p style="font-size:12px;color:var(--text-secondary);">Récupérez un pourcentage sur chaque mise instantanément.</p></div>
     <div class="card" style="background:var(--bg-input);"><strong>📅 Bonus Hebdomadaire & Mensuel</strong><p style="font-size:12px;color:var(--text-secondary);">Distribué automatiquement selon votre volume de jeu.</p></div>
-  `;
+  `);
   openModal('generic-modal');
 }
 
 function openSupportModal() {
-  document.getElementById('generic-modal-title').textContent = '🎧 Assistance en direct 24/7';
-  document.getElementById('generic-modal-body').innerHTML = `
+  setText('generic-modal-title', '🎧 Assistance en direct 24/7');
+  setHtml('generic-modal-body', `
     <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">Notre équipe support VoltOn est disponible 24h/24 sur Telegram et WhatsApp.</p>
-    <a href="${state.bootstrap.settings.telegram_url || '#'}" target="_blank" class="btn btn-accent btn-block" style="margin-bottom:8px;">✈️ Contacter sur Telegram</a>
-    <a href="${state.bootstrap.settings.whatsapp_url || '#'}" target="_blank" class="btn btn-dark btn-block">💬 Chaîne WhatsApp Officielle</a>
-  `;
+    <a href="${escHtml(state.bootstrap.settings?.telegram_url || '#')}" target="_blank" class="btn btn-accent btn-block" style="margin-bottom:8px;">✈️ Contacter sur Telegram</a>
+    <a href="${escHtml(state.bootstrap.settings?.whatsapp_url || '#')}" target="_blank" class="btn btn-dark btn-block">💬 Chaîne WhatsApp Officielle</a>
+  `);
   openModal('generic-modal');
 }
 
