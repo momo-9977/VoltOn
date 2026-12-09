@@ -16,21 +16,17 @@
       --bg-input: #0C101B;
       --border-color: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.15);
-
       --text-primary: #FFFFFF;
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
-
       --accent: #F59E0B;
       --accent-hover: #FBBF24;
       --accent-gradient: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
       --accent-glow: rgba(245, 158, 11, 0.25);
-
       --sapphire: #3B82F6;
       --sapphire-dark: #2563EB;
       --sapphire-gradient: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
       --sapphire-glow: rgba(59, 130, 246, 0.25);
-
       --success: #10B981;
       --danger: #EF4444;
       --radius-sm: 8px;
@@ -42,12 +38,7 @@
       --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       background-color: var(--bg-body);
@@ -63,96 +54,49 @@
       font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; outline: none; }
 
-    button, input, select, textarea {
-      font-family: inherit;
-      outline: none;
-    }
-
-    /* ================= 1-SECOND GLASS PAGE TRANSITION LOADER ================= */
-    #volton-page-loader {
+    /* ================= SLEEK SLIDE PAGE TRANSITION (NO ICON / NO POPUP) ================= */
+    #volton-slide-curtain {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(8, 11, 18, 0.42);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(8px);
-      transition: opacity 0.22s ease, visibility 0.22s ease, transform 0.28s ease;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(8, 11, 18, 0.96) 0%, rgba(15, 20, 32, 0.98) 100%);
+      transform: translateX(100%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    #volton-page-loader.active {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
+    html[dir="rtl"] #volton-slide-curtain {
+      transform: translateX(-100%);
     }
-
-    .loader-glass-card {
-      background: rgba(21, 28, 44, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px var(--accent-glow);
-      border-radius: 20px;
-      padding: 22px 34px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      animation: loaderSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    #volton-slide-curtain.active {
+      pointer-events: all;
+      transform: translateX(0) !important;
     }
-
-    @keyframes loaderSlideIn {
-      from { opacity: 0; transform: scale(0.92) translateY(12px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .loader-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 23px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      color: #FFFFFF;
-    }
-
-    .loader-brand img {
-      width: 32px;
-      height: 32px;
-      object-fit: contain;
-      border-radius: 8px;
-    }
-
-    .loader-bar-track {
-      width: 140px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .loader-bar-fill {
-      height: 100%;
+    #volton-slide-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
       width: 0%;
+      z-index: 10000;
       background: linear-gradient(90deg, var(--sapphire), var(--accent), #FFFFFF);
-      border-radius: 99px;
+      box-shadow: 0 0 12px var(--accent-glow);
+      opacity: 0;
+      transition: opacity 0.15s ease;
     }
-
-    #volton-page-loader.active .loader-bar-fill {
-      animation: fillOneSecond 1s linear forwards;
+    #volton-slide-bar.active {
+      opacity: 1;
+      animation: topSlideProgress 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-
-    @keyframes fillOneSecond {
+    @keyframes topSlideProgress {
       0% { width: 0%; }
       100% { width: 100%; }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     /* ================= SVG ICONS ================= */
@@ -170,9 +114,7 @@
     /* ================= TOP NAVBAR ================= */
     .topbar {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       height: var(--topbar-h);
       background: rgba(15, 20, 32, 0.92);
       backdrop-filter: blur(14px);
@@ -185,11 +127,7 @@
       z-index: 1000;
     }
 
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
 
     .logo {
       display: flex;
@@ -215,16 +153,8 @@
       overflow: hidden;
       flex-shrink: 0;
     }
-
-    .logo-api-wrap.has-img {
-      display: flex;
-    }
-
-    .logo-api-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .logo-api-wrap.has-img { display: flex; }
+    .logo-api-wrap img { width: 100%; height: 100%; object-fit: cover; }
 
     .icon-btn {
       position: relative;
@@ -240,12 +170,7 @@
       cursor: pointer;
       transition: var(--transition);
     }
-
-    .icon-btn:hover {
-      background: var(--bg-elevated);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .icon-btn:hover { background: var(--bg-elevated); border-color: var(--accent); color: var(--accent); }
 
     /* Buttons */
     .btn {
@@ -262,60 +187,16 @@
       transition: var(--transition);
       white-space: nowrap;
     }
-
-    .btn-sm {
-      padding: 6px 12px;
-      font-size: 12px;
-      border-radius: 8px;
-    }
-
-    .btn-block {
-      width: 100%;
-    }
-
-    .btn-dark {
-      background: var(--bg-card);
-      border-color: var(--border-strong);
-      color: #FFFFFF;
-    }
-
-    .btn-dark:hover {
-      background: var(--bg-elevated);
-      border-color: var(--sapphire);
-    }
-
-    .btn-accent {
-      background: var(--accent-gradient);
-      color: #080B12;
-      box-shadow: 0 4px 16px var(--accent-glow);
-    }
-
-    .btn-accent:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-    }
-
-    .btn-sapphire {
-      background: var(--sapphire-gradient);
-      color: #FFFFFF;
-      box-shadow: 0 4px 16px var(--sapphire-glow);
-    }
-
-    .btn-sapphire:hover {
-      filter: brightness(1.1);
-      transform: translateY(-1px);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.4);
-      color: #FCA5A5;
-    }
-
-    .btn-danger:hover {
-      background: var(--danger);
-      color: #FFF;
-    }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+    .btn-dark { background: var(--bg-card); border-color: var(--border-strong); color: #FFFFFF; }
+    .btn-dark:hover { background: var(--bg-elevated); border-color: var(--sapphire); }
+    .btn-accent { background: var(--accent-gradient); color: #080B12; box-shadow: 0 4px 16px var(--accent-glow); }
+    .btn-accent:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-sapphire { background: var(--sapphire-gradient); color: #FFFFFF; box-shadow: 0 4px 16px var(--sapphire-glow); }
+    .btn-sapphire:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #FCA5A5; }
+    .btn-danger:hover { background: var(--danger); color: #FFF; }
 
     /* Wallet Pill */
     .wallet-pill {
@@ -327,7 +208,6 @@
       padding: 3px;
       gap: 4px;
     }
-
     .wallet-balance-btn {
       background: transparent;
       border: none;
@@ -341,11 +221,7 @@
       cursor: pointer;
       border-radius: 8px;
     }
-
-    .wallet-balance-btn:hover {
-      background: rgba(255, 255, 255, 0.05);
-    }
-
+    .wallet-balance-btn:hover { background: rgba(255, 255, 255, 0.05); }
     .wallet-deposit-btn {
       background: var(--accent-gradient);
       color: #080B12;
@@ -360,16 +236,10 @@
       cursor: pointer;
       transition: var(--transition);
     }
-
-    .wallet-deposit-btn:hover {
-      filter: brightness(1.08);
-    }
+    .wallet-deposit-btn:hover { filter: brightness(1.08); }
 
     /* Profile Dropdown */
-    .dropdown-wrap {
-      position: relative;
-    }
-
+    .dropdown-wrap { position: relative; }
     .profile-menu {
       position: absolute;
       top: calc(100% + 10px);
@@ -385,16 +255,8 @@
       z-index: 1200;
       animation: fadeDrop 0.18s ease;
     }
-
-    html[dir="rtl"] .profile-menu {
-      right: auto;
-      left: 0;
-    }
-
-    .profile-menu.open {
-      display: block;
-    }
-
+    html[dir="rtl"] .profile-menu { right: auto; left: 0; }
+    .profile-menu.open { display: block; }
     @keyframes fadeDrop {
       from { opacity: 0; transform: translateY(-6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -407,21 +269,8 @@
       padding: 10px;
       margin-bottom: 8px;
     }
-
-    .progress-bar {
-      width: 100%;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--accent-gradient);
-      border-radius: 99px;
-    }
+    .progress-bar { width: 100%; height: 5px; background: rgba(255, 255, 255, 0.1); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--accent-gradient); border-radius: 99px; transition: width 0.3s ease; }
 
     .menu-link {
       display: flex;
@@ -435,27 +284,12 @@
       cursor: pointer;
       transition: var(--transition);
     }
-
-    .menu-link:hover {
-      background: var(--bg-elevated);
-      color: #FFFFFF;
-    }
-
-    .menu-link.danger {
-      color: #F87171;
-    }
-
-    .menu-link.danger:hover {
-      background: rgba(239, 68, 68, 0.15);
-      color: #FCA5A5;
-    }
+    .menu-link:hover { background: var(--bg-elevated); color: #FFFFFF; }
+    .menu-link.danger { color: #F87171; }
+    .menu-link.danger:hover { background: rgba(239, 68, 68, 0.15); color: #FCA5A5; }
 
     /* ================= APP SHELL & COLLAPSIBLE SIDEBAR ================= */
-    .app-shell {
-      display: flex;
-      padding-top: var(--topbar-h);
-      min-height: 100vh;
-    }
+    .app-shell { display: flex; padding-top: var(--topbar-h); min-height: 100vh; }
 
     .sidebar {
       width: var(--sidebar-w);
@@ -472,55 +306,24 @@
       transition: width var(--transition), transform var(--transition);
       z-index: 950;
     }
-
     html[dir="rtl"] .sidebar {
       left: auto;
       right: 0;
       border-right: none;
       border-left: 1px solid var(--border-color);
     }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 99px; }
 
-    .sidebar::-webkit-scrollbar {
-      width: 4px;
-    }
-
-    .sidebar::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 99px;
-    }
-
-    .sidebar.collapsed {
-      width: var(--sidebar-collapsed-w);
-      padding: 12px 8px 80px;
-    }
-
+    .sidebar.collapsed { width: var(--sidebar-collapsed-w); padding: 12px 8px 80px; }
     .sidebar.collapsed .nav-label,
     .sidebar.collapsed .nav-arrow,
-    .sidebar.collapsed .sidebar-lang-box {
-      display: none !important;
-    }
+    .sidebar.collapsed .sidebar-lang-box { display: none !important; }
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 10px 0; }
+    .sidebar.collapsed .nav-item-left { justify-content: center; gap: 0; }
+    .sidebar.collapsed .nav-sub { padding-left: 0; padding-right: 0; }
 
-    .sidebar.collapsed .nav-item {
-      justify-content: center;
-      padding: 10px 0;
-    }
-
-    .sidebar.collapsed .nav-item-left {
-      justify-content: center;
-      gap: 0;
-    }
-
-    .sidebar.collapsed .nav-sub {
-      padding-left: 0;
-      padding-right: 0;
-    }
-
-    .nav-section {
-      border-bottom: 1px solid var(--border-color);
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-    }
-
+    .nav-section { border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 8px; }
     .nav-item {
       display: flex;
       align-items: center;
@@ -534,55 +337,20 @@
       transition: var(--transition);
       margin-bottom: 2px;
       white-space: nowrap;
+      user-select: none;
     }
+    .nav-item:hover, .nav-item.active { background: var(--bg-elevated); color: #FFFFFF; }
+    .nav-item:hover .svg-ico, .nav-item.active .svg-ico { color: var(--accent); }
+    .nav-item-left { display: flex; align-items: center; gap: 11px; overflow: hidden; }
+    .nav-arrow { transition: transform 0.2s ease; font-size: 11px; }
+    .nav-item.expanded .nav-arrow { transform: rotate(180deg); }
+    .nav-sub { display: none; padding-left: 10px; }
+    html[dir="rtl"] .nav-sub { padding-left: 0; padding-right: 10px; }
+    .nav-sub.open { display: block; }
+    .nav-sub .nav-item { font-size: 12.5px; padding: 7px 11px; }
 
-    .nav-item:hover, .nav-item.active {
-      background: var(--bg-elevated);
-      color: #FFFFFF;
-    }
-
-    .nav-item:hover .svg-ico, .nav-item.active .svg-ico {
-      color: var(--accent);
-    }
-
-    .nav-item-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      overflow: hidden;
-    }
-
-    .nav-sub {
-      display: none;
-      padding-left: 10px;
-    }
-
-    html[dir="rtl"] .nav-sub {
-      padding-left: 0;
-      padding-right: 10px;
-    }
-
-    .nav-sub.open {
-      display: block;
-    }
-
-    .nav-sub .nav-item {
-      font-size: 12.5px;
-      padding: 7px 11px;
-    }
-
-    .sidebar-lang-box {
-      padding: 10px 8px;
-    }
-
-    .sidebar-lang-box label {
-      display: block;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
+    .sidebar-lang-box { padding: 10px 8px; }
+    .sidebar-lang-box label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 5px; font-weight: 700; text-transform: uppercase; }
 
     /* ================= MAIN CONTENT AREA ================= */
     .main-content {
@@ -595,27 +363,17 @@
       display: flex;
       flex-direction: column;
     }
-
-    body.sidebar-collapsed .main-content {
-      margin-left: var(--sidebar-collapsed-w);
-    }
-
-    html[dir="rtl"] .main-content {
-      margin-left: 0;
-      margin-right: var(--sidebar-w);
-    }
-
-    html[dir="rtl"] body.sidebar-collapsed .main-content {
-      margin-left: 0;
-      margin-right: var(--sidebar-collapsed-w);
-    }
+    body.sidebar-collapsed .main-content { margin-left: var(--sidebar-collapsed-w); }
+    html[dir="rtl"] .main-content { margin-left: 0; margin-right: var(--sidebar-w); }
+    html[dir="rtl"] body.sidebar-collapsed .main-content { margin-left: 0; margin-right: var(--sidebar-collapsed-w); }
 
     /* ================= HERO + BANNER SLOT ================= */
     .volton-hero {
       position: relative;
-      background: radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.18), transparent 45%),
-                  radial-gradient(circle at 15% 80%, rgba(59, 130, 246, 0.18), transparent 45%),
-                  linear-gradient(135deg, #111726 0%, #0C101B 100%);
+      background:
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.18), transparent 45%),
+        radial-gradient(circle at 15% 80%, rgba(59, 130, 246, 0.18), transparent 45%),
+        linear-gradient(135deg, #111726 0%, #0C101B 100%);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       padding: 26px 28px;
@@ -626,7 +384,6 @@
       overflow: hidden;
       margin-bottom: 14px;
     }
-
     .hero-badge {
       display: inline-flex;
       align-items: center;
@@ -642,27 +399,9 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
-
-    .hero-title {
-      font-size: 24px;
-      font-weight: 800;
-      color: #FFFFFF;
-      line-height: 1.25;
-      margin-bottom: 8px;
-    }
-
-    .hero-sub {
-      font-size: 13px;
-      color: var(--text-secondary);
-      max-width: 520px;
-      margin-bottom: 16px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .hero-title { font-size: 24px; font-weight: 800; color: #FFFFFF; line-height: 1.25; margin-bottom: 8px; }
+    .hero-sub { font-size: 13px; color: var(--text-secondary); max-width: 520px; margin-bottom: 16px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
     .hero-banner-slot {
       width: 100%;
@@ -677,14 +416,7 @@
       align-items: center;
       justify-content: center;
     }
-
-    .hero-banner-slot img {
-      width: 100%;
-      max-height: 210px;
-      object-fit: cover;
-      display: block;
-    }
-
+    .hero-banner-slot img { width: 100%; max-height: 210px; object-fit: cover; display: block; }
     .banner-placeholder {
       width: 100%;
       padding: 20px 24px;
@@ -703,7 +435,6 @@
       padding: 18px;
       margin-bottom: 24px;
     }
-
     .explorer-header {
       display: flex;
       align-items: center;
@@ -712,15 +443,7 @@
       gap: 12px;
       margin-bottom: 14px;
     }
-
-    .explorer-title {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 17px;
-      font-weight: 800;
-      color: #FFFFFF;
-    }
+    .explorer-title { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 800; color: #FFFFFF; }
 
     .category-pills {
       display: flex;
@@ -731,11 +454,7 @@
       margin-bottom: 14px;
       scrollbar-width: none;
     }
-
-    .category-pills::-webkit-scrollbar {
-      display: none;
-    }
-
+    .category-pills::-webkit-scrollbar { display: none; }
     .cat-pill {
       display: inline-flex;
       align-items: center;
@@ -751,7 +470,6 @@
       white-space: nowrap;
       transition: var(--transition);
     }
-
     .cat-pill:hover, .cat-pill.active {
       background: var(--accent-gradient);
       color: #080B12;
@@ -763,7 +481,6 @@
       grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
       gap: 12px;
     }
-
     .game-card-pro {
       position: relative;
       aspect-ratio: 3 / 4;
@@ -774,13 +491,11 @@
       cursor: pointer;
       transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
-
     .game-card-pro:hover {
       transform: translateY(-4px);
       border-color: var(--accent);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 14px var(--accent-glow);
     }
-
     .game-card-pro img.game-cover-img {
       width: 100%;
       height: 100%;
@@ -788,11 +503,7 @@
       display: block;
       transition: transform 0.35s ease;
     }
-
-    .game-card-pro:hover img.game-cover-img {
-      transform: scale(1.06);
-    }
-
+    .game-card-pro:hover img.game-cover-img { transform: scale(1.06); }
     .game-card-overlay {
       position: absolute;
       inset: 0;
@@ -802,7 +513,6 @@
       justify-content: space-between;
       padding: 8px;
     }
-
     .game-live-dot {
       align-self: flex-end;
       background: rgba(8, 11, 18, 0.65);
@@ -817,7 +527,6 @@
       align-items: center;
       gap: 4px;
     }
-
     .game-live-dot::before {
       content: '';
       width: 6px;
@@ -825,7 +534,6 @@
       border-radius: 50%;
       background: var(--accent);
     }
-
     .game-card-title-float {
       font-size: 12px;
       font-weight: 800;
@@ -834,7 +542,6 @@
       line-height: 1.2;
       letter-spacing: 0.2px;
     }
-
     .game-play-hover {
       position: absolute;
       inset: 0;
@@ -846,11 +553,7 @@
       opacity: 0;
       transition: opacity 0.2s ease;
     }
-
-    .game-card-pro:hover .game-play-hover {
-      opacity: 1;
-    }
-
+    .game-card-pro:hover .game-play-hover { opacity: 1; }
     .play-circle-btn {
       width: 40px;
       height: 40px;
@@ -872,17 +575,8 @@
       margin-top: auto;
       margin-bottom: 24px;
     }
-
-    .wins-table-wrap {
-      overflow-x: auto;
-    }
-
-    .wins-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-    }
-
+    .wins-table-wrap { overflow-x: auto; }
+    .wins-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .wins-table th {
       text-align: left;
       color: var(--text-muted);
@@ -892,18 +586,13 @@
       font-size: 11px;
       text-transform: uppercase;
     }
-
-    html[dir="rtl"] .wins-table th {
-      text-align: right;
-    }
-
+    html[dir="rtl"] .wins-table th { text-align: right; }
     .wins-table td {
       padding: 9px 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.04);
       color: var(--text-primary);
       white-space: nowrap;
     }
-
     .mult-pill {
       background: rgba(59, 130, 246, 0.16);
       color: #60A5FA;
@@ -913,11 +602,7 @@
       font-weight: 700;
       font-size: 11px;
     }
-
-    .payout-gold {
-      color: var(--accent-hover);
-      font-weight: 800;
-    }
+    .payout-gold { color: var(--accent-hover); font-weight: 800; }
 
     /* ================= GLOBAL PROFESSIONAL FOOTER ================= */
     .global-footer {
@@ -926,29 +611,14 @@
       padding: 32px 24px 24px;
       margin: 0 -22px;
     }
-
     .footer-grid {
       display: grid;
       grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
       gap: 24px;
       margin-bottom: 24px;
     }
-
-    .footer-col h4 {
-      font-size: 13px;
-      font-weight: 800;
-      color: #FFFFFF;
-      margin-bottom: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .footer-links {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .footer-col h4 { font-size: 13px; font-weight: 800; color: #FFFFFF; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .footer-links { display: flex; flex-direction: column; gap: 8px; }
     .footer-links a, .footer-links span {
       font-size: 12.5px;
       color: var(--text-secondary);
@@ -958,11 +628,7 @@
       align-items: center;
       gap: 7px;
     }
-
-    .footer-links a:hover, .footer-links span:hover {
-      color: var(--accent);
-    }
-
+    .footer-links a:hover, .footer-links span:hover { color: var(--accent); }
     .footer-bottom {
       border-top: 1px solid var(--border-color);
       padding-top: 16px;
@@ -974,7 +640,6 @@
       font-size: 12px;
       color: var(--text-muted);
     }
-
     .badge-18 {
       border: 1px solid var(--border-strong);
       padding: 2px 8px;
@@ -1002,7 +667,6 @@
       z-index: 1050;
       box-shadow: -15px 0 40px rgba(0, 0, 0, 0.55);
     }
-
     html[dir="rtl"] .right-drawer {
       right: auto;
       left: 0;
@@ -1011,20 +675,9 @@
       transform: translateX(-100%);
       box-shadow: 15px 0 40px rgba(0, 0, 0, 0.55);
     }
+    .right-drawer.open { transform: translateX(0) !important; }
 
-    .right-drawer.open {
-      transform: translateX(0) !important;
-    }
-
-    .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .chat-msg-card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -1033,12 +686,10 @@
       font-size: 12.5px;
       line-height: 1.45;
     }
-
     .chat-msg-card.is-admin {
       border-color: rgba(245, 158, 11, 0.45);
       background: rgba(245, 158, 11, 0.08);
     }
-
     .chat-msg-card.is-rain {
       border-color: rgba(16, 185, 129, 0.45);
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(59, 130, 246, 0.12));
@@ -1055,11 +706,7 @@
       padding: 14px;
       z-index: 2000;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
+    .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%;
       max-width: 460px;
@@ -1070,13 +717,9 @@
       border-radius: 16px;
       padding: 18px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-      animation: loaderSlideIn 0.22s ease;
+      animation: modalPop 0.22s ease;
     }
-
-    .modal-box.wide {
-      max-width: 780px;
-    }
-
+    .modal-box.wide { max-width: 780px; }
     .modal-header {
       display: flex;
       align-items: center;
@@ -1085,13 +728,7 @@
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border-color);
     }
-
-    .modal-header h3 {
-      font-size: 16px;
-      font-weight: 800;
-      color: #FFFFFF;
-    }
-
+    .modal-header h3 { font-size: 16px; font-weight: 800; color: #FFFFFF; }
     .modal-close {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -1104,21 +741,9 @@
       align-items: center;
       justify-content: center;
     }
+    .modal-close:hover { color: #FFFFFF; border-color: var(--accent); }
 
-    .modal-close:hover {
-      color: #FFFFFF;
-      border-color: var(--accent);
-    }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      background: var(--bg-input);
-      padding: 4px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-    }
-
+    .tabs { display: flex; gap: 6px; background: var(--bg-input); padding: 4px; border-radius: 10px; margin-bottom: 14px; }
     .tab-btn {
       flex: 1;
       padding: 7px 10px;
@@ -1131,18 +756,9 @@
       cursor: pointer;
       transition: var(--transition);
     }
+    .tab-btn.active { background: var(--accent-gradient); color: #080B12; }
 
-    .tab-btn.active {
-      background: var(--accent-gradient);
-      color: #080B12;
-    }
-
-    input[type="text"],
-    input[type="email"],
-    input[type="password"],
-    input[type="number"],
-    select,
-    textarea {
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border-strong);
@@ -1152,18 +768,8 @@
       font-size: 13px;
       transition: border-color 0.2s;
     }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 5px;
-    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
 
     /* Live Support Overlay Modal Specifics */
     .support-social-grid {
@@ -1172,7 +778,6 @@
       gap: 8px;
       margin-bottom: 14px;
     }
-
     .support-social-btn {
       display: flex;
       align-items: center;
@@ -1187,12 +792,7 @@
       color: #FFFFFF;
       transition: var(--transition);
     }
-
-    .support-social-btn:hover {
-      border-color: var(--accent);
-      background: var(--bg-elevated);
-    }
-
+    .support-social-btn:hover { border-color: var(--accent); background: var(--bg-elevated); }
     .support-chat-box {
       background: var(--bg-input);
       border: 1px solid var(--border-color);
@@ -1205,22 +805,20 @@
       gap: 8px;
       margin-bottom: 10px;
     }
-
     .sup-bubble {
       max-width: 82%;
       padding: 8px 11px;
       border-radius: 11px;
       font-size: 12.5px;
       line-height: 1.45;
+      word-break: break-word;
     }
-
     .sup-bubble.user {
       align-self: flex-end;
       background: rgba(245, 158, 11, 0.18);
       border: 1px solid rgba(245, 158, 11, 0.35);
       color: #FFFFFF;
     }
-
     .sup-bubble.admin {
       align-self: flex-start;
       background: var(--bg-card);
@@ -1246,24 +844,14 @@
       transition: all 0.25s ease;
       z-index: 3000;
     }
-
-    html[dir="rtl"] .toast {
-      right: auto;
-      left: 16px;
-    }
-
-    .toast.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
+    html[dir="rtl"] .toast { right: auto; left: 16px; }
+    .toast.show { transform: translateY(0); opacity: 1; }
 
     /* Mobile Bottom Navigation Bar */
     .mobile-bottom-bar {
       display: none;
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      bottom: 0; left: 0; right: 0;
       height: 58px;
       background: rgba(15, 20, 32, 0.96);
       backdrop-filter: blur(14px);
@@ -1273,7 +861,6 @@
       align-items: center;
       padding: 0 6px;
     }
-
     .mob-nav-btn {
       display: flex;
       flex-direction: column;
@@ -1287,10 +874,7 @@
       cursor: pointer;
       padding: 4px 8px;
     }
-
-    .mob-nav-btn.active, .mob-nav-btn:hover {
-      color: var(--accent);
-    }
+    .mob-nav-btn.active, .mob-nav-btn:hover { color: var(--accent); }
 
     .sidebar-mobile-backdrop {
       display: none;
@@ -1300,91 +884,35 @@
       backdrop-filter: blur(4px);
       z-index: 940;
     }
-
-    .sidebar-mobile-backdrop.open {
-      display: block;
-    }
+    .sidebar-mobile-backdrop.open { display: block; }
 
     /* ================= ULTRA-COMPACT MOBILE RESPONSIVENESS ================= */
     @media (max-width: 900px) {
-      .footer-grid {
-        grid-template-columns: 1fr 1fr;
-      }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
     }
 
     @media (max-width: 768px) {
-      :root {
-        --topbar-h: 52px;
-      }
+      :root { --topbar-h: 52px; }
+      body { font-size: 12.5px; padding-bottom: 62px; }
+      .topbar { padding: 0 10px; }
+      .logo { font-size: 18px; gap: 6px; }
+      .logo-api-wrap { width: 26px; height: 26px; border-radius: 7px; }
+      .icon-btn { width: 31px; height: 31px; border-radius: 8px; }
+      .svg-ico { width: 15px; height: 15px; }
+      .btn { padding: 7px 11px; font-size: 11.5px; border-radius: 8px; }
+      .wallet-balance-btn { padding: 4px 7px; font-size: 11.5px; gap: 4px; }
+      .wallet-deposit-btn { padding: 5px 9px; font-size: 11px; }
 
-      body {
-        font-size: 12.5px;
-        padding-bottom: 62px;
-      }
-
-      .topbar {
-        padding: 0 10px;
-      }
-
-      .logo {
-        font-size: 18px;
-        gap: 6px;
-      }
-
-      .logo-api-wrap {
-        width: 26px;
-        height: 26px;
-        border-radius: 7px;
-      }
-
-      .icon-btn {
-        width: 31px;
-        height: 31px;
-        border-radius: 8px;
-      }
-
-      .svg-ico {
-        width: 15px;
-        height: 15px;
-      }
-
-      .btn {
-        padding: 7px 11px;
-        font-size: 11.5px;
-        border-radius: 8px;
-      }
-
-      .wallet-balance-btn {
-        padding: 4px 7px;
-        font-size: 11.5px;
-        gap: 4px;
-      }
-
-      .wallet-deposit-btn {
-        padding: 5px 9px;
-        font-size: 11px;
-      }
-
-      /* Slide-in Sidebar on Mobile (LTR = from Left, RTL = from Right) */
       .sidebar {
         width: 245px !important;
         transform: translateX(-100%);
         padding: 10px 8px 80px;
       }
-
-      html[dir="rtl"] .sidebar {
-        transform: translateX(100%);
-      }
-
-      .sidebar.mobile-open {
-        transform: translateX(0) !important;
-      }
-
+      html[dir="rtl"] .sidebar { transform: translateX(100%); }
+      .sidebar.mobile-open { transform: translateX(0) !important; }
       .sidebar.collapsed .nav-label,
       .sidebar.collapsed .nav-arrow,
-      .sidebar.collapsed .sidebar-lang-box {
-        display: initial !important;
-      }
+      .sidebar.collapsed .sidebar-lang-box { display: initial !important; }
 
       .main-content,
       body.sidebar-collapsed .main-content,
@@ -1395,108 +923,34 @@
         padding: 12px 10px 0;
       }
 
-      .volton-hero {
-        padding: 16px 14px;
-        border-radius: 13px;
-        margin-bottom: 10px;
-      }
+      .volton-hero { padding: 16px 14px; border-radius: 13px; margin-bottom: 10px; }
+      .hero-title { font-size: 17px; margin-bottom: 5px; }
+      .hero-sub { font-size: 11.5px; margin-bottom: 12px; }
+      .hero-badge { font-size: 9.5px; padding: 3px 8px; margin-bottom: 7px; }
+      .hero-banner-slot { min-height: 76px; border-radius: 12px; margin-bottom: 14px; }
+      .banner-placeholder { padding: 12px 14px; }
 
-      .hero-title {
-        font-size: 17px;
-        margin-bottom: 5px;
-      }
+      .explorer-frame { padding: 12px 10px; border-radius: 13px; margin-bottom: 16px; }
+      .explorer-title { font-size: 14px; }
+      .cat-pill { padding: 5px 10px; font-size: 11px; }
+      .games-grid-compact { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .game-card-pro { border-radius: 9px; }
+      .game-card-overlay { padding: 6px; }
+      .game-card-title-float { font-size: 10px; }
+      .game-live-dot { font-size: 8.5px; padding: 1px 5px; }
 
-      .hero-sub {
-        font-size: 11.5px;
-        margin-bottom: 12px;
-      }
-
-      .hero-badge {
-        font-size: 9.5px;
-        padding: 3px 8px;
-        margin-bottom: 7px;
-      }
-
-      .hero-banner-slot {
-        min-height: 76px;
-        border-radius: 12px;
-        margin-bottom: 14px;
-      }
-
-      .banner-placeholder {
-        padding: 12px 14px;
-      }
-
-      .explorer-frame {
-        padding: 12px 10px;
-        border-radius: 13px;
-        margin-bottom: 16px;
-      }
-
-      .explorer-title {
-        font-size: 14px;
-      }
-
-      .cat-pill {
-        padding: 5px 10px;
-        font-size: 11px;
-      }
-
-      .games-grid-compact {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
-      }
-
-      .game-card-pro {
-        border-radius: 9px;
-      }
-
-      .game-card-overlay {
-        padding: 6px;
-      }
-
-      .game-card-title-float {
-        font-size: 10px;
-      }
-
-      .game-live-dot {
-        font-size: 8.5px;
-        padding: 1px 5px;
-      }
-
-      .global-footer {
-        margin: 0 -10px;
-        padding: 22px 14px 18px;
-      }
-
-      .footer-grid {
-        grid-template-columns: 1fr;
-        gap: 18px;
-      }
-
-      .mobile-bottom-bar {
-        display: flex;
-      }
-
-      .hide-mobile {
-        display: none !important;
-      }
+      .global-footer { margin: 0 -10px; padding: 22px 14px 18px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 18px; }
+      .mobile-bottom-bar { display: flex; }
+      .hide-mobile { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <!-- 1-SECOND TRANSPARENT GLASS TRANSITION OVERLAY -->
-  <div id="volton-page-loader">
-    <div class="loader-glass-card">
-      <div class="loader-brand">
-        <img id="loader-api-logo" src="" alt="VoltOn" style="display:none;" />
-        <span>Volt<span style="color:var(--accent)">On</span></span>
-      </div>
-      <div class="loader-bar-track">
-        <div class="loader-bar-fill"></div>
-      </div>
-    </div>
-  </div>
+
+  <!-- CLEAN SLIDE TRANSITION OVERLAY (NO ICON / NO POPUP) -->
+  <div id="volton-slide-bar"></div>
+  <div id="volton-slide-curtain"></div>
 
   <!-- MOBILE SIDEBAR BACKDROP -->
   <div class="sidebar-mobile-backdrop" id="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
@@ -1520,6 +974,9 @@
       <button class="icon-btn" onclick="openSearchModal()" title="Rechercher">
         <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </button>
+      <button class="icon-btn hide-mobile" onclick="toggleDrawer('chat-drawer')" title="Chat">
+        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </button>
       <button class="icon-btn" onclick="navigateWithGlass('rewards')" title="Récompenses">
         <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
       </button>
@@ -1532,7 +989,7 @@
       <div class="wallet-pill">
         <button class="wallet-balance-btn" onclick="navigateWithGlass('currency')">
           <span id="active-currency-badge" style="color:var(--accent);font-weight:800;">USDT</span>
-          <span id="active-balance-display">$0.00</span>
+          <span id="active-balance-display">0.00</span>
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <button class="wallet-deposit-btn" onclick="navigateWithGlass('deposit')">
@@ -1545,7 +1002,6 @@
         <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </button>
 
-      <!-- زر الكادو العلوي: يوجه إلى صفحة المكافآت المستقلة -->
       <button class="icon-btn" onclick="navigateWithGlass('rewards')" title="Récompenses">
         <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
       </button>
@@ -1559,7 +1015,7 @@
         <span id="betslip-count" style="position:absolute;top:-4px;right:-4px;background:var(--accent);color:#080B12;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;">0</span>
       </button>
 
-      <!-- User Profile Dropdown (كل عنصر يفتح صفحته المستقلة + حذف Affilié) -->
+      <!-- User Profile Dropdown -->
       <div class="dropdown-wrap">
         <button class="icon-btn" onclick="toggleProfileMenu()" style="border-color:var(--accent);color:var(--accent);">
           <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -1568,17 +1024,15 @@
           <div class="vip-mini-card">
             <div style="display:flex;justify-content:space-between;font-size:12px;">
               <strong id="menu-username">Joueur</strong>
-              <span id="menu-vip-tier" style="color:var(--accent);font-weight:800;">Bronze I</span>
+              <span id="menu-vip-tier" style="color:var(--accent);font-weight:800;">Bronze</span>
             </div>
             <div class="progress-bar"><div class="progress-fill" id="menu-vip-bar" style="width:10%"></div></div>
             <div style="font-size:10.5px;color:var(--text-secondary);margin-top:4px;" id="menu-vip-pct">0% vers le niveau suivant</div>
           </div>
-
           <div style="padding:5px 10px;font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;">
             <span data-i18n="total_balance">Solde total</span>
-            <strong id="menu-total-balance" style="color:#FFFFFF;">$0.00</strong>
+            <strong id="menu-total-balance" style="color:#FFFFFF;">0.00 USDT</strong>
           </div>
-
           <div class="menu-link" onclick="navigateWithGlass('deposit')">
             <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
             <span data-i18n="deposit">Dépôt</span>
@@ -1619,7 +1073,6 @@
             <svg class="svg-ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             <span data-i18n="my_stats">Mes statistiques</span>
           </div>
-
           <hr style="border-color:var(--border-color);margin:6px 0;" />
           <div class="menu-link danger" onclick="openLogoutConfirmModal()">
             <svg class="svg-ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -1631,7 +1084,7 @@
   </header>
 
   <div class="app-shell">
-    <!-- SIDEBAR (AUTOMATICALLY MIRRORS TO RIGHT IN ARABIC RTL) -->
+    <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
       <div class="nav-section">
         <div class="nav-item active" onclick="navigateWithGlass('home')" title="Accueil">
@@ -1640,10 +1093,9 @@
             <span class="nav-label" data-i18n="home">Accueil</span>
           </div>
         </div>
-
         <div class="nav-item" onclick="navigateWithGlass('promotions')" title="Promotions">
           <div class="nav-item-left">
-            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
             <span class="nav-label" data-i18n="promotions">Promotions</span>
           </div>
         </div>
@@ -1655,7 +1107,6 @@
               <span class="nav-label" data-i18n="recent_played">Derniers Joués</span>
             </div>
           </div>
-
           <div class="nav-item" onclick="filterHomeExplorer('popular')" title="Pour vous">
             <div class="nav-item-left">
               <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -1690,7 +1141,7 @@
 
       <!-- Casino Expandable -->
       <div class="nav-section">
-        <div class="nav-item" onclick="toggleSubmenu('casino-sub')" title="Casino">
+        <div class="nav-item expanded" onclick="toggleSubmenu('casino-sub', this)" title="Casino">
           <div class="nav-item-left">
             <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/><circle cx="12" cy="12" r="1.5"/></svg>
             <span class="nav-label" data-i18n="casino">Casino</span>
@@ -1763,7 +1214,7 @@
 
       <!-- Sports Expandable -->
       <div class="nav-section">
-        <div class="nav-item" onclick="toggleSubmenu('sports-sub')" title="Sports">
+        <div class="nav-item expanded" onclick="toggleSubmenu('sports-sub', this)" title="Sports">
           <div class="nav-item-left">
             <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
             <span class="nav-label" data-i18n="sports">Sports</span>
@@ -1794,29 +1245,24 @@
             <span class="nav-label" data-i18n="promo_code">Code de Réduction</span>
           </div>
         </div>
-
         <div class="nav-item" onclick="navigateWithGlass('referrals')" title="Parrainer un Ami">
           <div class="nav-item-left">
             <svg class="svg-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
             <span class="nav-label" data-i18n="refer_friend">Parrainer un Ami</span>
           </div>
         </div>
-
         <a class="nav-item" id="sidebar-telegram" href="https://t.me/volton_official" target="_blank" rel="noopener" title="Telegram">
           <div class="nav-item-left">
             <svg class="svg-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             <span class="nav-label">Telegram</span>
           </div>
         </a>
-
         <a class="nav-item" id="sidebar-app" href="#download-app" onclick="handleDownloadApp(event)" title="Télécharger l'App">
           <div class="nav-item-left">
             <svg class="svg-ico" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
             <span class="nav-label" data-i18n="download_app">Télécharger l'App</span>
           </div>
         </a>
-
-        <!-- Sponsoring: يظهر تلقائياً عند تفعيله أو إضافة رعاة في لوحة التحكم -->
         <div class="nav-item" id="sidebar-sponsoring" style="display:none;" onclick="navigateWithGlass('promotions', 'sponsoring')" title="Sponsoring">
           <div class="nav-item-left">
             <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -1917,7 +1363,6 @@
           </div>
           <span style="font-size:11px;color:var(--text-muted);font-weight:600;">Temps réel</span>
         </div>
-
         <div class="wins-table-wrap">
           <table class="wins-table">
             <thead>
@@ -2029,7 +1474,7 @@
     </button>
   </nav>
 
-  <!-- LIVE COMMUNITY CHAT DRAWER (REAL-TIME + RAIN) -->
+  <!-- LIVE COMMUNITY CHAT DRAWER (REAL-TIME + GLOBAL + SPORT + RAIN) -->
   <aside class="right-drawer" id="chat-drawer">
     <div style="padding:12px 14px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
       <div style="display:flex;gap:6px;">
@@ -2041,10 +1486,12 @@
         <button class="modal-close" onclick="toggleDrawer('chat-drawer')">✕</button>
       </div>
     </div>
-    <div class="chat-messages" id="chat-messages-list"></div>
+    <div class="chat-messages" id="chat-messages-list">
+      <div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">Chargement du chat...</div>
+    </div>
     <form onsubmit="sendLiveChatMsg(event)" style="padding:10px;border-top:1px solid var(--border-color);display:flex;gap:8px;">
-      <input type="text" id="chat-input" placeholder="Écrire un message..." />
-      <button type="submit" class="btn btn-accent btn-sm">
+      <input type="text" id="chat-input" placeholder="Écrire un message..." autocomplete="off" />
+      <button type="submit" class="btn btn-accent btn-sm" id="chat-send-btn">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
       </button>
     </form>
@@ -2056,7 +1503,9 @@
       <strong data-i18n="bet_slip">Coupon de pari</strong>
       <button class="modal-close" onclick="toggleDrawer('betslip-drawer')">✕</button>
     </div>
-    <div id="betslip-items" style="flex:1;overflow-y:auto;padding:12px;"></div>
+    <div id="betslip-items" style="flex:1;overflow-y:auto;padding:12px;">
+      <div style="text-align:center;color:var(--text-muted);font-size:12px;margin-top:30px;">Aucune sélection dans votre coupon.</div>
+    </div>
     <div style="padding:12px;border-top:1px solid var(--border-color);background:var(--bg-card);">
       <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;">
         <span>Cote totale</span>
@@ -2064,13 +1513,13 @@
       </div>
       <div style="margin-bottom:8px;">
         <label>Mise (<span id="betslip-cur">USDT</span>)</label>
-        <input type="number" step="0.1" id="betslip-stake" value="5" oninput="renderBetSlip()" />
+        <input type="number" step="0.1" id="betslip-stake" value="5" oninput="if(typeof renderBetSlip==='function') renderBetSlip()" />
       </div>
       <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:10px;">
         <span>Gain potentiel</span>
-        <strong id="betslip-potential" style="color:var(--accent-hover);">$5.00</strong>
+        <strong id="betslip-potential" style="color:var(--accent-hover);">5.00 USDT</strong>
       </div>
-      <button class="btn btn-accent btn-block" onclick="submitSportsBet()" data-i18n="place_bet">Placer le pari</button>
+      <button class="btn btn-accent btn-block" onclick="if(typeof submitSportsBet==='function') submitSportsBet(); else navigateWithGlass('sports');" data-i18n="place_bet">Placer le pari</button>
     </div>
   </aside>
 
@@ -2110,7 +1559,6 @@
         <button class="modal-close" onclick="closeLiveSupportOverlay()">✕</button>
       </div>
 
-      <!-- أزرار التواصل السريع عبر تيليغرام و واتساب -->
       <div class="support-social-grid">
         <a id="sup-tg-link" href="https://t.me/volton_official" target="_blank" rel="noopener" class="support-social-btn">
           <svg width="16" height="16" style="color:#38BDF8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
@@ -2122,7 +1570,7 @@
         </a>
       </div>
 
-      <!-- حالة الزائر غير المسجل: إدخال البريد الإلكتروني ثم المتابعة -->
+      <!-- Guest Gate -->
       <div id="support-guest-gate" style="display:none;">
         <div style="background:var(--bg-card);border:1px solid var(--border-strong);border-radius:12px;padding:14px;">
           <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;">Démarrer une discussion en direct</div>
@@ -2137,20 +1585,21 @@
         </div>
       </div>
 
-      <!-- نافذة المحادثة المباشرة (للمسجلين أو بعد إدخال البريد الإلكتروني) -->
+      <!-- Live Thread -->
       <div id="support-live-thread-wrap" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11.5px;color:var(--text-secondary);">
           <span id="support-identity-badge">Connecté au support</span>
-          <span style="color:var(--success);font-weight:700;">● En ligne</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" id="support-change-guest-btn" onclick="resetGuestSupportEmail()" style="display:none;background:transparent;border:none;color:var(--accent);font-size:11px;cursor:pointer;text-decoration:underline;">Changer</button>
+            <span style="color:var(--success);font-weight:700;">● En ligne</span>
+          </div>
         </div>
-
         <div class="support-chat-box" id="support-overlay-messages">
           <div style="text-align:center;color:var(--text-muted);margin:auto;">Écrivez votre message ci-dessous, un agent vous répondra dans un instant.</div>
         </div>
-
         <form onsubmit="sendSupportOverlayMessage(event)" style="display:flex;gap:8px;">
-          <input type="text" id="support-overlay-input" placeholder="Écrivez votre message au support..." required />
-          <button type="submit" class="btn btn-accent">Envoyer</button>
+          <input type="text" id="support-overlay-input" placeholder="Écrivez votre message au support..." autocomplete="off" required />
+          <button type="submit" class="btn btn-accent" id="support-send-btn">Envoyer</button>
         </form>
       </div>
     </div>
@@ -2167,7 +1616,6 @@
         <button class="tab-btn active" id="tab-login" onclick="switchAuthTab('login')" data-i18n="login">Connexion</button>
         <button class="tab-btn" id="tab-register" onclick="switchAuthTab('register')" data-i18n="register">S'inscrire</button>
       </div>
-
       <form id="login-form" onsubmit="handleLogin(event)">
         <div style="margin-bottom:12px;">
           <label>E-mail / Nom d'utilisateur / Téléphone</label>
@@ -2177,9 +1625,8 @@
           <label>Mot de passe</label>
           <input type="password" id="login-password" required placeholder="••••••••" />
         </div>
-        <button type="submit" class="btn btn-accent btn-block" data-i18n="login">Connexion</button>
+        <button type="submit" class="btn btn-accent btn-block" id="login-submit-btn" data-i18n="login">Connexion</button>
       </form>
-
       <form id="register-form" style="display:none;" onsubmit="handleRegister(event)">
         <div style="margin-bottom:10px;">
           <label>Nom d'utilisateur</label>
@@ -2201,7 +1648,7 @@
           <input type="checkbox" required style="width:auto;" checked />
           <span>J'ai plus de 18 ans et j'accepte les conditions d'utilisation de VoltOn.</span>
         </div>
-        <button type="submit" class="btn btn-accent btn-block" data-i18n="register">S'inscrire</button>
+        <button type="submit" class="btn btn-accent btn-block" id="register-submit-btn" data-i18n="register">S'inscrire</button>
       </form>
     </div>
   </div>
@@ -2229,11 +1676,11 @@
     </div>
   </div>
 
-  <!-- MODAL: GENERIC INFO / SEARCH -->
+  <!-- MODAL: SEARCH & GENERIC INFO -->
   <div class="modal-backdrop" id="generic-modal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 id="generic-modal-title">Info</h3>
+        <h3 id="generic-modal-title">Rechercher un jeu</h3>
         <button class="modal-close" onclick="closeModal('generic-modal')">✕</button>
       </div>
       <div id="generic-modal-body"></div>
@@ -2247,7 +1694,6 @@
   <script src="/js/games.js"></script>
   <script src="/js/sports.js"></script>
   <script src="/js/app.js"></script>
-
   <script>
     let homeBootstrapGames = [];
     let activeExplorerCategory = 'all';
@@ -2255,150 +1701,229 @@
     let activeChatRoom = 'Global';
     let chatPollInterval = null;
     let supportPollInterval = null;
+    let liveSocket = null;
 
     const LOCAL_I18N = {
       fr: {
-        home: 'Accueil',
-        promotions: 'Promotions',
-        recent_played: 'Derniers Joués',
-        for_you: 'Pour vous',
-        rewards: 'Récompenses',
-        my_bets: 'Mes mises',
-        elite_club: 'VoltOn Elite Club',
-        casino: 'Casino',
-        popular_games: 'Jeux populaires',
-        new_games: 'Nouveaux jeux',
-        slots: 'Machines à sous',
-        crash_games: 'Jeux de Crash',
-        live_casino: 'Casino en direct',
-        game_shows: 'Jeu télévisé',
-        blackjack: 'Blackjack',
-        roulette: 'Roulette',
-        baccarat: 'Baccara',
-        bonus_buy: 'Achat de Bonus',
-        sports: 'Sports',
-        football: 'Football',
-        tennis: 'Tennis',
-        promo_code: 'Code de Réduction',
-        refer_friend: 'Parrainer un Ami',
-        download_app: "Télécharger l'App",
-        sponsoring: 'Sponsoring',
-        live_support: 'Assistance en direct',
-        language: 'Langue',
-        login: 'Connexion',
-        register: "S'inscrire",
-        deposit: 'Dépôt',
-        withdraw: 'Retirer',
-        tips: 'Pourboires',
-        vault: 'Coffre-fort',
-        exchange_crypto: 'Échanger des cryptos',
-        transactions: 'Transactions',
-        display_currency: 'Devise affichée',
-        settings: 'Paramètres',
-        my_stats: 'Mes statistiques',
-        logout: 'Se déconnecter',
-        total_balance: 'Solde total',
-        explorer: 'Explorer',
-        live_wins: 'Derniers gains en direct'
+        home: 'Accueil', promotions: 'Promotions', recent_played: 'Derniers Joués', for_you: 'Pour vous',
+        rewards: 'Récompenses', my_bets: 'Mes mises', elite_club: 'VoltOn Elite Club', casino: 'Casino',
+        popular_games: 'Jeux populaires', new_games: 'Nouveaux jeux', slots: 'Machines à sous',
+        crash_games: 'Jeux de Crash', live_casino: 'Casino en direct', game_shows: 'Jeu télévisé',
+        blackjack: 'Blackjack', roulette: 'Roulette', baccarat: 'Baccara', bonus_buy: 'Achat de Bonus',
+        sports: 'Sports', football: 'Football', tennis: 'Tennis', promo_code: 'Code de Réduction',
+        refer_friend: 'Parrainer un Ami', download_app: "Télécharger l'App", sponsoring: 'Sponsoring',
+        live_support: 'Assistance en direct', language: 'Langue', login: 'Connexion', register: "S'inscrire",
+        deposit: 'Dépôt', withdraw: 'Retirer', tips: 'Pourboires', vault: 'Coffre-fort',
+        exchange_crypto: 'Échanger des cryptos', transactions: 'Transactions', display_currency: 'Devise affichée',
+        settings: 'Paramètres', my_stats: 'Mes statistiques', logout: 'Se déconnecter',
+        total_balance: 'Solde total', explorer: 'Explorer', live_wins: 'Derniers gains en direct',
+        hero_title: 'Jouez, pariez et gagnez instantanément sur VoltOn',
+        hero_sub: 'Découvrez une expérience de casino nouvelle génération, des machines à sous exclusives et les meilleures cotes sportives en direct.',
+        explore_casino: 'Explorer le Casino'
       },
       ar: {
-        home: 'الرئيسية',
-        promotions: 'العروض الترويجية',
-        recent_played: 'آخر الألعاب الملعوبة',
-        for_you: 'مقترحة لك',
-        rewards: 'المكافآت',
-        my_bets: 'رهاناتي',
-        elite_club: 'نادي النخبة VoltOn',
-        casino: 'الكازينو',
-        popular_games: 'الألعاب الشائعة',
-        new_games: 'ألعاب جديدة',
-        slots: 'ماكينات السلوتس',
-        crash_games: 'ألعاب الكراش',
-        live_casino: 'كازينو مباشر',
-        game_shows: 'عروض الألعاب',
-        blackjack: 'بلاك جاك',
-        roulette: 'روليت',
-        baccarat: 'باكارا',
-        bonus_buy: 'شراء البونص',
-        sports: 'الرياضة',
-        football: 'كرة القدم',
-        tennis: 'التنس',
-        promo_code: 'كود الخصم',
-        refer_friend: 'إحالة صديق',
-        download_app: 'تحميل التطبيق',
-        sponsoring: 'الرعاة والشراكات',
-        live_support: 'المساعدة المباشرة',
-        language: 'اللغة',
-        login: 'تسجيل الدخول',
-        register: 'إنشاء حساب',
-        deposit: 'إيداع',
-        withdraw: 'سحب',
-        tips: 'إكراميات',
-        vault: 'الخزنة',
-        exchange_crypto: 'تبادل العملات الرقمية',
-        transactions: 'المعاملات',
-        display_currency: 'العملة المعروضة',
-        settings: 'الإعدادات',
-        my_stats: 'إحصائياتي',
-        logout: 'تسجيل الخروج',
-        total_balance: 'الرصيد الإجمالي',
-        explorer: 'استكشاف الألعاب',
-        live_wins: 'أحدث الأرباح المباشرة'
+        home: 'الرئيسية', promotions: 'العروض الترويجية', recent_played: 'آخر الألعاب الملعوبة', for_you: 'مقترحة لك',
+        rewards: 'المكافآت', my_bets: 'رهاناتي', elite_club: 'نادي النخبة VoltOn', casino: 'الكازينو',
+        popular_games: 'الألعاب الشائعة', new_games: 'ألعاب جديدة', slots: 'ماكينات السلوتس',
+        crash_games: 'ألعاب الكراش', live_casino: 'كازينو مباشر', game_shows: 'عروض الألعاب',
+        blackjack: 'بلاك جاك', roulette: 'روليت', baccarat: 'باكارا', bonus_buy: 'شراء البونص',
+        sports: 'الرياضة', football: 'كرة القدم', tennis: 'التنس', promo_code: 'كود الخصم',
+        refer_friend: 'إحالة صديق', download_app: 'تحميل التطبيق', sponsoring: 'الرعاة والشراكات',
+        live_support: 'المساعدة المباشرة', language: 'اللغة', login: 'تسجيل الدخول', register: 'إنشاء حساب',
+        deposit: 'إيداع', withdraw: 'سحب', tips: 'إكراميات', vault: 'الخزنة',
+        exchange_crypto: 'تبادل العملات الرقمية', transactions: 'المعاملات', display_currency: 'العملة المعروضة',
+        settings: 'الإعدادات', my_stats: 'إحصائياتي', logout: 'تسجيل الخروج',
+        total_balance: 'الرصيد الإجمالي', explorer: 'استكشاف الألعاب', live_wins: 'أحدث الأرباح المباشرة',
+        hero_title: 'العب وراهن واربح فوراً على VoltOn',
+        hero_sub: 'اكتشف تجربة كازينو من الجيل الجديد، ألعاب سلوتس حصرية وأفضل الاحتمالات الرياضية المباشرة.',
+        explore_casino: 'استكشاف الكازينو'
       },
       en: {
-        home: 'Home',
-        promotions: 'Promotions',
-        recent_played: 'Recently Played',
-        for_you: 'For You',
-        rewards: 'Rewards',
-        my_bets: 'My Bets',
-        elite_club: 'VoltOn Elite Club',
-        casino: 'Casino',
-        popular_games: 'Popular Games',
-        new_games: 'New Games',
-        slots: 'Slots',
-        crash_games: 'Crash Games',
-        live_casino: 'Live Casino',
-        game_shows: 'Game Shows',
-        blackjack: 'Blackjack',
-        roulette: 'Roulette',
-        baccarat: 'Baccarat',
-        bonus_buy: 'Bonus Buy',
-        sports: 'Sports',
-        football: 'Football',
-        tennis: 'Tennis',
-        promo_code: 'Promo Code',
-        refer_friend: 'Refer a Friend',
-        download_app: 'Download App',
-        sponsoring: 'Sponsoring',
-        live_support: 'Live Support',
-        language: 'Language',
-        login: 'Log In',
-        register: 'Sign Up',
-        deposit: 'Deposit',
-        withdraw: 'Withdraw',
-        tips: 'Tips',
-        vault: 'Vault',
-        exchange_crypto: 'Exchange Crypto',
-        transactions: 'Transactions',
-        display_currency: 'Display Currency',
-        settings: 'Settings',
-        my_stats: 'My Statistics',
-        logout: 'Log Out',
-        total_balance: 'Total Balance',
-        explorer: 'Explore',
-        live_wins: 'Recent Live Wins'
+        home: 'Home', promotions: 'Promotions', recent_played: 'Recently Played', for_you: 'For You',
+        rewards: 'Rewards', my_bets: 'My Bets', elite_club: 'VoltOn Elite Club', casino: 'Casino',
+        popular_games: 'Popular Games', new_games: 'New Games', slots: 'Slots',
+        crash_games: 'Crash Games', live_casino: 'Live Casino', game_shows: 'Game Shows',
+        blackjack: 'Blackjack', roulette: 'Roulette', baccarat: 'Baccarat', bonus_buy: 'Bonus Buy',
+        sports: 'Sports', football: 'Football', tennis: 'Tennis', promo_code: 'Promo Code',
+        refer_friend: 'Refer a Friend', download_app: 'Download App', sponsoring: 'Sponsoring',
+        live_support: 'Live Support', language: 'Language', login: 'Log In', register: 'Sign Up',
+        deposit: 'Deposit', withdraw: 'Withdraw', tips: 'Tips', vault: 'Vault',
+        exchange_crypto: 'Exchange Crypto', transactions: 'Transactions', display_currency: 'Display Currency',
+        settings: 'Settings', my_stats: 'My Statistics', logout: 'Log Out',
+        total_balance: 'Total Balance', explorer: 'Explore', live_wins: 'Recent Live Wins',
+        hero_title: 'Play, bet and win instantly on VoltOn',
+        hero_sub: 'Discover a next-generation casino experience, exclusive slots and top live sports odds.',
+        explore_casino: 'Explore Casino'
       }
     };
 
-    // Language & RTL Direction Handler
+    /* ================= HELPER: TOKEN, COOKIES, TOAST & MODALS ================= */
+    function getAuthToken() {
+      return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+    }
+
+    function saveAuthSession(token) {
+      if (!token) return;
+      localStorage.setItem('volton_token', token);
+      localStorage.setItem('token', token);
+      document.cookie = `volton_token=${encodeURIComponent(token)}; path=/; max-age=2592000; SameSite=Lax`;
+    }
+
+    function clearAuthSession() {
+      localStorage.removeItem('volton_token');
+      localStorage.removeItem('token');
+      document.cookie = 'volton_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+      document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+      currentUserData = null;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showVoltToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+    window.showToast = showVoltToast;
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function toggleDrawer(id) {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const willOpen = !target.classList.contains('open');
+      document.querySelectorAll('.right-drawer').forEach(d => d.classList.remove('open'));
+      if (willOpen) {
+        target.classList.add('open');
+        if (id === 'chat-drawer') {
+          fetchLiveChatMessages(true);
+        }
+      }
+    }
+
+    function toggleProfileMenu() {
+      const pm = document.getElementById('profile-menu');
+      if (pm) pm.classList.toggle('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.querySelector('.dropdown-wrap');
+      const pm = document.getElementById('profile-menu');
+      if (pm && wrap && !wrap.contains(e.target)) {
+        pm.classList.remove('open');
+      }
+    });
+
+    /* ================= AUTH MODAL & HANDLERS ================= */
+    function openAuthModal(tab) {
+      switchAuthTab(tab || 'login');
+      document.getElementById('auth-modal').classList.add('open');
+    }
+
+    function switchAuthTab(tab) {
+      const isReg = tab === 'register';
+      document.getElementById('tab-login').classList.toggle('active', !isReg);
+      document.getElementById('tab-register').classList.toggle('active', isReg);
+      document.getElementById('login-form').style.display = isReg ? 'none' : 'block';
+      document.getElementById('register-form').style.display = isReg ? 'block' : 'none';
+      document.getElementById('auth-modal-title').textContent = isReg ? "Créer un compte VoltOn" : "Connexion à VoltOn";
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('login-identifier').value.trim();
+      const password = document.getElementById('login-password').value;
+      const btn = document.getElementById('login-submit-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password, fingerprint: navigator.userAgent })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) {
+          showVoltToast(data.error === 'ACCOUNT_BANNED' ? 'Compte suspendu' : 'Identifiants incorrects');
+          return;
+        }
+        saveAuthSession(data.token);
+        closeModal('auth-modal');
+        showVoltToast('Connexion réussie !');
+        const params = new URLSearchParams(window.location.search);
+        const redirectTarget = params.get('redirect');
+        if (redirectTarget && redirectTarget.startsWith('/')) {
+          window.location.href = redirectTarget;
+          return;
+        }
+        await hydrateVoltOnHome();
+      } catch (err) {
+        showVoltToast('Erreur de connexion au serveur');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const username = document.getElementById('reg-username').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const ref = document.getElementById('reg-ref').value.trim();
+      const btn = document.getElementById('register-submit-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password, ref, fingerprint: navigator.userAgent })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) {
+          showVoltToast(data.error === 'USER_OR_EMAIL_EXISTS' ? 'Nom d’utilisateur ou e-mail déjà utilisé' : (data.error || 'Erreur lors de l’inscription'));
+          return;
+        }
+        saveAuthSession(data.token);
+        closeModal('auth-modal');
+        showVoltToast('Bienvenue sur VoltOn !');
+        await hydrateVoltOnHome();
+      } catch (err) {
+        showVoltToast('Erreur de connexion au serveur');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openLogoutConfirmModal() {
+      document.getElementById('profile-menu')?.classList.remove('open');
+      document.getElementById('logout-modal').classList.add('open');
+    }
+
+    function confirmLogout() {
+      clearAuthSession();
+      closeModal('logout-modal');
+      window.location.href = '/';
+    }
+
+    /* ================= LANGUAGE & RTL DIRECTION ================= */
     const _legacyChangeLang = window.changeLanguage;
     window.changeLanguage = function(lang) {
       const chosen = lang || 'fr';
       localStorage.setItem('volton_lang', chosen);
       document.documentElement.lang = chosen;
       document.documentElement.dir = chosen === 'ar' ? 'rtl' : 'ltr';
-
       const sel = document.getElementById('sidebar-lang-select');
       if (sel) sel.value = chosen;
 
@@ -2413,13 +1938,7 @@
       }
     };
 
-    // Protect #main-view from legacy SPA overwrite when on home
-    window.navigate = function(view, param) {
-      if (!view || view === 'home') return;
-      navigateWithGlass(view, param);
-    };
-
-    // 1. Sidebar Toggle (Desktop Collapse + Mobile Slide Drawer in both LTR and RTL)
+    /* ================= SIDEBAR & CLEAN SLIDE NAVIGATION ================= */
     function handleSidebarToggle() {
       const sb = document.getElementById('sidebar');
       const backdrop = document.getElementById('sidebar-backdrop');
@@ -2433,62 +1952,127 @@
     }
 
     function closeMobileSidebar() {
-      document.getElementById('sidebar').classList.remove('mobile-open');
-      document.getElementById('sidebar-backdrop').classList.remove('open');
+      document.getElementById('sidebar')?.classList.remove('mobile-open');
+      document.getElementById('sidebar-backdrop')?.classList.remove('open');
     }
 
-    // 2. 1-Second Transparent Glass Page Transition to Dedicated Standalone Pages
+    function toggleSubmenu(subId, headerEl) {
+      const sub = document.getElementById(subId);
+      if (!sub) return;
+      sub.classList.toggle('open');
+      if (headerEl) headerEl.classList.toggle('expanded');
+    }
+
+    const PROTECTED_VIEWS = new Set([
+      'deposit', 'withdraw', 'tip', 'vault', 'exchange',
+      'transactions', 'my-bets', 'settings', 'stats', 'referrals'
+    ]);
+
     function navigateWithGlass(view, param) {
       closeMobileSidebar();
-      const pm = document.getElementById('profile-menu');
-      if (pm) pm.classList.remove('open');
+      document.getElementById('profile-menu')?.classList.remove('open');
 
-      const loader = document.getElementById('volton-page-loader');
-      loader.classList.add('active');
+      if (!view || view === 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (param) filterHomeExplorer(param);
+        return;
+      }
+
+      const tok = getAuthToken();
+      if (PROTECTED_VIEWS.has(view) && !tok) {
+        openAuthModal('login');
+        return;
+      }
+
+      if (tok) {
+        saveAuthSession(tok);
+      }
+
+      const pageMap = {
+        'casino': '/casino.html',
+        'sports': '/sports.html',
+        'promotions': '/promotions.html',
+        'rewards': '/rewards.html',
+        'elite-club': '/elite-club.html',
+        'deposit': '/deposit.html',
+        'withdraw': '/withdraw.html',
+        'tip': '/tip.html',
+        'vault': '/vault.html',
+        'exchange': '/exchange.html',
+        'transactions': '/transactions.html',
+        'my-bets': '/my-bets.html',
+        'currency': '/currency.html',
+        'settings': '/settings.html',
+        'stats': '/stats.html',
+        'referrals': '/referrals.html',
+        'partners': '/partners.html'
+      };
+
+      const target = pageMap[view] || ('/' + view + '.html');
+      const query = param ? ('?filter=' + encodeURIComponent(param)) : '';
+
+      // Trigger sleek slide curtain & progress bar (no VoltOn icon/card popup)
+      const bar = document.getElementById('volton-slide-bar');
+      const curtain = document.getElementById('volton-slide-curtain');
+      if (bar) {
+        bar.classList.remove('active');
+        void bar.offsetWidth;
+        bar.classList.add('active');
+      }
+      if (curtain) {
+        curtain.classList.add('active');
+      }
 
       setTimeout(() => {
-        if (view === 'home') {
-          loader.classList.remove('active');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          if (param) filterHomeExplorer(param);
-          return;
-        }
-
-        const pageMap = {
-          'casino': '/casino.html',
-          'sports': '/sports.html',
-          'promotions': '/promotions.html',
-          'rewards': '/rewards.html',
-          'elite-club': '/elite-club.html',
-          'deposit': '/deposit.html',
-          'withdraw': '/withdraw.html',
-          'tip': '/tip.html',
-          'vault': '/vault.html',
-          'exchange': '/exchange.html',
-          'transactions': '/transactions.html',
-          'my-bets': '/my-bets.html',
-          'currency': '/currency.html',
-          'settings': '/settings.html',
-          'stats': '/stats.html',
-          'referrals': '/referrals.html',
-          'partners': '/partners.html'
-        };
-
-        const target = pageMap[view] || ('/' + view + '.html');
-        const query = param ? ('?filter=' + encodeURIComponent(param)) : '';
         window.location.href = target + query;
-      }, 1000);
+      }, 340);
     }
+
+    window.navigate = function(view, param) {
+      navigateWithGlass(view, param);
+    };
 
     function handleDownloadApp(e) {
       const href = document.getElementById('sidebar-app')?.getAttribute('href');
       if (!href || href === '#download-app') {
         e.preventDefault();
-        if (typeof showToast === 'function') showToast('Téléchargement de VoltOn App démarré...');
+        showVoltToast('Téléchargement de VoltOn App démarré...');
       }
     }
 
-    // 3. Filter & Render Compact Image Game Cards in "Explorer"
+    /* ================= SEARCH MODAL & EXPLORER ================= */
+    function openSearchModal() {
+      const body = document.getElementById('generic-modal-body');
+      document.getElementById('generic-modal-title').textContent = 'Rechercher un jeu';
+      body.innerHTML = `
+        <input type="text" id="modal-game-search-input" placeholder="Tapez le nom d'un jeu (Crash, Mines, Slots...)" oninput="renderModalSearchResults(this.value)" style="margin-bottom:12px;" />
+        <div id="modal-game-search-results" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:360px;overflow-y:auto;"></div>
+      `;
+      document.getElementById('generic-modal').classList.add('open');
+      renderModalSearchResults('');
+      setTimeout(() => document.getElementById('modal-game-search-input')?.focus(), 80);
+    }
+
+    function renderModalSearchResults(q) {
+      const container = document.getElementById('modal-game-search-results');
+      if (!container) return;
+      const term = String(q || '').trim().toLowerCase();
+      const matches = homeBootstrapGames.filter(g => !term || g.name.toLowerCase().includes(term)).slice(0, 18);
+      if (!matches.length) {
+        container.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;">Aucun jeu trouvé.</div>`;
+        return;
+      }
+      container.innerHTML = matches.map(g => `
+        <div class="game-card-pro" onclick="closeModal('generic-modal');launchVoltOnGame('${g.slug}')">
+          ${g.image_url ? `<img class="game-cover-img" src="${g.image_url}" alt="${escapeHtml(g.name)}" />` : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#1E293B,#0F172A);"></div>`}
+          <div class="game-card-overlay">
+            <span class="game-live-dot">${g.players_online || 120}</span>
+            <div class="game-card-title-float">${escapeHtml(g.name)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function filterHomeExplorer(category) {
       activeExplorerCategory = category || 'all';
       closeMobileSidebar();
@@ -2503,8 +2087,8 @@
     function renderHomeExplorer() {
       const grid = document.getElementById('explorer-games-grid');
       if (!grid) return;
-
       const query = (document.getElementById('home-explorer-search')?.value || '').trim().toLowerCase();
+
       const filtered = homeBootstrapGames.filter(g => {
         if (query && !g.name.toLowerCase().includes(query)) return false;
         if (activeExplorerCategory === 'all') return true;
@@ -2523,7 +2107,7 @@
       grid.innerHTML = filtered.map(g => {
         const coverStyle = g.image_url ? '' : `background:${g.image_color || 'linear-gradient(135deg,#1E293B,#0F172A)'};`;
         const imgTag = g.image_url
-          ? `<img class="game-cover-img" src="${g.image_url}" alt="${g.name}" loading="lazy" />`
+          ? `<img class="game-cover-img" src="${g.image_url}" alt="${escapeHtml(g.name)}" loading="lazy" />`
           : `<div style="width:100%;height:100%;${coverStyle}"></div>`;
 
         return `
@@ -2531,7 +2115,7 @@
             ${imgTag}
             <div class="game-card-overlay">
               <span class="game-live-dot">${g.players_online || 120}</span>
-              <div class="game-card-title-float">${g.name}</div>
+              <div class="game-card-title-float">${escapeHtml(g.name)}</div>
             </div>
             <div class="game-play-hover">
               <div class="play-circle-btn">
@@ -2564,23 +2148,37 @@
       document.getElementById('game-arena-body').innerHTML = '';
     }
 
-    /* ================= 4. LIVE SUPPORT OVERLAY (IN-PAGE MODAL) ================= */
+    /* ================= LIVE SUPPORT OVERLAY (FIXED API ROUTES + REAL-TIME) ================= */
+    function getOrCreateGuestSupportId() {
+      let gid = parseInt(localStorage.getItem('volton_guest_support_id') || '0', 10);
+      if (!gid || gid <= 0) {
+        gid = Math.floor(100000 + Math.random() * 899999);
+        localStorage.setItem('volton_guest_support_id', String(gid));
+      }
+      return gid;
+    }
+
     function openLiveSupportOverlay() {
       closeMobileSidebar();
       document.getElementById('live-support-modal').classList.add('open');
 
-      const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
+      const tok = getAuthToken();
       const guestEmail = localStorage.getItem('volton_guest_support_email') || '';
 
       if (tok && currentUserData) {
         document.getElementById('support-guest-gate').style.display = 'none';
         document.getElementById('support-live-thread-wrap').style.display = 'block';
+        document.getElementById('support-change-guest-btn').style.display = 'none';
         document.getElementById('support-identity-badge').textContent = `Compte : ${currentUserData.username}`;
+        if (liveSocket) liveSocket.emit('join_user', currentUserData.id);
         loadSupportOverlayMessages();
       } else if (guestEmail) {
+        const gid = getOrCreateGuestSupportId();
         document.getElementById('support-guest-gate').style.display = 'none';
         document.getElementById('support-live-thread-wrap').style.display = 'block';
+        document.getElementById('support-change-guest-btn').style.display = 'inline';
         document.getElementById('support-identity-badge').textContent = `Invité : ${guestEmail}`;
+        if (liveSocket) liveSocket.emit('join_user', -Math.abs(gid));
         loadSupportOverlayMessages();
       } else {
         document.getElementById('support-guest-gate').style.display = 'block';
@@ -2600,19 +2198,29 @@
       clearInterval(supportPollInterval);
     }
 
+    function resetGuestSupportEmail() {
+      localStorage.removeItem('volton_guest_support_email');
+      localStorage.removeItem('volton_guest_support_id');
+      document.getElementById('support-guest-gate').style.display = 'block';
+      document.getElementById('support-live-thread-wrap').style.display = 'none';
+    }
+
     function startGuestSupportChat(e) {
       e.preventDefault();
       const email = document.getElementById('support-guest-email').value.trim();
       if (!email) return;
+      const gid = getOrCreateGuestSupportId();
       localStorage.setItem('volton_guest_support_email', email);
       document.getElementById('support-guest-gate').style.display = 'none';
       document.getElementById('support-live-thread-wrap').style.display = 'block';
+      document.getElementById('support-change-guest-btn').style.display = 'inline';
       document.getElementById('support-identity-badge').textContent = `Invité : ${email}`;
+      if (liveSocket) liveSocket.emit('join_user', -Math.abs(gid));
       loadSupportOverlayMessages();
     }
 
     async function loadSupportOverlayMessages() {
-      const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
+      const tok = getAuthToken();
       const guestEmail = localStorage.getItem('volton_guest_support_email') || '';
       const box = document.getElementById('support-overlay-messages');
       if (!box) return;
@@ -2624,125 +2232,163 @@
             headers: { Authorization: 'Bearer ' + tok }
           });
         } else if (guestEmail) {
-          res = await fetch('/api/support/guest/messages?email=' + encodeURIComponent(guestEmail));
+          const gid = getOrCreateGuestSupportId();
+          res = await fetch(`/api/support/guest/${gid}`);
         } else {
           return;
         }
-
         if (!res.ok) return;
         const data = await res.json();
         const msgs = data.messages || [];
-        if (!msgs.length) return;
+        if (!msgs.length) {
+          box.innerHTML = `<div style="text-align:center;color:var(--text-muted);margin:auto;">Écrivez votre message ci-dessous, un agent vous répondra dans un instant.</div>`;
+          return;
+        }
 
+        const wasAtBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
         box.innerHTML = msgs.map(m => `
           <div class="sup-bubble ${m.sender === 'admin' ? 'admin' : 'user'}">
             <div style="font-size:10px;font-weight:800;color:${m.sender === 'admin' ? 'var(--accent)' : '#CBD5E1'};margin-bottom:2px;">
               ${m.sender === 'admin' ? 'Support VoltOn' : 'Vous'}
             </div>
-            <div>${m.message}</div>
+            <div>${escapeHtml(m.message)}</div>
           </div>
         `).join('');
-        box.scrollTop = box.scrollHeight;
+        if (wasAtBottom) box.scrollTop = box.scrollHeight;
       } catch (e) {}
     }
 
     async function sendSupportOverlayMessage(e) {
       e.preventDefault();
       const inp = document.getElementById('support-overlay-input');
+      const btn = document.getElementById('support-send-btn');
       const message = inp.value.trim();
       if (!message) return;
 
-      const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
+      const tok = getAuthToken();
       const guestEmail = localStorage.getItem('volton_guest_support_email') || '';
+      btn.disabled = true;
 
       try {
+        let res;
         if (tok && currentUserData) {
-          await fetch('/api/support/send', {
+          res = await fetch('/api/support/messages', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
             body: JSON.stringify({ message })
           });
         } else if (guestEmail) {
-          await fetch('/api/support/guest/send', {
+          const gid = getOrCreateGuestSupportId();
+          res = await fetch('/api/support/guest', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: guestEmail, message })
+            body: JSON.stringify({ guest_id: gid, guest_name: guestEmail, message })
           });
         }
-        inp.value = '';
-        loadSupportOverlayMessages();
+        if (res && res.ok) {
+          inp.value = '';
+          await loadSupportOverlayMessages();
+          const box = document.getElementById('support-overlay-messages');
+          if (box) box.scrollTop = box.scrollHeight;
+        } else {
+          showVoltToast('Impossible d’envoyer le message');
+        }
       } catch (err) {
-        if (typeof showToast === 'function') showToast('Erreur d’envoi du message');
+        showVoltToast('Erreur d’envoi du message');
+      } finally {
+        btn.disabled = false;
       }
     }
 
-    /* ================= 5. REAL-TIME LIVE CHAT + RAIN (FAIRE PLEUVOIR) ================= */
+    /* ================= REAL-TIME LIVE CHAT + GLOBAL + SPORT + RAIN ================= */
     function switchLiveChatRoom(room) {
       activeChatRoom = room;
       document.getElementById('chat-room-global').className = room === 'Global' ? 'btn btn-sm btn-accent' : 'btn btn-sm btn-dark';
       document.getElementById('chat-room-sport').className = room === 'Sport' ? 'btn btn-sm btn-accent' : 'btn btn-sm btn-dark';
-      fetchLiveChatMessages();
+      fetchLiveChatMessages(true);
     }
 
-    async function fetchLiveChatMessages() {
+    async function fetchLiveChatMessages(forceScrollBottom = false) {
       try {
-        const res = await fetch('/api/chat/messages?room=' + encodeURIComponent(activeChatRoom));
+        const res = await fetch('/api/chat?room=' + encodeURIComponent(activeChatRoom));
         if (!res.ok) return;
         const data = await res.json();
-        const msgs = data.messages || [];
         const list = document.getElementById('chat-messages-list');
         if (!list) return;
 
-        const wasAtBottom = list.scrollHeight - list.scrollTop <= list.clientHeight + 60;
+        if (data.chat_enabled === false) {
+          list.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">Le chat est temporairement désactivé par l'administration.</div>`;
+          return;
+        }
+
+        const msgs = data.messages || [];
+        if (!msgs.length) {
+          list.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">Aucun message dans le salon ${escapeHtml(activeChatRoom)}. Soyez le premier !</div>`;
+          return;
+        }
+
+        const wasAtBottom = forceScrollBottom || (list.scrollHeight - list.scrollTop <= list.clientHeight + 70);
         list.innerHTML = msgs.map(m => {
-          const isRain = String(m.message || '').includes('🌧️') || m.type === 'rain';
+          const isRain = m.is_rain === 1 || String(m.message || '').includes('🌧️');
+          const isAdmin = m.is_admin === 1;
           return `
-            <div class="chat-msg-card ${m.is_admin ? 'is-admin' : ''} ${isRain ? 'is-rain' : ''}">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
-                <strong style="font-size:11.5px;color:${m.is_admin ? 'var(--accent)' : '#FFFFFF'};">
-                  ${m.is_admin ? '[ADMIN] ' : ''}${m.username || 'Joueur'}
-                </strong>
-                <span style="font-size:10px;color:var(--text-muted);">${m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
+            <div class="chat-msg-card ${isAdmin ? 'is-admin' : ''} ${isRain ? 'is-rain' : ''}">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;gap:6px;">
+                <div style="display:flex;align-items:center;gap:5px;min-width:0;">
+                  <strong style="font-size:11.5px;color:${isAdmin ? 'var(--accent)' : '#FFFFFF'};overflow:hidden;text-overflow:ellipsis;">
+                    ${isAdmin ? '[ADMIN] ' : ''}${escapeHtml(m.username || 'Joueur')}
+                  </strong>
+                  ${!isAdmin && m.vip_tier ? `<span style="font-size:9px;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,0.07);color:var(--text-secondary);">${escapeHtml(m.vip_tier)}</span>` : ''}
+                </div>
+                <span style="font-size:10px;color:var(--text-muted);flex-shrink:0;">
+                  ${m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                </span>
               </div>
-              <div style="color:#E2E8F0;word-break:break-word;">${m.message}</div>
+              <div style="color:#E2E8F0;word-break:break-word;">${escapeHtml(m.message)}</div>
             </div>
           `;
         }).join('');
-
         if (wasAtBottom) list.scrollTop = list.scrollHeight;
       } catch (e) {}
     }
 
     async function sendLiveChatMsg(e) {
       e.preventDefault();
-      const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
+      const tok = getAuthToken();
       if (!tok) {
-        if (typeof openAuthModal === 'function') openAuthModal('login');
+        openAuthModal('login');
         return;
       }
       const inp = document.getElementById('chat-input');
+      const btn = document.getElementById('chat-send-btn');
       const message = inp.value.trim();
       if (!message) return;
 
       inp.value = '';
+      btn.disabled = true;
       try {
-        const res = await fetch('/api/chat/send', {
+        const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
           body: JSON.stringify({ room: activeChatRoom, message })
         });
         const data = await res.json();
-        if (data && data.error && typeof showToast === 'function') {
-          showToast(data.error);
+        if (!res.ok || (data && data.error)) {
+          showVoltToast(data?.error || 'Erreur d’envoi');
         }
-        fetchLiveChatMessages();
-      } catch (err) {}
+        await fetchLiveChatMessages(true);
+      } catch (err) {
+        showVoltToast('Erreur réseau');
+      } finally {
+        btn.disabled = false;
+        inp.focus();
+      }
     }
 
     function openRainDropModal() {
-      const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
+      const tok = getAuthToken();
       if (!tok) {
-        if (typeof openAuthModal === 'function') openAuthModal('login');
+        openAuthModal('login');
         return;
       }
       updateRainSplitPreview();
@@ -2758,168 +2404,226 @@
     }
 
     async function submitChatRain() {
-      const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
-      if (!tok) return;
-
+      const tok = getAuthToken();
+      if (!tok) {
+        openAuthModal('login');
+        return;
+      }
       const amount = parseFloat(document.getElementById('rain-amount-input').value) || 0;
       const players_count = parseInt(document.getElementById('rain-players-input').value, 10) || 0;
 
       if (amount < 5) {
-        if (typeof showToast === 'function') showToast('Le montant minimum pour lancer la pluie est 5.00 USDT');
+        showVoltToast('Le montant minimum pour lancer la pluie est 5.00 USDT');
         return;
       }
       if (players_count < 2 || players_count > 50) {
-        if (typeof showToast === 'function') showToast('Choisissez entre 2 et 50 joueurs');
+        showVoltToast('Choisissez entre 2 et 50 joueurs');
         return;
       }
 
       const btn = document.getElementById('launch-rain-btn');
       btn.disabled = true;
       try {
-        const res = await fetch('/api/chat/rain', {
+        const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
-          body: JSON.stringify({ room: activeChatRoom, amount, players_count })
+          body: JSON.stringify({
+            room: activeChatRoom,
+            is_rain: true,
+            rain_amount: amount,
+            rain_users: players_count
+          })
         });
         const data = await res.json();
-        if (data && data.error) {
-          if (typeof showToast === 'function') showToast(data.error);
+        if (!res.ok || (data && data.error)) {
+          showVoltToast(data?.error === 'INSUFFICIENT_BALANCE' ? 'Solde USDT insuffisant' : (data?.error || 'Erreur'));
         } else {
           closeModal('rain-modal');
-          if (typeof showToast === 'function') showToast(`🌧️ Pluie de ${amount.toFixed(2)} USDT distribuée aux joueurs du chat !`);
-          fetchLiveChatMessages();
-          hydrateVoltOnHome();
+          showVoltToast(`🌧️ Pluie de ${amount.toFixed(2)} USDT distribuée aux joueurs du chat !`);
+          await fetchLiveChatMessages(true);
+          await refreshUserBalanceOnly();
         }
       } catch (e) {
-        if (typeof showToast === 'function') showToast('Erreur lors du lancement de la pluie');
+        showVoltToast('Erreur lors du lancement de la pluie');
       } finally {
         btn.disabled = false;
       }
     }
 
-    /* ================= 6. HYDRATE API DATA ================= */
+    /* ================= USER BALANCE & API HYDRATION ================= */
+    async function refreshUserBalanceOnly() {
+      const tok = getAuthToken();
+      if (!tok) return;
+      try {
+        const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + tok } });
+        if (!meRes.ok) return;
+        const me = await meRes.json();
+        currentUserData = me.user || null;
+        if (me.user) {
+          document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
+          document.getElementById('menu-vip-tier').textContent = me.user.vip_tier || 'Bronze';
+          const pct = Math.min(100, Math.round(Number(me.user.vip_pct || 0)));
+          document.getElementById('menu-vip-bar').style.width = `${Math.max(5, pct)}%`;
+          document.getElementById('menu-vip-pct').textContent = `${pct}% vers le niveau suivant`;
+        }
+        const cur = localStorage.getItem('volton_currency') || 'USDT';
+        const w = (me.wallets || []).find(x => x.currency === cur) || (me.wallets || [])[0];
+        if (w) {
+          document.getElementById('active-currency-badge').textContent = w.currency;
+          document.getElementById('active-balance-display').textContent = Number(w.balance).toFixed(2);
+          document.getElementById('menu-total-balance').textContent = Number(w.balance).toFixed(2) + ' ' + w.currency;
+        }
+      } catch (e) {}
+    }
+
     async function hydrateVoltOnHome() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const refCode = urlParams.get('ref');
+      if (refCode) {
+        localStorage.setItem('volton_ref', refCode);
+        const regRefInput = document.getElementById('reg-ref');
+        if (regRefInput) regRefInput.value = refCode;
+      }
+
       const savedLang = localStorage.getItem('volton_lang') || 'fr';
       changeLanguage(savedLang);
 
+      const tok = getAuthToken();
+      if (tok) {
+        saveAuthSession(tok);
+        const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + tok } }).catch(() => null);
+        if (meRes && meRes.ok) {
+          const me = await meRes.json();
+          currentUserData = me.user || null;
+          document.getElementById('guest-controls').style.display = 'none';
+          document.getElementById('auth-controls').style.display = 'flex';
+          document.getElementById('auth-sidebar-links').style.display = 'block';
+          document.getElementById('auth-mybets-link').style.display = 'block';
+
+          if (me.user) {
+            document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
+            document.getElementById('menu-vip-tier').textContent = me.user.vip_tier || 'Bronze';
+            const pct = Math.min(100, Math.round(Number(me.user.vip_pct || 0)));
+            document.getElementById('menu-vip-bar').style.width = `${Math.max(5, pct)}%`;
+            document.getElementById('menu-vip-pct').textContent = `${pct}% vers le niveau suivant`;
+          }
+          const cur = localStorage.getItem('volton_currency') || 'USDT';
+          const w = (me.wallets || []).find(x => x.currency === cur) || (me.wallets || [])[0];
+          if (w) {
+            document.getElementById('active-currency-badge').textContent = w.currency;
+            document.getElementById('active-balance-display').textContent = Number(w.balance).toFixed(2);
+            document.getElementById('menu-total-balance').textContent = Number(w.balance).toFixed(2) + ' ' + w.currency;
+          }
+        } else if (meRes && meRes.status === 401) {
+          clearAuthSession();
+        }
+      } else if (urlParams.get('login') === '1') {
+        openAuthModal('login');
+      }
+
       try {
-        const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
-        if (tok) {
-          const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + tok } });
-          if (meRes.ok) {
-            const me = await meRes.json();
-            currentUserData = me.user || null;
-            document.getElementById('guest-controls').style.display = 'none';
-            document.getElementById('auth-controls').style.display = 'flex';
-            document.getElementById('auth-sidebar-links').style.display = 'block';
-            document.getElementById('auth-mybets-link').style.display = 'block';
-
-            if (me.user) {
-              document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
-              document.getElementById('menu-vip-tier').textContent = me.user.vip_tier || 'Bronze I';
-            }
-            const cur = localStorage.getItem('volton_currency') || 'USDT';
-            const w = (me.wallets || []).find(x => x.currency === cur) || (me.wallets || [])[0];
-            if (w) {
-              document.getElementById('active-currency-badge').textContent = w.currency;
-              document.getElementById('active-balance-display').textContent = Number(w.balance).toFixed(2);
-              document.getElementById('menu-total-balance').textContent = Number(w.balance).toFixed(2) + ' ' + w.currency;
-            }
-          }
-        }
-
         const res = await fetch('/api/public/bootstrap');
-        if (!res.ok) return;
-        const data = await res.json();
+        if (res.ok) {
+          const data = await res.json();
 
-        // API Platform Logo (Sans aucun symbole d'éclair)
-        if (data.settings && data.settings.logo_url) {
-          ['platform-api-logo', 'footer-api-logo', 'loader-api-logo'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) {
-              el.src = data.settings.logo_url;
-              el.style.display = 'block';
+          if (data.settings && data.settings.logo_url) {
+            ['platform-api-logo', 'footer-api-logo'].forEach(id => {
+              const el = document.getElementById(id);
+              if (el) {
+                el.src = data.settings.logo_url;
+                el.style.display = 'block';
+              }
+            });
+            document.getElementById('topbar-logo-wrap')?.classList.add('has-img');
+            document.getElementById('footer-logo-wrap')?.classList.add('has-img');
+          }
+
+          if (data.settings && data.settings.banner_url) {
+            const bannerSlot = document.getElementById('hero-banner-slot');
+            const link = data.settings.banner_link || '/promotions.html';
+            bannerSlot.innerHTML = `<a href="${link}" style="display:block;width:100%;"><img src="${data.settings.banner_url}" alt="VoltOn Banner" /></a>`;
+          }
+
+          const hasSponsors = (data.settings && String(data.settings.sponsoring_enabled || '') === '1') || (Array.isArray(data.sponsors) && data.sponsors.length > 0);
+          if (hasSponsors) {
+            const spEl = document.getElementById('sidebar-sponsoring');
+            if (spEl) spEl.style.display = 'flex';
+          }
+
+          if (Array.isArray(data.custom_categories) && data.custom_categories.length) {
+            const pills = document.getElementById('home-category-pills');
+            data.custom_categories.forEach(c => {
+              if (!pills.querySelector(`[data-cat="${c.slug}"]`)) {
+                pills.innerHTML += `<button class="cat-pill" data-cat="${escapeHtml(c.slug)}" onclick="filterHomeExplorer('${escapeHtml(c.slug)}')">${escapeHtml(c.name)}</button>`;
+              }
+            });
+          }
+
+          if (data.settings) {
+            if (data.settings.telegram_url) {
+              document.getElementById('sidebar-telegram').href = data.settings.telegram_url;
+              document.getElementById('footer-telegram').href = data.settings.telegram_url;
+              document.getElementById('sup-tg-link').href = data.settings.telegram_url;
             }
-          });
-          document.getElementById('topbar-logo-wrap')?.classList.add('has-img');
-          document.getElementById('footer-logo-wrap')?.classList.add('has-img');
-        }
-
-        // API Hero Banner Slot
-        if (data.settings && data.settings.banner_url) {
-          const bannerSlot = document.getElementById('hero-banner-slot');
-          const link = data.settings.banner_link || '/promotions.html';
-          bannerSlot.innerHTML = `<a href="${link}" style="display:block;width:100%;"><img src="${data.settings.banner_url}" alt="VoltOn Banner" /></a>`;
-        }
-
-        // Sponsoring Link Visibility from Admin Dashboard
-        const hasSponsors =
-          (data.settings && String(data.settings.sponsoring_enabled || '') === '1') ||
-          (Array.isArray(data.sponsors) && data.sponsors.length > 0);
-        if (hasSponsors) {
-          const spEl = document.getElementById('sidebar-sponsoring');
-          if (spEl) spEl.style.display = 'flex';
-        }
-
-        // Dynamic Custom Categories from Admin
-        if (Array.isArray(data.custom_categories) && data.custom_categories.length) {
-          const pills = document.getElementById('home-category-pills');
-          data.custom_categories.forEach(c => {
-            pills.innerHTML += `<button class="cat-pill" data-cat="${c.slug}" onclick="filterHomeExplorer('${c.slug}')">${c.name}</button>`;
-          });
-        }
-
-        // Social, Support & App API Links
-        if (data.settings) {
-          if (data.settings.telegram_url) {
-            document.getElementById('sidebar-telegram').href = data.settings.telegram_url;
-            document.getElementById('footer-telegram').href = data.settings.telegram_url;
-            document.getElementById('sup-tg-link').href = data.settings.telegram_url;
+            if (data.settings.whatsapp_url) {
+              document.getElementById('footer-whatsapp').href = data.settings.whatsapp_url;
+              document.getElementById('sup-wa-link').href = data.settings.whatsapp_url;
+            }
+            if (data.settings.instagram_url) document.getElementById('footer-instagram').href = data.settings.instagram_url;
+            if (data.settings.twitter_url) document.getElementById('footer-twitter').href = data.settings.twitter_url;
+            if (data.settings.app_download_url) document.getElementById('sidebar-app').href = data.settings.app_download_url;
           }
-          if (data.settings.whatsapp_url) {
-            document.getElementById('footer-whatsapp').href = data.settings.whatsapp_url;
-            document.getElementById('sup-wa-link').href = data.settings.whatsapp_url;
+
+          homeBootstrapGames = data.games || [];
+          renderHomeExplorer();
+
+          const winsBody = document.getElementById('bottom-live-wins-body');
+          if (winsBody && data.recentWins && data.recentWins.length) {
+            winsBody.innerHTML = data.recentWins.slice(0, 8).map(w => `
+              <tr>
+                <td style="font-weight:700;">${escapeHtml(w.game_name)}</td>
+                <td style="color:var(--text-secondary);">${escapeHtml(w.username)}</td>
+                <td><span class="mult-pill">${Number(w.multiplier).toFixed(2)}x</span></td>
+                <td class="payout-gold">+${Number(w.payout).toFixed(2)} ${escapeHtml(w.currency)}</td>
+              </tr>
+            `).join('');
+          } else if (winsBody) {
+            winsBody.innerHTML = `<tr><td colspan="4" style="color:var(--text-muted);text-align:center;">Aucun gain récent affiché.</td></tr>`;
           }
-          if (data.settings.instagram_url) document.getElementById('footer-instagram').href = data.settings.instagram_url;
-          if (data.settings.twitter_url) document.getElementById('footer-twitter').href = data.settings.twitter_url;
-          if (data.settings.app_download_url) document.getElementById('sidebar-app').href = data.settings.app_download_url;
-        }
-
-        // Games Catalog in Explorer
-        homeBootstrapGames = data.games || [];
-        renderHomeExplorer();
-
-        // Bottom Live Wins Table
-        const winsBody = document.getElementById('bottom-live-wins-body');
-        if (winsBody && data.recentWins && data.recentWins.length) {
-          winsBody.innerHTML = data.recentWins.slice(0, 8).map(w => `
-            <tr>
-              <td style="font-weight:700;">${w.game_name}</td>
-              <td style="color:var(--text-secondary);">${w.username}</td>
-              <td><span class="mult-pill">${Number(w.multiplier).toFixed(2)}x</span></td>
-              <td class="payout-gold">+${Number(w.payout).toFixed(2)} ${w.currency}</td>
-            </tr>
-          `).join('');
-        } else if (winsBody) {
-          winsBody.innerHTML = `<tr><td colspan="4" style="color:var(--text-muted);text-align:center;">Aucun gain récent affiché.</td></tr>`;
         }
       } catch (e) {
         console.error('Bootstrap hydration warning:', e);
       }
 
       // Start Live Chat Updates (1.5s interval + Socket.IO)
-      fetchLiveChatMessages();
+      fetchLiveChatMessages(true);
       clearInterval(chatPollInterval);
-      chatPollInterval = setInterval(fetchLiveChatMessages, 1500);
+      chatPollInterval = setInterval(() => fetchLiveChatMessages(false), 1500);
 
-      if (typeof io === 'function') {
+      if (typeof io === 'function' && !liveSocket) {
         try {
-          const socket = io();
-          socket.on('chat:message', () => fetchLiveChatMessages());
-          socket.on('support:message', () => {
+          liveSocket = io();
+          liveSocket.on('connect', () => {
+            if (currentUserData && currentUserData.id) {
+              liveSocket.emit('join_user', currentUserData.id);
+            } else if (localStorage.getItem('volton_guest_support_email')) {
+              liveSocket.emit('join_user', -Math.abs(getOrCreateGuestSupportId()));
+            }
+          });
+          liveSocket.on('chat:new_message', (payload) => {
+            if (!payload || !payload.room || payload.room === activeChatRoom) {
+              fetchLiveChatMessages(true);
+            }
+          });
+          liveSocket.on('support:reply', () => {
             if (document.getElementById('live-support-modal').classList.contains('open')) {
               loadSupportOverlayMessages();
+            } else {
+              showVoltToast('🎧 Nouvelle réponse du support VoltOn');
             }
+          });
+          liveSocket.on('balance_updated', () => {
+            refreshUserBalanceOnly();
           });
         } catch (e) {}
       }
