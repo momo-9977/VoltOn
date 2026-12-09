@@ -29,7 +29,7 @@
       --danger: #EF4444;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -529,6 +529,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 16px;
       background: linear-gradient(120deg, rgba(59, 130, 246, 0.13), rgba(245, 158, 11, 0.13));
     }
@@ -727,7 +728,7 @@
     }
 
     .wins-table th {
-      text-align: left;
+      text-align: start;
       color: var(--muted);
       font-weight: 700;
       padding: 9px 10px;
@@ -736,14 +737,11 @@
       text-transform: uppercase;
     }
 
-    html[dir="rtl"] .wins-table th {
-      text-align: right;
-    }
-
     .wins-table td {
       padding: 10px 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.04);
       color: var(--text);
+      text-align: start;
       white-space: nowrap;
     }
 
@@ -1305,7 +1303,7 @@
           <span>Volt<b>On</b></span>
         </div>
 
-        <!-- Desktop Top Navigation (Pure text only, no icons, no slashes) -->
+        <!-- Desktop Navigation (Pure text, no icons, no slashes) -->
         <nav class="desktop-nav">
           <a href="/index.html" class="active" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
           <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
@@ -1468,7 +1466,7 @@
               </tr>
             </thead>
             <tbody id="bottom-live-wins-body">
-              <tr><td colspan="4" style="color:var(--muted);text-align:center;">Chargement des gains...</td></tr>
+              <tr><td colspan="4" style="color:var(--muted);text-align:center;" data-i18n="loading_wins">Chargement des gains...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1663,7 +1661,7 @@
   <div class="modal-backdrop" id="live-support-modal">
     <div class="modal-box" style="max-width:480px;">
       <div class="modal-header">
-        <h3>Assistance en direct 24/7</h3>
+        <h3 data-i18n="live_support">Assistance en direct 24/7</h3>
         <button type="button" class="modal-close" onclick="closeLiveSupportOverlay()">✕</button>
       </div>
 
@@ -1783,7 +1781,7 @@
   <div class="modal-backdrop" id="generic-modal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 id="generic-modal-title">Rechercher</h3>
+        <h3 id="generic-modal-title" data-i18n="search_game">Rechercher un jeu</h3>
         <button type="button" class="modal-close" onclick="closeModal('generic-modal')">✕</button>
       </div>
       <div id="generic-modal-body"></div>
@@ -1800,6 +1798,7 @@
     let activeCur = localStorage.getItem('volton_currency') || 'USDT';
     let userWallets = [];
     let homeBootstrapGames = [];
+    let cachedRecentWins = null;
     let activeExplorerCategory = 'all';
     let currentUserData = null;
     let activeChatRoom = 'Global';
@@ -1848,6 +1847,11 @@
         welcome_bonus: 'Bonus de Bienvenue 100% + Free Spins Quotidiens',
         discover: 'Découvrir',
         explorer: 'Explorer les jeux',
+        search_game: 'Rechercher un jeu',
+        search_placeholder: 'Rechercher un jeu...',
+        play_btn: 'Jouer',
+        no_game_found: 'Aucun jeu trouvé.',
+        no_game_cat: 'Aucun jeu trouvé dans cette catégorie.',
         cat_all: 'Tous',
         popular_games: 'Populaires',
         new_games: 'Nouveaux',
@@ -1865,6 +1869,8 @@
         col_player: 'Joueur',
         col_mult: 'Multiplicateur',
         col_payout: 'Gain',
+        loading_wins: 'Chargement des gains...',
+        no_recent_wins: 'Aucun gain récent affiché.',
         footer_desc: 'Plateforme internationale de divertissement en ligne, machines à sous certifiées Provably Fair et paris sportifs en direct avec retraits rapides.',
         footer_links_title: 'Liens Importants',
         footer_support_title: 'Assistance & Règles',
@@ -1919,6 +1925,11 @@
         welcome_bonus: 'بونص ترحيبي 100% + لفات مجانية يومية',
         discover: 'اكتشف الآن',
         explorer: 'استكشاف الألعاب',
+        search_game: 'البحث عن لعبة',
+        search_placeholder: 'ابحث عن لعبة...',
+        play_btn: 'العب',
+        no_game_found: 'لم يتم العثور على أي لعبة.',
+        no_game_cat: 'لا توجد ألعاب في هذا القسم حالياً.',
         cat_all: 'الكل',
         popular_games: 'الشائعة',
         new_games: 'الجديدة',
@@ -1936,6 +1947,8 @@
         col_player: 'اللاعب',
         col_mult: 'المضاعف',
         col_payout: 'الربح',
+        loading_wins: 'جاري تحميل الأرباح...',
+        no_recent_wins: 'لا توجد أرباح حديثة معروضة.',
         footer_desc: 'منصة دولية للترفيه عبر الإنترنت، ألعاب سلوتس معتمدة بنظام Provably Fair ومراهنات رياضية مباشرة مع سحب فوري.',
         footer_links_title: 'روابط مهمة',
         footer_support_title: 'المساعدة والقوانين',
@@ -2073,6 +2086,29 @@
         .join('');
     }
 
+    function renderRecentWinsTable() {
+      const dict = I18N[lang === 'ar' ? 'ar' : 'fr'];
+      const winsBody = document.getElementById('bottom-live-wins-body');
+      if (!winsBody) return;
+      if (cachedRecentWins === null) return;
+      if (!cachedRecentWins.length) {
+        winsBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);text-align:center;">${dict.no_recent_wins}</td></tr>`;
+        return;
+      }
+      winsBody.innerHTML = cachedRecentWins
+        .slice(0, 8)
+        .map(
+          (w) => `
+          <tr>
+            <td style="font-weight:700;">${esc(w.game_name)}</td>
+            <td style="color:var(--muted);">${esc(w.username)}</td>
+            <td><span class="mult-pill">${Number(w.multiplier).toFixed(2)}x</span></td>
+            <td class="payout-gold">+${Number(w.payout).toFixed(2)} ${esc(w.currency)}</td>
+          </tr>`
+        )
+        .join('');
+    }
+
     function applyLanguage() {
       const dict = I18N[lang === 'ar' ? 'ar' : 'fr'];
       document.documentElement.lang = lang === 'ar' ? 'ar' : 'fr';
@@ -2080,11 +2116,17 @@
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
       });
+      const explorerSearch = document.getElementById('home-explorer-search');
+      if (explorerSearch) explorerSearch.placeholder = dict.search_placeholder;
+
       const nextLabel = lang === 'ar' ? 'FR' : 'AR';
       const gBtn = document.getElementById('lang-toggle-guest');
       const aBtn = document.getElementById('lang-toggle-auth');
       if (gBtn) gBtn.textContent = nextLabel;
       if (aBtn) aBtn.textContent = nextLabel;
+
+      renderHomeExplorer();
+      renderRecentWinsTable();
     }
 
     function toggleLang() {
@@ -2139,10 +2181,10 @@
           showToast(lang === 'ar' ? 'تم تسجيل الدخول بنجاح' : 'Connexion réussie');
           hydrateVoltOnHome();
         } else {
-          showToast(data.error || 'Identifiants incorrects');
+          showToast(data.error || (lang === 'ar' ? 'بيانات الدخول غير صحيحة' : 'Identifiants incorrects'));
         }
       } catch (err) {
-        showToast('Erreur de connexion au serveur');
+        showToast(lang === 'ar' ? 'خطأ في الاتصال بالخادم' : 'Erreur de connexion au serveur');
       }
     }
 
@@ -2169,10 +2211,10 @@
           showToast(lang === 'ar' ? 'تم إنشاء الحساب بنجاح' : 'Inscription réussie');
           hydrateVoltOnHome();
         } else {
-          showToast(data.error || "Erreur lors de l'inscription");
+          showToast(data.error || (lang === 'ar' ? 'حدث خطأ أثناء إنشاء الحساب' : "Erreur lors de l'inscription"));
         }
       } catch (err) {
-        showToast('Erreur de connexion au serveur');
+        showToast(lang === 'ar' ? 'خطأ في الاتصال بالخادم' : 'Erreur de connexion au serveur');
       }
     }
 
@@ -2190,9 +2232,10 @@
 
     /* ================= SEARCH & EXPLORER ================= */
     function openSearchModal() {
-      document.getElementById('generic-modal-title').textContent = lang === 'ar' ? 'البحث عن لعبة' : 'Rechercher un jeu';
+      const dict = I18N[lang === 'ar' ? 'ar' : 'fr'];
+      document.getElementById('generic-modal-title').textContent = dict.search_game;
       document.getElementById('generic-modal-body').innerHTML = `
-        <input type="text" id="modal-game-search" placeholder="${lang === 'ar' ? 'اكتب اسم اللعبة...' : 'Nom du jeu...'}" oninput="renderModalSearchResults()" style="margin-bottom:12px;" />
+        <input type="text" id="modal-game-search" placeholder="${dict.search_placeholder}" oninput="renderModalSearchResults()" style="margin-bottom:12px;" />
         <div id="modal-search-results" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
       `;
       document.getElementById('generic-modal').classList.add('open');
@@ -2201,12 +2244,13 @@
     }
 
     function renderModalSearchResults() {
+      const dict = I18N[lang === 'ar' ? 'ar' : 'fr'];
       const q = (document.getElementById('modal-game-search')?.value || '').trim().toLowerCase();
       const box = document.getElementById('modal-search-results');
       if (!box) return;
       const matches = homeBootstrapGames.filter((g) => !q || g.name.toLowerCase().includes(q)).slice(0, 12);
       if (!matches.length) {
-        box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:16px;">Aucun jeu trouvé.</div>`;
+        box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:16px;">${dict.no_game_found}</div>`;
         return;
       }
       box.innerHTML = matches
@@ -2214,7 +2258,7 @@
           (g) => `
           <div onclick="closeModal('generic-modal'); launchVoltOnGame('${esc(g.slug)}')" style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);padding:10px 12px;border-radius:10px;cursor:pointer;">
             <strong style="font-size:13px;">${esc(g.name)}</strong>
-            <span style="font-size:11px;color:var(--gold);font-weight:800;">Jouer</span>
+            <span style="font-size:11px;color:var(--gold);font-weight:800;">${dict.play_btn}</span>
           </div>`
         )
         .join('');
@@ -2229,6 +2273,7 @@
     }
 
     function renderHomeExplorer() {
+      const dict = I18N[lang === 'ar' ? 'ar' : 'fr'];
       const grid = document.getElementById('explorer-games-grid');
       if (!grid) return;
       const query = (document.getElementById('home-explorer-search')?.value || '').trim().toLowerCase();
@@ -2244,7 +2289,7 @@
       });
 
       if (!filtered.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted);">Aucun jeu trouvé dans cette catégorie.</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted);">${dict.no_game_cat}</div>`;
         return;
       }
 
@@ -2573,23 +2618,8 @@
         homeBootstrapGames = data.games || [];
         renderHomeExplorer();
 
-        const winsBody = document.getElementById('bottom-live-wins-body');
-        if (winsBody && data.recentWins && data.recentWins.length) {
-          winsBody.innerHTML = data.recentWins
-            .slice(0, 8)
-            .map(
-              (w) => `
-              <tr>
-                <td style="font-weight:700;">${esc(w.game_name)}</td>
-                <td style="color:var(--muted);">${esc(w.username)}</td>
-                <td><span class="mult-pill">${Number(w.multiplier).toFixed(2)}x</span></td>
-                <td class="payout-gold">+${Number(w.payout).toFixed(2)} ${esc(w.currency)}</td>
-              </tr>`
-            )
-            .join('');
-        } else if (winsBody) {
-          winsBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);text-align:center;">Aucun gain récent affiché.</td></tr>`;
-        }
+        cachedRecentWins = Array.isArray(data.recentWins) ? data.recentWins : [];
+        renderRecentWinsTable();
       } catch (e) {
         console.error('Bootstrap hydration warning:', e);
       }
