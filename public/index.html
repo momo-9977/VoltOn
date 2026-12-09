@@ -6,36 +6,42 @@
   <title>VoltOn — Crypto & Fiat Casino, Slots & Sportsbook</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-body: #080B12;
-      --bg-surface: #0F1420;
-      --bg-card: #151C2C;
-      --bg-elevated: #1C253A;
-      --bg-input: #0C101B;
-      --border-color: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
+      /* Global Tier-1 Casino & Sportsbook Palette (Obsidian + Neon Emerald + Electric Cyan) */
+      --bg-body: #090C10;
+      --bg-surface: #0F141C;
+      --bg-card: #151C26;
+      --bg-elevated: #1C2533;
+      --bg-input: #0B0F15;
+      --border-color: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.14);
       --text-primary: #FFFFFF;
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
-      --accent: #F59E0B;
-      --accent-hover: #FBBF24;
-      --accent-gradient: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-      --accent-glow: rgba(245, 158, 11, 0.25);
-      --sapphire: #3B82F6;
-      --sapphire-dark: #2563EB;
-      --sapphire-gradient: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
-      --sapphire-glow: rgba(59, 130, 246, 0.25);
+
+      /* Signature Global Accent: Emerald Volt */
+      --accent: #00E701;
+      --accent-hover: #2BFF2C;
+      --accent-dark: #00B801;
+      --accent-gradient: linear-gradient(135deg, #00E701 0%, #00B801 100%);
+      --accent-glow: rgba(0, 231, 1, 0.25);
+
+      /* Secondary Accent: Electric Cyan */
+      --cyan: #06B6D4;
+      --cyan-gradient: linear-gradient(135deg, #06B6D4 0%, #0284C7 100%);
+      --cyan-glow: rgba(6, 182, 212, 0.25);
+
       --success: #10B981;
       --danger: #EF4444;
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      --sidebar-w: 248px;
+      --sidebar-w: 246px;
       --sidebar-collapsed-w: 68px;
-      --topbar-h: 60px;
-      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --topbar-h: 58px;
+      --transition: 0.24s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -57,46 +63,37 @@
     a { color: inherit; text-decoration: none; }
     button, input, select, textarea { font-family: inherit; outline: none; }
 
-    /* ================= SLEEK SLIDE PAGE TRANSITION (NO ICON / NO POPUP) ================= */
+    /* ================= CLEAN SLIDE TRANSITION (NO ICON / NO POPUP) ================= */
     #volton-slide-curtain {
       position: fixed;
       inset: 0;
       z-index: 9999;
       pointer-events: none;
-      background: linear-gradient(135deg, rgba(8, 11, 18, 0.96) 0%, rgba(15, 20, 32, 0.98) 100%);
+      background: linear-gradient(135deg, rgba(9, 12, 16, 0.97) 0%, rgba(15, 20, 28, 0.99) 100%);
       transform: translateX(100%);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    html[dir="rtl"] #volton-slide-curtain {
-      transform: translateX(-100%);
-    }
-    #volton-slide-curtain.active {
-      pointer-events: all;
-      transform: translateX(0) !important;
-    }
+    html[dir="rtl"] #volton-slide-curtain { transform: translateX(-100%); }
+    #volton-slide-curtain.active { pointer-events: all; transform: translateX(0) !important; }
+
     #volton-slide-bar {
       position: fixed;
-      top: 0;
-      left: 0;
+      top: 0; left: 0;
       height: 3px;
       width: 0%;
       z-index: 10000;
-      background: linear-gradient(90deg, var(--sapphire), var(--accent), #FFFFFF);
+      background: linear-gradient(90deg, var(--cyan), var(--accent), #FFFFFF);
       box-shadow: 0 0 12px var(--accent-glow);
       opacity: 0;
       transition: opacity 0.15s ease;
     }
     #volton-slide-bar.active {
       opacity: 1;
-      animation: topSlideProgress 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: topSlideProgress 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes topSlideProgress {
       0% { width: 0%; }
       100% { width: 100%; }
-    }
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.95) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     /* ================= SVG ICONS ================= */
@@ -116,7 +113,7 @@
       position: fixed;
       top: 0; left: 0; right: 0;
       height: var(--topbar-h);
-      background: rgba(15, 20, 32, 0.92);
+      background: rgba(15, 20, 28, 0.94);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-color);
@@ -127,24 +124,24 @@
       z-index: 1000;
     }
 
-    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
 
     .logo {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       font-size: 21px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
+      font-weight: 900;
+      letter-spacing: -0.6px;
       cursor: pointer;
       color: #FFFFFF;
       user-select: none;
     }
 
     .logo-api-wrap {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
       display: none;
@@ -181,7 +178,7 @@
       padding: 9px 16px;
       border-radius: 10px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       border: 1px solid transparent;
       cursor: pointer;
       transition: var(--transition);
@@ -190,11 +187,11 @@
     .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
     .btn-block { width: 100%; }
     .btn-dark { background: var(--bg-card); border-color: var(--border-strong); color: #FFFFFF; }
-    .btn-dark:hover { background: var(--bg-elevated); border-color: var(--sapphire); }
-    .btn-accent { background: var(--accent-gradient); color: #080B12; box-shadow: 0 4px 16px var(--accent-glow); }
-    .btn-accent:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .btn-sapphire { background: var(--sapphire-gradient); color: #FFFFFF; box-shadow: 0 4px 16px var(--sapphire-glow); }
-    .btn-sapphire:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-dark:hover { background: var(--bg-elevated); border-color: rgba(255,255,255,0.28); }
+    .btn-accent { background: var(--accent-gradient); color: #050806; box-shadow: 0 4px 16px var(--accent-glow); }
+    .btn-accent:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-cyan { background: var(--cyan-gradient); color: #FFFFFF; box-shadow: 0 4px 16px var(--cyan-glow); }
+    .btn-cyan:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #FCA5A5; }
     .btn-danger:hover { background: var(--danger); color: #FFF; }
 
@@ -204,7 +201,7 @@
       align-items: center;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
-      border-radius: 11px;
+      border-radius: 10px;
       padding: 3px;
       gap: 4px;
     }
@@ -217,26 +214,26 @@
       gap: 6px;
       padding: 5px 10px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       border-radius: 8px;
     }
     .wallet-balance-btn:hover { background: rgba(255, 255, 255, 0.05); }
     .wallet-deposit-btn {
       background: var(--accent-gradient);
-      color: #080B12;
+      color: #050806;
       border: none;
       padding: 6px 12px;
       border-radius: 8px;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 900;
       display: flex;
       align-items: center;
       gap: 5px;
       cursor: pointer;
       transition: var(--transition);
     }
-    .wallet-deposit-btn:hover { filter: brightness(1.08); }
+    .wallet-deposit-btn:hover { filter: brightness(1.06); }
 
     /* Profile Dropdown */
     .dropdown-wrap { position: relative; }
@@ -250,7 +247,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 14px;
       padding: 10px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
       display: none;
       z-index: 1200;
       animation: fadeDrop 0.18s ease;
@@ -263,8 +260,8 @@
     }
 
     .vip-mini-card {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(59, 130, 246, 0.12));
-      border: 1px solid rgba(245, 158, 11, 0.28);
+      background: linear-gradient(135deg, rgba(0, 231, 1, 0.12), rgba(6, 182, 212, 0.12));
+      border: 1px solid rgba(0, 231, 1, 0.28);
       border-radius: 10px;
       padding: 10px;
       margin-bottom: 8px;
@@ -357,7 +354,7 @@
       flex: 1;
       margin-left: var(--sidebar-w);
       margin-right: 0;
-      padding: 18px 22px 0;
+      padding: 16px 22px 0;
       transition: margin-left var(--transition), margin-right var(--transition);
       min-width: 0;
       display: flex;
@@ -367,91 +364,354 @@
     html[dir="rtl"] .main-content { margin-left: 0; margin-right: var(--sidebar-w); }
     html[dir="rtl"] body.sidebar-collapsed .main-content { margin-left: 0; margin-right: var(--sidebar-collapsed-w); }
 
-    /* ================= HERO + BANNER SLOT ================= */
+    /* ================= 1. HERO BANNER (LIKE VIDEO TOP SECTION) ================= */
     .volton-hero {
       position: relative;
       background:
-        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.18), transparent 45%),
-        radial-gradient(circle at 15% 80%, rgba(59, 130, 246, 0.18), transparent 45%),
-        linear-gradient(135deg, #111726 0%, #0C101B 100%);
+        radial-gradient(circle at 85% 25%, rgba(0, 231, 1, 0.18), transparent 48%),
+        radial-gradient(circle at 12% 85%, rgba(6, 182, 212, 0.16), transparent 45%),
+        linear-gradient(135deg, #121822 0%, #0B0F15 100%);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
-      padding: 26px 28px;
+      padding: 24px 26px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
       overflow: hidden;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: var(--accent-hover);
+    .hero-eyebrow {
       font-size: 11px;
       font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 99px;
-      margin-bottom: 10px;
+      color: var(--text-secondary);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.9px;
+      margin-bottom: 4px;
     }
-    .hero-title { font-size: 24px; font-weight: 800; color: #FFFFFF; line-height: 1.25; margin-bottom: 8px; }
-    .hero-sub { font-size: 13px; color: var(--text-secondary); max-width: 520px; margin-bottom: 16px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero-title {
+      font-size: 25px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: -0.4px;
+    }
+    .hero-title span { color: var(--accent); }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .hero-social-pill {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .hero-social-pill:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+    /* ================= 2. DUAL LOBBY CARDS (CASINO & SPORTS WITH LIVE COUNTERS) ================= */
+    .dual-lobby-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .lobby-quick-card {
+      position: relative;
+      background: linear-gradient(135deg, #161E2B 0%, #101620 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    .lobby-quick-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+    .lobby-quick-card.sports-card:hover { border-color: var(--cyan); }
+    .lobby-card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(0, 231, 1, 0.12);
+      border: 1px solid rgba(0, 231, 1, 0.28);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lobby-quick-card.sports-card .lobby-card-icon {
+      background: rgba(6, 182, 212, 0.12);
+      border-color: rgba(6, 182, 212, 0.28);
+      color: var(--cyan);
+    }
+    .lobby-card-info h3 {
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      margin-bottom: 2px;
+    }
+    .lobby-playing-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .lobby-playing-count::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .lobby-quick-card.sports-card .lobby-playing-count::before {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    /* ================= 3. SEARCH BAR + PROMO STRIP ================= */
+    .quick-search-bar {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .quick-search-bar input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 11px 14px 11px 38px;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    html[dir="rtl"] .quick-search-bar input { padding: 11px 38px 11px 14px; }
+    .quick-search-bar svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    html[dir="rtl"] .quick-search-bar svg { left: auto; right: 13px; }
 
     .hero-banner-slot {
       width: 100%;
-      border-radius: var(--radius-lg);
+      border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--border-strong);
-      background: linear-gradient(90deg, #131B2E 0%, #1B253E 50%, #131B2E 100%);
-      margin-bottom: 22px;
+      background: linear-gradient(90deg, #131B26 0%, #192434 50%, #131B26 100%);
+      margin-bottom: 18px;
       position: relative;
-      min-height: 110px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .hero-banner-slot img { width: 100%; max-height: 210px; object-fit: cover; display: block; }
+    .hero-banner-slot img { width: 100%; max-height: 200px; object-fit: cover; display: block; }
     .banner-placeholder {
       width: 100%;
-      padding: 20px 24px;
+      padding: 13px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      background: linear-gradient(120deg, rgba(59, 130, 246, 0.14), rgba(245, 158, 11, 0.14));
+      gap: 12px;
+      background: linear-gradient(120deg, rgba(6, 182, 212, 0.14), rgba(0, 231, 1, 0.12));
     }
 
-    /* ================= EXPLORER SHOWCASE FRAME ================= */
+    /* ================= 4. HORIZONTAL CAROUSEL SECTIONS (POPULAR, SPORTS, BIG WINS, NEW) ================= */
+    .carousel-section { margin-bottom: 20px; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+    .section-controls { display: flex; align-items: center; gap: 5px; }
+    .sec-arrow-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      transition: var(--transition);
+    }
+    .sec-arrow-btn:hover { border-color: var(--accent); color: #FFFFFF; }
+    .sec-all-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sec-all-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .h-scroll-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .h-scroll-row::-webkit-scrollbar { display: none; }
+
+    /* Game Card (3:4 Portrait Poster like Video) */
+    .game-poster-card {
+      flex: 0 0 132px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .game-poster-card:hover { transform: translateY(-3px); }
+    .poster-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      margin-bottom: 6px;
+    }
+    .game-poster-card:hover .poster-thumb {
+      border-color: var(--accent);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 12px var(--accent-glow);
+    }
+    .poster-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .poster-badge {
+      position: absolute;
+      top: 6px; left: 6px;
+      background: var(--accent);
+      color: #050806;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+    .poster-players {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 0 2px;
+    }
+    .poster-players::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Sport Category Poster Cards */
+    .sport-poster-card {
+      flex: 0 0 132px;
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .sport-poster-card:hover { transform: translateY(-3px); border-color: var(--cyan); }
+    .sport-poster-card span {
+      position: relative;
+      z-index: 2;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Recent Big Wins Horizontal Strip */
+    .big-win-card {
+      flex: 0 0 104px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      overflow: hidden;
+      text-align: center;
+    }
+    .big-win-cover {
+      height: 76px;
+      background: linear-gradient(135deg, #1E293B, #0F172A);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #FFFFFF;
+      padding: 6px;
+      position: relative;
+    }
+    .big-win-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.78; }
+    .big-win-meta { padding: 6px 5px; }
+    .big-win-user { font-size: 10.5px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .big-win-amount { font-size: 11px; font-weight: 900; color: var(--accent); }
+
+    /* Explorer Filter Grid */
     .explorer-frame {
       background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border-color);
       border-radius: var(--radius-lg);
-      padding: 18px;
-      margin-bottom: 24px;
+      padding: 16px;
+      margin-bottom: 20px;
     }
-    .explorer-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .explorer-title { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 800; color: #FFFFFF; }
-
     .category-pills {
       display: flex;
       align-items: center;
       gap: 7px;
       overflow-x: auto;
       padding-bottom: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       scrollbar-width: none;
     }
     .category-pills::-webkit-scrollbar { display: none; }
@@ -472,109 +732,79 @@
     }
     .cat-pill:hover, .cat-pill.active {
       background: var(--accent-gradient);
-      color: #080B12;
+      color: #050806;
       border-color: transparent;
     }
-
     .games-grid-compact {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 10px;
     }
     .game-card-pro {
       position: relative;
       aspect-ratio: 3 / 4;
-      border-radius: 12px;
+      border-radius: 11px;
       overflow: hidden;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       cursor: pointer;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .game-card-pro:hover {
-      transform: translateY(-4px);
-      border-color: var(--accent);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 14px var(--accent-glow);
-    }
-    .game-card-pro img.game-cover-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.35s ease;
-    }
-    .game-card-pro:hover img.game-cover-img { transform: scale(1.06); }
+    .game-card-pro:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .game-card-pro img.game-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .game-card-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(8, 11, 18, 0.85) 0%, rgba(8, 11, 18, 0.15) 42%, transparent 100%);
+      background: linear-gradient(to top, rgba(9, 12, 16, 0.9) 0%, rgba(9, 12, 16, 0.1) 45%, transparent 100%);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 8px;
+      padding: 7px;
     }
     .game-live-dot {
       align-self: flex-end;
-      background: rgba(8, 11, 18, 0.65);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(9, 12, 16, 0.72);
+      backdrop-filter: blur(4px);
       color: #FFFFFF;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 99px;
       display: inline-flex;
       align-items: center;
       gap: 4px;
     }
-    .game-live-dot::before {
-      content: '';
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-    .game-card-title-float {
-      font-size: 12px;
-      font-weight: 800;
-      color: #FFFFFF;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
-      line-height: 1.2;
-      letter-spacing: 0.2px;
-    }
-    .game-play-hover {
-      position: absolute;
-      inset: 0;
-      background: rgba(8, 11, 18, 0.45);
-      backdrop-filter: blur(2px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-    .game-card-pro:hover .game-play-hover { opacity: 1; }
-    .play-circle-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--accent-gradient);
-      color: #080B12;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 16px var(--accent-glow);
-    }
+    .game-live-dot::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+    .game-card-title-float { font-size: 11.5px; font-weight: 800; color: #FFFFFF; line-height: 1.2; }
 
-    /* ================= BOTTOM LIVE WINS SECTION ================= */
+    /* ================= 5. BETS & LEADERBOARDS TABBED TABLE ================= */
     .live-wins-section {
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-lg);
       padding: 16px;
-      margin-top: auto;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
+    .bet-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+    .bet-tab {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bet-tab.active { background: var(--bg-elevated); color: #FFFFFF; }
     .wins-table-wrap { overflow-x: auto; }
     .wins-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .wins-table th {
@@ -594,41 +824,99 @@
       white-space: nowrap;
     }
     .mult-pill {
-      background: rgba(59, 130, 246, 0.16);
-      color: #60A5FA;
-      border: 1px solid rgba(59, 130, 246, 0.3);
+      background: rgba(6, 182, 212, 0.14);
+      color: #22D3EE;
+      border: 1px solid rgba(6, 182, 212, 0.28);
       padding: 2px 8px;
       border-radius: 99px;
       font-weight: 700;
       font-size: 11px;
     }
-    .payout-gold { color: var(--accent-hover); font-weight: 800; }
+    .payout-emerald { color: var(--accent); font-weight: 800; }
 
-    /* ================= GLOBAL PROFESSIONAL FOOTER ================= */
+    /* ================= 6. GLOBAL ACCORDION FOOTER (LIKE VIDEO) ================= */
     .global-footer {
       background: var(--bg-surface);
       border-top: 1px solid var(--border-color);
-      padding: 32px 24px 24px;
+      padding: 26px 24px 24px;
       margin: 0 -22px;
     }
+    .footer-about-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .footer-about-box h3 { font-size: 15px; font-weight: 800; margin-bottom: 6px; color: #FFFFFF; }
+    .footer-about-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      max-height: 58px;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    .footer-about-text.expanded { max-height: 400px; }
+    .read-more-btn {
+      margin-top: 8px;
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .footer-social-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .footer-social-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+    .footer-social-btn:hover { border-color: var(--accent); color: var(--accent); }
+
     .footer-grid {
       display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
-      gap: 24px;
-      margin-bottom: 24px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
     }
-    .footer-col h4 { font-size: 13px; font-weight: 800; color: #FFFFFF; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .footer-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .footer-col-head .acc-ico { display: none; }
     .footer-links { display: flex; flex-direction: column; gap: 8px; }
     .footer-links a, .footer-links span {
       font-size: 12.5px;
       color: var(--text-secondary);
       cursor: pointer;
       transition: color 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
     }
     .footer-links a:hover, .footer-links span:hover { color: var(--accent); }
+
     .footer-bottom {
       border-top: 1px solid var(--border-color);
       padding-top: 16px;
@@ -649,7 +937,121 @@
       font-size: 11px;
     }
 
-    /* ================= RIGHT / OPPOSITE DRAWERS & MODALS ================= */
+    /* ================= FULL-SCREEN MOBILE AUTH MODAL (LIKE VIDEO 00:31 - 00:42) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 12, 16, 0.82);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 2000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .modal-box.wide { max-width: 780px; }
+
+    .auth-welcome-banner {
+      background: linear-gradient(135deg, rgba(0, 231, 1, 0.14), rgba(6, 182, 212, 0.14));
+      border: 1px solid rgba(0, 231, 1, 0.28);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .auth-welcome-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-gradient);
+      color: #050806;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .modal-header h3 { font-size: 17px; font-weight: 900; color: #FFFFFF; }
+    .modal-close {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover { color: #FFFFFF; border-color: var(--accent); }
+
+    .tabs { display: flex; gap: 6px; background: var(--bg-input); padding: 4px; border-radius: 11px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .tab-btn.active { background: var(--accent-gradient); color: #050806; }
+
+    .pass-field-wrap { position: relative; }
+    .pass-eye-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px;
+    }
+    html[dir="rtl"] .pass-eye-btn { right: auto; left: 10px; }
+
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 11px 13px;
+      color: #FFFFFF;
+      font-size: 13px;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 5px; }
+
+    /* Drawers & Support (Unchanged Backend Logic) */
     .right-drawer {
       position: fixed;
       top: var(--topbar-h);
@@ -673,10 +1075,8 @@
       border-left: none;
       border-right: 1px solid var(--border-strong);
       transform: translateX(-100%);
-      box-shadow: 15px 0 40px rgba(0, 0, 0, 0.55);
     }
     .right-drawer.open { transform: translateX(0) !important; }
-
     .chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .chat-msg-card {
       background: var(--bg-card);
@@ -686,151 +1086,27 @@
       font-size: 12.5px;
       line-height: 1.45;
     }
-    .chat-msg-card.is-admin {
-      border-color: rgba(245, 158, 11, 0.45);
-      background: rgba(245, 158, 11, 0.08);
-    }
-    .chat-msg-card.is-rain {
-      border-color: rgba(16, 185, 129, 0.45);
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(59, 130, 246, 0.12));
-    }
+    .chat-msg-card.is-admin { border-color: rgba(0, 231, 1, 0.45); background: rgba(0, 231, 1, 0.08); }
+    .chat-msg-card.is-rain { border-color: rgba(6, 182, 212, 0.45); background: linear-gradient(135deg, rgba(0, 231, 1, 0.12), rgba(6, 182, 212, 0.14)); }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 11, 18, 0.76);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 2000;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      width: 100%;
-      max-width: 460px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-      animation: modalPop 0.22s ease;
-    }
-    .modal-box.wide { max-width: 780px; }
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-color);
-    }
-    .modal-header h3 { font-size: 16px; font-weight: 800; color: #FFFFFF; }
-    .modal-close {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-secondary);
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .modal-close:hover { color: #FFFFFF; border-color: var(--accent); }
-
-    .tabs { display: flex; gap: 6px; background: var(--bg-input); padding: 4px; border-radius: 10px; margin-bottom: 14px; }
-    .tab-btn {
-      flex: 1;
-      padding: 7px 10px;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-    .tab-btn.active { background: var(--accent-gradient); color: #080B12; }
-
-    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border-strong);
-      border-radius: 9px;
-      padding: 9px 12px;
-      color: #FFFFFF;
-      font-size: 13px;
-      transition: border-color 0.2s;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
-
-    /* Live Support Overlay Modal Specifics */
-    .support-social-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .support-social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .support-social-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: #FFFFFF;
-      transition: var(--transition);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border-strong); background: var(--bg-card); color: #FFFFFF;
     }
-    .support-social-btn:hover { border-color: var(--accent); background: var(--bg-elevated); }
     .support-chat-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      height: 250px;
-      overflow-y: auto;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 10px;
+      background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 12px;
+      height: 240px; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
     }
-    .sup-bubble {
-      max-width: 82%;
-      padding: 8px 11px;
-      border-radius: 11px;
-      font-size: 12.5px;
-      line-height: 1.45;
-      word-break: break-word;
-    }
-    .sup-bubble.user {
-      align-self: flex-end;
-      background: rgba(245, 158, 11, 0.18);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #FFFFFF;
-    }
-    .sup-bubble.admin {
-      align-self: flex-start;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: #FFFFFF;
-    }
+    .sup-bubble { max-width: 82%; padding: 8px 11px; border-radius: 11px; font-size: 12.5px; line-height: 1.45; word-break: break-word; }
+    .sup-bubble.user { align-self: flex-end; background: rgba(0, 231, 1, 0.16); border: 1px solid rgba(0, 231, 1, 0.35); color: #FFFFFF; }
+    .sup-bubble.admin { align-self: flex-start; background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFFFFF; }
 
     .toast {
       position: fixed;
       bottom: 74px;
       right: 16px;
-      left: auto;
       background: var(--bg-elevated);
       border: 1px solid var(--accent);
       color: #FFFFFF;
@@ -847,13 +1123,13 @@
     html[dir="rtl"] .toast { right: auto; left: 16px; }
     .toast.show { transform: translateY(0); opacity: 1; }
 
-    /* Mobile Bottom Navigation Bar */
+    /* Mobile Bottom Bar */
     .mobile-bottom-bar {
       display: none;
       position: fixed;
       bottom: 0; left: 0; right: 0;
       height: 58px;
-      background: rgba(15, 20, 32, 0.96);
+      background: rgba(15, 20, 28, 0.97);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border-color);
       z-index: 1020;
@@ -880,13 +1156,13 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(8, 11, 18, 0.6);
+      background: rgba(9, 12, 16, 0.65);
       backdrop-filter: blur(4px);
       z-index: 940;
     }
     .sidebar-mobile-backdrop.open { display: block; }
 
-    /* ================= ULTRA-COMPACT MOBILE RESPONSIVENESS ================= */
+    /* ================= MOBILE RESPONSIVE (MATCHING VIDEO LAYOUT) ================= */
     @media (max-width: 900px) {
       .footer-grid { grid-template-columns: 1fr 1fr; }
     }
@@ -895,13 +1171,10 @@
       :root { --topbar-h: 52px; }
       body { font-size: 12.5px; padding-bottom: 62px; }
       .topbar { padding: 0 10px; }
-      .logo { font-size: 18px; gap: 6px; }
-      .logo-api-wrap { width: 26px; height: 26px; border-radius: 7px; }
-      .icon-btn { width: 31px; height: 31px; border-radius: 8px; }
-      .svg-ico { width: 15px; height: 15px; }
-      .btn { padding: 7px 11px; font-size: 11.5px; border-radius: 8px; }
-      .wallet-balance-btn { padding: 4px 7px; font-size: 11.5px; gap: 4px; }
-      .wallet-deposit-btn { padding: 5px 9px; font-size: 11px; }
+      .logo { font-size: 19px; gap: 6px; }
+      .icon-btn { width: 32px; height: 32px; border-radius: 8px; }
+      .svg-ico { width: 16px; height: 16px; }
+      .btn { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
 
       .sidebar {
         width: 245px !important;
@@ -920,27 +1193,41 @@
       html[dir="rtl"] body.sidebar-collapsed .main-content {
         margin-left: 0 !important;
         margin-right: 0 !important;
-        padding: 12px 10px 0;
+        padding: 10px 10px 0;
       }
 
-      .volton-hero { padding: 16px 14px; border-radius: 13px; margin-bottom: 10px; }
-      .hero-title { font-size: 17px; margin-bottom: 5px; }
-      .hero-sub { font-size: 11.5px; margin-bottom: 12px; }
-      .hero-badge { font-size: 9.5px; padding: 3px 8px; margin-bottom: 7px; }
-      .hero-banner-slot { min-height: 76px; border-radius: 12px; margin-bottom: 14px; }
-      .banner-placeholder { padding: 12px 14px; }
-
-      .explorer-frame { padding: 12px 10px; border-radius: 13px; margin-bottom: 16px; }
-      .explorer-title { font-size: 14px; }
-      .cat-pill { padding: 5px 10px; font-size: 11px; }
+      .volton-hero { padding: 18px 16px; border-radius: 14px; }
+      .hero-title { font-size: 20px; margin-bottom: 12px; }
+      .game-poster-card { flex: 0 0 112px; }
+      .sport-poster-card { flex: 0 0 112px; }
       .games-grid-compact { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-      .game-card-pro { border-radius: 9px; }
-      .game-card-overlay { padding: 6px; }
-      .game-card-title-float { font-size: 10px; }
-      .game-live-dot { font-size: 8.5px; padding: 1px 5px; }
 
-      .global-footer { margin: 0 -10px; padding: 22px 14px 18px; }
-      .footer-grid { grid-template-columns: 1fr; gap: 18px; }
+      /* Mobile Accordion Footer */
+      .global-footer { margin: 0 -10px; padding: 20px 12px 18px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 8px; }
+      .footer-col {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 11px;
+        padding: 11px 14px;
+      }
+      .footer-col-head { margin-bottom: 0; }
+      .footer-col-head .acc-ico { display: inline-block; transition: transform 0.2s; }
+      .footer-col.open .footer-col-head .acc-ico { transform: rotate(180deg); }
+      .footer-links { display: none; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-color); }
+      .footer-col.open .footer-links { display: flex; }
+
+      /* Full-screen Mobile Auth Modal like Video */
+      #auth-modal { padding: 0; }
+      #auth-modal .modal-box {
+        max-width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        border: none;
+        padding: 20px 18px;
+      }
+
       .mobile-bottom-bar { display: flex; }
       .hide-mobile { display: none !important; }
     }
@@ -948,7 +1235,7 @@
 </head>
 <body>
 
-  <!-- CLEAN SLIDE TRANSITION OVERLAY (NO ICON / NO POPUP) -->
+  <!-- CLEAN SLIDE TRANSITION -->
   <div id="volton-slide-bar"></div>
   <div id="volton-slide-curtain"></div>
 
@@ -970,39 +1257,26 @@
     </div>
 
     <!-- Guest Controls -->
-    <div id="guest-controls" style="display:flex;align-items:center;gap:8px;">
-      <button class="icon-btn" onclick="openSearchModal()" title="Rechercher">
-        <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      </button>
-      <button class="icon-btn hide-mobile" onclick="toggleDrawer('chat-drawer')" title="Chat">
-        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      </button>
-      <button class="icon-btn" onclick="navigateWithGlass('rewards')" title="Récompenses">
-        <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-      </button>
+    <div id="guest-controls" style="display:flex;align-items:center;gap:7px;">
       <button class="btn btn-dark" onclick="openAuthModal('login')" data-i18n="login">Connexion</button>
       <button class="btn btn-accent" onclick="openAuthModal('register')" data-i18n="register">S'inscrire</button>
     </div>
 
     <!-- Authenticated Controls -->
-    <div id="auth-controls" style="display:none;align-items:center;gap:8px;">
+    <div id="auth-controls" style="display:none;align-items:center;gap:7px;">
       <div class="wallet-pill">
         <button class="wallet-balance-btn" onclick="navigateWithGlass('currency')">
-          <span id="active-currency-badge" style="color:var(--accent);font-weight:800;">USDT</span>
+          <span id="active-currency-badge" style="color:var(--accent);font-weight:900;">USDT</span>
           <span id="active-balance-display">0.00</span>
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <button class="wallet-deposit-btn" onclick="navigateWithGlass('deposit')">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span data-i18n="deposit">Dépôt</span>
         </button>
       </div>
 
-      <button class="icon-btn hide-mobile" onclick="openSearchModal()" title="Explorer">
-        <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      </button>
-
-      <button class="icon-btn" onclick="navigateWithGlass('rewards')" title="Récompenses">
+      <button class="icon-btn hide-mobile" onclick="navigateWithGlass('rewards')" title="Récompenses">
         <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
       </button>
 
@@ -1012,7 +1286,7 @@
 
       <button class="icon-btn" onclick="toggleDrawer('betslip-drawer')" title="Coupon de pari">
         <svg class="svg-ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
-        <span id="betslip-count" style="position:absolute;top:-4px;right:-4px;background:var(--accent);color:#080B12;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;">0</span>
+        <span id="betslip-count" style="position:absolute;top:-4px;right:-4px;background:var(--accent);color:#050806;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;">0</span>
       </button>
 
       <!-- User Profile Dropdown -->
@@ -1033,51 +1307,18 @@
             <span data-i18n="total_balance">Solde total</span>
             <strong id="menu-total-balance" style="color:#FFFFFF;">0.00 USDT</strong>
           </div>
-          <div class="menu-link" onclick="navigateWithGlass('deposit')">
-            <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-            <span data-i18n="deposit">Dépôt</span>
-          </div>
-          <div class="menu-link" onclick="navigateWithGlass('withdraw')">
-            <svg class="svg-ico" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
-            <span data-i18n="withdraw">Retirer</span>
-          </div>
-          <div class="menu-link" onclick="navigateWithGlass('tip')">
-            <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
-            <span data-i18n="tips">Pourboires</span>
-          </div>
-          <div class="menu-link" onclick="navigateWithGlass('vault')">
-            <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span data-i18n="vault">Coffre-fort</span>
-          </div>
-          <div class="menu-link" onclick="navigateWithGlass('exchange')">
-            <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-            <span data-i18n="exchange_crypto">Échanger des cryptos</span>
-          </div>
-          <div class="menu-link" onclick="navigateWithGlass('transactions')">
-            <svg class="svg-ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            <span data-i18n="transactions">Transactions</span>
-          </div>
-          <div class="menu-link" onclick="navigateWithGlass('my-bets')">
-            <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><circle cx="15.5" cy="15.5" r="1.5"/></svg>
-            <span data-i18n="my_bets">Mes mises</span>
-          </div>
-          <div class="menu-link" onclick="navigateWithGlass('currency')">
-            <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="6" x2="12" y2="18"/><path d="M15 9.5a3 3 0 0 0-6 0c0 3 6 2 6 5a3 3 0 0 1-6 0"/></svg>
-            <span data-i18n="display_currency">Devise affichée</span>
-          </div>
-          <div class="menu-link" onclick="navigateWithGlass('settings')">
-            <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span data-i18n="settings">Paramètres</span>
-          </div>
-          <div class="menu-link" onclick="navigateWithGlass('stats')">
-            <svg class="svg-ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            <span data-i18n="my_stats">Mes statistiques</span>
-          </div>
+          <div class="menu-link" onclick="navigateWithGlass('deposit')"><span data-i18n="deposit">Dépôt</span></div>
+          <div class="menu-link" onclick="navigateWithGlass('withdraw')"><span data-i18n="withdraw">Retirer</span></div>
+          <div class="menu-link" onclick="navigateWithGlass('tip')"><span data-i18n="tips">Pourboires</span></div>
+          <div class="menu-link" onclick="navigateWithGlass('vault')"><span data-i18n="vault">Coffre-fort</span></div>
+          <div class="menu-link" onclick="navigateWithGlass('exchange')"><span data-i18n="exchange_crypto">Échanger des cryptos</span></div>
+          <div class="menu-link" onclick="navigateWithGlass('transactions')"><span data-i18n="transactions">Transactions</span></div>
+          <div class="menu-link" onclick="navigateWithGlass('my-bets')"><span data-i18n="my_bets">Mes mises</span></div>
+          <div class="menu-link" onclick="navigateWithGlass('currency')"><span data-i18n="display_currency">Devise affichée</span></div>
+          <div class="menu-link" onclick="navigateWithGlass('settings')"><span data-i18n="settings">Paramètres</span></div>
+          <div class="menu-link" onclick="navigateWithGlass('stats')"><span data-i18n="my_stats">Mes statistiques</span></div>
           <hr style="border-color:var(--border-color);margin:6px 0;" />
-          <div class="menu-link danger" onclick="openLogoutConfirmModal()">
-            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            <span data-i18n="logout">Se déconnecter</span>
-          </div>
+          <div class="menu-link danger" onclick="openLogoutConfirmModal()"><span data-i18n="logout">Se déconnecter</span></div>
         </div>
       </div>
     </div>
@@ -1087,51 +1328,47 @@
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
       <div class="nav-section">
-        <div class="nav-item active" onclick="navigateWithGlass('home')" title="Accueil">
+        <div class="nav-item active" onclick="navigateWithGlass('home')">
           <div class="nav-item-left">
             <svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span class="nav-label" data-i18n="home">Accueil</span>
           </div>
         </div>
-        <div class="nav-item" onclick="navigateWithGlass('promotions')" title="Promotions">
+        <div class="nav-item" onclick="navigateWithGlass('promotions')">
           <div class="nav-item-left">
-            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
             <span class="nav-label" data-i18n="promotions">Promotions</span>
           </div>
         </div>
-
         <div id="auth-sidebar-links" style="display:none;">
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'recent')" title="Derniers Joués">
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'recent')">
             <div class="nav-item-left">
               <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               <span class="nav-label" data-i18n="recent_played">Derniers Joués</span>
             </div>
           </div>
-          <div class="nav-item" onclick="filterHomeExplorer('popular')" title="Pour vous">
+          <div class="nav-item" onclick="filterHomeExplorer('popular')">
             <div class="nav-item-left">
               <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               <span class="nav-label" data-i18n="for_you">Pour vous</span>
             </div>
           </div>
         </div>
-
-        <div class="nav-item" onclick="navigateWithGlass('rewards')" title="Récompenses">
+        <div class="nav-item" onclick="navigateWithGlass('rewards')">
           <div class="nav-item-left">
-            <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+            <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
             <span class="nav-label" data-i18n="rewards">Récompenses</span>
           </div>
         </div>
-
         <div id="auth-mybets-link" style="display:none;">
-          <div class="nav-item" onclick="navigateWithGlass('my-bets')" title="Mes mises">
+          <div class="nav-item" onclick="navigateWithGlass('my-bets')">
             <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
               <span class="nav-label" data-i18n="my_bets">Mes mises</span>
             </div>
           </div>
         </div>
-
-        <div class="nav-item" onclick="navigateWithGlass('elite-club')" title="VoltOn Elite Club">
+        <div class="nav-item" onclick="navigateWithGlass('elite-club')">
           <div class="nav-item-left">
             <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
             <span class="nav-label" data-i18n="elite_club">VoltOn Elite Club</span>
@@ -1141,145 +1378,59 @@
 
       <!-- Casino Expandable -->
       <div class="nav-section">
-        <div class="nav-item expanded" onclick="toggleSubmenu('casino-sub', this)" title="Casino">
+        <div class="nav-item expanded" onclick="toggleSubmenu('casino-sub', this)">
           <div class="nav-item-left">
-            <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/><circle cx="12" cy="12" r="1.5"/></svg>
+            <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/></svg>
             <span class="nav-label" data-i18n="casino">Casino</span>
           </div>
           <span class="nav-arrow">▾</span>
         </div>
         <div class="nav-sub open" id="casino-sub">
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'popular')" title="Jeux populaires">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 2c.5 3.5-2 5.5-2 9a4 4 0 0 0 8 0c0-2.5-1.5-4.5-2-6 .5 1.5-.5 2.5-1.5 2.5S13 6 12 2z"/></svg>
-              <span class="nav-label" data-i18n="popular_games">Jeux populaires</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'new')" title="Nouveaux jeux">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="12 2 14.5 9 22 9 16 13.5 18 21 12 16.5 6 21 8 13.5 2 9 9.5 9 12 2"/></svg>
-              <span class="nav-label" data-i18n="new_games">Nouveaux jeux</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'slots')" title="Machines à sous">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-              <span class="nav-label" data-i18n="slots">Machines à sous</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'crash')" title="Jeux de Crash">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-              <span class="nav-label" data-i18n="crash_games">Jeux de Crash</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'live')" title="Casino en direct">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
-              <span class="nav-label" data-i18n="live_casino">Casino en direct</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'gameshow')" title="Jeu télévisé">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
-              <span class="nav-label" data-i18n="game_shows">Jeu télévisé</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'blackjack')" title="Blackjack">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 8l3 4-3 4-3-4 3-4z"/></svg>
-              <span class="nav-label" data-i18n="blackjack">Blackjack</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'roulette')" title="Roulette">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="22"/></svg>
-              <span class="nav-label" data-i18n="roulette">Roulette</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'baccarat')" title="Baccara">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/></svg>
-              <span class="nav-label" data-i18n="baccarat">Baccara</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'bonus_buy')" title="Achat de Bonus">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-              <span class="nav-label" data-i18n="bonus_buy">Achat de Bonus</span>
-            </div>
-          </div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'popular')"><div class="nav-item-left"><span class="nav-label" data-i18n="popular_games">Jeux populaires</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'new')"><div class="nav-item-left"><span class="nav-label" data-i18n="new_games">Nouveaux jeux</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'slots')"><div class="nav-item-left"><span class="nav-label" data-i18n="slots">Machines à sous</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'crash')"><div class="nav-item-left"><span class="nav-label" data-i18n="crash_games">Jeux de Crash</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'live')"><div class="nav-item-left"><span class="nav-label" data-i18n="live_casino">Casino en direct</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'gameshow')"><div class="nav-item-left"><span class="nav-label" data-i18n="game_shows">Jeu télévisé</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'blackjack')"><div class="nav-item-left"><span class="nav-label" data-i18n="blackjack">Blackjack</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'roulette')"><div class="nav-item-left"><span class="nav-label" data-i18n="roulette">Roulette</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'baccarat')"><div class="nav-item-left"><span class="nav-label" data-i18n="baccarat">Baccara</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'bonus_buy')"><div class="nav-item-left"><span class="nav-label" data-i18n="bonus_buy">Achat de Bonus</span></div></div>
         </div>
       </div>
 
       <!-- Sports Expandable -->
       <div class="nav-section">
-        <div class="nav-item expanded" onclick="toggleSubmenu('sports-sub', this)" title="Sports">
+        <div class="nav-item expanded" onclick="toggleSubmenu('sports-sub', this)">
           <div class="nav-item-left">
-            <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
             <span class="nav-label" data-i18n="sports">Sports</span>
           </div>
           <span class="nav-arrow">▾</span>
         </div>
         <div class="nav-sub open" id="sports-sub">
-          <div class="nav-item" onclick="navigateWithGlass('sports', 'football')" title="Football">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
-              <span class="nav-label" data-i18n="football">Football</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('sports', 'tennis')" title="Tennis">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M6.5 4.5c3.5 3.5 3.5 11.5 0 15"/><path d="M17.5 4.5c-3.5 3.5-3.5 11.5 0 15"/></svg>
-              <span class="nav-label" data-i18n="tennis">Tennis</span>
-            </div>
-          </div>
+          <div class="nav-item" onclick="navigateWithGlass('sports', 'football')"><div class="nav-item-left"><span class="nav-label" data-i18n="football">Football</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('sports', 'tennis')"><div class="nav-item-left"><span class="nav-label" data-i18n="tennis">Tennis</span></div></div>
         </div>
       </div>
 
       <!-- Actions & Socials -->
       <div class="nav-section">
-        <div class="nav-item" onclick="navigateWithGlass('rewards')" title="Code de Réduction">
-          <div class="nav-item-left">
-            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
-            <span class="nav-label" data-i18n="promo_code">Code de Réduction</span>
-          </div>
-        </div>
-        <div class="nav-item" onclick="navigateWithGlass('referrals')" title="Parrainer un Ami">
-          <div class="nav-item-left">
-            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-            <span class="nav-label" data-i18n="refer_friend">Parrainer un Ami</span>
-          </div>
-        </div>
-        <a class="nav-item" id="sidebar-telegram" href="https://t.me/volton_official" target="_blank" rel="noopener" title="Telegram">
-          <div class="nav-item-left">
-            <svg class="svg-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-            <span class="nav-label">Telegram</span>
-          </div>
-        </a>
-        <a class="nav-item" id="sidebar-app" href="#download-app" onclick="handleDownloadApp(event)" title="Télécharger l'App">
-          <div class="nav-item-left">
-            <svg class="svg-ico" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-            <span class="nav-label" data-i18n="download_app">Télécharger l'App</span>
-          </div>
-        </a>
-        <div class="nav-item" id="sidebar-sponsoring" style="display:none;" onclick="navigateWithGlass('promotions', 'sponsoring')" title="Sponsoring">
-          <div class="nav-item-left">
-            <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span class="nav-label" data-i18n="sponsoring">Sponsoring</span>
-          </div>
-        </div>
+        <div class="nav-item" onclick="navigateWithGlass('rewards')"><div class="nav-item-left"><span class="nav-label" data-i18n="promo_code">Code de Réduction</span></div></div>
+        <div class="nav-item" onclick="navigateWithGlass('referrals')"><div class="nav-item-left"><span class="nav-label" data-i18n="refer_friend">Parrainer un Ami</span></div></div>
+        <a class="nav-item" id="sidebar-telegram" href="https://t.me/volton_official" target="_blank" rel="noopener"><div class="nav-item-left"><span class="nav-label">Telegram</span></div></a>
+        <a class="nav-item" id="sidebar-app" href="#download-app" onclick="handleDownloadApp(event)"><div class="nav-item-left"><span class="nav-label" data-i18n="download_app">Télécharger l'App</span></div></a>
+        <div class="nav-item" id="sidebar-sponsoring" style="display:none;" onclick="navigateWithGlass('promotions', 'sponsoring')"><div class="nav-item-left"><span class="nav-label" data-i18n="sponsoring">Sponsoring</span></div></div>
       </div>
 
-      <!-- Support & Language Switcher -->
+      <!-- Support & Language -->
       <div>
-        <div class="nav-item" onclick="openLiveSupportOverlay()" title="Assistance en direct">
+        <div class="nav-item" onclick="openLiveSupportOverlay()">
           <div class="nav-item-left">
-            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/></svg>
             <span class="nav-label" data-i18n="live_support">Assistance en direct</span>
           </div>
         </div>
-
         <div class="sidebar-lang-box">
           <label data-i18n="language">Langue</label>
           <select id="sidebar-lang-select" onchange="changeLanguage(this.value)">
@@ -1293,47 +1444,119 @@
 
     <!-- MAIN CONTENT CONTAINER -->
     <main class="main-content" id="main-view">
-      <!-- HERO SECTION -->
+      <!-- 1. HERO SECTION (MATCHING VIDEO STYLE) -->
       <section class="volton-hero">
         <div>
-          <div class="hero-badge">
-            <span>VOLTON GAMING & SPORTS</span>
-          </div>
-          <h1 class="hero-title" data-i18n="hero_title">Jouez, pariez et gagnez instantanément sur VoltOn</h1>
-          <p class="hero-sub" data-i18n="hero_sub">Découvrez une expérience de casino nouvelle génération, des machines à sous exclusives et les meilleures cotes sportives en direct.</p>
+          <div class="hero-eyebrow" data-i18n="hero_eyebrow">PREPARE TO</div>
+          <h1 class="hero-title" data-i18n="hero_title">PLAY <span>GREAT</span> ON VOLTON</h1>
           <div class="hero-actions">
-            <button class="btn btn-accent" onclick="navigateWithGlass('casino')">
-              <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span data-i18n="explore_casino">Explorer le Casino</span>
-            </button>
-            <button class="btn btn-sapphire" onclick="navigateWithGlass('sports', 'football')">
-              <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
-              <span data-i18n="sports">Paris Sportifs</span>
+            <button class="btn btn-accent" id="hero-primary-cta" onclick="openAuthModal('register')" data-i18n="register">S'inscrire</button>
+            <a class="hero-social-pill" id="hero-tg-pill" href="https://t.me/volton_official" target="_blank" rel="noopener" title="Telegram">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </a>
+            <button class="hero-social-pill" onclick="navigateWithGlass('promotions')" title="Promotions">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
             </button>
           </div>
         </div>
       </section>
 
-      <!-- DEDICATED BANNER SLOT DIRECTLY BELOW HERO -->
+      <!-- 2. DUAL CASINO & SPORTS CARDS WITH LIVE PLAYING COUNTERS -->
+      <section class="dual-lobby-grid">
+        <div class="lobby-quick-card" onclick="navigateWithGlass('casino')">
+          <div class="lobby-card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/></svg>
+          </div>
+          <div class="lobby-card-info">
+            <h3 data-i18n="casino">CASINO</h3>
+            <div class="lobby-playing-count"><span id="casino-playing-count">20,811</span>&nbsp;<span data-i18n="playing">En jeu</span></div>
+          </div>
+        </div>
+
+        <div class="lobby-quick-card sports-card" onclick="navigateWithGlass('sports', 'football')">
+          <div class="lobby-card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
+          </div>
+          <div class="lobby-card-info">
+            <h3 data-i18n="sports">SPORTS</h3>
+            <div class="lobby-playing-count"><span id="sports-playing-count">7,011</span>&nbsp;<span data-i18n="playing">En jeu</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SEARCH BAR & PROMO STRIP -->
+      <div class="quick-search-bar">
+        <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="home-explorer-search" placeholder="Rechercher un jeu..." oninput="renderHomeExplorer()" />
+      </div>
+
       <section class="hero-banner-slot" id="hero-banner-slot">
         <div class="banner-placeholder">
           <div>
-            <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:3px;">OFFRE EXCLUSIVE</div>
-            <div style="font-size:15px;font-weight:800;color:#FFFFFF;">Bonus de Bienvenue 100% + Free Spins Quotidiens</div>
+            <div style="font-size:10.5px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:0.6px;">BONUS EXCLUSIF</div>
+            <div style="font-size:14px;font-weight:900;color:#FFFFFF;">$15 FREE BONUS + JUSQU'À $30,000</div>
           </div>
-          <button class="btn btn-accent btn-sm" onclick="navigateWithGlass('promotions')">Découvrir</button>
+          <button class="btn btn-accent btn-sm" onclick="navigateWithGlass('rewards')">Réclamer</button>
         </div>
       </section>
 
-      <!-- EXPLORER LARGE FRAME -->
+      <!-- 4. POPULAR GAMES HORIZONTAL CAROUSEL -->
+      <section class="carousel-section">
+        <div class="section-head">
+          <div class="section-title">
+            <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><path d="M12 2c.5 3.5-2 5.5-2 9a4 4 0 0 0 8 0c0-2.5-1.5-4.5-2-6 .5 1.5-.5 2.5-1.5 2.5S13 6 12 2z"/></svg>
+            <span data-i18n="popular_games">Jeux populaires</span>
+          </div>
+          <div class="section-controls">
+            <button class="sec-arrow-btn" onclick="scrollCarousel('popular-row', -260)">‹</button>
+            <button class="sec-all-btn" onclick="navigateWithGlass('casino', 'popular')">Tout</button>
+            <button class="sec-arrow-btn" onclick="scrollCarousel('popular-row', 260)">›</button>
+          </div>
+        </div>
+        <div class="h-scroll-row" id="popular-row"></div>
+      </section>
+
+      <!-- 5. POPULAR SPORTS CAROUSEL -->
+      <section class="carousel-section">
+        <div class="section-head">
+          <div class="section-title">
+            <svg class="svg-ico" style="color:var(--cyan);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
+            <span data-i18n="popular_sports">Sports populaires</span>
+          </div>
+          <div class="section-controls">
+            <button class="sec-all-btn" onclick="navigateWithGlass('sports')">Tout</button>
+          </div>
+        </div>
+        <div class="h-scroll-row">
+          <div class="sport-poster-card" style="background:linear-gradient(160deg,#059669 0%,#064E3B 100%);" onclick="navigateWithGlass('sports', 'football')">
+            <span>FOOTBALL</span>
+          </div>
+          <div class="sport-poster-card" style="background:linear-gradient(160deg,#D97706 0%,#78350F 100%);" onclick="navigateWithGlass('sports', 'basketball')">
+            <span>BASKETBALL</span>
+          </div>
+          <div class="sport-poster-card" style="background:linear-gradient(160deg,#0284C7 0%,#0C4A6E 100%);" onclick="navigateWithGlass('sports', 'tennis')">
+            <span>TENNIS</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. RECENT BIG WINS HORIZONTAL CARDS -->
+      <section class="carousel-section">
+        <div class="section-head">
+          <div class="section-title">
+            <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <span data-i18n="recent_big_wins">Gros gains récents</span>
+          </div>
+        </div>
+        <div class="h-scroll-row" id="recent-big-wins-row"></div>
+      </section>
+
+      <!-- 7. ALL GAMES EXPLORER -->
       <section class="explorer-frame" id="explorer-section">
-        <div class="explorer-header">
-          <div class="explorer-title">
+        <div class="section-head">
+          <div class="section-title">
             <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
             <span data-i18n="explorer">Explorer</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;max-width:240px;width:100%;">
-            <input type="text" id="home-explorer-search" placeholder="Rechercher un jeu..." oninput="renderHomeExplorer()" style="padding:6px 11px;font-size:12px;" />
           </div>
         </div>
 
@@ -1354,87 +1577,95 @@
         <div class="games-grid-compact" id="explorer-games-grid"></div>
       </section>
 
-      <!-- LIVE WINS SECTION -->
+      <!-- 8. BETS & LEADERBOARDS TABBED TABLE -->
       <section class="live-wins-section">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-          <div style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#FFFFFF;">
-            <span style="width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;"></span>
-            <span data-i18n="live_wins">Derniers gains en direct</span>
+        <div class="section-head" style="margin-bottom:8px;">
+          <div class="section-title">
+            <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span data-i18n="live_wins">Paris & Classements</span>
           </div>
-          <span style="font-size:11px;color:var(--text-muted);font-weight:600;">Temps réel</span>
+        </div>
+        <div class="bet-tabs">
+          <button class="bet-tab active" onclick="switchBetsTab('latest', this)">Derniers paris</button>
+          <button class="bet-tab" onclick="switchBetsTab('big', this)">Gros paris</button>
+          <button class="bet-tab" onclick="switchBetsTab('lucky', this)">Gains chanceux</button>
         </div>
         <div class="wins-table-wrap">
           <table class="wins-table">
             <thead>
               <tr>
                 <th>Jeu</th>
-                <th>Joueur</th>
                 <th>Multiplicateur</th>
                 <th>Gain</th>
               </tr>
             </thead>
             <tbody id="bottom-live-wins-body">
-              <tr><td colspan="4" style="color:var(--text-muted);text-align:center;">Chargement des gains...</td></tr>
+              <tr><td colspan="3" style="color:var(--text-muted);text-align:center;">Chargement...</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- GLOBAL PROFESSIONAL FOOTER -->
+      <!-- 9. ACCORDION FOOTER (MATCHING MOBILE VIDEO) -->
       <footer class="global-footer">
+        <div class="footer-about-box">
+          <h3>VoltOn Online Casino & Sportsbook</h3>
+          <p class="footer-about-text" id="footer-about-text">
+            VoltOn est une plateforme internationale de casino en ligne et de paris sportifs offrant des milliers de machines à sous certifiées Provably Fair, des tables avec croupiers en direct et des retraits crypto et fiat instantanés. Profitez du programme VIP VoltOn Elite Club avec cashback quotidien et tournois exclusifs.
+          </p>
+          <button type="button" class="read-more-btn" onclick="toggleFooterAbout(this)">Afficher plus ▾</button>
+        </div>
+
+        <div class="footer-social-row">
+          <a class="footer-social-btn" id="footer-instagram" href="https://instagram.com/volton_casino" target="_blank" rel="noopener" title="Instagram">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/></svg>
+          </a>
+          <a class="footer-social-btn" id="footer-twitter" href="https://x.com/volton_casino" target="_blank" rel="noopener" title="X">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l16 16M20 4L4 20"/></svg>
+          </a>
+          <a class="footer-social-btn" id="footer-telegram" href="https://t.me/volton_official" target="_blank" rel="noopener" title="Telegram">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </a>
+          <a class="footer-social-btn" id="footer-whatsapp" href="https://whatsapp.com/channel/volton" target="_blank" rel="noopener" title="WhatsApp">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </a>
+        </div>
+
         <div class="footer-grid">
-          <div class="footer-col">
-            <div class="logo" style="margin-bottom:10px;" onclick="navigateWithGlass('home')">
-              <div class="logo-api-wrap" id="footer-logo-wrap">
-                <img id="footer-api-logo" src="" alt="VoltOn" style="display:none;" />
-              </div>
-              <span>Volt<span style="color:var(--accent)">On</span></span>
-            </div>
-            <p style="font-size:12px;color:var(--text-secondary);line-height:1.6;">
-              Plateforme internationale de divertissement en ligne, machines à sous certifiées Provably Fair et paris sportifs en direct avec retraits rapides.
-            </p>
-          </div>
-
-          <div class="footer-col">
-            <h4>Liens Importants</h4>
+          <div class="footer-col" onclick="toggleFooterAccordion(this)">
+            <div class="footer-col-head"><span>Casino</span><span class="acc-ico">▾</span></div>
             <div class="footer-links">
-              <span onclick="navigateWithGlass('casino')">Casino & Slots</span>
-              <span onclick="navigateWithGlass('sports', 'football')">Paris Sportifs</span>
-              <span onclick="navigateWithGlass('promotions')">Promotions & Tirages</span>
-              <span onclick="navigateWithGlass('elite-club')">VoltOn Elite Club</span>
-              <span onclick="navigateWithGlass('partners')">Programme Partenaires</span>
+              <span onclick="navigateWithGlass('casino', 'slots')">Machines à sous</span>
+              <span onclick="navigateWithGlass('casino', 'live')">Casino en direct</span>
+              <span onclick="navigateWithGlass('casino', 'crash')">Jeux de Crash</span>
+              <span onclick="navigateWithGlass('casino', 'popular')">Jeux populaires</span>
             </div>
           </div>
 
-          <div class="footer-col">
-            <h4>Assistance & Règles</h4>
+          <div class="footer-col" onclick="toggleFooterAccordion(this)">
+            <div class="footer-col-head"><span>Sports</span><span class="acc-ico">▾</span></div>
+            <div class="footer-links">
+              <span onclick="navigateWithGlass('sports', 'football')">Football</span>
+              <span onclick="navigateWithGlass('sports', 'tennis')">Tennis</span>
+              <span onclick="navigateWithGlass('my-bets')">Mes mises</span>
+            </div>
+          </div>
+
+          <div class="footer-col" onclick="toggleFooterAccordion(this)">
+            <div class="footer-col-head"><span>Aide & Sécurité</span><span class="acc-ico">▾</span></div>
             <div class="footer-links">
               <span onclick="openLiveSupportOverlay()">Assistance en direct 24/7</span>
+              <span onclick="navigateWithGlass('vault')">Coffre-fort</span>
               <span onclick="navigateWithGlass('rewards')">Codes Promotionnels</span>
-              <span onclick="navigateWithGlass('vault')">Sécurité & Coffre-fort</span>
-              <span>Jeu Responsable</span>
             </div>
           </div>
 
-          <div class="footer-col">
-            <h4>Contactez-nous</h4>
+          <div class="footer-col" onclick="toggleFooterAccordion(this)">
+            <div class="footer-col-head"><span>À propos</span><span class="acc-ico">▾</span></div>
             <div class="footer-links">
-              <a id="footer-telegram" href="https://t.me/volton_official" target="_blank" rel="noopener">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                <span>Telegram Officiel</span>
-              </a>
-              <a id="footer-whatsapp" href="https://whatsapp.com/channel/volton" target="_blank" rel="noopener">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                <span>Canal WhatsApp</span>
-              </a>
-              <a id="footer-instagram" href="https://instagram.com/volton_casino" target="_blank" rel="noopener">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-                <span>Instagram</span>
-              </a>
-              <a id="footer-twitter" href="https://x.com/volton_casino" target="_blank" rel="noopener">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l16 16M20 4L4 20"/></svg>
-                <span>X (Twitter)</span>
-              </a>
+              <span onclick="navigateWithGlass('promotions')">Promotions</span>
+              <span onclick="navigateWithGlass('elite-club')">VoltOn Elite Club</span>
+              <span onclick="navigateWithGlass('partners')">Programme Partenaires</span>
             </div>
           </div>
         </div>
@@ -1450,11 +1681,15 @@
     </main>
   </div>
 
-  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR (5 TABS LIKE VIDEO) -->
   <nav class="mobile-bottom-bar">
     <button class="mob-nav-btn" onclick="handleSidebarToggle()">
       <svg class="svg-ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       <span>Menu</span>
+    </button>
+    <button class="mob-nav-btn" onclick="openSearchModal()">
+      <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Explorer</span>
     </button>
     <button class="mob-nav-btn active" onclick="navigateWithGlass('casino')">
       <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/></svg>
@@ -1464,17 +1699,13 @@
       <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
       <span>Sports</span>
     </button>
-    <button class="mob-nav-btn" onclick="navigateWithGlass('deposit')">
-      <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-      <span>Dépôt</span>
-    </button>
     <button class="mob-nav-btn" onclick="toggleDrawer('chat-drawer')">
       <svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       <span>Chat</span>
     </button>
   </nav>
 
-  <!-- LIVE COMMUNITY CHAT DRAWER (REAL-TIME + GLOBAL + SPORT + RAIN) -->
+  <!-- LIVE COMMUNITY CHAT DRAWER (PRESERVED) -->
   <aside class="right-drawer" id="chat-drawer">
     <div style="padding:12px 14px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
       <div style="display:flex;gap:6px;">
@@ -1482,13 +1713,11 @@
         <button class="btn btn-sm btn-dark" id="chat-room-sport" onclick="switchLiveChatRoom('Sport')">Sport</button>
       </div>
       <div style="display:flex;gap:6px;">
-        <button class="btn btn-sm btn-sapphire" onclick="openRainDropModal()" title="Faire pleuvoir USDT">🌧️ Rain</button>
+        <button class="btn btn-sm btn-cyan" onclick="openRainDropModal()">🌧️ Rain</button>
         <button class="modal-close" onclick="toggleDrawer('chat-drawer')">✕</button>
       </div>
     </div>
-    <div class="chat-messages" id="chat-messages-list">
-      <div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">Chargement du chat...</div>
-    </div>
+    <div class="chat-messages" id="chat-messages-list"></div>
     <form onsubmit="sendLiveChatMsg(event)" style="padding:10px;border-top:1px solid var(--border-color);display:flex;gap:8px;">
       <input type="text" id="chat-input" placeholder="Écrire un message..." autocomplete="off" />
       <button type="submit" class="btn btn-accent btn-sm" id="chat-send-btn">
@@ -1497,10 +1726,10 @@
     </form>
   </aside>
 
-  <!-- SPORTS BET SLIP DRAWER -->
+  <!-- BET SLIP DRAWER -->
   <aside class="right-drawer" id="betslip-drawer">
     <div style="padding:12px 14px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
-      <strong data-i18n="bet_slip">Coupon de pari</strong>
+      <strong>Coupon de pari</strong>
       <button class="modal-close" onclick="toggleDrawer('betslip-drawer')">✕</button>
     </div>
     <div id="betslip-items" style="flex:1;overflow-y:auto;padding:12px;">
@@ -1517,22 +1746,19 @@
       </div>
       <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:10px;">
         <span>Gain potentiel</span>
-        <strong id="betslip-potential" style="color:var(--accent-hover);">5.00 USDT</strong>
+        <strong id="betslip-potential" style="color:var(--accent);">5.00 USDT</strong>
       </div>
-      <button class="btn btn-accent btn-block" onclick="if(typeof submitSportsBet==='function') submitSportsBet(); else navigateWithGlass('sports');" data-i18n="place_bet">Placer le pari</button>
+      <button class="btn btn-accent btn-block" onclick="if(typeof submitSportsBet==='function') submitSportsBet(); else navigateWithGlass('sports');">Placer le pari</button>
     </div>
   </aside>
 
-  <!-- MODAL: RAIN (FAIRE PLEUVOIR USDT SUR LES JOUEURS DU CHAT) -->
+  <!-- RAIN MODAL -->
   <div class="modal-backdrop" id="rain-modal">
     <div class="modal-box" style="max-width:410px;">
       <div class="modal-header">
         <h3>🌧️ Faire pleuvoir (Rain USDT)</h3>
         <button class="modal-close" onclick="closeModal('rain-modal')">✕</button>
       </div>
-      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">
-        Partagez des USDT avec les joueurs actifs dans le chat. Le montant total est divisé équitablement entre les participants.
-      </p>
       <div style="margin-bottom:11px;">
         <label>Montant total (USDT — Minimum 5.00 $)</label>
         <input type="number" id="rain-amount-input" min="5" step="0.5" value="5" oninput="updateRainSplitPreview()" />
@@ -1543,40 +1769,25 @@
       </div>
       <div style="background:var(--bg-input);border:1px solid var(--border-strong);border-radius:10px;padding:10px 12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
         <span style="font-size:12px;color:var(--text-secondary);">Gain par joueur :</span>
-        <strong id="rain-per-player-preview" style="color:var(--success);font-size:14px;">1.00 USDT</strong>
+        <strong id="rain-per-player-preview" style="color:var(--accent);font-size:14px;">1.00 USDT</strong>
       </div>
-      <button type="button" class="btn btn-accent btn-block" id="launch-rain-btn" onclick="submitChatRain()">
-        🌧️ Lancer la pluie
-      </button>
+      <button type="button" class="btn btn-accent btn-block" id="launch-rain-btn" onclick="submitChatRain()">🌧️ Lancer la pluie</button>
     </div>
   </div>
 
-  <!-- MODAL: LIVE SUPPORT OVERLAY (TELEGRAM + WHATSAPP + IN-PAGE LIVE CHAT) -->
+  <!-- LIVE SUPPORT MODAL (PRESERVED) -->
   <div class="modal-backdrop" id="live-support-modal">
     <div class="modal-box" style="max-width:480px;">
       <div class="modal-header">
         <h3>🎧 Assistance en direct 24/7</h3>
         <button class="modal-close" onclick="closeLiveSupportOverlay()">✕</button>
       </div>
-
       <div class="support-social-grid">
-        <a id="sup-tg-link" href="https://t.me/volton_official" target="_blank" rel="noopener" class="support-social-btn">
-          <svg width="16" height="16" style="color:#38BDF8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-          <span>Contacter sur Telegram</span>
-        </a>
-        <a id="sup-wa-link" href="https://whatsapp.com/channel/volton" target="_blank" rel="noopener" class="support-social-btn">
-          <svg width="16" height="16" style="color:#10B981;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-          <span>Contacter sur WhatsApp</span>
-        </a>
+        <a id="sup-tg-link" href="https://t.me/volton_official" target="_blank" rel="noopener" class="support-social-btn"><span>Telegram</span></a>
+        <a id="sup-wa-link" href="https://whatsapp.com/channel/volton" target="_blank" rel="noopener" class="support-social-btn"><span>WhatsApp</span></a>
       </div>
-
-      <!-- Guest Gate -->
       <div id="support-guest-gate" style="display:none;">
         <div style="background:var(--bg-card);border:1px solid var(--border-strong);border-radius:12px;padding:14px;">
-          <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;">Démarrer une discussion en direct</div>
-          <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
-            Entrez votre adresse e-mail pour discuter immédiatement avec notre équipe d'assistance.
-          </p>
           <form onsubmit="startGuestSupportChat(event)">
             <label>Adresse e-mail *</label>
             <input type="email" id="support-guest-email" required placeholder="votre@email.com" style="margin-bottom:10px;" />
@@ -1584,88 +1795,108 @@
           </form>
         </div>
       </div>
-
-      <!-- Live Thread -->
       <div id="support-live-thread-wrap" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11.5px;color:var(--text-secondary);">
           <span id="support-identity-badge">Connecté au support</span>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <button type="button" id="support-change-guest-btn" onclick="resetGuestSupportEmail()" style="display:none;background:transparent;border:none;color:var(--accent);font-size:11px;cursor:pointer;text-decoration:underline;">Changer</button>
-            <span style="color:var(--success);font-weight:700;">● En ligne</span>
-          </div>
+          <button type="button" id="support-change-guest-btn" onclick="resetGuestSupportEmail()" style="display:none;background:transparent;border:none;color:var(--accent);font-size:11px;cursor:pointer;">Changer</button>
         </div>
-        <div class="support-chat-box" id="support-overlay-messages">
-          <div style="text-align:center;color:var(--text-muted);margin:auto;">Écrivez votre message ci-dessous, un agent vous répondra dans un instant.</div>
-        </div>
+        <div class="support-chat-box" id="support-overlay-messages"></div>
         <form onsubmit="sendSupportOverlayMessage(event)" style="display:flex;gap:8px;">
-          <input type="text" id="support-overlay-input" placeholder="Écrivez votre message au support..." autocomplete="off" required />
+          <input type="text" id="support-overlay-input" placeholder="Écrivez votre message..." autocomplete="off" required />
           <button type="submit" class="btn btn-accent" id="support-send-btn">Envoyer</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: AUTH (LOGIN / REGISTER) -->
+  <!-- AUTH MODAL (FULL-SCREEN ON MOBILE LIKE VIDEO 00:31 & 00:41) -->
   <div class="modal-backdrop" id="auth-modal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 id="auth-modal-title">Connexion à VoltOn</h3>
+        <div class="logo" style="font-size:20px;">
+          <span>Volt<span style="color:var(--accent)">On</span></span>
+        </div>
         <button class="modal-close" onclick="closeModal('auth-modal')">✕</button>
       </div>
+
+      <div class="auth-welcome-banner" id="auth-welcome-banner">
+        <div class="auth-welcome-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:900;color:#FFFFFF;">Jusqu'à $5,000</div>
+          <div style="font-size:11.5px;color:var(--text-secondary);">Pack de bienvenue VoltOn</div>
+        </div>
+      </div>
+
       <div class="tabs">
         <button class="tab-btn active" id="tab-login" onclick="switchAuthTab('login')" data-i18n="login">Connexion</button>
         <button class="tab-btn" id="tab-register" onclick="switchAuthTab('register')" data-i18n="register">S'inscrire</button>
       </div>
+
       <form id="login-form" onsubmit="handleLogin(event)">
         <div style="margin-bottom:12px;">
-          <label>E-mail / Nom d'utilisateur / Téléphone</label>
+          <label>E-mail / Téléphone / Nom d'utilisateur</label>
           <input type="text" id="login-identifier" required placeholder="exemple@email.com" />
         </div>
         <div style="margin-bottom:14px;">
           <label>Mot de passe</label>
-          <input type="password" id="login-password" required placeholder="••••••••" />
+          <div class="pass-field-wrap">
+            <input type="password" id="login-password" required placeholder="••••••••" />
+            <button type="button" class="pass-eye-btn" onclick="toggleInputPass('login-password')">👁</button>
+          </div>
         </div>
-        <button type="submit" class="btn btn-accent btn-block" id="login-submit-btn" data-i18n="login">Connexion</button>
+        <button type="submit" class="btn btn-accent btn-block" style="padding:12px;font-size:14px;" id="login-submit-btn" data-i18n="login">Connexion</button>
+        <p style="text-align:center;font-size:12px;color:var(--text-secondary);margin-top:16px;">
+          Pas encore de compte ? <span style="color:var(--accent);font-weight:800;cursor:pointer;" onclick="switchAuthTab('register')">S'inscrire</span>
+        </p>
       </form>
+
       <form id="register-form" style="display:none;" onsubmit="handleRegister(event)">
-        <div style="margin-bottom:10px;">
-          <label>Nom d'utilisateur</label>
-          <input type="text" id="reg-username" required placeholder="VoltPlayer" />
-        </div>
         <div style="margin-bottom:10px;">
           <label>Adresse e-mail</label>
           <input type="email" id="reg-email" required placeholder="vous@exemple.com" />
         </div>
         <div style="margin-bottom:10px;">
+          <label>Choisissez votre nom d'utilisateur</label>
+          <input type="text" id="reg-username" required placeholder="VoltPlayer" />
+        </div>
+        <div style="margin-bottom:10px;">
           <label>Mot de passe</label>
-          <input type="password" id="reg-password" required placeholder="Minimum 6 caractères" />
+          <div class="pass-field-wrap">
+            <input type="password" id="reg-password" required placeholder="Minimum 6 caractères" />
+            <button type="button" class="pass-eye-btn" onclick="toggleInputPass('reg-password')">👁</button>
+          </div>
         </div>
         <div style="margin-bottom:10px;">
           <label>Code de parrainage (Optionnel)</label>
           <input type="text" id="reg-ref" placeholder="VOLT-XXXXXX" />
         </div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:11.5px;color:var(--text-secondary);">
-          <input type="checkbox" required style="width:auto;" checked />
+          <input type="checkbox" required style="width:auto;accent-color:var(--accent);" checked />
           <span>J'ai plus de 18 ans et j'accepte les conditions d'utilisation de VoltOn.</span>
         </div>
-        <button type="submit" class="btn btn-accent btn-block" id="register-submit-btn" data-i18n="register">S'inscrire</button>
+        <button type="submit" class="btn btn-accent btn-block" style="padding:12px;font-size:14px;" id="register-submit-btn" data-i18n="register">S'inscrire</button>
+        <p style="text-align:center;font-size:12px;color:var(--text-secondary);margin-top:16px;">
+          Vous avez déjà un compte ? <span style="color:var(--accent);font-weight:800;cursor:pointer;" onclick="switchAuthTab('login')">Connexion</span>
+        </p>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: LOGOUT CONFIRMATION -->
+  <!-- LOGOUT CONFIRMATION -->
   <div class="modal-backdrop" id="logout-modal">
     <div class="modal-box" style="max-width:380px;text-align:center;">
-      <h3 style="margin-bottom:8px;" data-i18n="logout_confirm_title">Confirmation de déconnexion</h3>
-      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:18px;" data-i18n="logout_confirm_msg">Êtes-vous sûr de vouloir vous déconnecter ?</p>
+      <h3 style="margin-bottom:8px;">Confirmation de déconnexion</h3>
+      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:18px;">Êtes-vous sûr de vouloir vous déconnecter ?</p>
       <div style="display:flex;gap:10px;">
-        <button class="btn btn-dark btn-block" onclick="closeModal('logout-modal')" data-i18n="cancel">Annuler</button>
-        <button class="btn btn-danger btn-block" onclick="confirmLogout()" data-i18n="yes_confirm">Oui, confirmer</button>
+        <button class="btn btn-dark btn-block" onclick="closeModal('logout-modal')">Annuler</button>
+        <button class="btn btn-danger btn-block" onclick="confirmLogout()">Oui, confirmer</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: PLAYABLE GAME ARENA -->
+  <!-- PLAYABLE GAME ARENA -->
   <div class="modal-backdrop" id="game-modal">
     <div class="modal-box wide">
       <div class="modal-header">
@@ -1676,7 +1907,7 @@
     </div>
   </div>
 
-  <!-- MODAL: SEARCH & GENERIC INFO -->
+  <!-- SEARCH & GENERIC MODAL -->
   <div class="modal-backdrop" id="generic-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1696,6 +1927,7 @@
   <script src="/js/app.js"></script>
   <script>
     let homeBootstrapGames = [];
+    let homeRecentWins = [];
     let activeExplorerCategory = 'all';
     let currentUserData = null;
     let activeChatRoom = 'Global';
@@ -1716,10 +1948,8 @@
         deposit: 'Dépôt', withdraw: 'Retirer', tips: 'Pourboires', vault: 'Coffre-fort',
         exchange_crypto: 'Échanger des cryptos', transactions: 'Transactions', display_currency: 'Devise affichée',
         settings: 'Paramètres', my_stats: 'Mes statistiques', logout: 'Se déconnecter',
-        total_balance: 'Solde total', explorer: 'Explorer', live_wins: 'Derniers gains en direct',
-        hero_title: 'Jouez, pariez et gagnez instantanément sur VoltOn',
-        hero_sub: 'Découvrez une expérience de casino nouvelle génération, des machines à sous exclusives et les meilleures cotes sportives en direct.',
-        explore_casino: 'Explorer le Casino'
+        total_balance: 'Solde total', explorer: 'Explorer', live_wins: 'Paris & Classements',
+        playing: 'En jeu', popular_sports: 'Sports populaires', recent_big_wins: 'Gros gains récents'
       },
       ar: {
         home: 'الرئيسية', promotions: 'العروض الترويجية', recent_played: 'آخر الألعاب الملعوبة', for_you: 'مقترحة لك',
@@ -1733,10 +1963,8 @@
         deposit: 'إيداع', withdraw: 'سحب', tips: 'إكراميات', vault: 'الخزنة',
         exchange_crypto: 'تبادل العملات الرقمية', transactions: 'المعاملات', display_currency: 'العملة المعروضة',
         settings: 'الإعدادات', my_stats: 'إحصائياتي', logout: 'تسجيل الخروج',
-        total_balance: 'الرصيد الإجمالي', explorer: 'استكشاف الألعاب', live_wins: 'أحدث الأرباح المباشرة',
-        hero_title: 'العب وراهن واربح فوراً على VoltOn',
-        hero_sub: 'اكتشف تجربة كازينو من الجيل الجديد، ألعاب سلوتس حصرية وأفضل الاحتمالات الرياضية المباشرة.',
-        explore_casino: 'استكشاف الكازينو'
+        total_balance: 'الرصيد الإجمالي', explorer: 'استكشاف الألعاب', live_wins: 'الرهانات والتصنيفات',
+        playing: 'يلعبون الآن', popular_sports: 'الرياضات الشائعة', recent_big_wins: 'أكبر الأرباح الأخيرة'
       },
       en: {
         home: 'Home', promotions: 'Promotions', recent_played: 'Recently Played', for_you: 'For You',
@@ -1750,14 +1978,11 @@
         deposit: 'Deposit', withdraw: 'Withdraw', tips: 'Tips', vault: 'Vault',
         exchange_crypto: 'Exchange Crypto', transactions: 'Transactions', display_currency: 'Display Currency',
         settings: 'Settings', my_stats: 'My Statistics', logout: 'Log Out',
-        total_balance: 'Total Balance', explorer: 'Explore', live_wins: 'Recent Live Wins',
-        hero_title: 'Play, bet and win instantly on VoltOn',
-        hero_sub: 'Discover a next-generation casino experience, exclusive slots and top live sports odds.',
-        explore_casino: 'Explore Casino'
+        total_balance: 'Total Balance', explorer: 'Explore', live_wins: 'Bets & Leaderboards',
+        playing: 'Playing', popular_sports: 'Popular Sports', recent_big_wins: 'Recent Big Wins'
       }
     };
 
-    /* ================= HELPER: TOKEN, COOKIES, TOAST & MODALS ================= */
     function getAuthToken() {
       return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
     }
@@ -1773,17 +1998,13 @@
       localStorage.removeItem('volton_token');
       localStorage.removeItem('token');
       document.cookie = 'volton_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-      document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
       currentUserData = null;
     }
 
     function escapeHtml(str) {
       return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function showVoltToast(msg) {
@@ -1796,9 +2017,10 @@
     }
     window.showToast = showVoltToast;
 
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('open');
+    function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+    function toggleInputPass(id) {
+      const inp = document.getElementById(id);
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
     }
 
     function toggleDrawer(id) {
@@ -1808,24 +2030,32 @@
       document.querySelectorAll('.right-drawer').forEach(d => d.classList.remove('open'));
       if (willOpen) {
         target.classList.add('open');
-        if (id === 'chat-drawer') {
-          fetchLiveChatMessages(true);
-        }
+        if (id === 'chat-drawer') fetchLiveChatMessages(true);
       }
     }
 
-    function toggleProfileMenu() {
-      const pm = document.getElementById('profile-menu');
-      if (pm) pm.classList.toggle('open');
-    }
-
+    function toggleProfileMenu() { document.getElementById('profile-menu')?.classList.toggle('open'); }
     document.addEventListener('click', (e) => {
       const wrap = document.querySelector('.dropdown-wrap');
       const pm = document.getElementById('profile-menu');
-      if (pm && wrap && !wrap.contains(e.target)) {
-        pm.classList.remove('open');
-      }
+      if (pm && wrap && !wrap.contains(e.target)) pm.classList.remove('open');
     });
+
+    function toggleFooterAbout(btn) {
+      const txt = document.getElementById('footer-about-text');
+      if (!txt) return;
+      const expanded = txt.classList.toggle('expanded');
+      btn.textContent = expanded ? 'Afficher moins ▴' : 'Afficher plus ▾';
+    }
+
+    function toggleFooterAccordion(col) {
+      if (window.innerWidth <= 768) col.classList.toggle('open');
+    }
+
+    function scrollCarousel(rowId, delta) {
+      const row = document.getElementById(rowId);
+      if (row) row.scrollBy({ left: delta, behavior: 'smooth' });
+    }
 
     /* ================= AUTH MODAL & HANDLERS ================= */
     function openAuthModal(tab) {
@@ -1839,7 +2069,7 @@
       document.getElementById('tab-register').classList.toggle('active', isReg);
       document.getElementById('login-form').style.display = isReg ? 'none' : 'block';
       document.getElementById('register-form').style.display = isReg ? 'block' : 'none';
-      document.getElementById('auth-modal-title').textContent = isReg ? "Créer un compte VoltOn" : "Connexion à VoltOn";
+      document.getElementById('auth-welcome-banner').style.display = isReg ? 'flex' : 'none';
     }
 
     async function handleLogin(e) {
@@ -1862,12 +2092,6 @@
         saveAuthSession(data.token);
         closeModal('auth-modal');
         showVoltToast('Connexion réussie !');
-        const params = new URLSearchParams(window.location.search);
-        const redirectTarget = params.get('redirect');
-        if (redirectTarget && redirectTarget.startsWith('/')) {
-          window.location.href = redirectTarget;
-          return;
-        }
         await hydrateVoltOnHome();
       } catch (err) {
         showVoltToast('Erreur de connexion au serveur');
@@ -1892,7 +2116,7 @@
         });
         const data = await res.json();
         if (!res.ok || !data.token) {
-          showVoltToast(data.error === 'USER_OR_EMAIL_EXISTS' ? 'Nom d’utilisateur ou e-mail déjà utilisé' : (data.error || 'Erreur lors de l’inscription'));
+          showVoltToast(data.error === 'USER_OR_EMAIL_EXISTS' ? 'Nom d’utilisateur ou e-mail déjà utilisé' : (data.error || 'Erreur'));
           return;
         }
         saveAuthSession(data.token);
@@ -1917,7 +2141,7 @@
       window.location.href = '/';
     }
 
-    /* ================= LANGUAGE & RTL DIRECTION ================= */
+    /* ================= LANGUAGE & NAVIGATION ================= */
     const _legacyChangeLang = window.changeLanguage;
     window.changeLanguage = function(lang) {
       const chosen = lang || 'fr';
@@ -1926,19 +2150,16 @@
       document.documentElement.dir = chosen === 'ar' ? 'rtl' : 'ltr';
       const sel = document.getElementById('sidebar-lang-select');
       if (sel) sel.value = chosen;
-
       const dict = LOCAL_I18N[chosen] || LOCAL_I18N.fr;
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.textContent = dict[key];
       });
-
       if (typeof _legacyChangeLang === 'function') {
         try { _legacyChangeLang(chosen); } catch (e) {}
       }
     };
 
-    /* ================= SIDEBAR & CLEAN SLIDE NAVIGATION ================= */
     function handleSidebarToggle() {
       const sb = document.getElementById('sidebar');
       const backdrop = document.getElementById('sidebar-backdrop');
@@ -1971,66 +2192,37 @@
     function navigateWithGlass(view, param) {
       closeMobileSidebar();
       document.getElementById('profile-menu')?.classList.remove('open');
-
       if (!view || view === 'home') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if (param) filterHomeExplorer(param);
         return;
       }
-
       const tok = getAuthToken();
       if (PROTECTED_VIEWS.has(view) && !tok) {
         openAuthModal('login');
         return;
       }
-
-      if (tok) {
-        saveAuthSession(tok);
-      }
+      if (tok) saveAuthSession(tok);
 
       const pageMap = {
-        'casino': '/casino.html',
-        'sports': '/sports.html',
-        'promotions': '/promotions.html',
-        'rewards': '/rewards.html',
-        'elite-club': '/elite-club.html',
-        'deposit': '/deposit.html',
-        'withdraw': '/withdraw.html',
-        'tip': '/tip.html',
-        'vault': '/vault.html',
-        'exchange': '/exchange.html',
-        'transactions': '/transactions.html',
-        'my-bets': '/my-bets.html',
-        'currency': '/currency.html',
-        'settings': '/settings.html',
-        'stats': '/stats.html',
-        'referrals': '/referrals.html',
-        'partners': '/partners.html'
+        'casino': '/casino.html', 'sports': '/sports.html', 'promotions': '/promotions.html',
+        'rewards': '/rewards.html', 'elite-club': '/elite-club.html', 'deposit': '/deposit.html',
+        'withdraw': '/withdraw.html', 'tip': '/tip.html', 'vault': '/vault.html',
+        'exchange': '/exchange.html', 'transactions': '/transactions.html', 'my-bets': '/my-bets.html',
+        'currency': '/currency.html', 'settings': '/settings.html', 'stats': '/stats.html',
+        'referrals': '/referrals.html', 'partners': '/partners.html'
       };
-
       const target = pageMap[view] || ('/' + view + '.html');
       const query = param ? ('?filter=' + encodeURIComponent(param)) : '';
 
-      // Trigger sleek slide curtain & progress bar (no VoltOn icon/card popup)
       const bar = document.getElementById('volton-slide-bar');
       const curtain = document.getElementById('volton-slide-curtain');
-      if (bar) {
-        bar.classList.remove('active');
-        void bar.offsetWidth;
-        bar.classList.add('active');
-      }
-      if (curtain) {
-        curtain.classList.add('active');
-      }
+      if (bar) { bar.classList.remove('active'); void bar.offsetWidth; bar.classList.add('active'); }
+      if (curtain) curtain.classList.add('active');
 
-      setTimeout(() => {
-        window.location.href = target + query;
-      }, 340);
+      setTimeout(() => { window.location.href = target + query; }, 320);
     }
-
-    window.navigate = function(view, param) {
-      navigateWithGlass(view, param);
-    };
+    window.navigate = navigateWithGlass;
 
     function handleDownloadApp(e) {
       const href = document.getElementById('sidebar-app')?.getAttribute('href');
@@ -2040,12 +2232,112 @@
       }
     }
 
-    /* ================= SEARCH MODAL & EXPLORER ================= */
+    /* ================= CAROUSELS, EXPLORER & BETS TABLE ================= */
+    function renderCarousels() {
+      const popRow = document.getElementById('popular-row');
+      if (popRow) {
+        const popGames = homeBootstrapGames.slice(0, 12);
+        popRow.innerHTML = popGames.map(g => `
+          <div class="game-poster-card" onclick="launchVoltOnGame('${g.slug}')">
+            <div class="poster-thumb">
+              ${g.is_new ? `<span class="poster-badge">NEW</span>` : ''}
+              ${g.image_url ? `<img src="${g.image_url}" alt="${escapeHtml(g.name)}" loading="lazy" />` : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#1E293B,#0F172A);display:flex;align-items:center;justify-content:center;font-weight:800;padding:8px;text-align:center;">${escapeHtml(g.name)}</div>`}
+            </div>
+            <div class="poster-players">${g.players_online || 180} Players</div>
+          </div>
+        `).join('');
+      }
+
+      const bigRow = document.getElementById('recent-big-wins-row');
+      if (bigRow) {
+        const wins = homeRecentWins.slice(0, 10);
+        bigRow.innerHTML = wins.length ? wins.map(w => `
+          <div class="big-win-card">
+            <div class="big-win-cover"><span>${escapeHtml(w.game_name)}</span></div>
+            <div class="big-win-meta">
+              <div class="big-win-user">${escapeHtml(w.username)}</div>
+              <div class="big-win-amount">${Number(w.payout).toFixed(2)} ${escapeHtml(w.currency)}</div>
+            </div>
+          </div>
+        `).join('') : `<div style="color:var(--text-muted);font-size:12px;">Aucun gain récent.</div>`;
+      }
+    }
+
+    function filterHomeExplorer(category) {
+      activeExplorerCategory = category || 'all';
+      closeMobileSidebar();
+      document.querySelectorAll('#home-category-pills .cat-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cat === activeExplorerCategory);
+      });
+      renderHomeExplorer();
+    }
+
+    function renderHomeExplorer() {
+      const grid = document.getElementById('explorer-games-grid');
+      if (!grid) return;
+      const query = (document.getElementById('home-explorer-search')?.value || '').trim().toLowerCase();
+      const filtered = homeBootstrapGames.filter(g => {
+        if (query && !g.name.toLowerCase().includes(query)) return false;
+        if (activeExplorerCategory === 'all') return true;
+        const cats = (g.categories || g.category || '').split(',');
+        if (activeExplorerCategory === 'popular') return g.is_popular === 1 || cats.includes('popular');
+        if (activeExplorerCategory === 'new') return g.is_new === 1 || cats.includes('new');
+        if (activeExplorerCategory === 'bonus_buy') return g.has_bonus_buy === 1 || cats.includes('bonus_buy');
+        return cats.includes(activeExplorerCategory);
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);">Aucun jeu trouvé.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(g => {
+        const imgTag = g.image_url
+          ? `<img class="game-cover-img" src="${g.image_url}" alt="${escapeHtml(g.name)}" loading="lazy" />`
+          : `<div style="width:100%;height:100%;background:${g.image_color || 'linear-gradient(135deg,#1E293B,#0F172A)'};"></div>`;
+        return `
+          <div class="game-card-pro" onclick="launchVoltOnGame('${g.slug}')">
+            ${imgTag}
+            <div class="game-card-overlay">
+              <span class="game-live-dot">${g.players_online || 120}</span>
+              <div class="game-card-title-float">${escapeHtml(g.name)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function switchBetsTab(mode, btn) {
+      document.querySelectorAll('.bet-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderBetsTable(mode);
+    }
+
+    function renderBetsTable(mode = 'latest') {
+      const winsBody = document.getElementById('bottom-live-wins-body');
+      if (!winsBody) return;
+      let list = [...homeRecentWins];
+      if (mode === 'big') list.sort((a, b) => Number(b.payout) - Number(a.payout));
+      if (mode === 'lucky') list.sort((a, b) => Number(b.multiplier) - Number(a.multiplier));
+
+      if (!list.length) {
+        winsBody.innerHTML = `<tr><td colspan="3" style="color:var(--text-muted);text-align:center;">Aucun pari récent.</td></tr>`;
+        return;
+      }
+      winsBody.innerHTML = list.slice(0, 8).map(w => `
+        <tr>
+          <td style="font-weight:700;">${escapeHtml(w.game_name)}</td>
+          <td><span class="mult-pill">${Number(w.multiplier).toFixed(2)}x</span></td>
+          <td class="payout-emerald">${Number(w.payout).toFixed(2)} ${escapeHtml(w.currency)}</td>
+        </tr>
+      `).join('');
+    }
+
     function openSearchModal() {
       const body = document.getElementById('generic-modal-body');
       document.getElementById('generic-modal-title').textContent = 'Rechercher un jeu';
       body.innerHTML = `
-        <input type="text" id="modal-game-search-input" placeholder="Tapez le nom d'un jeu (Crash, Mines, Slots...)" oninput="renderModalSearchResults(this.value)" style="margin-bottom:12px;" />
+        <input type="text" id="modal-game-search-input" placeholder="Crash, Mines, Slots..." oninput="renderModalSearchResults(this.value)" style="margin-bottom:12px;" />
         <div id="modal-game-search-results" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:360px;overflow-y:auto;"></div>
       `;
       document.getElementById('generic-modal').classList.add('open');
@@ -2058,73 +2350,15 @@
       if (!container) return;
       const term = String(q || '').trim().toLowerCase();
       const matches = homeBootstrapGames.filter(g => !term || g.name.toLowerCase().includes(term)).slice(0, 18);
-      if (!matches.length) {
-        container.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;">Aucun jeu trouvé.</div>`;
-        return;
-      }
-      container.innerHTML = matches.map(g => `
+      container.innerHTML = matches.length ? matches.map(g => `
         <div class="game-card-pro" onclick="closeModal('generic-modal');launchVoltOnGame('${g.slug}')">
-          ${g.image_url ? `<img class="game-cover-img" src="${g.image_url}" alt="${escapeHtml(g.name)}" />` : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#1E293B,#0F172A);"></div>`}
+          ${g.image_url ? `<img class="game-cover-img" src="${g.image_url}" alt="${escapeHtml(g.name)}" />` : `<div style="width:100%;height:100%;background:#1C2533;"></div>`}
           <div class="game-card-overlay">
             <span class="game-live-dot">${g.players_online || 120}</span>
             <div class="game-card-title-float">${escapeHtml(g.name)}</div>
           </div>
         </div>
-      `).join('');
-    }
-
-    function filterHomeExplorer(category) {
-      activeExplorerCategory = category || 'all';
-      closeMobileSidebar();
-      document.querySelectorAll('#home-category-pills .cat-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.cat === activeExplorerCategory);
-      });
-      const explorerEl = document.getElementById('explorer-section');
-      if (explorerEl) explorerEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      renderHomeExplorer();
-    }
-
-    function renderHomeExplorer() {
-      const grid = document.getElementById('explorer-games-grid');
-      if (!grid) return;
-      const query = (document.getElementById('home-explorer-search')?.value || '').trim().toLowerCase();
-
-      const filtered = homeBootstrapGames.filter(g => {
-        if (query && !g.name.toLowerCase().includes(query)) return false;
-        if (activeExplorerCategory === 'all') return true;
-        const cats = (g.categories || g.category || '').split(',');
-        if (activeExplorerCategory === 'popular') return g.is_popular === 1 || cats.includes('popular');
-        if (activeExplorerCategory === 'new') return g.is_new === 1 || cats.includes('new');
-        if (activeExplorerCategory === 'bonus_buy') return g.has_bonus_buy === 1 || cats.includes('bonus_buy');
-        return cats.includes(activeExplorerCategory);
-      });
-
-      if (!filtered.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);">Aucun jeu trouvé dans cette catégorie.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(g => {
-        const coverStyle = g.image_url ? '' : `background:${g.image_color || 'linear-gradient(135deg,#1E293B,#0F172A)'};`;
-        const imgTag = g.image_url
-          ? `<img class="game-cover-img" src="${g.image_url}" alt="${escapeHtml(g.name)}" loading="lazy" />`
-          : `<div style="width:100%;height:100%;${coverStyle}"></div>`;
-
-        return `
-          <div class="game-card-pro" onclick="launchVoltOnGame('${g.slug}')">
-            ${imgTag}
-            <div class="game-card-overlay">
-              <span class="game-live-dot">${g.players_online || 120}</span>
-              <div class="game-card-title-float">${escapeHtml(g.name)}</div>
-            </div>
-            <div class="game-play-hover">
-              <div class="play-circle-btn">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      `).join('') : `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;">Aucun jeu trouvé.</div>`;
     }
 
     function launchVoltOnGame(slug) {
@@ -2136,11 +2370,8 @@
         document.getElementById('game-modal').classList.add('open');
         return;
       }
-      if (typeof launchGame === 'function') {
-        launchGame(slug);
-      } else {
-        navigateWithGlass('casino', slug);
-      }
+      if (typeof launchGame === 'function') launchGame(slug);
+      else navigateWithGlass('casino', slug);
     }
 
     function closeGameModalSafe() {
@@ -2148,7 +2379,7 @@
       document.getElementById('game-arena-body').innerHTML = '';
     }
 
-    /* ================= LIVE SUPPORT OVERLAY (FIXED API ROUTES + REAL-TIME) ================= */
+    /* ================= CHAT & SUPPORT (PRESERVED BACKEND INTEGRATION) ================= */
     function getOrCreateGuestSupportId() {
       let gid = parseInt(localStorage.getItem('volton_guest_support_id') || '0', 10);
       if (!gid || gid <= 0) {
@@ -2161,35 +2392,26 @@
     function openLiveSupportOverlay() {
       closeMobileSidebar();
       document.getElementById('live-support-modal').classList.add('open');
-
       const tok = getAuthToken();
       const guestEmail = localStorage.getItem('volton_guest_support_email') || '';
-
       if (tok && currentUserData) {
         document.getElementById('support-guest-gate').style.display = 'none';
         document.getElementById('support-live-thread-wrap').style.display = 'block';
-        document.getElementById('support-change-guest-btn').style.display = 'none';
         document.getElementById('support-identity-badge').textContent = `Compte : ${currentUserData.username}`;
-        if (liveSocket) liveSocket.emit('join_user', currentUserData.id);
         loadSupportOverlayMessages();
       } else if (guestEmail) {
-        const gid = getOrCreateGuestSupportId();
         document.getElementById('support-guest-gate').style.display = 'none';
         document.getElementById('support-live-thread-wrap').style.display = 'block';
         document.getElementById('support-change-guest-btn').style.display = 'inline';
         document.getElementById('support-identity-badge').textContent = `Invité : ${guestEmail}`;
-        if (liveSocket) liveSocket.emit('join_user', -Math.abs(gid));
         loadSupportOverlayMessages();
       } else {
         document.getElementById('support-guest-gate').style.display = 'block';
         document.getElementById('support-live-thread-wrap').style.display = 'none';
       }
-
       clearInterval(supportPollInterval);
       supportPollInterval = setInterval(() => {
-        if (document.getElementById('live-support-modal').classList.contains('open')) {
-          loadSupportOverlayMessages();
-        }
+        if (document.getElementById('live-support-modal').classList.contains('open')) loadSupportOverlayMessages();
       }, 2000);
     }
 
@@ -2209,14 +2431,9 @@
       e.preventDefault();
       const email = document.getElementById('support-guest-email').value.trim();
       if (!email) return;
-      const gid = getOrCreateGuestSupportId();
+      getOrCreateGuestSupportId();
       localStorage.setItem('volton_guest_support_email', email);
-      document.getElementById('support-guest-gate').style.display = 'none';
-      document.getElementById('support-live-thread-wrap').style.display = 'block';
-      document.getElementById('support-change-guest-btn').style.display = 'inline';
-      document.getElementById('support-identity-badge').textContent = `Invité : ${email}`;
-      if (liveSocket) liveSocket.emit('join_user', -Math.abs(gid));
-      loadSupportOverlayMessages();
+      openLiveSupportOverlay();
     }
 
     async function loadSupportOverlayMessages() {
@@ -2224,83 +2441,35 @@
       const guestEmail = localStorage.getItem('volton_guest_support_email') || '';
       const box = document.getElementById('support-overlay-messages');
       if (!box) return;
-
       try {
-        let res;
-        if (tok && currentUserData) {
-          res = await fetch('/api/support/messages', {
-            headers: { Authorization: 'Bearer ' + tok }
-          });
-        } else if (guestEmail) {
-          const gid = getOrCreateGuestSupportId();
-          res = await fetch(`/api/support/guest/${gid}`);
-        } else {
-          return;
-        }
-        if (!res.ok) return;
+        const res = (tok && currentUserData)
+          ? await fetch('/api/support/messages', { headers: { Authorization: 'Bearer ' + tok } })
+          : (guestEmail ? await fetch(`/api/support/guest/${getOrCreateGuestSupportId()}`) : null);
+        if (!res || !res.ok) return;
         const data = await res.json();
         const msgs = data.messages || [];
-        if (!msgs.length) {
-          box.innerHTML = `<div style="text-align:center;color:var(--text-muted);margin:auto;">Écrivez votre message ci-dessous, un agent vous répondra dans un instant.</div>`;
-          return;
-        }
-
-        const wasAtBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
         box.innerHTML = msgs.map(m => `
           <div class="sup-bubble ${m.sender === 'admin' ? 'admin' : 'user'}">
-            <div style="font-size:10px;font-weight:800;color:${m.sender === 'admin' ? 'var(--accent)' : '#CBD5E1'};margin-bottom:2px;">
-              ${m.sender === 'admin' ? 'Support VoltOn' : 'Vous'}
-            </div>
             <div>${escapeHtml(m.message)}</div>
           </div>
         `).join('');
-        if (wasAtBottom) box.scrollTop = box.scrollHeight;
+        box.scrollTop = box.scrollHeight;
       } catch (e) {}
     }
 
     async function sendSupportOverlayMessage(e) {
       e.preventDefault();
       const inp = document.getElementById('support-overlay-input');
-      const btn = document.getElementById('support-send-btn');
       const message = inp.value.trim();
       if (!message) return;
-
       const tok = getAuthToken();
       const guestEmail = localStorage.getItem('volton_guest_support_email') || '';
-      btn.disabled = true;
-
-      try {
-        let res;
-        if (tok && currentUserData) {
-          res = await fetch('/api/support/messages', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
-            body: JSON.stringify({ message })
-          });
-        } else if (guestEmail) {
-          const gid = getOrCreateGuestSupportId();
-          res = await fetch('/api/support/guest', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ guest_id: gid, guest_name: guestEmail, message })
-          });
-        }
-        if (res && res.ok) {
-          inp.value = '';
-          await loadSupportOverlayMessages();
-          const box = document.getElementById('support-overlay-messages');
-          if (box) box.scrollTop = box.scrollHeight;
-        } else {
-          showVoltToast('Impossible d’envoyer le message');
-        }
-      } catch (err) {
-        showVoltToast('Erreur d’envoi du message');
-      } finally {
-        btn.disabled = false;
-      }
+      const res = (tok && currentUserData)
+        ? await fetch('/api/support/messages', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ message }) })
+        : await fetch('/api/support/guest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guest_id: getOrCreateGuestSupportId(), guest_name: guestEmail, message }) });
+      if (res && res.ok) { inp.value = ''; loadSupportOverlayMessages(); }
     }
 
-    /* ================= REAL-TIME LIVE CHAT + GLOBAL + SPORT + RAIN ================= */
     function switchLiveChatRoom(room) {
       activeChatRoom = room;
       document.getElementById('chat-room-global').className = room === 'Global' ? 'btn btn-sm btn-accent' : 'btn btn-sm btn-dark';
@@ -2315,39 +2484,14 @@
         const data = await res.json();
         const list = document.getElementById('chat-messages-list');
         if (!list) return;
-
-        if (data.chat_enabled === false) {
-          list.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">Le chat est temporairement désactivé par l'administration.</div>`;
-          return;
-        }
-
         const msgs = data.messages || [];
-        if (!msgs.length) {
-          list.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">Aucun message dans le salon ${escapeHtml(activeChatRoom)}. Soyez le premier !</div>`;
-          return;
-        }
-
         const wasAtBottom = forceScrollBottom || (list.scrollHeight - list.scrollTop <= list.clientHeight + 70);
-        list.innerHTML = msgs.map(m => {
-          const isRain = m.is_rain === 1 || String(m.message || '').includes('🌧️');
-          const isAdmin = m.is_admin === 1;
-          return `
-            <div class="chat-msg-card ${isAdmin ? 'is-admin' : ''} ${isRain ? 'is-rain' : ''}">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;gap:6px;">
-                <div style="display:flex;align-items:center;gap:5px;min-width:0;">
-                  <strong style="font-size:11.5px;color:${isAdmin ? 'var(--accent)' : '#FFFFFF'};overflow:hidden;text-overflow:ellipsis;">
-                    ${isAdmin ? '[ADMIN] ' : ''}${escapeHtml(m.username || 'Joueur')}
-                  </strong>
-                  ${!isAdmin && m.vip_tier ? `<span style="font-size:9px;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,0.07);color:var(--text-secondary);">${escapeHtml(m.vip_tier)}</span>` : ''}
-                </div>
-                <span style="font-size:10px;color:var(--text-muted);flex-shrink:0;">
-                  ${m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-                </span>
-              </div>
-              <div style="color:#E2E8F0;word-break:break-word;">${escapeHtml(m.message)}</div>
-            </div>
-          `;
-        }).join('');
+        list.innerHTML = msgs.map(m => `
+          <div class="chat-msg-card ${m.is_admin === 1 ? 'is-admin' : ''} ${m.is_rain === 1 ? 'is-rain' : ''}">
+            <strong style="font-size:11.5px;color:${m.is_admin === 1 ? 'var(--accent)' : '#FFFFFF'};">${escapeHtml(m.username || 'Joueur')}</strong>
+            <div style="color:#E2E8F0;word-break:break-word;">${escapeHtml(m.message)}</div>
+          </div>
+        `).join('');
         if (wasAtBottom) list.scrollTop = list.scrollHeight;
       } catch (e) {}
     }
@@ -2355,42 +2499,21 @@
     async function sendLiveChatMsg(e) {
       e.preventDefault();
       const tok = getAuthToken();
-      if (!tok) {
-        openAuthModal('login');
-        return;
-      }
+      if (!tok) { openAuthModal('login'); return; }
       const inp = document.getElementById('chat-input');
-      const btn = document.getElementById('chat-send-btn');
       const message = inp.value.trim();
       if (!message) return;
-
       inp.value = '';
-      btn.disabled = true;
-      try {
-        const res = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
-          body: JSON.stringify({ room: activeChatRoom, message })
-        });
-        const data = await res.json();
-        if (!res.ok || (data && data.error)) {
-          showVoltToast(data?.error || 'Erreur d’envoi');
-        }
-        await fetchLiveChatMessages(true);
-      } catch (err) {
-        showVoltToast('Erreur réseau');
-      } finally {
-        btn.disabled = false;
-        inp.focus();
-      }
+      await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+        body: JSON.stringify({ room: activeChatRoom, message })
+      });
+      fetchLiveChatMessages(true);
     }
 
     function openRainDropModal() {
-      const tok = getAuthToken();
-      if (!tok) {
-        openAuthModal('login');
-        return;
-      }
+      if (!getAuthToken()) { openAuthModal('login'); return; }
       updateRainSplitPreview();
       document.getElementById('rain-modal').classList.add('open');
     }
@@ -2398,96 +2521,33 @@
     function updateRainSplitPreview() {
       const amt = Math.max(0, parseFloat(document.getElementById('rain-amount-input')?.value) || 0);
       const players = Math.max(1, parseInt(document.getElementById('rain-players-input')?.value, 10) || 1);
-      const each = amt / players;
       const el = document.getElementById('rain-per-player-preview');
-      if (el) el.textContent = `${each.toFixed(2)} USDT`;
+      if (el) el.textContent = `${(amt / players).toFixed(2)} USDT`;
     }
 
     async function submitChatRain() {
       const tok = getAuthToken();
-      if (!tok) {
-        openAuthModal('login');
-        return;
-      }
+      if (!tok) return;
       const amount = parseFloat(document.getElementById('rain-amount-input').value) || 0;
       const players_count = parseInt(document.getElementById('rain-players-input').value, 10) || 0;
-
-      if (amount < 5) {
-        showVoltToast('Le montant minimum pour lancer la pluie est 5.00 USDT');
-        return;
-      }
-      if (players_count < 2 || players_count > 50) {
-        showVoltToast('Choisissez entre 2 et 50 joueurs');
-        return;
-      }
-
-      const btn = document.getElementById('launch-rain-btn');
-      btn.disabled = true;
-      try {
-        const res = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
-          body: JSON.stringify({
-            room: activeChatRoom,
-            is_rain: true,
-            rain_amount: amount,
-            rain_users: players_count
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || (data && data.error)) {
-          showVoltToast(data?.error === 'INSUFFICIENT_BALANCE' ? 'Solde USDT insuffisant' : (data?.error || 'Erreur'));
-        } else {
-          closeModal('rain-modal');
-          showVoltToast(`🌧️ Pluie de ${amount.toFixed(2)} USDT distribuée aux joueurs du chat !`);
-          await fetchLiveChatMessages(true);
-          await refreshUserBalanceOnly();
-        }
-      } catch (e) {
-        showVoltToast('Erreur lors du lancement de la pluie');
-      } finally {
-        btn.disabled = false;
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+        body: JSON.stringify({ room: activeChatRoom, is_rain: true, rain_amount: amount, rain_users: players_count })
+      });
+      const data = await res.json();
+      if (res.ok && !data.error) {
+        closeModal('rain-modal');
+        showVoltToast(`🌧️ Pluie de ${amount.toFixed(2)} USDT lancée !`);
+        fetchLiveChatMessages(true);
+      } else {
+        showVoltToast(data?.error || 'Erreur');
       }
     }
 
-    /* ================= USER BALANCE & API HYDRATION ================= */
-    async function refreshUserBalanceOnly() {
-      const tok = getAuthToken();
-      if (!tok) return;
-      try {
-        const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + tok } });
-        if (!meRes.ok) return;
-        const me = await meRes.json();
-        currentUserData = me.user || null;
-        if (me.user) {
-          document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
-          document.getElementById('menu-vip-tier').textContent = me.user.vip_tier || 'Bronze';
-          const pct = Math.min(100, Math.round(Number(me.user.vip_pct || 0)));
-          document.getElementById('menu-vip-bar').style.width = `${Math.max(5, pct)}%`;
-          document.getElementById('menu-vip-pct').textContent = `${pct}% vers le niveau suivant`;
-        }
-        const cur = localStorage.getItem('volton_currency') || 'USDT';
-        const w = (me.wallets || []).find(x => x.currency === cur) || (me.wallets || [])[0];
-        if (w) {
-          document.getElementById('active-currency-badge').textContent = w.currency;
-          document.getElementById('active-balance-display').textContent = Number(w.balance).toFixed(2);
-          document.getElementById('menu-total-balance').textContent = Number(w.balance).toFixed(2) + ' ' + w.currency;
-        }
-      } catch (e) {}
-    }
-
+    /* ================= HYDRATE API DATA ================= */
     async function hydrateVoltOnHome() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const refCode = urlParams.get('ref');
-      if (refCode) {
-        localStorage.setItem('volton_ref', refCode);
-        const regRefInput = document.getElementById('reg-ref');
-        if (regRefInput) regRefInput.value = refCode;
-      }
-
-      const savedLang = localStorage.getItem('volton_lang') || 'fr';
-      changeLanguage(savedLang);
-
+      changeLanguage(localStorage.getItem('volton_lang') || 'fr');
       const tok = getAuthToken();
       if (tok) {
         saveAuthSession(tok);
@@ -2500,12 +2560,15 @@
           document.getElementById('auth-sidebar-links').style.display = 'block';
           document.getElementById('auth-mybets-link').style.display = 'block';
 
+          const heroCta = document.getElementById('hero-primary-cta');
+          if (heroCta) {
+            heroCta.textContent = 'Explorer le Casino';
+            heroCta.onclick = () => navigateWithGlass('casino');
+          }
+
           if (me.user) {
             document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
             document.getElementById('menu-vip-tier').textContent = me.user.vip_tier || 'Bronze';
-            const pct = Math.min(100, Math.round(Number(me.user.vip_pct || 0)));
-            document.getElementById('menu-vip-bar').style.width = `${Math.max(5, pct)}%`;
-            document.getElementById('menu-vip-pct').textContent = `${pct}% vers le niveau suivant`;
           }
           const cur = localStorage.getItem('volton_currency') || 'USDT';
           const w = (me.wallets || []).find(x => x.currency === cur) || (me.wallets || [])[0];
@@ -2517,116 +2580,41 @@
         } else if (meRes && meRes.status === 401) {
           clearAuthSession();
         }
-      } else if (urlParams.get('login') === '1') {
-        openAuthModal('login');
       }
 
       try {
         const res = await fetch('/api/public/bootstrap');
         if (res.ok) {
           const data = await res.json();
-
-          if (data.settings && data.settings.logo_url) {
-            ['platform-api-logo', 'footer-api-logo'].forEach(id => {
-              const el = document.getElementById(id);
-              if (el) {
-                el.src = data.settings.logo_url;
-                el.style.display = 'block';
-              }
-            });
+          if (data.settings?.logo_url) {
+            const el = document.getElementById('platform-api-logo');
+            if (el) { el.src = data.settings.logo_url; el.style.display = 'block'; }
             document.getElementById('topbar-logo-wrap')?.classList.add('has-img');
-            document.getElementById('footer-logo-wrap')?.classList.add('has-img');
           }
-
-          if (data.settings && data.settings.banner_url) {
+          if (data.settings?.banner_url) {
             const bannerSlot = document.getElementById('hero-banner-slot');
-            const link = data.settings.banner_link || '/promotions.html';
-            bannerSlot.innerHTML = `<a href="${link}" style="display:block;width:100%;"><img src="${data.settings.banner_url}" alt="VoltOn Banner" /></a>`;
+            bannerSlot.innerHTML = `<a href="${data.settings.banner_link || '/promotions.html'}" style="display:block;width:100%;"><img src="${data.settings.banner_url}" alt="VoltOn Banner" /></a>`;
           }
-
-          const hasSponsors = (data.settings && String(data.settings.sponsoring_enabled || '') === '1') || (Array.isArray(data.sponsors) && data.sponsors.length > 0);
-          if (hasSponsors) {
-            const spEl = document.getElementById('sidebar-sponsoring');
-            if (spEl) spEl.style.display = 'flex';
+          if (data.settings?.telegram_url) {
+            document.getElementById('sidebar-telegram').href = data.settings.telegram_url;
+            document.getElementById('footer-telegram').href = data.settings.telegram_url;
+            document.getElementById('hero-tg-pill').href = data.settings.telegram_url;
           }
-
-          if (Array.isArray(data.custom_categories) && data.custom_categories.length) {
-            const pills = document.getElementById('home-category-pills');
-            data.custom_categories.forEach(c => {
-              if (!pills.querySelector(`[data-cat="${c.slug}"]`)) {
-                pills.innerHTML += `<button class="cat-pill" data-cat="${escapeHtml(c.slug)}" onclick="filterHomeExplorer('${escapeHtml(c.slug)}')">${escapeHtml(c.name)}</button>`;
-              }
-            });
-          }
-
-          if (data.settings) {
-            if (data.settings.telegram_url) {
-              document.getElementById('sidebar-telegram').href = data.settings.telegram_url;
-              document.getElementById('footer-telegram').href = data.settings.telegram_url;
-              document.getElementById('sup-tg-link').href = data.settings.telegram_url;
-            }
-            if (data.settings.whatsapp_url) {
-              document.getElementById('footer-whatsapp').href = data.settings.whatsapp_url;
-              document.getElementById('sup-wa-link').href = data.settings.whatsapp_url;
-            }
-            if (data.settings.instagram_url) document.getElementById('footer-instagram').href = data.settings.instagram_url;
-            if (data.settings.twitter_url) document.getElementById('footer-twitter').href = data.settings.twitter_url;
-            if (data.settings.app_download_url) document.getElementById('sidebar-app').href = data.settings.app_download_url;
-          }
+          if (data.settings?.whatsapp_url) document.getElementById('footer-whatsapp').href = data.settings.whatsapp_url;
+          if (data.settings?.instagram_url) document.getElementById('footer-instagram').href = data.settings.instagram_url;
+          if (data.settings?.twitter_url) document.getElementById('footer-twitter').href = data.settings.twitter_url;
 
           homeBootstrapGames = data.games || [];
+          homeRecentWins = data.recentWins || [];
+          renderCarousels();
           renderHomeExplorer();
-
-          const winsBody = document.getElementById('bottom-live-wins-body');
-          if (winsBody && data.recentWins && data.recentWins.length) {
-            winsBody.innerHTML = data.recentWins.slice(0, 8).map(w => `
-              <tr>
-                <td style="font-weight:700;">${escapeHtml(w.game_name)}</td>
-                <td style="color:var(--text-secondary);">${escapeHtml(w.username)}</td>
-                <td><span class="mult-pill">${Number(w.multiplier).toFixed(2)}x</span></td>
-                <td class="payout-gold">+${Number(w.payout).toFixed(2)} ${escapeHtml(w.currency)}</td>
-              </tr>
-            `).join('');
-          } else if (winsBody) {
-            winsBody.innerHTML = `<tr><td colspan="4" style="color:var(--text-muted);text-align:center;">Aucun gain récent affiché.</td></tr>`;
-          }
+          renderBetsTable('latest');
         }
-      } catch (e) {
-        console.error('Bootstrap hydration warning:', e);
-      }
+      } catch (e) {}
 
-      // Start Live Chat Updates (1.5s interval + Socket.IO)
       fetchLiveChatMessages(true);
       clearInterval(chatPollInterval);
-      chatPollInterval = setInterval(() => fetchLiveChatMessages(false), 1500);
-
-      if (typeof io === 'function' && !liveSocket) {
-        try {
-          liveSocket = io();
-          liveSocket.on('connect', () => {
-            if (currentUserData && currentUserData.id) {
-              liveSocket.emit('join_user', currentUserData.id);
-            } else if (localStorage.getItem('volton_guest_support_email')) {
-              liveSocket.emit('join_user', -Math.abs(getOrCreateGuestSupportId()));
-            }
-          });
-          liveSocket.on('chat:new_message', (payload) => {
-            if (!payload || !payload.room || payload.room === activeChatRoom) {
-              fetchLiveChatMessages(true);
-            }
-          });
-          liveSocket.on('support:reply', () => {
-            if (document.getElementById('live-support-modal').classList.contains('open')) {
-              loadSupportOverlayMessages();
-            } else {
-              showVoltToast('🎧 Nouvelle réponse du support VoltOn');
-            }
-          });
-          liveSocket.on('balance_updated', () => {
-            refreshUserBalanceOnly();
-          });
-        } catch (e) {}
-      }
+      chatPollInterval = setInterval(() => fetchLiveChatMessages(false), 1800);
     }
 
     document.addEventListener('DOMContentLoaded', hydrateVoltOnHome);

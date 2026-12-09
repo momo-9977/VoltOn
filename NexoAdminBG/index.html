@@ -287,15 +287,64 @@
   </div>
 
   <script>
-    // Auto-redirect if already logged in
-    const existingToken =
-      localStorage.getItem('nexoadmin_token') ||
-      localStorage.getItem('nexo_admin_token') ||
-      localStorage.getItem('admin_token');
+    const TOKEN_KEYS = ['nexoadmin_token', 'nexo_admin_token', 'admin_token'];
 
-    if (existingToken) {
-      window.location.href = '/NexoAdminBG/dashboard.html';
+    function getStoredAdminToken() {
+      for (const key of TOKEN_KEYS) {
+        const val = localStorage.getItem(key);
+        if (val && val !== 'undefined' && val !== 'null') return val;
+      }
+      const cookies = document.cookie ? document.cookie.split(';') : [];
+      for (const c of cookies) {
+        const [k, ...vParts] = c.trim().split('=');
+        if (TOKEN_KEYS.includes(k)) {
+          const val = decodeURIComponent(vParts.join('='));
+          if (val && val !== 'undefined' && val !== 'null') return val;
+        }
+      }
+      return '';
     }
+
+    function saveAdminSession(token) {
+      if (!token) return;
+      TOKEN_KEYS.forEach((key) => {
+        localStorage.setItem(key, token);
+        document.cookie = `${key}=${encodeURIComponent(token)}; path=/; max-age=2592000; SameSite=Lax`;
+      });
+    }
+
+    function clearAdminSession() {
+      TOKEN_KEYS.forEach((key) => {
+        localStorage.removeItem(key);
+        document.cookie = `${key}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+      });
+    }
+
+    // Check existing session safely without infinite refresh loop
+    (function initSessionCheck() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('logout') === '1' || params.get('expired') === '1') {
+        clearAdminSession();
+        sessionStorage.removeItem('nexo_admin_redirect_ts');
+        return;
+      }
+
+      const existingToken = getStoredAdminToken();
+      if (!existingToken) return;
+
+      // Loop guard: if dashboard redirected back within 4 seconds, the token is invalid/expired
+      const lastRedirect = parseInt(sessionStorage.getItem('nexo_admin_redirect_ts') || '0', 10);
+      if (lastRedirect && (Date.now() - lastRedirect) < 4000) {
+        clearAdminSession();
+        sessionStorage.removeItem('nexo_admin_redirect_ts');
+        return;
+      }
+
+      // Sync token to both cookies and localStorage before navigating
+      saveAdminSession(existingToken);
+      sessionStorage.setItem('nexo_admin_redirect_ts', String(Date.now()));
+      window.location.replace('/NexoAdminBG/dashboard.html');
+    })();
 
     function togglePassVisibility() {
       const inp = document.getElementById('adm-pass');
@@ -317,40 +366,51 @@
       dot.style.boxShadow = type === 'success' ? '0 0 10px #10B981' : '0 0 10px #EF4444';
       txt.textContent = msg;
       box.classList.add('show');
-      setTimeout(() => box.classList.remove('show'), 3200);
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.remove('show'), 3200);
     }
 
     async function adminLogin(e) {
-      e.preventDefault();
+      if (e) e.preventDefault();
       const btn = document.getElementById('submit-btn');
       const identifier = document.getElementById('adm-user').value.trim();
       const password = document.getElementById('adm-pass').value;
+
+      if (!identifier || !password) return;
 
       btn.disabled = true;
       btn.innerHTML = '<span>جاري التحقق من الصلاحيات...</span>';
 
       try {
-        const res = await fetch('/api/nexoadmin/login', {
+        const response = await fetch('/api/nexoadmin/login', {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ identifier, username: identifier, password })
-        }).then(r => r.json());
+          body: JSON.stringify({
+            identifier,
+            username: identifier,
+            email: identifier,
+            password
+          })
+        });
 
-        if (res.error || !res.token) {
+        const res = await response.json().catch(() => ({}));
+        const token = res.token || res.admin_token || res.accessToken || (res.data && res.data.token);
+
+        if (!response.ok || res.error || !token) {
           showLoginToast('اسم المشرف أو كلمة المرور غير صحيحة', 'error');
           btn.disabled = false;
           btn.innerHTML = '<span>تسجيل الدخول إلى لوحة القيادة</span><span>←</span>';
           return;
         }
 
-        localStorage.setItem('nexoadmin_token', res.token);
-        localStorage.setItem('nexo_admin_token', res.token);
-        localStorage.setItem('admin_token', res.token);
+        saveAdminSession(token);
+        sessionStorage.setItem('nexo_admin_redirect_ts', String(Date.now()));
 
         showLoginToast('تم التحقق بنجاح! جاري فتح لوحة القيادة...', 'success');
         setTimeout(() => {
-          window.location.href = '/NexoAdminBG/dashboard.html';
-        }, 450);
+          window.location.replace('/NexoAdminBG/dashboard.html');
+        }, 400);
       } catch (err) {
         showLoginToast('تعذر الاتصال بالسيرفر، تأكد من تشغيل الخادم', 'error');
         btn.disabled = false;
