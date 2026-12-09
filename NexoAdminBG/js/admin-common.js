@@ -1,6 +1,5 @@
 /**
  * VoltOn Secret Admin Panel - Core Shared Library (NexoAdminBG/adminCommon.js)
- * Connects seamlessly with /api/nexoadmin/* endpoints in server.js
  */
 (function (window) {
   'use strict';
@@ -35,8 +34,7 @@
   }
 
   function isLoginPage() {
-    const p = window.location.pathname.toLowerCase();
-    return p.endsWith('/login.html');
+    return window.location.pathname.toLowerCase().endsWith('/login.html');
   }
 
   function requireAuth() {
@@ -54,28 +52,43 @@
   }
 
   // ================= 2. UNIFIED API CLIENT =================
-  async function api(endpoint, options = {}) {
-    const url = endpoint.startsWith('http') || endpoint.startsWith('/api/')
-      ? endpoint
-      : `${API_BASE}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+  // يدعم: api('/users') أو api('/users', 'POST', body) أو api('/users', { method: 'POST', body })
+  async function api(endpoint, methodOrOptions = 'GET', maybeBody = null) {
+    let url = String(endpoint || '');
+    if (url.startsWith('/api/admin/')) {
+      url = url.replace('/api/admin/', '/api/nexoadmin/');
+    } else if (!url.startsWith('http') && !url.startsWith('/api/')) {
+      url = `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+    }
+
+    let method = 'GET';
+    let body = null;
+    let customHeaders = {};
+
+    if (typeof methodOrOptions === 'string') {
+      method = methodOrOptions.toUpperCase();
+      body = maybeBody;
+    } else if (methodOrOptions && typeof methodOrOptions === 'object') {
+      method = (methodOrOptions.method || 'GET').toUpperCase();
+      body = methodOrOptions.body ?? maybeBody;
+      customHeaders = methodOrOptions.headers || {};
+    }
 
     const token = getToken();
-    const headers = Object.assign({}, options.headers || {});
-
+    const headers = Object.assign({}, customHeaders);
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    let body = options.body;
     if (body && typeof body === 'object' && !(body instanceof FormData)) {
       headers['Content-Type'] = 'application/json';
       body = JSON.stringify(body);
     }
 
     const response = await fetch(url, {
-      method: options.method || 'GET',
+      method,
       headers,
-      body
+      body: method === 'GET' || method === 'HEAD' ? undefined : body
     });
 
     if (response.status === 401) {
@@ -83,11 +96,11 @@
       if (!isLoginPage()) {
         window.location.replace(LOGIN_PAGE);
       }
-      throw new Error('Session expirée. Veuillez vous reconnecter.');
+      throw new Error('انتهت الجلسة، يرجى تسجيل الدخول مجدداً');
     }
 
-    let data = {};
     const text = await response.text();
+    let data = {};
     try {
       data = text ? JSON.parse(text) : {};
     } catch (e) {
@@ -95,7 +108,9 @@
     }
 
     if (!response.ok) {
-      throw new Error(data.error || data.message || `Erreur HTTP ${response.status}`);
+      const msg = data.error || data.message || `خطأ HTTP ${response.status}`;
+      toast(msg, 'error');
+      throw new Error(msg);
     }
 
     return data;
@@ -142,7 +157,7 @@
       borderRadius: '10px',
       boxShadow: '0 10px 25px rgba(0,0,0,0.45)',
       fontSize: '13.5px',
-      fontWeight: '500',
+      fontWeight: '600',
       display: 'flex',
       alignItems: 'center',
       gap: '10px',
@@ -202,22 +217,22 @@
   function statusBadge(status) {
     const s = String(status || '').toLowerCase();
     const map = {
-      approved: { label: 'Approuvé', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
-      completed: { label: 'Complété', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
-      won: { label: 'Gagné', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
-      active: { label: 'Actif', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
-      pending: { label: 'En attente', bg: 'rgba(245,158,11,0.16)', color: '#fbbf24' },
-      rejected: { label: 'Rejeté', bg: 'rgba(239,68,68,0.16)', color: '#f87171' },
-      lost: { label: 'Perdu', bg: 'rgba(239,68,68,0.16)', color: '#f87171' },
-      banned: { label: 'Banni', bg: 'rgba(239,68,68,0.16)', color: '#f87171' }
+      approved: { label: 'مقبول', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      completed: { label: 'مكتمل', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      won: { label: 'رابح', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      active: { label: 'نشط', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      pending: { label: 'قيد المراجعة', bg: 'rgba(245,158,11,0.16)', color: '#fbbf24' },
+      rejected: { label: 'مرفوض', bg: 'rgba(239,68,68,0.16)', color: '#f87171' },
+      lost: { label: 'خاسر', bg: 'rgba(239,68,68,0.16)', color: '#f87171' },
+      banned: { label: 'محظور', bg: 'rgba(239,68,68,0.16)', color: '#f87171' }
     };
     const cfg = map[s] || { label: status || '-', bg: 'rgba(148,163,184,0.16)', color: '#cbd5e1' };
-    return `<span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:${cfg.bg};color:${cfg.color};">${escapeHtml(cfg.label)}</span>`;
+    return `<span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:${cfg.bg};color:${cfg.color};">${escapeHtml(cfg.label)}</span>`;
   }
 
   function exportTableToCSV(tableSelector, filename = 'volton_export.csv') {
     const table = typeof tableSelector === 'string' ? document.querySelector(tableSelector) : tableSelector;
-    if (!table) return toast('Tableau introuvable pour exportation', 'error');
+    if (!table) return toast('الجدول غير موجود للتصدير', 'error');
 
     const rows = Array.from(table.querySelectorAll('tr'));
     const csv = rows
@@ -233,7 +248,7 @@
     link.href = URL.createObjectURL(blob);
     link.download = filename;
     link.click();
-    toast('Export CSV téléchargé', 'success');
+    toast('تم تحميل ملف CSV بنجاح', 'success');
   }
 
   // ================= 5. LIVE BADGES & SOCKET.IO REAL-TIME =================
@@ -256,9 +271,7 @@
       liveListeners.forEach((fn) => {
         try { fn(data); } catch (e) {}
       });
-    } catch (e) {
-      // Silent background sync failure
-    }
+    } catch (e) {}
   }
 
   function onLiveUpdate(callback) {
@@ -275,19 +288,19 @@
         socketInstance = window.io();
         socketInstance.on('nexoadmin:update', () => syncLiveCounters());
         socketInstance.on('new_deposit', (d) => {
-          toast(`Nouveau dépôt: ${d?.username || 'Joueur'} (${d?.amount || ''} ${d?.currency || ''})`, 'info');
+          toast(`إيداع جديد: ${d?.username || 'لاعب'} (${d?.amount || ''} ${d?.currency || ''})`, 'info');
           syncLiveCounters();
         });
         socketInstance.on('new_withdrawal', (w) => {
-          toast(`Nouvelle demande de retrait: ${w?.username || 'Joueur'} (${w?.amount || ''} ${w?.currency || ''})`, 'warning');
+          toast(`طلب سحب جديد: ${w?.username || 'لاعب'} (${w?.amount || ''} ${w?.currency || ''})`, 'warning');
           syncLiveCounters();
         });
         socketInstance.on('new_partner_request', (p) => {
-          toast(`Nouvelle demande Partenaire: ${p?.username || ''}`, 'info');
+          toast(`طلب شراكة جديد: ${p?.username || ''}`, 'info');
           syncLiveCounters();
         });
         socketInstance.on('support:new_message', (m) => {
-          toast(`Nouveau message Support de ${m?.username || 'Utilisateur'}`, 'info');
+          toast(`رسالة دعم جديدة من ${m?.username || 'مستخدم'}`, 'info');
         });
       } catch (e) {}
     }
@@ -304,18 +317,18 @@
     if (!mount) return;
 
     const navItems = [
-      { slug: 'dashboard', href: '/NexoAdminBG/index.html', icon: '📊', label: 'Tableau de bord' },
-      { slug: 'deposits', href: '/NexoAdminBG/deposits.html', icon: '💰', label: 'Dépôts', badgeId: 'badge-deposits' },
-      { slug: 'withdrawals', href: '/NexoAdminBG/withdrawals.html', icon: '🏧', label: 'Retraits', badgeId: 'badge-withdrawals' },
-      { slug: 'users', href: '/NexoAdminBG/users.html', icon: '👥', label: 'Utilisateurs' },
-      { slug: 'partners', href: '/NexoAdminBG/partners.html', icon: '🤝', label: 'Partenaires', badgeId: 'badge-partners' },
-      { slug: 'promos', href: '/NexoAdminBG/promos.html', icon: '🎁', label: 'Bonus & Promos' },
-      { slug: 'games', href: '/NexoAdminBG/games.html', icon: '🎰', label: 'Catalogue Jeux' },
-      { slug: 'sports', href: '/NexoAdminBG/sports.html', icon: '⚽', label: 'Paris Sportifs' },
-      { slug: 'support', href: '/NexoAdminBG/support.html', icon: '💬', label: 'Support & Chat' },
-      { slug: 'security', href: '/NexoAdminBG/security.html', icon: '🛡️', label: 'Sécurité Anti-Fraude' },
-      { slug: 'payments', href: '/NexoAdminBG/payments.html', icon: '🏦', label: 'Méthodes Paiement' },
-      { slug: 'settings', href: '/NexoAdminBG/settings.html', icon: '⚙️', label: 'Paramètres & Admins' }
+      { slug: 'dashboard', href: '/NexoAdminBG/index.html', icon: '📊', label: 'لوحة التحكم' },
+      { slug: 'deposits', href: '/NexoAdminBG/deposits.html', icon: '💰', label: 'الإيداعات', badgeId: 'badge-deposits' },
+      { slug: 'withdrawals', href: '/NexoAdminBG/withdrawals.html', icon: '🏧', label: 'السحوبات', badgeId: 'badge-withdrawals' },
+      { slug: 'users', href: '/NexoAdminBG/users.html', icon: '👥', label: 'المستخدمون' },
+      { slug: 'partners', href: '/NexoAdminBG/partners.html', icon: '🤝', label: 'الشركاء', badgeId: 'badge-partners' },
+      { slug: 'promos', href: '/NexoAdminBG/promos.html', icon: '🎁', label: 'المكافآت والبرومو' },
+      { slug: 'games', href: '/NexoAdminBG/games.html', icon: '🎰', label: 'الألعاب' },
+      { slug: 'sports', href: '/NexoAdminBG/sports.html', icon: '⚽', label: 'الرياضة' },
+      { slug: 'support', href: '/NexoAdminBG/support.html', icon: '💬', label: 'الدعم والشات' },
+      { slug: 'security', href: '/NexoAdminBG/security.html', icon: '🛡️', label: 'الحماية والأمان' },
+      { slug: 'payments', href: '/NexoAdminBG/payments.html', icon: '🏦', label: 'طرق الدفع' },
+      { slug: 'settings', href: '/NexoAdminBG/settings.html', icon: '⚙️', label: 'الإعدادات' }
     ];
 
     const currentPath = window.location.pathname.toLowerCase();
@@ -343,7 +356,7 @@
         </div>
         <div style="padding:12px;">
           <button onclick="AdminApp.logout()" style="width:100%;padding:10px;border-radius:8px;border:1px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.12);color:#fca5a5;font-weight:600;cursor:pointer;">
-            🚪 Déconnexion
+            🚪 تسجيل الخروج
           </button>
         </div>
       </div>
@@ -373,7 +386,7 @@
   };
 
   window.AdminApp = AdminApp;
-  // Backward-compatible global aliases for existing admin HTML scripts
+  window.api = api;
   window.adminApi = api;
   window.adminFetch = api;
   window.showToast = toast;
@@ -382,11 +395,9 @@
   window.formatDate = fmtDate;
 
   document.addEventListener('DOMContentLoaded', () => {
-    if (!isLoginPage()) {
-      if (requireAuth()) {
-        renderSidebar();
-        initRealtime();
-      }
+    if (!isLoginPage() && requireAuth()) {
+      renderSidebar();
+      initRealtime();
     }
   });
 })(window);
