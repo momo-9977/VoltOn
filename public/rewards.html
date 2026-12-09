@@ -3,82 +3,158 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoltOn — Récompenses & Code Promo</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>VoltOn — Récompenses & Codes Promo / المكافآت</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; }
-    #glass-loader { position:fixed; inset:0; z-index:9999; background:rgba(8,11,18,0.42); backdrop-filter:blur(14px); display:none; align-items:center; justify-content:center; }
-    #glass-loader.show { display:flex; }
-    .loader-box { background:rgba(21,28,44,0.8); border:1px solid rgba(255,255,255,0.15); padding:20px 32px; border-radius:18px; font-size:20px; font-weight:800; }
-    .topbar { height:54px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 14px; }
-    .container { max-width:760px; margin:0 auto; padding:18px 14px; }
-    .box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; }
-    .row { display:flex; gap:8px; margin-top:10px; }
-    input { flex:1; background:var(--bg); border:1px solid var(--border); color:#FFF; padding:10px 12px; border-radius:9px; font-weight:700; text-transform:uppercase; }
-    .btn-gold { background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; border:none; padding:10px 16px; border-radius:9px; font-weight:800; cursor:pointer; }
-    .reward-item { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:8px; display:flex; justify-content:space-between; align-items:center; }
+    :root {
+      --bg-body: #080B12; --bg-surface: #0F1420; --bg-card: #151C2C; --bg-elevated: #1C253A; --bg-input: #0C101B;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
+      --text: #FFFFFF; --muted: #94A3B8; --accent: #F59E0B; --sapphire: #3B82F6; --success: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-body); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; min-height: 100vh; padding-top: 66px; }
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: rgba(15,20,32,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; }
+    .logo { font-size: 20px; font-weight: 800; color: #FFF; text-decoration: none; }
+    .container { max-width: 860px; margin: 0 auto; padding: 18px 14px 50px; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .promo-form { display: flex; gap: 10px; margin-top: 12px; }
+    input { flex: 1; background: var(--bg-input); border: 1px solid var(--border-strong); color: #FFF; padding: 11px 14px; border-radius: 10px; font-size: 14px; font-weight: 700; outline: none; text-transform: uppercase; }
+    input:focus { border-color: var(--accent); }
+    .rewards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .rew-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .btn { padding: 10px 18px; border-radius: 10px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-accent { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; }
+    .btn-sapphire { background: linear-gradient(135deg,#3B82F6,#1D4ED8); color: #FFF; width: 100%; }
+    .btn-dark { background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFF; text-decoration: none; padding: 7px 12px; font-size: 12px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--bg-elevated); border: 1px solid var(--accent); color: #FFF; padding: 10px 16px; border-radius: 10px; font-weight: 700; display: none; z-index: 999; }
+    @media (max-width: 600px) { .promo-form { flex-direction: column; } }
   </style>
 </head>
 <body>
-  <div id="glass-loader"><div class="loader-box">Volt<span style="color:var(--gold)">On</span></div></div>
   <header class="topbar">
-    <div style="font-size:18px;font-weight:800;cursor:pointer;" onclick="goPage('/index.html')">Volt<span style="color:var(--gold)">On</span></div>
-    <button class="btn-gold" style="padding:6px 12px;font-size:12px;" onclick="goPage('/index.html')">Accueil</button>
+    <a href="/index.html" class="logo">Volt<span style="color:var(--accent)">On</span></a>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="hdr-bal" style="background:var(--bg-card);border:1px solid var(--border-strong);padding:6px 11px;border-radius:9px;font-weight:800;color:var(--success);">$0.00</span>
+      <a href="/index.html" class="btn btn-dark" id="back-btn">← Accueil</a>
+    </div>
   </header>
 
   <div class="container">
-    <div class="box">
-      <h2 style="font-size:16px;font-weight:800;">Activer un Code Promotionnel</h2>
-      <p style="color:var(--muted);font-size:12px;margin-top:4px;">Entrez votre code bonus ou Free Spins reçu sur Telegram ou par e-mail.</p>
-      <div class="row">
-        <input type="text" id="promo-code" placeholder="EX: VOLTON2026" />
-        <button class="btn-gold" onclick="redeemCode()">Activer</button>
-      </div>
-      <div id="redeem-msg" style="margin-top:8px;font-size:12px;font-weight:700;"></div>
+    <!-- قسم تفعيل كود الخصم / البونص -->
+    <div class="card" style="background:linear-gradient(135deg,#121829,#0E1320);">
+      <h2 style="font-size:17px;font-weight:800;margin-bottom:4px;" data-t="promo_title">🎟️ Activer un Code de Réduction / Bonus</h2>
+      <p style="font-size:12.5px;color:var(--muted);" data-t="promo_sub">Entrez votre code promotionnel VoltOn pour recevoir instantanément votre bonus ou vos tours gratuits.</p>
+      <form class="promo-form" onsubmit="redeemPromoCode(event)">
+        <input type="text" id="promo-code-input" placeholder="EX: VOLTON2026" required />
+        <button type="submit" class="btn btn-accent" id="redeem-btn" data-t="redeem_btn">🎁 Réclamer le code</button>
+      </form>
     </div>
 
-    <div class="box">
-      <h3 style="font-size:15px;font-weight:800;">Mes Récompenses Actives</h3>
-      <div id="active-rewards"><div style="color:var(--muted);margin-top:8px;">Chargement...</div></div>
+    <!-- المكافآت اليومية والأسبوعية -->
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:14px;" data-t="daily_title">💎 Vos récompenses disponibles</h3>
+      <div class="rewards-grid">
+        <div class="rew-card">
+          <div>
+            <div style="font-size:12px;color:var(--accent);font-weight:800;margin-bottom:4px;">BONUS QUOTIDIEN</div>
+            <div style="font-size:15px;font-weight:800;margin-bottom:6px;">Coffre Quotidien VoltOn</div>
+            <p style="font-size:12px;color:var(--muted);">Réclamez votre récompense gratuite toutes les 24 heures.</p>
+          </div>
+          <button type="button" class="btn btn-sapphire" onclick="claimReward('daily')" data-t="claim">Réclamer maintenant</button>
+        </div>
+
+        <div class="rew-card">
+          <div>
+            <div style="font-size:12px;color:var(--success);font-weight:800;margin-bottom:4px;">RAKEBACK INSTANTANÉ</div>
+            <div style="font-size:15px;font-weight:800;margin-bottom:6px;">Retour sur mises (Rakeback)</div>
+            <p style="font-size:12px;color:var(--muted);">Récupérez un pourcentage sur chacune de vos mises au casino.</p>
+          </div>
+          <button type="button" class="btn btn-sapphire" onclick="claimReward('rakeback')" data-t="claim">Réclamer maintenant</button>
+        </div>
+
+        <div class="rew-card">
+          <div>
+            <div style="font-size:12px;color:#60A5FA;font-weight:800;margin-bottom:4px;">CASHBACK HEBDOMADAIRE</div>
+            <div style="font-size:15px;font-weight:800;margin-bottom:6px;">Cashback VIP Hebdo</div>
+            <p style="font-size:12px;color:var(--muted);">Calculé automatiquement selon votre niveau VoltOn Elite Club.</p>
+          </div>
+          <button type="button" class="btn btn-sapphire" onclick="claimReward('weekly')" data-t="claim">Réclamer maintenant</button>
+        </div>
+      </div>
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
-    const token = localStorage.getItem('volton_token');
-    function goPage(url) { document.getElementById('glass-loader').classList.add('show'); setTimeout(() => location.href = url, 1000); }
+    const lang = localStorage.getItem('volton_lang') || 'fr';
+    if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+    const T = {
+      fr: { promo_title:'🎟️ Activer un Code de Réduction / Bonus', promo_sub:'Entrez votre code promotionnel VoltOn pour recevoir instantanément votre bonus.', redeem_btn:'🎁 Réclamer le code', daily_title:'💎 Vos récompenses disponibles', claim:'Réclamer maintenant', back:'← Accueil' },
+      ar: { promo_title:'🎟️ تفعيل كود الخصم أو البونص', promo_sub:'أدخل كود المكافأة الخاص بك للحصول على رصيد مجاني أو دورات مجانية فوراً.', redeem_btn:'🎁 تفعيل الكود الآن', daily_title:'💎 المكافآت المتاحة لحسابك', claim:'استلام المكافأة', back:'الرئيسية →' }
+    }[lang === 'ar' ? 'ar' : 'fr'];
+    document.querySelectorAll('[data-t]').forEach(el => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+    document.getElementById('back-btn').textContent = T.back;
 
-    async function loadRewards() {
-      const box = document.getElementById('active-rewards');
-      if (!token) { box.innerHTML = '<div style="color:var(--muted);margin-top:8px;">Connectez-vous pour voir vos récompenses.</div>'; return; }
+    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+    if (!token) window.location.href = '/index.html';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    async function refreshBal() {
       const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
-      if (!res.ok) return;
-      const me = await res.json();
-      const list = me.activeRewards || [];
-      box.innerHTML = list.length ? list.map(r => `
-        <div class="reward-item">
-          <div><div style="font-weight:800;">${r.title || r.reward_type}</div><div style="font-size:11px;color:var(--muted);">Jeu: ${r.game_slug || 'Tous'} | Restant: ${r.remaining_spins || r.amount}</div></div>
-          <button class="btn-gold" style="padding:6px 12px;font-size:11.5px;" onclick="goPage('/casino.html')">Jouer</button>
-        </div>
-      `).join('') : '<div style="color:var(--muted);margin-top:8px;">Aucune récompense active pour le moment.</div>';
+      if (res.ok) {
+        const me = await res.json();
+        const w = (me.wallets || []).find(x => x.currency === 'USDT') || (me.wallets || [])[0];
+        if (w) document.getElementById('hdr-bal').textContent = `$${Number(w.balance).toFixed(2)}`;
+      }
     }
 
-    async function redeemCode() {
-      if (!token) return alert('Veuillez vous connecter.');
-      const code = document.getElementById('promo-code').value.trim();
+    async function redeemPromoCode(e) {
+      e.preventDefault();
+      const code = document.getElementById('promo-code-input').value.trim().toUpperCase();
       if (!code) return;
-      const res = await fetch('/api/promos/redeem', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-        body: JSON.stringify({ code })
-      });
-      const data = await res.json();
-      const msg = document.getElementById('redeem-msg');
-      if (!res.ok) { msg.style.color = '#EF4444'; msg.textContent = data.error || 'Code invalide'; }
-      else { msg.style.color = '#F59E0B'; msg.textContent = data.message || 'Code activé avec succès !'; loadRewards(); }
+      const btn = document.getElementById('redeem-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/promo/redeem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ code })
+        });
+        const data = await res.json();
+        if (data.error) showToast(data.error);
+        else {
+          showToast(lang === 'ar' ? `✅ تم تفعيل الكود (+$${Number(data.amount || 0).toFixed(2)})` : `✅ Code activé ! +$${Number(data.amount || 0).toFixed(2)}`);
+          document.getElementById('promo-code-input').value = '';
+          refreshBal();
+        }
+      } catch (err) { showToast('Erreur réseau'); }
+      finally { btn.disabled = false; }
     }
-    loadRewards();
+
+    async function claimReward(type) {
+      try {
+        const res = await fetch('/api/rewards/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ type })
+        });
+        const data = await res.json();
+        if (data.error) showToast(data.error);
+        else {
+          showToast(lang === 'ar' ? `✅ تم استلام المكافأة (+$${Number(data.amount || 0).toFixed(2)})` : `✅ Récompense créditée : +$${Number(data.amount || 0).toFixed(2)}`);
+          refreshBal();
+        }
+      } catch (e) { showToast('Erreur réseau'); }
+    }
+
+    refreshBal();
   </script>
 </body>
 </html>

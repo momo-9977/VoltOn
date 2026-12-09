@@ -1,400 +1,392 @@
-// ================= 1. UNIFIED TOKEN & AUTH GUARD =================
-const adminToken =
-  localStorage.getItem('nexoadmin_token') ||
-  localStorage.getItem('nexo_admin_token') ||
-  localStorage.getItem('admin_token');
+/**
+ * VoltOn Secret Admin Panel - Core Shared Library (NexoAdminBG/adminCommon.js)
+ * Connects seamlessly with /api/nexoadmin/* endpoints in server.js
+ */
+(function (window) {
+  'use strict';
 
-if (adminToken) {
-  localStorage.setItem('nexoadmin_token', adminToken);
-  localStorage.setItem('nexo_admin_token', adminToken);
-  localStorage.setItem('admin_token', adminToken);
-}
+  const API_BASE = '/api/nexoadmin';
+  const TOKEN_KEYS = ['nexoadmin_token', 'admin_token'];
+  const LOGIN_PAGE = '/NexoAdminBG/login.html';
+  const DASHBOARD_PAGE = '/NexoAdminBG/index.html';
 
-const isLoginPage =
-  window.location.pathname.endsWith('/NexoAdminBG') ||
-  window.location.pathname.endsWith('/NexoAdminBG/') ||
-  window.location.pathname.endsWith('index.html');
+  const liveListeners = new Set();
+  let socketInstance = null;
+  let pollTimer = null;
 
-if (!adminToken && !isLoginPage) {
-  window.location.href = '/NexoAdminBG/index.html';
-}
-
-function adminLogout() {
-  localStorage.removeItem('nexoadmin_token');
-  localStorage.removeItem('nexo_admin_token');
-  localStorage.removeItem('admin_token');
-  window.location.href = '/NexoAdminBG/index.html';
-}
-
-// ================= 2. UNIFIED API HELPERS (LEGACY + NEW PAGES) =================
-async function adminApi(url, method = 'GET', body = null) {
-  const token =
-    localStorage.getItem('nexoadmin_token') ||
-    localStorage.getItem('nexo_admin_token') ||
-    localStorage.getItem('admin_token') ||
-    '';
-
-  let fetchOpts = {};
-  if (typeof method === 'object' && method !== null) {
-    fetchOpts = {
-      ...method,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + token,
-        ...(method.headers || {})
-      }
-    };
-  } else {
-    const headers = { Authorization: 'Bearer ' + token };
-    if (body) headers['Content-Type'] = 'application/json';
-    fetchOpts = {
-      method,
-      headers,
-      body: body ? (typeof body === 'string' ? body : JSON.stringify(body)) : null
-    };
-  }
-
-  const res = await fetch(url, fetchOpts);
-  if (res.status === 401 || res.status === 403) {
-    adminLogout();
+  // ================= 1. TOKEN & AUTH HELPERS =================
+  function getToken() {
+    for (const k of TOKEN_KEYS) {
+      const val = localStorage.getItem(k);
+      if (val && val !== 'null' && val !== 'undefined') return val;
+    }
     return null;
   }
-  return res.json();
-}
 
-// Alias used by new pages (settings.html, support-chat.html, security-antifraud.html, add-games.html)
-async function adminFetch(url, opts = {}) {
-  return adminApi(url, opts);
-}
-
-// ================= 3. TOP SMART NOTIFICATION (3s + HOVER PAUSE) =================
-function adminToast(msg, tone = 'bw', title = 'إشعار لوحة التحكم') {
-  let stack = document.getElementById('top-notify-stack');
-  if (!stack) {
-    stack = document.createElement('div');
-    stack.id = 'top-notify-stack';
-    stack.style.cssText =
-      'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:999999;display:flex;flex-direction:column;gap:9px;width:92%;max-width:430px;pointer-events:none;direction:rtl;';
-    document.body.appendChild(stack);
+  function setToken(token) {
+    if (!token) return;
+    TOKEN_KEYS.forEach((k) => localStorage.setItem(k, token));
   }
 
-  const dotColor =
-    tone === 'plus' || tone === 'success'
-      ? '#10B981'
-      : tone === 'minus' || tone === 'danger' || tone === 'error'
-      ? '#EF4444'
-      : '#FFFFFF';
+  function clearToken() {
+    TOKEN_KEYS.forEach((k) => localStorage.removeItem(k));
+    localStorage.removeItem('nexoadmin_role');
+    localStorage.removeItem('nexoadmin_user');
+  }
 
-  const toast = document.createElement('div');
-  toast.style.cssText = `
-    pointer-events:auto;position:relative;overflow:hidden;
-    background:rgba(12,12,14,0.97);backdrop-filter:blur(14px);
-    border:1px solid rgba(255,255,255,0.22);box-shadow:0 18px 42px rgba(0,0,0,0.88);
-    border-radius:12px;padding:12px 15px;color:#FFFFFF;font-family:'Cairo',sans-serif;
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    transition:opacity 0.25s ease,transform 0.25s ease;
-  `;
+  function isLoginPage() {
+    const p = window.location.pathname.toLowerCase();
+    return p.endsWith('/login.html');
+  }
 
-  toast.innerHTML = `
-    <div style="display:flex;align-items:center;gap:10px;">
-      <span style="width:9px;height:9px;border-radius:50%;background:${dotColor};box-shadow:0 0 10px ${dotColor};flex-shrink:0;"></span>
-      <div>
-        <div style="font-size:12.5px;font-weight:900;">${title}</div>
-        <div style="font-size:11.5px;color:#A1A1AA;">${msg}</div>
-      </div>
-    </div>
-    <button style="background:none;border:none;color:#9CA3AF;cursor:pointer;font-weight:900;font-size:13px;" onclick="this.parentElement.remove()">✕</button>
-    <div class="toast-bar" style="position:absolute;bottom:0;right:0;height:2.5px;width:100%;background:${dotColor};transform-origin:right;"></div>
-  `;
+  function requireAuth() {
+    const token = getToken();
+    if (!token && !isLoginPage()) {
+      window.location.replace(LOGIN_PAGE);
+      return false;
+    }
+    return true;
+  }
 
-  const bar = toast.querySelector('.toast-bar');
-  let timer = null;
+  function logout() {
+    clearToken();
+    window.location.replace(LOGIN_PAGE);
+  }
 
-  const startTimer = () => {
-    clearTimeout(timer);
-    bar.style.transition = 'none';
-    bar.style.transform = 'scaleX(1)';
-    void bar.offsetWidth;
-    bar.style.transition = 'transform 3s linear';
-    bar.style.transform = 'scaleX(0)';
+  // ================= 2. UNIFIED API CLIENT =================
+  async function api(endpoint, options = {}) {
+    const url = endpoint.startsWith('http') || endpoint.startsWith('/api/')
+      ? endpoint
+      : `${API_BASE}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
 
-    timer = setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateY(-14px)';
-      setTimeout(() => toast.remove(), 250);
-    }, 3000);
-  };
+    const token = getToken();
+    const headers = Object.assign({}, options.headers || {});
 
-  toast.addEventListener('mouseenter', () => {
-    clearTimeout(timer);
-    bar.style.transition = 'none';
-    bar.style.transform = 'scaleX(1)';
-  });
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
 
-  toast.addEventListener('mouseleave', () => {
-    startTimer();
-  });
+    let body = options.body;
+    if (body && typeof body === 'object' && !(body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json';
+      body = JSON.stringify(body);
+    }
 
-  stack.prepend(toast);
-  startTimer();
-}
+    const response = await fetch(url, {
+      method: options.method || 'GET',
+      headers,
+      body
+    });
 
-// ================= 4. GLOBAL DIAMOND MONOCHROME STYLES =================
-function injectDiamondTheme() {
-  if (document.getElementById('diamond-admin-theme')) return;
-  const style = document.createElement('style');
-  style.id = 'diamond-admin-theme';
-  style.textContent = `
-    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap');
-    :root {
-      --bg-primary: #050505 !important;
-      --bg-secondary: #0D0D0F !important;
-      --bg-card: #121215 !important;
-      --accent: #FFFFFF !important;
-      --text-primary: #FFFFFF !important;
-      --text-secondary: #9CA3AF !important;
-      --border-color: rgba(255,255,255,0.12) !important;
-      --success: #10B981 !important;
-      --danger: #EF4444 !important;
-      --warning: #FFFFFF !important;
+    if (response.status === 401) {
+      clearToken();
+      if (!isLoginPage()) {
+        window.location.replace(LOGIN_PAGE);
+      }
+      throw new Error('Session expirée. Veuillez vous reconnecter.');
     }
-    body {
-      background: #050505 !important;
-      color: #FFFFFF !important;
-      font-family: 'Cairo', sans-serif !important;
-    }
-    .topbar {
-      background: #0A0A0C !important;
-      border-bottom: 1px solid rgba(255,255,255,0.12) !important;
-      padding: 12px 20px !important;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-    }
-    .topbar .logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 18px;
-      font-weight: 900;
-      color: #FFFFFF !important;
-      text-decoration: none;
-    }
-    .topbar .logo-badge {
-      background: #FFFFFF;
-      color: #050505;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 900;
-    }
-    .sidebar {
-      background: #0B0B0D !important;
-      border-left: 1px solid rgba(255,255,255,0.12) !important;
-      width: 265px !important;
-      padding: 14px 10px !important;
-    }
-    .nav-section { margin-bottom: 6px; }
-    .nav-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 12px;
-      border-radius: 9px;
-      color: #9CA3AF;
-      text-decoration: none;
-      font-size: 12.5px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .nav-item:hover { background: #18181B; color: #FFFFFF; }
-    .nav-item.active {
-      background: #FFFFFF !important;
-      color: #050505 !important;
-      font-weight: 900 !important;
-    }
-    .nav-sub { display: none; flex-direction: column; gap: 3px; padding-right: 10px; margin-top: 4px; }
-    .nav-sub.open { display: flex; }
-    .card, .panel {
-      background: #111114 !important;
-      border: 1px solid rgba(255,255,255,0.12) !important;
-      border-radius: 14px !important;
-    }
-    .btn-primary, .btn-accent, .btn-gold {
-      background: #FFFFFF !important;
-      color: #050505 !important;
-      font-weight: 800 !important;
-      border: none !important;
-    }
-    .btn-dark {
-      background: #18181B !important;
-      color: #FFFFFF !important;
-      border: 1px solid rgba(255,255,255,0.18) !important;
-    }
-    .btn-success { background: rgba(16,185,129,0.18) !important; color: #10B981 !important; border: 1px solid rgba(16,185,129,0.4) !important; }
-    .btn-danger { background: rgba(239,68,68,0.18) !important; color: #EF4444 !important; border: 1px solid rgba(239,68,68,0.4) !important; }
-    table th { color: #9CA3AF !important; border-bottom: 1px solid rgba(255,255,255,0.12) !important; }
-    table td { border-bottom: 1px solid rgba(255,255,255,0.07) !important; }
-  `;
-  document.head.appendChild(style);
-}
 
-// ================= 5. RENDER ADMIN SHELL & ALL 14 PAGES =================
-function renderAdminShell(activePage) {
-  injectDiamondTheme();
-
-  const categories = [
-    {
-      id: 'cat-overview',
-      title: '📊 نظرة عامة (Vue d\'ensemble)',
-      items: [
-        { slug: 'dashboard.html', label: 'لوحة القيادة الرئيسية (Dashboard)' }
-      ]
-    },
-    {
-      id: 'cat-users',
-      title: '👥 المستخدمون والشركاء',
-      items: [
-        { slug: 'users.html', label: 'إدارة المستخدمين والأرصدة' },
-        { slug: 'partners-requests.html', label: 'طلبات بوابة الشركاء (Affiliés)' }
-      ]
-    },
-    {
-      id: 'cat-finance',
-      title: '💳 المالية والإيداع والسحب',
-      items: [
-        { slug: 'deposits.html', label: 'طلبات الإيداع (Deposits)' },
-        { slug: 'withdrawals.html', label: 'طلبات السحب (Withdrawals)' },
-        { slug: 'payment-methods.html', label: 'البنوك والعملات والرسوم' }
-      ]
-    },
-    {
-      id: 'cat-games',
-      title: '🎰 الكازينو والألعاب',
-      items: [
-        { slug: 'add-games.html', label: 'إضافة لعبة جديدة (HTML / Slot)' },
-        { slug: 'games.html', label: 'إدارة الألعاب ونسب الربح (RTP)' }
-      ]
-    },
-    {
-      id: 'cat-sports',
-      title: '⚽ الرياضة والرهانات',
-      items: [
-        { slug: 'sports.html', label: 'المباريات وتسوية الرهانات' }
-      ]
-    },
-    {
-      id: 'cat-promos',
-      title: '🎁 المكافآت والمحتوى CMS',
-      items: [
-        { slug: 'promos.html', label: 'أكواد البرومو والفري سبين' },
-        { slug: 'promotions-cms.html', label: 'السحوبات والرعاة والروابط' }
-      ]
-    },
-    {
-      id: 'cat-support',
-      title: '💬 الدعم والشات المباشر',
-      items: [
-        { slug: 'support-chat.html', label: 'الدعم المباشر وإدارة الشات العام' }
-      ]
-    },
-    {
-      id: 'cat-security',
-      title: '🛡️ الحماية ومكافحة الاحتيال',
-      items: [
-        { slug: 'security-antifraud.html', label: 'كشف تعدد الحسابات والـ IP' }
-      ]
-    },
-    {
-      id: 'cat-settings',
-      title: '⚙️ الإعدادات العامة',
-      items: [
-        { slug: 'settings.html', label: 'الشعار، الشات، الأدمن والستريمر' }
-      ]
+    let data = {};
+    const text = await response.text();
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch (e) {
+      data = { raw: text };
     }
-  ];
 
-  if (!document.querySelector('header.topbar')) {
-    const topbar = document.createElement('header');
-    topbar.className = 'topbar';
-    topbar.innerHTML = `
-      <div class="topbar-left">
-        <a class="logo" href="/NexoAdminBG/dashboard.html">
-          <span class="logo-badge">◆</span>
-          <span>VoltOn <small style="font-size:11px;color:#9CA3AF;font-weight:700;">NexoAdminBG</small></span>
-        </a>
-      </div>
-      <div style="display:flex;gap:10px;align-items:center;">
-        <a href="/" target="_blank" class="btn btn-dark btn-sm">معاينة الموقع ↗</a>
-        <button class="btn btn-danger btn-sm" onclick="adminLogout()">تسجيل الخروج</button>
+    if (!response.ok) {
+      throw new Error(data.error || data.message || `Erreur HTTP ${response.status}`);
+    }
+
+    return data;
+  }
+
+  // ================= 3. TOAST NOTIFICATIONS =================
+  function ensureToastContainer() {
+    let container = document.getElementById('nexo-toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'nexo-toast-container';
+      Object.assign(container.style, {
+        position: 'fixed',
+        top: '20px',
+        right: '20px',
+        zIndex: '99999',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '10px',
+        maxWidth: '360px',
+        pointerEvents: 'none'
+      });
+      document.body.appendChild(container);
+    }
+    return container;
+  }
+
+  function toast(message, type = 'info', duration = 4000) {
+    const container = ensureToastContainer();
+    const colors = {
+      success: { bg: '#064e3b', border: '#10b981', icon: '✅' },
+      error: { bg: '#7f1d1d', border: '#ef4444', icon: '❌' },
+      warning: { bg: '#78350f', border: '#f59e0b', icon: '⚠️' },
+      info: { bg: '#0f172a', border: '#38bdf8', icon: '⚡' }
+    };
+    const theme = colors[type] || colors.info;
+
+    const el = document.createElement('div');
+    Object.assign(el.style, {
+      background: theme.bg,
+      border: `1px solid ${theme.border}`,
+      color: '#f8fafc',
+      padding: '12px 16px',
+      borderRadius: '10px',
+      boxShadow: '0 10px 25px rgba(0,0,0,0.45)',
+      fontSize: '13.5px',
+      fontWeight: '500',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px',
+      pointerEvents: 'auto',
+      transition: 'all 0.25s ease',
+      opacity: '0',
+      transform: 'translateY(-8px)'
+    });
+    el.innerHTML = `<span>${theme.icon}</span><span style="line-height:1.4">${escapeHtml(String(message))}</span>`;
+    container.appendChild(el);
+
+    requestAnimationFrame(() => {
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    });
+
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(-8px)';
+      setTimeout(() => el.remove(), 260);
+    }, duration);
+  }
+
+  // ================= 4. FORMATTING & DOM UTILITIES =================
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function fmtMoney(amount, currency = 'USDT') {
+    const num = Number(amount || 0);
+    if (currency === 'USD' || currency === '$') {
+      return `$${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+    const decimals = ['BTC', 'ETH', 'SOL'].includes(String(currency).toUpperCase()) ? 6 : 2;
+    return `${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: decimals })} ${currency}`;
+  }
+
+  function fmtDate(dateStr) {
+    if (!dateStr) return '-';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return String(dateStr);
+    return d.toLocaleString('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  function statusBadge(status) {
+    const s = String(status || '').toLowerCase();
+    const map = {
+      approved: { label: 'Approuvé', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      completed: { label: 'Complété', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      won: { label: 'Gagné', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      active: { label: 'Actif', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      pending: { label: 'En attente', bg: 'rgba(245,158,11,0.16)', color: '#fbbf24' },
+      rejected: { label: 'Rejeté', bg: 'rgba(239,68,68,0.16)', color: '#f87171' },
+      lost: { label: 'Perdu', bg: 'rgba(239,68,68,0.16)', color: '#f87171' },
+      banned: { label: 'Banni', bg: 'rgba(239,68,68,0.16)', color: '#f87171' }
+    };
+    const cfg = map[s] || { label: status || '-', bg: 'rgba(148,163,184,0.16)', color: '#cbd5e1' };
+    return `<span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:${cfg.bg};color:${cfg.color};">${escapeHtml(cfg.label)}</span>`;
+  }
+
+  function exportTableToCSV(tableSelector, filename = 'volton_export.csv') {
+    const table = typeof tableSelector === 'string' ? document.querySelector(tableSelector) : tableSelector;
+    if (!table) return toast('Tableau introuvable pour exportation', 'error');
+
+    const rows = Array.from(table.querySelectorAll('tr'));
+    const csv = rows
+      .map((row) =>
+        Array.from(row.querySelectorAll('th, td'))
+          .map((cell) => `"${cell.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""')}"`)
+          .join(',')
+      )
+      .join('\n');
+
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    toast('Export CSV téléchargé', 'success');
+  }
+
+  // ================= 5. LIVE BADGES & SOCKET.IO REAL-TIME =================
+  async function syncLiveCounters() {
+    if (!getToken() || isLoginPage()) return;
+    try {
+      const data = await api('/overview');
+      const setBadge = (id, count) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const n = Number(count || 0);
+        el.textContent = n;
+        el.style.display = n > 0 ? 'inline-flex' : 'none';
+      };
+
+      setBadge('badge-deposits', data.pending_deposits_count);
+      setBadge('badge-withdrawals', data.pending_withdrawals_count);
+      setBadge('badge-partners', data.partner_requests_count);
+
+      liveListeners.forEach((fn) => {
+        try { fn(data); } catch (e) {}
+      });
+    } catch (e) {
+      // Silent background sync failure
+    }
+  }
+
+  function onLiveUpdate(callback) {
+    if (typeof callback === 'function') {
+      liveListeners.add(callback);
+    }
+  }
+
+  function initRealtime() {
+    if (!getToken() || isLoginPage()) return;
+
+    if (typeof window.io === 'function' && !socketInstance) {
+      try {
+        socketInstance = window.io();
+        socketInstance.on('nexoadmin:update', () => syncLiveCounters());
+        socketInstance.on('new_deposit', (d) => {
+          toast(`Nouveau dépôt: ${d?.username || 'Joueur'} (${d?.amount || ''} ${d?.currency || ''})`, 'info');
+          syncLiveCounters();
+        });
+        socketInstance.on('new_withdrawal', (w) => {
+          toast(`Nouvelle demande de retrait: ${w?.username || 'Joueur'} (${w?.amount || ''} ${w?.currency || ''})`, 'warning');
+          syncLiveCounters();
+        });
+        socketInstance.on('new_partner_request', (p) => {
+          toast(`Nouvelle demande Partenaire: ${p?.username || ''}`, 'info');
+          syncLiveCounters();
+        });
+        socketInstance.on('support:new_message', (m) => {
+          toast(`Nouveau message Support de ${m?.username || 'Utilisateur'}`, 'info');
+        });
+      } catch (e) {}
+    }
+
+    if (!pollTimer) {
+      syncLiveCounters();
+      pollTimer = setInterval(syncLiveCounters, 15000);
+    }
+  }
+
+  // ================= 6. OPTIONAL UNIFIED SIDEBAR INJECTION =================
+  function renderSidebar(activeSlug = '') {
+    const mount = document.getElementById('nexo-sidebar-mount');
+    if (!mount) return;
+
+    const navItems = [
+      { slug: 'dashboard', href: '/NexoAdminBG/index.html', icon: '📊', label: 'Tableau de bord' },
+      { slug: 'deposits', href: '/NexoAdminBG/deposits.html', icon: '💰', label: 'Dépôts', badgeId: 'badge-deposits' },
+      { slug: 'withdrawals', href: '/NexoAdminBG/withdrawals.html', icon: '🏧', label: 'Retraits', badgeId: 'badge-withdrawals' },
+      { slug: 'users', href: '/NexoAdminBG/users.html', icon: '👥', label: 'Utilisateurs' },
+      { slug: 'partners', href: '/NexoAdminBG/partners.html', icon: '🤝', label: 'Partenaires', badgeId: 'badge-partners' },
+      { slug: 'promos', href: '/NexoAdminBG/promos.html', icon: '🎁', label: 'Bonus & Promos' },
+      { slug: 'games', href: '/NexoAdminBG/games.html', icon: '🎰', label: 'Catalogue Jeux' },
+      { slug: 'sports', href: '/NexoAdminBG/sports.html', icon: '⚽', label: 'Paris Sportifs' },
+      { slug: 'support', href: '/NexoAdminBG/support.html', icon: '💬', label: 'Support & Chat' },
+      { slug: 'security', href: '/NexoAdminBG/security.html', icon: '🛡️', label: 'Sécurité Anti-Fraude' },
+      { slug: 'payments', href: '/NexoAdminBG/payments.html', icon: '🏦', label: 'Méthodes Paiement' },
+      { slug: 'settings', href: '/NexoAdminBG/settings.html', icon: '⚙️', label: 'Paramètres & Admins' }
+    ];
+
+    const currentPath = window.location.pathname.toLowerCase();
+    mount.innerHTML = `
+      <div style="display:flex;flex-direction:column;height:100%;justify-content:space-between;">
+        <div>
+          <div style="padding:18px 16px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px;">
+            <span style="font-size:22px;">⚡</span>
+            <div>
+              <div style="font-weight:800;font-size:16px;color:#fff;">NexoAdminBG</div>
+              <div style="font-size:11px;color:#38bdf8;">VoltOn Control Center</div>
+            </div>
+          </div>
+          <nav style="padding:10px 8px;display:flex;flex-direction:column;gap:4px;">
+            ${navItems.map((item) => {
+              const isActive = activeSlug === item.slug || currentPath.endsWith(item.href.toLowerCase());
+              return `
+                <a href="${item.href}" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;text-decoration:none;font-size:13.5px;font-weight:${isActive ? '700' : '500'};color:${isActive ? '#fff' : '#94a3b8'};background:${isActive ? 'rgba(56,189,248,0.16)' : 'transparent'};">
+                  <span>${item.icon} &nbsp;${item.label}</span>
+                  ${item.badgeId ? `<span id="${item.badgeId}" style="display:none;background:#ef4444;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;">0</span>` : ''}
+                </a>
+              `;
+            }).join('')}
+          </nav>
+        </div>
+        <div style="padding:12px;">
+          <button onclick="AdminApp.logout()" style="width:100%;padding:10px;border-radius:8px;border:1px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.12);color:#fca5a5;font-weight:600;cursor:pointer;">
+            🚪 Déconnexion
+          </button>
+        </div>
       </div>
     `;
-    document.body.prepend(topbar);
   }
 
-  const sidebar = document.getElementById('admin-sidebar');
-  if (sidebar) {
-    sidebar.innerHTML = categories
-      .map((cat) => {
-        const isCatOpen =
-          cat.items.some((i) => i.slug === activePage) || cat.id === 'cat-overview';
-        return `
-        <div class="nav-section">
-          <div class="nav-item" onclick="document.getElementById('${cat.id}').classList.toggle('open')" style="color:#FFFFFF;font-weight:800;">
-            <span>${cat.title}</span>
-            <span>▾</span>
-          </div>
-          <div class="nav-sub ${isCatOpen ? 'open' : ''}" id="${cat.id}">
-            ${cat.items
-              .map(
-                (it) => `
-              <a class="nav-item ${it.slug === activePage ? 'active' : ''}" href="/NexoAdminBG/${it.slug}">${it.label}</a>
-            `
-              )
-              .join('')}
-          </div>
-        </div>
-      `;
-      })
-      .join('');
-  }
-}
+  // ================= 7. AUTO-INIT & GLOBAL EXPORTS =================
+  const AdminApp = {
+    API_BASE,
+    DASHBOARD_PAGE,
+    LOGIN_PAGE,
+    getToken,
+    setToken,
+    clearToken,
+    requireAuth,
+    logout,
+    api,
+    toast,
+    escapeHtml,
+    fmtMoney,
+    fmtDate,
+    statusBadge,
+    exportTableToCSV,
+    syncLiveCounters,
+    onLiveUpdate,
+    renderSidebar
+  };
 
-// ================= 6. GLOBAL LIVE NOTIFICATIONS (SOCKET.IO) =================
-(function initGlobalAdminLiveAlerts() {
-  if (isLoginPage || typeof io !== 'function') return;
-  try {
-    const socket = io();
-    socket.on('new_deposit', (d) => {
-      adminToast(
-        `${d?.username || 'لاعب'} أرسل إيداعاً بقيمة +$${d?.amount || ''}`,
-        'plus',
-        'إيداع جديد (+)'
-      );
-    });
-    socket.on('new_withdrawal', (w) => {
-      adminToast(
-        `${w?.username || 'لاعب'} طلب سحب -$${w?.amount || ''}`,
-        'minus',
-        'طلب سحب جديد (-)'
-      );
-    });
-    socket.on('new_partner_request', (p) => {
-      adminToast(
-        `طلب شراكة جديد من ${p?.username || 'مستخدم'}`,
-        'bw',
-        'طلب شريك جديد'
-      );
-    });
-    socket.on('support:new_message', (m) => {
-      adminToast(
-        `رسالة جديدة في الدعم المباشر من ${m?.username || 'مستخدم'}`,
-        'bw',
-        'رسالة دعم مباشر'
-      );
-    });
-  } catch (e) {}
-})();
+  window.AdminApp = AdminApp;
+  // Backward-compatible global aliases for existing admin HTML scripts
+  window.adminApi = api;
+  window.adminFetch = api;
+  window.showToast = toast;
+  window.logoutAdmin = logout;
+  window.formatMoney = fmtMoney;
+  window.formatDate = fmtDate;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!isLoginPage()) {
+      if (requireAuth()) {
+        renderSidebar();
+        initRealtime();
+      }
+    }
+  });
+})(window);

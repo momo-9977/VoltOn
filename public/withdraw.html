@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Retirer / السحب</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-body: #080B12; --bg-surface: #0F1420; --bg-card: #151C2C; --bg-elevated: #1C253A; --bg-input: #0C101B;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
+      --text: #FFFFFF; --muted: #94A3B8; --accent: #F59E0B; --success: #10B981; --danger: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-body); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; min-height: 100vh; padding-top: 66px; }
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: rgba(15,20,32,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; }
+    .logo { font-size: 20px; font-weight: 800; color: #FFF; text-decoration: none; }
+    .nav-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .nav-pill { padding: 7px 13px; border-radius: 9px; background: var(--bg-card); border: 1px solid var(--border); color: var(--muted); font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .nav-pill.active, .nav-pill:hover { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; border-color: transparent; }
+    .container { max-width: 960px; margin: 0 auto; padding: 18px 14px 50px; }
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .card h2, .card h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+    input, select { width: 100%; background: var(--bg-input); border: 1px solid var(--border-strong); color: #FFF; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; outline: none; margin-bottom: 12px; }
+    input:focus, select:focus { border-color: var(--accent); }
+    .wager-banner { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 11px; padding: 11px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .summary-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: 11px; padding: 12px; margin-bottom: 14px; font-size: 12.5px; }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+    .btn { padding: 10px 16px; border-radius: 10px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-accent { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; width: 100%; }
+    .btn-dark { background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFF; text-decoration: none; padding: 7px 12px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: start; }
+    th { color: var(--muted); font-size: 11px; }
+    .badge { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+    .st-pending { background: rgba(245,158,11,0.16); color: #FBBF24; }
+    .st-approved { background: rgba(16,185,129,0.16); color: #34D399; }
+    .st-rejected { background: rgba(239,68,68,0.16); color: #F87171; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--bg-elevated); border: 1px solid var(--accent); color: #FFF; padding: 10px 16px; border-radius: 10px; font-weight: 700; display: none; z-index: 999; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/index.html" class="logo">Volt<span style="color:var(--accent)">On</span></a>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="hdr-bal" style="background:var(--bg-card);border:1px solid var(--border-strong);padding:6px 11px;border-radius:9px;font-weight:800;color:var(--success);">$0.00</span>
+      <a href="/index.html" class="btn btn-dark" id="back-btn">← Accueil</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="nav-pills" style="margin-bottom:16px;">
+      <a href="/deposit.html" class="nav-pill" data-t="deposit">Dépôt</a>
+      <a href="/withdraw.html" class="nav-pill active" data-t="withdraw">Retirer</a>
+      <a href="/tip.html" class="nav-pill" data-t="tip">Pourboires</a>
+      <a href="/vault.html" class="nav-pill" data-t="vault">Coffre-fort</a>
+      <a href="/exchange.html" class="nav-pill" data-t="exchange">Échanger</a>
+      <a href="/transactions.html" class="nav-pill" data-t="transactions">Transactions</a>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 data-t="title">💸 Retirer mes gains</h2>
+
+        <div class="wager-banner">
+          <span style="font-size:12px;color:var(--muted);" data-t="wager_lbl">Condition de mise (Wager) :</span>
+          <strong id="wager-status" style="color:var(--success);font-size:12.5px;">$0 / $0</strong>
+        </div>
+
+        <label data-t="method">1. Méthode de retrait / Réseau</label>
+        <select id="wdr-method" onchange="calcNetWdr()">
+          <option value="USDT|TRC20">USDT (TRC20)</option>
+          <option value="USDT|BEP20">USDT (BEP20)</option>
+          <option value="BTC|Bitcoin">Bitcoin (BTC)</option>
+          <option value="SOL|Solana">Solana (SOL)</option>
+          <option value="BANK|IBAN / RIB">Virement Bancaire (IBAN / RIB)</option>
+        </select>
+
+        <label data-t="dest">2. Adresse du portefeuille ou IBAN / RIB</label>
+        <input type="text" id="wdr-dest" placeholder="Ex: TQn9Y2khEsL... ou IBAN" />
+
+        <label data-t="amount">3. Montant à retirer ($ / USDT)</label>
+        <input type="number" id="wdr-amount" min="10" step="0.1" value="20" oninput="calcNetWdr()" />
+
+        <div class="summary-box">
+          <div class="summary-row"><span style="color:var(--muted);">Frais de réseau :</span><strong id="wdr-fee">$1.00</strong></div>
+          <div class="summary-row" style="margin-bottom:0;"><span style="color:var(--muted);">Montant net reçu :</span><strong id="wdr-net" style="color:var(--success);">$19.00</strong></div>
+        </div>
+
+        <button type="button" class="btn btn-accent" id="submit-wdr-btn" onclick="submitWithdraw()" data-t="submit">🚀 Demander le retrait</button>
+      </div>
+
+      <div class="card">
+        <h3 data-t="history">📋 Historique des retraits</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Méthode</th>
+                <th>Montant</th>
+                <th>Statut</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="withdrawals-history-body">
+              <tr><td colspan="4" style="text-align:center;color:var(--muted);">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const lang = localStorage.getItem('volton_lang') || 'fr';
+    if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+    const T = {
+      fr: { deposit:'Dépôt', withdraw:'Retirer', tip:'Pourboires', vault:'Coffre-fort', exchange:'Échanger', transactions:'Transactions', title:'💸 Retirer mes gains', wager_lbl:'Condition de mise (Wager) :', method:'1. Méthode de retrait / Réseau', dest:'2. Adresse du portefeuille ou IBAN / RIB', amount:'3. Montant à retirer ($ / USDT)', submit:'🚀 Demander le retrait', history:'📋 Historique des retraits', back:'← Accueil' },
+      ar: { deposit:'إيداع', withdraw:'سحب', tip:'إكراميات', vault:'الخزنة', exchange:'تبادل', transactions:'المعاملات', title:'💸 سحب الأرباح من حسابك', wager_lbl:'شرط التدوير (Wager) :', method:'1. وسيلة السحب / الشبكة', dest:'2. عنوان المحفظة أو الحساب البنكي IBAN', amount:'3. المبلغ المطلوب سحبه ($ / USDT)', submit:'🚀 إرسال طلب السحب', history:'📋 سجل طلبات السحب', back:'الرئيسية →' }
+    }[lang === 'ar' ? 'ar' : 'fr'];
+    document.querySelectorAll('[data-t]').forEach(el => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+    document.getElementById('back-btn').textContent = T.back;
+
+    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+    if (!token) window.location.href = '/index.html';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    function calcNetWdr() {
+      const amt = Math.max(0, parseFloat(document.getElementById('wdr-amount').value) || 0);
+      const fee = amt > 0 ? 1.0 : 0;
+      document.getElementById('wdr-fee').textContent = `$${fee.toFixed(2)}`;
+      document.getElementById('wdr-net').textContent = `$${Math.max(0, amt - fee).toFixed(2)}`;
+    }
+
+    async function initWithdraw() {
+      try {
+        const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+        if (meRes.ok) {
+          const me = await meRes.json();
+          const w = (me.wallets || []).find(x => x.currency === 'USDT') || (me.wallets || [])[0];
+          if (w) document.getElementById('hdr-bal').textContent = `$${Number(w.balance).toFixed(2)}`;
+          if (me.user) {
+            const wag = Number(me.user.deposit_wagered || 0);
+            const req = Number(me.user.deposit_wager_required || 0) + Number(me.user.bonus_wager_required || 0);
+            const el = document.getElementById('wager-status');
+            el.textContent = `$${wag.toFixed(1)} / $${req.toFixed(1)}`;
+            el.style.color = wag >= req ? 'var(--success)' : 'var(--accent)';
+          }
+        }
+        loadWithdrawalsHistory();
+      } catch (e) {}
+    }
+
+    async function loadWithdrawalsHistory() {
+      try {
+        const res = await fetch('/api/transactions?type=withdraw', { headers: { Authorization: 'Bearer ' + token } });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = (data.withdrawals || data.transactions || []).slice(0, 15);
+        const body = document.getElementById('withdrawals-history-body');
+        if (!list.length) {
+          body.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Aucun retrait</td></tr>`;
+          return;
+        }
+        body.innerHTML = list.map(w => `
+          <tr>
+            <td><strong>${w.method_name || 'USDT'}</strong></td>
+            <td style="color:var(--accent);font-weight:800;">$${Number(w.amount || 0).toFixed(2)}</td>
+            <td><span class="badge st-${w.status || 'pending'}">${w.status || 'pending'}</span></td>
+            <td style="color:var(--muted);font-size:11.5px;">${w.created_at ? new Date(w.created_at).toLocaleDateString() : '-'}</td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function submitWithdraw() {
+      const [method_name, network] = document.getElementById('wdr-method').value.split('|');
+      const destination = document.getElementById('wdr-dest').value.trim();
+      const amount = parseFloat(document.getElementById('wdr-amount').value) || 0;
+
+      if (!destination) return showToast(lang === 'ar' ? 'أدخل عنوان السحب' : 'Entrez votre adresse / IBAN');
+      if (amount < 5) return showToast(lang === 'ar' ? 'الحد الأدنى للسحب هو 5$' : 'Minimum de retrait : $5');
+
+      const btn = document.getElementById('submit-wdr-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/wallet/withdraw', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ method_name, network, currency: 'USDT', amount, fee: 1, destination })
+        });
+        const data = await res.json();
+        if (data.error) showToast(data.error);
+        else {
+          showToast(lang === 'ar' ? '✅ تم إرسال طلب السحب بنجاح' : '✅ Demande de retrait soumise !');
+          document.getElementById('wdr-dest').value = '';
+          initWithdraw();
+        }
+      } catch (e) { showToast('Erreur réseau'); }
+      finally { btn.disabled = false; }
+    }
+
+    initWithdraw();
+  </script>
+</body>
+</html>

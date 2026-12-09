@@ -6,16 +6,23 @@ node_modules/
 .env.local
 .env.*.local
 
-# قواعد بيانات SQLite المحلية القديمة
+# قواعد بيانات SQLite المحلية وملفاتها المؤقتة
 *.sqlite
 *.sqlite3
 *.db
+*.db-shm
+*.db-wal
 
 # تجاهل الملفات المرفوعة أثناء التجربة مع الحفاظ على المجلد فارغاً عبر gitkeep
 uploads/*
 !uploads/.gitkeep
 
 # ملفات النظام والسجلات المؤقتة
+logs/
+*.log
 npm-debug.log*
+yarn-error.log*
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/

@@ -3,72 +3,116 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoltOn — Elite VIP Club</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>VoltOn Elite Club — Programme VIP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; padding-bottom:40px; }
-    #glass-loader { position:fixed; inset:0; z-index:9999; background:rgba(8,11,18,0.42); backdrop-filter:blur(14px); display:none; align-items:center; justify-content:center; }
-    #glass-loader.show { display:flex; }
-    .loader-box { background:rgba(21,28,44,0.8); border:1px solid rgba(255,255,255,0.15); padding:20px 32px; border-radius:18px; font-size:20px; font-weight:800; }
-    .topbar { height:54px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 14px; }
-    .container { max-width:960px; margin:0 auto; padding:16px 14px; }
-    .vip-hero { background:linear-gradient(135deg,rgba(245,158,11,0.18),rgba(59,130,246,0.15)); border:1px solid rgba(245,158,11,0.35); border-radius:16px; padding:20px; margin-bottom:16px; }
-    .bar { height:8px; background:rgba(255,255,255,0.1); border-radius:99px; overflow:hidden; margin:10px 0 6px; }
-    .fill { height:100%; background:linear-gradient(90deg,#3B82F6,#F59E0B); width:15%; }
-    .tiers-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
-    .tier-card { background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:14px; }
-    .tier-card h4 { color:var(--gold); font-size:15px; margin-bottom:6px; }
-    .tier-card ul { list-style:none; color:var(--muted); font-size:12px; display:flex; flex-direction:column; gap:5px; }
+    :root {
+      --bg-body: #080B12; --bg-surface: #0F1420; --bg-card: #151C2C; --bg-elevated: #1C253A;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
+      --text: #FFFFFF; --muted: #94A3B8; --accent: #F59E0B; --sapphire: #3B82F6; --success: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-body); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; min-height: 100vh; padding-top: 66px; }
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: rgba(15,20,32,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; }
+    .logo { font-size: 20px; font-weight: 800; color: #FFF; text-decoration: none; }
+    .container { max-width: 980px; margin: 0 auto; padding: 18px 14px 50px; }
+    .hero-vip { background: radial-gradient(circle at 85% 20%, rgba(245,158,11,0.22), transparent 50%), linear-gradient(135deg,#131A2C,#0B0F1A); border: 1px solid rgba(245,158,11,0.35); border-radius: 18px; padding: 24px; margin-bottom: 18px; }
+    .progress-bar { width: 100%; height: 9px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--sapphire), var(--accent)); border-radius: 99px; }
+    .tiers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .tier-card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 15px; padding: 18px; position: relative; }
+    .tier-card.current { border-color: var(--accent); box-shadow: 0 0 24px rgba(245,158,11,0.16); }
+    .tier-badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; margin-bottom: 8px; }
+    .perk-list { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; color: #CBD5E1; }
+    .perk-list li::before { content: '✓ '; color: var(--success); font-weight: 900; }
+    .btn-dark { background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFF; text-decoration: none; padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div id="glass-loader"><div class="loader-box">Volt<span style="color:var(--gold)">On</span></div></div>
   <header class="topbar">
-    <div style="font-size:18px;font-weight:800;cursor:pointer;" onclick="goPage('/index.html')">Volt<span style="color:var(--gold)">On</span></div>
-    <button style="background:var(--card);border:1px solid var(--border);color:#FFF;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;" onclick="goPage('/index.html')">Accueil</button>
+    <a href="/index.html" class="logo">Volt<span style="color:var(--accent)">On</span></a>
+    <a href="/index.html" class="btn-dark" id="back-btn">← Accueil</a>
   </header>
 
   <div class="container">
-    <div class="vip-hero">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:11px;color:var(--gold);font-weight:800;">VOLTON ELITE CLUB</div>
-          <h2 id="vip-level" style="font-size:20px;font-weight:800;margin-top:2px;">Bronze I</h2>
+    <div class="hero-vip">
+      <div style="font-size:11.5px;font-weight:800;color:var(--accent);letter-spacing:0.6px;margin-bottom:4px;">PROGRAMME DE FIDÉLITÉ VIP</div>
+      <h1 style="font-size:22px;font-weight:800;margin-bottom:6px;" data-t="title">👑 VoltOn Elite Club</h1>
+      <p style="font-size:13px;color:var(--muted);max-width:600px;margin-bottom:16px;" data-t="sub">Chaque mise au casino et aux paris sportifs augmente votre rang VIP et débloque des bonus exclusifs, du rakeback instantané et un gestionnaire dédié.</p>
+
+      <div style="background:rgba(8,11,18,0.65);border:1px solid var(--border-strong);border-radius:12px;padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+          <span>Votre niveau actuel : <strong id="cur-tier-lbl" style="color:var(--accent);">Bronze I</strong></span>
+          <span id="cur-wager-lbl" style="color:var(--muted);">$0 / $1,000</span>
         </div>
-        <div style="text-align:right;">
-          <div style="font-size:11px;color:var(--muted);">Total Misé</div>
-          <strong id="vip-wager" style="font-size:16px;color:#FFF;">$0.00</strong>
-        </div>
+        <div class="progress-bar"><div class="progress-fill" id="vip-prog-bar" style="width:6%;"></div></div>
       </div>
-      <div class="bar"><div class="fill" id="vip-bar"></div></div>
-      <div id="vip-next" style="font-size:11.5px;color:var(--muted);">Jouez sur le casino ou les sports pour monter de niveau.</div>
     </div>
 
-    <div class="tiers-grid">
-      <div class="tier-card"><h4>Bronze</h4><ul><li>• Rakeback instantané 5%</li><li>• Bonus hebdomadaire</li><li>• Support prioritaire</li></ul></div>
-      <div class="tier-card"><h4>Silver</h4><ul><li>• Rakeback instantané 8%</li><li>• Bonus mensuel garanti</li><li>• Limites de retrait élevées</li></ul></div>
-      <div class="tier-card"><h4>Gold</h4><ul><li>• Rakeback instantané 12%</li><li>• Bonus de montée de niveau</li><li>• Invitations tournois VIP</li></ul></div>
-      <div class="tier-card"><h4>Platinum & Diamond</h4><ul><li>• Rakeback jusqu'à 20%</li><li>• Gestionnaire VIP dédié</li><li>• Cashback sans wager</li></ul></div>
-    </div>
+    <div class="tiers-grid" id="vip-tiers-grid"></div>
   </div>
 
   <script>
-    const token = localStorage.getItem('volton_token');
-    function goPage(url) { document.getElementById('glass-loader').classList.add('show'); setTimeout(() => location.href = url, 1000); }
-    async function loadVip() {
-      if (!token) return;
-      const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
-      if (!res.ok) return;
-      const me = await res.json();
-      const u = me.user || {};
-      document.getElementById('vip-level').textContent = u.vip_tier || 'Bronze I';
-      document.getElementById('vip-wager').textContent = '$' + Number(u.total_wagered || 0).toFixed(2);
-      const pct = Math.min(100, ((u.total_wagered || 0) % 1000) / 10);
-      document.getElementById('vip-bar').style.width = Math.max(8, pct) + '%';
+    const lang = localStorage.getItem('volton_lang') || 'fr';
+    if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+    const T = {
+      fr: { title:'👑 VoltOn Elite Club', sub:'Chaque mise au casino et aux paris sportifs augmente votre rang VIP et débloque des bonus exclusifs.', back:'← Accueil' },
+      ar: { title:'👑 نادي النخبة VoltOn Elite Club', sub:'كل رهان في الكازينو أو الرياضة يرفع مستواك في نادي النخبة ويمنحك استرداداً نقدياً ومكافآت حصرية.', back:'الرئيسية →' }
+    }[lang === 'ar' ? 'ar' : 'fr'];
+    document.querySelectorAll('[data-t]').forEach(el => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+    document.getElementById('back-btn').textContent = T.back;
+
+    const TIERS = [
+      { name: 'Bronze', min: 0, color: '#D97706', perks: ['Rakeback 5%', 'Bonus quotidien', 'Accès Rain Chat'] },
+      { name: 'Silver', min: 1000, color: '#94A3B8', perks: ['Rakeback 8%', 'Bonus hebdomadaire', 'Bonus de montée de niveau'] },
+      { name: 'Gold', min: 5000, color: '#F59E0B', perks: ['Rakeback 10%', 'Cashback hebdomadaire 5%', 'Retraits prioritaires'] },
+      { name: 'Platinum', min: 25000, color: '#38BDF8', perks: ['Rakeback 13%', 'Cashback 8%', 'Bonus mensuel VIP'] },
+      { name: 'Diamond', min: 100000, color: '#A855F7', perks: ['Rakeback 15%', 'Cashback 12%', 'Gestionnaire VIP personnel'] },
+      { name: 'VoltOn Elite', min: 500000, color: '#10B981', perks: ['Rakeback 20%', 'Cadeaux physiques & Voyages', 'Limites illimitées'] }
+    ];
+
+    async function initEliteClub() {
+      let userTier = 'Bronze';
+      let wagered = 0;
+
+      const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      if (token) {
+        try {
+          const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+          if (res.ok) {
+            const me = await res.json();
+            if (me.user) {
+              userTier = me.user.vip_tier || 'Bronze';
+              wagered = Number(me.user.total_wagered || me.user.deposit_wagered || 0);
+            }
+          }
+        } catch (e) {}
+      }
+
+      document.getElementById('cur-tier-lbl').textContent = userTier;
+      const nextTier = TIERS.find(t => t.min > wagered) || TIERS[TIERS.length - 1];
+      const pct = nextTier.min > 0 ? Math.min(100, Math.round((wagered / nextTier.min) * 100)) : 100;
+      document.getElementById('cur-wager-lbl').textContent = `$${wagered.toFixed(0)} / $${nextTier.min.toLocaleString()}`;
+      document.getElementById('vip-prog-bar').style.width = Math.max(5, pct) + '%';
+
+      document.getElementById('vip-tiers-grid').innerHTML = TIERS.map(t => {
+        const isCurrent = userTier.toLowerCase().includes(t.name.toLowerCase());
+        return `
+          <div class="tier-card ${isCurrent ? 'current' : ''}">
+            <span class="tier-badge" style="background:${t.color}22;color:${t.color};border:1px solid ${t.color}55;">
+              ${isCurrent ? '★ Niveau Actuel' : `Wager $${t.min.toLocaleString()}+`}
+            </span>
+            <h3 style="font-size:17px;font-weight:800;color:${t.color};">${t.name}</h3>
+            <ul class="perk-list">
+              ${t.perks.map(p => `<li>${p}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }).join('');
     }
-    loadVip();
+
+    initEliteClub();
   </script>
 </body>
 </html>

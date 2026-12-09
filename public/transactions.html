@@ -3,62 +3,231 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoltOn — Transactions</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>VoltOn — Transactions / المعاملات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; }
-    #glass-loader { position:fixed; inset:0; z-index:9999; background:rgba(8,11,18,0.42); backdrop-filter:blur(14px); display:none; align-items:center; justify-content:center; }
-    #glass-loader.show { display:flex; }
-    .loader-box { background:rgba(21,28,44,0.8); border:1px solid rgba(255,255,255,0.15); padding:20px 32px; border-radius:18px; font-size:20px; font-weight:800; }
-    .topbar { height:54px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 14px; }
-    .container { max-width:960px; margin:0 auto; padding:16px 14px; }
-    .table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:13px; overflow-x:auto; margin-top:12px; }
-    table { width:100%; border-collapse:collapse; font-size:12px; }
-    th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
-    th { color:var(--muted); font-size:11px; text-transform:uppercase; }
-    .badge { padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800; background:rgba(59,130,246,0.18); color:#60A5FA; }
+    :root {
+      --bg-body: #080B12; --bg-surface: #0F1420; --bg-card: #151C2C; --bg-elevated: #1C253A;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
+      --text: #FFFFFF; --muted: #94A3B8; --accent: #F59E0B; --sapphire: #3B82F6; --success: #10B981; --danger: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-body); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; min-height: 100vh; padding-top: 66px; }
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: rgba(15,20,32,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; }
+    .logo { font-size: 20px; font-weight: 800; color: #FFF; text-decoration: none; }
+    .container { max-width: 1060px; margin: 0 auto; padding: 18px 14px 50px; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 18px; }
+    .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filter-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .f-tab { padding: 7px 13px; border-radius: 9px; background: var(--bg-card); border: 1px solid var(--border); color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+    .f-tab.active, .f-tab:hover { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; border-color: transparent; }
+    .scroll-arrows { display: flex; align-items: center; gap: 6px; }
+    .arrow-btn { width: 32px; height: 32px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFF; font-weight: 900; cursor: pointer; }
+    .arrow-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .table-scroller { overflow-x: auto; scroll-behavior: smooth; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: start; white-space: nowrap; }
+    th { background: var(--bg-card); color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 800; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .badge { padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+    .st-completed, .st-approved, .st-won { background: rgba(16,185,129,0.16); color: #34D399; }
+    .st-pending { background: rgba(245,158,11,0.16); color: #FBBF24; }
+    .st-rejected, .st-lost { background: rgba(239,68,68,0.16); color: #F87171; }
+    .btn-dark { background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFF; text-decoration: none; padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; }
+    .pager { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div id="glass-loader"><div class="loader-box">Volt<span style="color:var(--gold)">On</span></div></div>
   <header class="topbar">
-    <div style="font-size:18px;font-weight:800;cursor:pointer;" onclick="goPage('/index.html')">Volt<span style="color:var(--gold)">On</span></div>
-    <button style="background:var(--card);border:1px solid var(--border);color:#FFF;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;" onclick="goPage('/wallet.html')">Portefeuille</button>
+    <a href="/index.html" class="logo">Volt<span style="color:var(--accent)">On</span></a>
+    <a href="/index.html" class="btn-dark" id="back-btn">← Accueil</a>
   </header>
 
   <div class="container">
-    <h2 style="font-size:17px;font-weight:800;">Historique des Transactions</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Type</th><th>Montant</th><th>Méthode</th><th>Statut</th><th>Date</th></tr></thead>
-        <tbody id="tx-body"><tr><td colspan="5" style="text-align:center;color:var(--muted);">Chargement...</td></tr></tbody>
-      </table>
+    <div class="card">
+      <div class="filter-bar">
+        <h2 style="font-size:17px;font-weight:800;" data-t="title">📑 Historique complet des transactions</h2>
+        <div class="scroll-arrows">
+          <span style="font-size:11px;color:var(--muted);" data-t="scroll_hint">Défiler le tableau :</span>
+          <button type="button" class="arrow-btn" onclick="scrollTable(-240)">◀</button>
+          <button type="button" class="arrow-btn" onclick="scrollTable(240)">▶</button>
+        </div>
+      </div>
+
+      <!-- فلاتر المعاملات الشاملة (الكل، الإيداع، السحب، الألعاب، البونص، كازينو، سبورت) -->
+      <div class="filter-tabs" id="tx-filter-tabs">
+        <button class="f-tab active" data-cat="all" onclick="setTxFilter('all')" data-t="all">Tout</button>
+        <button class="f-tab" data-cat="deposit" onclick="setTxFilter('deposit')" data-t="deposit">Dépôts</button>
+        <button class="f-tab" data-cat="withdraw" onclick="setTxFilter('withdraw')" data-t="withdraw">Retraits</button>
+        <button class="f-tab" data-cat="games" onclick="setTxFilter('games')" data-t="games">Jeux</button>
+        <button class="f-tab" data-cat="bonus" onclick="setTxFilter('bonus')" data-t="bonus">Bonus & Rain</button>
+        <button class="f-tab" data-cat="casino" onclick="setTxFilter('casino')" data-t="casino">Casino</button>
+        <button class="f-tab" data-cat="sport" onclick="setTxFilter('sport')" data-t="sport">Sport</button>
+      </div>
+
+      <div class="table-scroller" id="tx-table-scroller">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th data-t="col_cat">Catégorie</th>
+              <th data-t="col_desc">Détails / Jeu</th>
+              <th data-t="col_amt">Montant</th>
+              <th data-t="col_cur">Devise</th>
+              <th data-t="col_status">Statut</th>
+              <th data-t="col_date">Date</th>
+            </tr>
+          </thead>
+          <tbody id="tx-table-body">
+            <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">Chargement des transactions...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <span id="tx-count-label">Affichage des 15 premiers enregistrements</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-dark" onclick="changePage(-1)">← Précédent</button>
+          <button type="button" class="btn-dark" onclick="changePage(1)">Suivant →</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
-    const token = localStorage.getItem('volton_token');
-    function goPage(url) { document.getElementById('glass-loader').classList.add('show'); setTimeout(() => location.href = url, 1000); }
-    async function loadTx() {
-      const body = document.getElementById('tx-body');
-      if (!token) { body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Veuillez vous connecter.</td></tr>'; return; }
-      const res = await fetch('/api/transactions', { headers: { Authorization: 'Bearer ' + token } });
-      if (!res.ok) return;
-      const data = await res.json();
-      const txs = data.transactions || data || [];
-      body.innerHTML = txs.length ? txs.map(t => `
-        <tr>
-          <td style="font-weight:800;text-transform:uppercase;">${t.type}</td>
-          <td style="color:var(--gold);font-weight:800;">${Number(t.amount).toFixed(2)} ${t.currency}</td>
-          <td>${t.method || t.network || '-'}</td>
-          <td><span class="badge">${t.status}</span></td>
-          <td style="color:var(--muted);">${new Date(t.created_at).toLocaleDateString()}</td>
-        </tr>
-      `).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Aucune transaction enregistrée.</td></tr>';
+    const lang = localStorage.getItem('volton_lang') || 'fr';
+    if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+    const T = {
+      fr: { title:'📑 Historique complet des transactions', scroll_hint:'Défiler :', all:'Tout', deposit:'Dépôts', withdraw:'Retraits', games:'Jeux', bonus:'Bonus & Rain', casino:'Casino', sport:'Sport', col_cat:'Catégorie', col_desc:'Détails / Jeu', col_amt:'Montant', col_cur:'Devise', col_status:'Statut', col_date:'Date', back:'← Accueil' },
+      ar: { title:'📑 سجل المعاملات الشامل', scroll_hint:'تمرير الجدول :', all:'الكل', deposit:'الإيداعات', withdraw:'السحوبات', games:'الألعاب', bonus:'البونص والهدايا', casino:'كازينو', sport:'سبورت', col_cat:'القسم', col_desc:'التفاصيل / اللعبة', col_amt:'المبلغ', col_cur:'العملة', col_status:'الحالة', col_date:'التاريخ', back:'الرئيسية →' }
+    }[lang === 'ar' ? 'ar' : 'fr'];
+    document.querySelectorAll('[data-t]').forEach(el => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+    document.getElementById('back-btn').textContent = T.back;
+
+    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+    if (!token) window.location.href = '/index.html';
+
+    let allRecords = [];
+    let currentFilter = 'all';
+    let currentPage = 1;
+    const PAGE_SIZE = 15;
+
+    function scrollTable(px) {
+      const dir = document.documentElement.dir === 'rtl' ? -px : px;
+      document.getElementById('tx-table-scroller').scrollBy({ left: dir, behavior: 'smooth' });
     }
-    loadTx();
+
+    function setTxFilter(cat) {
+      currentFilter = cat;
+      currentPage = 1;
+      document.querySelectorAll('#tx-filter-tabs .f-tab').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+      renderTable();
+    }
+
+    function changePage(delta) {
+      const filtered = getFilteredRecords();
+      const maxPage = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      currentPage = Math.min(maxPage, Math.max(1, currentPage + delta));
+      renderTable();
+    }
+
+    function getFilteredRecords() {
+      return allRecords.filter(r => {
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'games') return r.category === 'casino' || r.category === 'sport' || r.category === 'games';
+        return r.category === currentFilter;
+      });
+    }
+
+    function renderTable() {
+      const filtered = getFilteredRecords();
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const slice = filtered.slice(start, start + PAGE_SIZE);
+      const body = document.getElementById('tx-table-body');
+
+      document.getElementById('tx-count-label').textContent = lang === 'ar'
+        ? `عرض ${slice.length} من أصل ${filtered.length} سجل (15 في الصفحة)`
+        : `Affichage de ${slice.length} sur ${filtered.length} enregistrements (15 par page)`;
+
+      if (!slice.length) {
+        body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">Aucune transaction trouvée</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = slice.map(r => {
+        const isPlus = Number(r.amount) >= 0 && r.category !== 'withdraw';
+        return `
+          <tr>
+            <td style="color:var(--muted);">#${r.id}</td>
+            <td><strong style="text-transform:uppercase;color:var(--accent);">${r.category}</strong></td>
+            <td>${r.details}</td>
+            <td style="font-weight:800;color:${isPlus ? 'var(--success)' : '#F87171'};">${isPlus ? '+' : ''}${Number(r.amount).toFixed(2)}</td>
+            <td>${r.currency || 'USDT'}</td>
+            <td><span class="badge st-${(r.status || 'completed').toLowerCase()}">${r.status || 'completed'}</span></td>
+            <td style="color:var(--muted);font-size:11.5px;">${r.created_at ? new Date(r.created_at).toLocaleString() : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadAllTransactions() {
+      try {
+        const [txRes, betsRes] = await Promise.all([
+          fetch('/api/transactions', { headers: { Authorization: 'Bearer ' + token } }),
+          fetch('/api/my-bets', { headers: { Authorization: 'Bearer ' + token } })
+        ]);
+
+        const merged = [];
+
+        if (txRes.ok) {
+          const txData = await txRes.json();
+          (txData.deposits || []).forEach(d => merged.push({
+            id: 'D-' + d.id, category: 'deposit', details: d.method_name || 'Dépôt',
+            amount: Math.abs(Number(d.amount || 0)), currency: d.currency || 'USDT',
+            status: d.status || 'pending', created_at: d.created_at
+          }));
+          (txData.withdrawals || []).forEach(w => merged.push({
+            id: 'W-' + w.id, category: 'withdraw', details: w.method_name || 'Retrait',
+            amount: -Math.abs(Number(w.amount || 0)), currency: w.currency || 'USDT',
+            status: w.status || 'pending', created_at: w.created_at
+          }));
+          (txData.transactions || []).forEach(t => {
+            const tp = (t.type || '').toLowerCase();
+            let cat = 'bonus';
+            if (tp.includes('deposit')) cat = 'deposit';
+            else if (tp.includes('withdraw')) cat = 'withdraw';
+            else if (tp.includes('casino') || tp.includes('bet')) cat = 'casino';
+            else if (tp.includes('sport')) cat = 'sport';
+            merged.push({
+              id: 'T-' + t.id, category: cat, details: t.description || t.type || 'Transaction',
+              amount: Number(t.amount || 0), currency: t.currency || 'USDT',
+              status: t.status || 'completed', created_at: t.created_at
+            });
+          });
+        }
+
+        if (betsRes.ok) {
+          const bData = await betsRes.json();
+          (bData.casinoBets || []).forEach(b => merged.push({
+            id: 'C-' + b.id, category: 'casino', details: `${b.game_name || 'Casino'} (${Number(b.multiplier || 0).toFixed(2)}x)`,
+            amount: Number(b.payout || 0) > 0 ? Number(b.payout) : -Number(b.bet_amount || 0),
+            currency: b.currency || 'USDT', status: Number(b.payout || 0) > 0 ? 'won' : 'lost', created_at: b.created_at
+          }));
+          (bData.sportsBets || []).forEach(s => merged.push({
+            id: 'S-' + s.id, category: 'sport', details: s.match_name || 'Pari Sportif',
+            amount: s.status === 'won' ? Number(s.potential_win || 0) : -Number(s.stake || 0),
+            currency: s.currency || 'USDT', status: s.status || 'pending', created_at: s.created_at
+          }));
+        }
+
+        merged.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+        allRecords = merged;
+        renderTable();
+      } catch (e) {}
+    }
+
+    loadAllTransactions();
   </script>
 </body>
 </html>

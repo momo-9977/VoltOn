@@ -18,11 +18,7 @@
       --minus: #EF4444;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background: var(--bg);
@@ -32,10 +28,7 @@
       min-height: 100vh;
     }
 
-    .admin-wrapper {
-      display: flex;
-      min-height: calc(100vh - 56px);
-    }
+    .admin-wrapper { display: flex; min-height: calc(100vh - 56px); }
 
     .sidebar {
       width: 265px;
@@ -45,12 +38,7 @@
       flex-shrink: 0;
     }
 
-    .main {
-      flex: 1;
-      padding: 22px;
-      max-width: 1360px;
-      overflow-x: hidden;
-    }
+    .main { flex: 1; padding: 22px; max-width: 1360px; overflow-x: hidden; }
 
     .page-header {
       display: flex;
@@ -63,17 +51,8 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .page-header h2 {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: -0.2px;
-    }
-
-    .page-header p {
-      color: var(--muted);
-      font-size: 12.5px;
-      margin-top: 2px;
-    }
+    .page-header h2 { font-size: 20px; font-weight: 900; letter-spacing: -0.2px; }
+    .page-header p { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
 
     .layout-grid {
       display: grid;
@@ -99,6 +78,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
       padding-bottom: 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
@@ -127,9 +108,7 @@
       transition: 0.2s;
     }
 
-    input:focus,
-    select:focus,
-    textarea:focus {
+    input:focus, select:focus, textarea:focus {
       border-color: #FFFFFF;
       background: #18181D;
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
@@ -139,7 +118,7 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
       line-height: 1.55;
-      min-height: 250px;
+      min-height: 260px;
       resize: vertical;
       background: #070709;
       color: #E4E4E7;
@@ -147,19 +126,9 @@
       text-align: left;
     }
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
 
-    .row-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 12px;
-    }
-
-    /* Multi-category Checkboxes Grid */
     .cats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
@@ -184,25 +153,10 @@
       margin: 0;
     }
 
-    .cat-check:hover {
-      border-color: rgba(255, 255, 255, 0.35);
-      color: #FFFFFF;
-    }
+    .cat-check:hover { border-color: rgba(255, 255, 255, 0.35); color: #FFFFFF; }
+    .cat-check input { accent-color: #FFFFFF; width: 15px; height: 15px; cursor: pointer; }
+    .cat-check.checked { background: rgba(255, 255, 255, 0.12); border-color: #FFFFFF; color: #FFFFFF; }
 
-    .cat-check input {
-      accent-color: #FFFFFF;
-      width: 15px;
-      height: 15px;
-      cursor: pointer;
-    }
-
-    .cat-check.checked {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: #FFFFFF;
-      color: #FFFFFF;
-    }
-
-    /* Buttons */
     .btn {
       padding: 10px 16px;
       border-radius: 10px;
@@ -224,30 +178,27 @@
       color: #050505;
       box-shadow: 0 8px 22px rgba(255, 255, 255, 0.15);
     }
-
-    .btn-white:hover {
-      background: #E4E4E7;
-      transform: translateY(-1px);
-    }
-
-    .btn-white:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      transform: none;
-    }
+    .btn-white:hover { background: #E4E4E7; transform: translateY(-1px); }
+    .btn-white:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
     .btn-dark {
       background: var(--card);
       border: 1px solid var(--border);
       color: #FFFFFF;
     }
+    .btn-dark:hover { background: var(--elev); border-color: rgba(255, 255, 255, 0.3); }
 
-    .btn-dark:hover {
-      background: var(--elev);
-      border-color: rgba(255, 255, 255, 0.3);
+    .engine-hint {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #A7F3D0;
+      font-size: 12px;
+      line-height: 1.5;
     }
 
-    /* Live Card Preview (Matches Homepage Explorer Card) */
     .preview-card-wrap {
       width: 195px;
       aspect-ratio: 3/4;
@@ -260,12 +211,7 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
     }
 
-    .preview-card-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .preview-card-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .preview-overlay {
       position: absolute;
@@ -320,7 +266,6 @@
       color: var(--muted);
     }
 
-    /* Modal Preview */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -332,10 +277,7 @@
       justify-content: center;
       padding: 16px;
     }
-
-    .modal-bg.open {
-      display: flex;
-    }
+    .modal-bg.open { display: flex; }
 
     .modal-box {
       width: 100%;
@@ -357,9 +299,7 @@
       font-size: 14px;
     }
 
-    @media (max-width: 960px) {
-      .layout-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 960px) { .layout-grid { grid-template-columns: 1fr; } }
     @media (max-width: 860px) {
       .admin-wrapper { flex-direction: column; }
       .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border); }
@@ -369,14 +309,13 @@
 </head>
 <body>
   <div class="admin-wrapper">
-    <!-- القائمة الجانبية الموحدة -->
     <aside class="sidebar" id="admin-sidebar"></aside>
 
     <main class="main">
       <div class="page-header">
         <div>
-          <h2>إضافة لعبة جديدة (HTML / Slot / Casino)</h2>
-          <p>أنشئ لعبة جديدة بصورة غلاف احترافية وكود HTML متكامل، وانشرها مباشرة في الكازينو وإدارة الألعاب.</p>
+          <h2>إضافة لعبة جديدة (Crash / Slot / Casino)</h2>
+          <p>أنشئ لعبة جديدة واربطها تلقائياً بمحرك السيرفر والمحفظة الرئيسية ونسبة RTP من مكان واحد.</p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <a href="games.html" class="btn btn-dark">إدارة جميع الألعاب ↗</a>
@@ -392,11 +331,11 @@
             <div class="row-2">
               <div>
                 <label>اسم اللعبة *</label>
-                <input type="text" id="g-name" placeholder="مثال: Gates of VoltOn" oninput="updatePreview()" />
+                <input type="text" id="g-name" placeholder="مثال: VoltOn Aviator" oninput="updatePreview()" />
               </div>
               <div>
                 <label>المعرّف الفريد (Slug)</label>
-                <input type="text" id="g-slug" placeholder="gates-of-volton" dir="ltr" />
+                <input type="text" id="g-slug" placeholder="volton-aviator" dir="ltr" />
               </div>
             </div>
 
@@ -406,11 +345,11 @@
             <div class="row-3">
               <div>
                 <label>اللاعبون المتصلون (للعرض)</label>
-                <input type="number" id="g-players" value="145" min="1" oninput="updatePreview()" />
+                <input type="number" id="g-players" value="185" min="1" oninput="updatePreview()" />
               </div>
               <div>
                 <label>نسبة العائد للاعب (RTP %)</label>
-                <input type="number" id="g-rtp" value="96.5" step="0.1" min="50" max="99.9" oninput="updatePreview()" />
+                <input type="number" id="g-rtp" value="96.0" step="0.1" min="50" max="99.9" oninput="updatePreview()" />
               </div>
               <div>
                 <label>حالة النشر الأولية</label>
@@ -422,17 +361,42 @@
             </div>
           </div>
 
-          <!-- 2. اختيار التصنيفات المتعددة -->
+          <!-- 2. ربط محرك السيرفر والمحفظة الرئيسية -->
           <div class="panel">
             <h3>
-              <span>2. تصنيفات اللعبة (اختيار متعدد)</span>
+              <span>2. محرك السيرفر والربط بالمحفظة الرئيسية</span>
+              <span style="font-size:11px;color:#10B981;background:rgba(16,185,129,0.12);padding:3px 9px;border-radius:99px;">تلقائي 100%</span>
+            </h3>
+            <div class="row-2">
+              <div>
+                <label>نوع محرك السيرفر (Engine)</label>
+                <select id="g-engine" onchange="onEngineChange()">
+                  <option value="crash">محرك كراش / أفياتور الحي (Crash Live Rounds)</option>
+                  <option value="instant">محرك رهان فوري موحّد (Instant / Slot / Mini-Game)</option>
+                  <option value="standard">لعبة عادية / واجهة مستقلة</option>
+                </select>
+              </div>
+              <div>
+                <label>نسبة ربح المنصة (House Edge %)</label>
+                <input type="text" id="g-edge-display" value="4.0%" disabled dir="ltr" />
+              </div>
+            </div>
+            <div class="engine-hint" id="engine-hint">
+              سيقوم السيرفر تلقائياً بفتح غرفة جولات حية لهذه اللعبة على المسار <code dir="ltr">/api/game/[slug]</code> وربطها بالمحفظة الرئيسية للاعبين، مع تطبيق نسبة <strong>RTP</strong> المحددة أعلاه في كل جولة.
+            </div>
+          </div>
+
+          <!-- 3. اختيار التصنيفات المتعددة -->
+          <div class="panel">
+            <h3>
+              <span>3. تصنيفات اللعبة (اختيار متعدد)</span>
               <span style="font-size:11px;color:#FFFFFF;background:rgba(255,255,255,0.1);padding:3px 9px;border-radius:99px;">اختر تصنيفاً أو أكثر</span>
             </h3>
             <div class="cats-grid" id="categories-checkboxes">
-              <label class="cat-check checked"><input type="checkbox" value="slots" checked onchange="toggleCheckStyle(this)"> ماكينات السلوتس (Slots)</label>
+              <label class="cat-check checked"><input type="checkbox" value="crash" checked onchange="toggleCheckStyle(this)"> ألعاب الكراش (Crash)</label>
               <label class="cat-check checked"><input type="checkbox" value="popular" checked onchange="toggleCheckStyle(this)"> الألعاب الشائعة</label>
+              <label class="cat-check"><input type="checkbox" value="slots" onchange="toggleCheckStyle(this)"> ماكينات السلوتس (Slots)</label>
               <label class="cat-check"><input type="checkbox" value="new" onchange="toggleCheckStyle(this)"> ألعاب جديدة</label>
-              <label class="cat-check"><input type="checkbox" value="crash" onchange="toggleCheckStyle(this)"> ألعاب الكراش (Crash)</label>
               <label class="cat-check"><input type="checkbox" value="live" onchange="toggleCheckStyle(this)"> كازينو مباشر</label>
               <label class="cat-check"><input type="checkbox" value="gameshow" onchange="toggleCheckStyle(this)"> عروض ترفيهية</label>
               <label class="cat-check"><input type="checkbox" value="blackjack" onchange="toggleCheckStyle(this)"> بلاك جاك</label>
@@ -447,14 +411,17 @@
             </div>
           </div>
 
-          <!-- 3. كود HTML الكامل للعبة -->
+          <!-- 4. كود HTML الكامل للعبة -->
           <div class="panel">
             <h3>
-              <span>3. كود HTML الكامل للعبة (اختياري للألعاب المدمجة)</span>
-              <button type="button" class="btn btn-dark" style="padding:5px 12px;font-size:11.5px;" onclick="testHtmlCode()">▶ تجربة كود HTML</button>
+              <span>4. كود HTML الكامل للعبة</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-white" style="padding:5px 12px;font-size:11.5px;" onclick="fillAviatorTemplate()">⚡ تعبئة قالب أفياتور كراش جاهز</button>
+                <button type="button" class="btn btn-dark" style="padding:5px 12px;font-size:11.5px;" onclick="testHtmlCode()">▶ تجربة كود HTML</button>
+              </div>
             </h3>
-            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">ألصق هنا كود HTML/CSS/JS الكامل للعبة، وسيتم تشغيله مباشرة داخل نافذة اللعب عند المستخدمين.</p>
-            <textarea id="g-html" class="code-editor" placeholder="<!DOCTYPE html>&#10;<html>&#10;  <body style='background:#050505;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;'>&#10;    <h1>VoltOn Custom Slot</h1>&#10;  </body>&#10;</html>"></textarea>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">اضغط على <strong>"تعبئة قالب أفياتور كراش جاهز"</strong> لتوليد واجهة أفياتور البروميوم مربوطة تلقائياً بالمحفظة الرئيسية والسيرفر، أو ألصق كود أي لعبة أخرى.</p>
+            <textarea id="g-html" class="code-editor" placeholder="<!DOCTYPE html>&#10;<html>&#10;  ...&#10;</html>"></textarea>
           </div>
         </div>
 
@@ -467,14 +434,14 @@
             <img id="prev-img" src="" style="display:none;" onerror="handleImgError()" />
             <div id="prev-fallback" style="width:100%;height:100%;background:linear-gradient(145deg,#1E1E24,#0A0A0D);display:flex;align-items:center;justify-content:center;color:#52525B;font-size:36px;font-weight:900;">◆</div>
             <div class="preview-overlay">
-              <span class="preview-dot" id="prev-players">145</span>
+              <span class="preview-dot" id="prev-players">185</span>
               <div class="preview-title" id="prev-title">اسم اللعبة</div>
             </div>
           </div>
 
           <div class="preview-meta">
             <span>نسبة العائد RTP:</span>
-            <strong style="color:var(--plus);" id="prev-rtp">96.5%</strong>
+            <strong style="color:var(--plus);" id="prev-rtp">96.0%</strong>
           </div>
 
           <button class="btn btn-white" id="side-publish-btn" style="width:100%;margin-top:14px;" onclick="submitNewGame()">◆ حفظ ونشر اللعبة</button>
@@ -503,6 +470,23 @@
       cb.parentElement.classList.toggle('checked', cb.checked);
     }
 
+    function onEngineChange() {
+      const eng = document.getElementById('g-engine').value;
+      const hint = document.getElementById('engine-hint');
+      const crashCb = document.querySelector('#categories-checkboxes input[value="crash"]');
+      if (eng === 'crash') {
+        if (crashCb && !crashCb.checked) {
+          crashCb.checked = true;
+          toggleCheckStyle(crashCb);
+        }
+        hint.innerHTML = 'سيقوم السيرفر تلقائياً بفتح غرفة جولات حية لهذه اللعبة على المسار <code dir="ltr">/api/game/[slug]</code> وربطها بالمحفظة الرئيسية للاعبين، مع تطبيق نسبة <strong>RTP</strong> المحددة أعلاه في كل جولة.';
+      } else if (eng === 'instant') {
+        hint.innerHTML = 'تستخدم اللعبة مسار الرهان الموحّد <code dir="ltr">/api/game/[slug]/play</code> لخصم الرهان وإضافة الأرباح مباشرة من المحفظة الرئيسية وفق نسبة <strong>RTP</strong> المحددة.';
+      } else {
+        hint.innerHTML = 'لعبة واجهة مستقلة تُعرض مباشرة داخل نافذة اللعب بالمنصة.';
+      }
+    }
+
     function handleImgError() {
       document.getElementById('prev-img').style.display = 'none';
       document.getElementById('prev-fallback').style.display = 'flex';
@@ -511,12 +495,13 @@
     function updatePreview() {
       const name = document.getElementById('g-name').value.trim();
       const imgUrl = document.getElementById('g-image').value.trim();
-      const players = document.getElementById('g-players').value || 145;
-      const rtp = document.getElementById('g-rtp').value || '96.5';
+      const players = document.getElementById('g-players').value || 185;
+      const rtp = parseFloat(document.getElementById('g-rtp').value) || 96.0;
 
       document.getElementById('prev-title').textContent = name || 'اسم اللعبة';
       document.getElementById('prev-players').textContent = players;
-      document.getElementById('prev-rtp').textContent = rtp + '%';
+      document.getElementById('prev-rtp').textContent = rtp.toFixed(1) + '%';
+      document.getElementById('g-edge-display').value = Math.max(0.1, (100 - rtp)).toFixed(1) + '%';
 
       const slugInp = document.getElementById('g-slug');
       if (!slugInp.dataset.manual && name) {
@@ -538,6 +523,174 @@
     document.getElementById('g-slug').addEventListener('input', function () {
       this.dataset.manual = '1';
     });
+
+    function fillAviatorTemplate() {
+      const name = document.getElementById('g-name').value.trim() || 'أفياتور كراش';
+      const slug =
+        document.getElementById('g-slug').value.trim() ||
+        name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') ||
+        'aviator-crash';
+
+      document.getElementById('g-engine').value = 'crash';
+      onEngineChange();
+
+      const template = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>${name}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#07090e;--surface:#0e121b;--panel:#131824;--panel-2:#192030;--ink:#f4f7fb;--mut:#8e9bb0;--line:rgba(255,255,255,.1);--acc:#e11d48;--acc2:#fb7185;--gold:#fbbf24;--good:#10b981;--bad:#f97316}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,rgba(225,29,72,.18),transparent 45%),var(--bg);color:var(--ink);font-family:'Cairo',sans-serif;display:flex;justify-content:center;padding:12px}
+    .app{width:100%;max-width:680px;display:flex;flex-direction:column;gap:10px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;background:rgba(19,24,36,.92);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .badge{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--acc),#9f1239);display:grid;place-items:center;font-size:1.15rem;box-shadow:0 6px 18px rgba(225,29,72,.4)}
+    .wallet{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 12px;text-align:left}
+    .wallet small{display:block;font-size:.7rem;color:var(--mut)}
+    .wallet b{font-family:'JetBrains Mono',monospace;font-size:1rem;color:var(--gold);direction:ltr;display:inline-block}
+    .hbar{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:7px 11px}
+    .hist{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;direction:ltr;flex:1}
+    .hist::-webkit-scrollbar{display:none}
+    .hist span{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:.78rem;color:#cbd5e1}
+    .hist span.hi{color:#a7f3d0;background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.35)}
+    .hist span.mega{color:#fde68a;background:rgba(251,191,36,.15);border-color:rgba(251,191,36,.4)}
+    .stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.15);background:#090c14}
+    .meta{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;z-index:2}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.74rem;font-weight:800;background:rgba(10,14,24,.78);border:1px solid rgba(255,255,255,.12)}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+    .dot.fly{background:var(--good);box-shadow:0 0 8px var(--good)}
+    .dot.crash{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+    canvas{display:block;width:100%;height:310px}
+    .controls{background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px}
+    .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+    .f{flex:1;min-width:120px}
+    label{font-size:.75rem;color:var(--mut);font-weight:700;display:block;margin-bottom:4px}
+    input{font-family:'JetBrains Mono',sans-serif;font-weight:800;font-size:.95rem;width:100%;padding:9px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.15);background:var(--bg);color:var(--ink);direction:ltr;text-align:center}
+    .mini{font-family:'JetBrains Mono',sans-serif;font-weight:800;border-radius:11px;padding:9px 12px;cursor:pointer;background:var(--panel-2);color:var(--ink);border:1px solid rgba(255,255,255,.14)}
+    #go{width:100%;margin-top:10px;font-family:'Cairo',sans-serif;font-size:1.15rem;font-weight:900;padding:13px;border-radius:13px;border:0;cursor:pointer;background:linear-gradient(135deg,var(--acc),#be123c);color:#fff}
+    #go.out{background:linear-gradient(135deg,var(--good),#059669);color:#041b12}
+    #go:disabled{opacity:.55;cursor:not-allowed}
+    #msg{min-height:1.6em;text-align:center;font-weight:800;font-size:.9rem;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand"><div class="badge">✈</div><div><div style="font-weight:900;font-size:1.05rem">${name}</div><div style="font-size:.74rem;color:var(--mut)">محفظة المنصة الرئيسية</div></div></div>
+      <div class="wallet"><small>الرصيد</small><b id="bal">0</b></div>
+    </div>
+    <div class="hbar"><span style="font-size:.75rem;color:var(--mut);font-weight:700">الجولات</span><div class="hist" id="hist"></div></div>
+    <div class="stage">
+      <div class="meta">
+        <div class="pill"><span class="dot" id="pdot"></span><span id="ptxt">في الانتظار</span></div>
+        <div class="pill" style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--mut)" id="cpill">#------</div>
+      </div>
+      <canvas id="cv"></canvas>
+    </div>
+    <div class="controls">
+      <div class="row">
+        <div class="f"><label>مبلغ الرهان</label><input id="stake" type="number" min="1" step="10" value="10"></div>
+        <div class="f"><label>سحب تلقائي عند ×</label><input id="auto" type="number" min="1.01" step="0.1" placeholder="2.00"></div>
+        <button type="button" class="mini" id="half">½</button>
+        <button type="button" class="mini" id="dbl">×2</button>
+      </div>
+      <button type="button" id="go">راهن الآن</button>
+      <div id="msg"></div>
+    </div>
+  </div>
+  <script>
+    const $=id=>document.getElementById(id),K=.12;
+    const SLUG=window.GAME_SLUG||new URLSearchParams(location.search).get('slug')||'${slug}';
+    const API=window.CRASH_API||('/api/game/'+SLUG);
+    const TOKEN=window.CRASH_TOKEN||window.GAME_TOKEN||localStorage.getItem('token')||new URLSearchParams(location.search).get('token')||'';
+    const cv=$('cv'),cx=cv.getContext('2d');
+    let S={phase:'wait',balance:0,bet:null,history:[],waitLeft:0,elapsed:0,crashAt:null,commit:''},recv=performance.now(),waitEnd=0,phase='wait',t=0,m=1,W=0,H=0,last='wait',busy=false;
+    const fmt=n=>(Math.round((Number(n)||0)*100)/100).toLocaleString('en');
+    function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=Math.max(240,r.width);H=Math.max(200,r.height);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+    addEventListener('resize',resize);resize();
+    function msg(s,c){const e=$('msg');e.textContent=s;e.style.color=c||'var(--ink)'}
+    async function api(p,b){
+      try{
+        const headers={'Content-Type':'application/json'};
+        if(TOKEN)headers.Authorization='Bearer '+TOKEN;
+        const r=await fetch(API+p,{method:b?'POST':'GET',headers,credentials:'include',body:b?JSON.stringify(b):undefined});
+        return await r.json();
+      }catch(e){return{error:'انقطع الاتصال بالسيرفر'}}
+    }
+    async function poll(){
+      const s=await api('/state');
+      if(s.error){msg(s.error,'var(--bad)')}
+      else{
+        S=s;recv=performance.now();waitEnd=recv+(Number(s.waitLeft)||0)*1000;
+        if(s.phase==='crash'&&last!=='crash'){
+          if(s.bet&&s.bet.done)msg(\`ربحت \${fmt(s.bet.win)}\`,'var(--good)');
+          else if(s.bet)msg(\`تحطمت عند ×\${Number(s.crashAt||1).toFixed(2)} · خسرت \${fmt(s.bet.amount)}\`,'var(--bad)');
+        }
+        if(s.phase==='wait'&&last!=='wait')msg('');
+        last=s.phase;
+        $('hist').innerHTML=(s.history||[]).map(x=>{const v=Number(x)||1;return \`<span class="\${v>=10?'mega':v>=2?'hi':''}">×\${v.toFixed(2)}</span>\`}).join('');
+        if(s.commit)$('cpill').textContent='#'+String(s.commit).slice(0,10);
+      }
+      setTimeout(poll,130);
+    }
+    async function act(){
+      if(busy)return;busy=true;
+      if(S.phase==='wait'&&!S.bet){
+        const r=await api('/bet',{amount:+$('stake').value,auto:+$('auto').value||0});
+        msg(r.error||'تم تثبيت رهانك',r.error?'var(--bad)':'var(--good)');
+      }else if(S.phase==='fly'&&S.bet&&!S.bet.done){
+        const r=await api('/cashout',{});
+        msg(r.error?r.error:\`تم السحب عند ×\${Number(r.at).toFixed(2)} · ربح \${fmt(r.win)}\`,r.error?'var(--bad)':'var(--good)');
+      }
+      busy=false;
+    }
+    function draw(){
+      const g=cx.createRadialGradient(W*.5,H*.45,20,W*.5,H*.5,Math.max(W,H)*.7);
+      g.addColorStop(0,phase==='crash'?'#2a1016':phase==='fly'?'#1f1024':'#131b2e');g.addColorStop(1,'#090c14');
+      cx.fillStyle=g;cx.fillRect(0,0,W,H);
+      cx.strokeStyle='rgba(255,255,255,.05)';cx.lineWidth=1;
+      for(let i=1;i<5;i++){cx.beginPath();cx.moveTo(0,H*i/5);cx.lineTo(W,H*i/5);cx.stroke()}
+      cx.textAlign='center';
+      if(phase==='wait'){
+        cx.fillStyle='#cbd5e1';cx.font='800 17px Cairo,sans-serif';cx.fillText('الجولة تبدأ خلال',W/2,H/2-18);
+        cx.fillStyle='#fff';cx.font='900 54px "JetBrains Mono",sans-serif';cx.fillText(Math.max(0,Math.ceil((waitEnd-performance.now())/1000))+'s',W/2,H/2+36);return;
+      }
+      const tx=Math.max(6,t*1.05),my=Math.max(2,m*1.15),px=(tt,mm)=>[34+tt/tx*(W-52),H-32-(mm-1)/Math.max(.5,my-1)*(H-78)];
+      const N=60,pts=[];for(let k=0;k<=N;k++){const tt=t*k/N;pts.push(px(tt,Math.exp(K*tt)))}
+      cx.beginPath();cx.moveTo(pts[0][0],H-32);pts.forEach(p=>cx.lineTo(p[0],p[1]));cx.lineTo(pts[N][0],H-32);cx.closePath();
+      cx.fillStyle=phase==='crash'?'rgba(249,115,22,.2)':'rgba(225,29,72,.24)';cx.fill();
+      cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));
+      cx.strokeStyle=phase==='crash'?'#fb923c':'#f43f5e';cx.lineWidth=4;cx.stroke();
+      const e=pts[N],q=pts[N-2],a=Math.atan2(e[1]-q[1],e[0]-q[0]);
+      cx.save();cx.translate(e[0],e[1]);cx.rotate(phase==='crash'?.5:a);
+      cx.fillStyle=phase==='crash'?'#fb923c':'#fff';cx.beginPath();cx.moveTo(20,0);cx.lineTo(-14,-8);cx.lineTo(-9,0);cx.lineTo(-14,8);cx.closePath();cx.fill();cx.restore();
+      cx.fillStyle=phase==='crash'?'#fb923c':'#fff';cx.font='900 50px "JetBrains Mono",sans-serif';cx.fillText('×'+m.toFixed(2),W/2,H/2);
+      if(phase==='crash'){cx.fillStyle='#fdba74';cx.font='800 19px Cairo,sans-serif';cx.fillText('تحطمت الطائرة!',W/2,H/2+34)}
+    }
+    function ui(){
+      $('bal').textContent=fmt(S.balance);
+      $('pdot').className='dot '+(S.phase==='fly'?'fly':S.phase==='crash'?'crash':'');
+      $('ptxt').textContent=S.phase==='fly'?'في التحليق':S.phase==='crash'?'كراش':'فترة الرهان';
+      const b=$('go'),bt=S.bet;b.classList.remove('out');
+      $('stake').disabled=$('auto').disabled=$('half').disabled=$('dbl').disabled=S.phase!=='wait'||!!bt;
+      if(S.phase==='wait'){b.disabled=!!bt;b.textContent=bt?\`الرهان مسجل (\${fmt(bt.amount)})\`:'راهن الآن'}
+      else if(S.phase==='fly'&&bt&&!bt.done){b.disabled=false;b.classList.add('out');b.textContent=\`اسحب الآن \${fmt(bt.amount*m)}\`}
+      else{b.disabled=true;b.textContent=S.phase==='fly'?(bt&&bt.done?\`تم السحب (\${fmt(bt.win)})\`:'الجولة جارية'):'انتظر الجولة القادمة...'}
+    }
+    function frame(){phase=S.phase;const dt=(performance.now()-recv)/1000;t=phase==='fly'?(Number(S.elapsed)||0)+dt:phase==='crash'?Number(S.elapsed)||0:0;m=phase==='crash'?Number(S.crashAt)||1:Math.exp(K*t);draw();ui();requestAnimationFrame(frame)}
+    $('go').onclick=act;$('half').onclick=()=>{$('stake').value=Math.max(1,Math.floor((+$('stake').value||1)/2))};$('dbl').onclick=()=>{$('stake').value=Math.max(1,Math.floor((+$('stake').value||1)*2))};
+    poll();requestAnimationFrame(frame);
+  <\/script>
+</body>
+</html>`;
+
+      document.getElementById('g-html').value = template;
+      adminToast('تم توليد كود أفياتور كراش وربطه بالمحفظة الرئيسية!', 'plus', 'قالب جاهز');
+    }
 
     async function loadCustomCategories() {
       try {
@@ -593,13 +746,18 @@
         'game-' + Date.now();
       const image_url = document.getElementById('g-image').value.trim();
       const players_online = parseInt(document.getElementById('g-players').value, 10) || 120;
-      const rtp = parseFloat(document.getElementById('g-rtp').value) || 96.5;
+      const rtp = parseFloat(document.getElementById('g-rtp').value) || 96.0;
       const is_active = parseInt(document.getElementById('g-active').value, 10);
       const custom_html = document.getElementById('g-html').value.trim();
+      const engine_type = document.getElementById('g-engine').value;
 
       const selectedCats = Array.from(
         document.querySelectorAll('#categories-checkboxes input:checked')
       ).map((c) => c.value);
+
+      if (engine_type === 'crash' && !selectedCats.includes('crash')) {
+        selectedCats.unshift('crash');
+      }
 
       if (!name) return adminToast('اسم اللعبة حقل إجباري', 'minus', 'بيانات ناقصة');
       if (!selectedCats.length) return adminToast('اختر تصنيفاً واحداً على الأقل', 'minus', 'بيانات ناقصة');
@@ -633,7 +791,7 @@
         return adminToast(res?.error || 'فشل نشر اللعبة', 'minus', 'خطأ في النشر');
       }
 
-      adminToast('تم نشر اللعبة بنجاح! جاري التوجيه إلى إدارة الألعاب...', 'plus', 'تم النشر');
+      adminToast('تم نشر اللعبة وربطها بالسيرفر والمحفظة بنجاح!', 'plus', 'تم النشر');
       setTimeout(() => {
         window.location.href = 'games.html';
       }, 650);

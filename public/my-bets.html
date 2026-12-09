@@ -3,61 +3,138 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoltOn — Mes Mises</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>VoltOn — Mes mises / رهاناتي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; }
-    #glass-loader { position:fixed; inset:0; z-index:9999; background:rgba(8,11,18,0.42); backdrop-filter:blur(14px); display:none; align-items:center; justify-content:center; }
-    #glass-loader.show { display:flex; }
-    .loader-box { background:rgba(21,28,44,0.8); border:1px solid rgba(255,255,255,0.15); padding:20px 32px; border-radius:18px; font-size:20px; font-weight:800; }
-    .topbar { height:54px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 14px; }
-    .container { max-width:960px; margin:0 auto; padding:16px 14px; }
-    .table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:13px; overflow-x:auto; margin-top:12px; }
-    table { width:100%; border-collapse:collapse; font-size:12px; }
-    th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
-    th { color:var(--muted); font-size:11px; text-transform:uppercase; }
+    :root {
+      --bg-body: #080B12; --bg-surface: #0F1420; --bg-card: #151C2C; --bg-elevated: #1C253A;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
+      --text: #FFFFFF; --muted: #94A3B8; --accent: #F59E0B; --success: #10B981; --danger: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-body); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; min-height: 100vh; padding-top: 66px; }
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: rgba(15,20,32,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; }
+    .logo { font-size: 20px; font-weight: 800; color: #FFF; text-decoration: none; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 18px 14px 50px; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 18px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { padding: 8px 16px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); color: var(--muted); font-weight: 800; cursor: pointer; }
+    .tab-btn.active { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; border-color: transparent; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: start; white-space: nowrap; }
+    th { background: var(--bg-card); color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .badge { padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+    .b-won { background: rgba(16,185,129,0.16); color: #34D399; }
+    .b-lost { background: rgba(239,68,68,0.16); color: #F87171; }
+    .b-pending { background: rgba(245,158,11,0.16); color: #FBBF24; }
+    .btn-dark { background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFF; text-decoration: none; padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div id="glass-loader"><div class="loader-box">Volt<span style="color:var(--gold)">On</span></div></div>
   <header class="topbar">
-    <div style="font-size:18px;font-weight:800;cursor:pointer;" onclick="goPage('/index.html')">Volt<span style="color:var(--gold)">On</span></div>
-    <button style="background:var(--card);border:1px solid var(--border);color:#FFF;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;" onclick="goPage('/index.html')">Accueil</button>
+    <a href="/index.html" class="logo">Volt<span style="color:var(--accent)">On</span></a>
+    <a href="/index.html" class="btn-dark" id="back-btn">← Accueil</a>
   </header>
 
   <div class="container">
-    <h2 style="font-size:17px;font-weight:800;">Historique de Mes Mises</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Jeu / Pari</th><th>Mise</th><th>Multiplicateur</th><th>Gain</th><th>Date</th></tr></thead>
-        <tbody id="bets-body"><tr><td colspan="5" style="text-align:center;color:var(--muted);">Chargement...</td></tr></tbody>
-      </table>
+    <div class="card">
+      <h2 style="font-size:17px;font-weight:800;margin-bottom:12px;" data-t="title">🎲 Mes mises & Historique des paris</h2>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-casino" onclick="switchBetsTab('casino')" data-t="casino">🎰 Casino</button>
+        <button class="tab-btn" id="tab-sport" onclick="switchBetsTab('sport')" data-t="sport">⚽ Paris Sportifs</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead id="bets-thead"></thead>
+          <tbody id="bets-tbody">
+            <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Chargement...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <script>
-    const token = localStorage.getItem('volton_token');
-    function goPage(url) { document.getElementById('glass-loader').classList.add('show'); setTimeout(() => location.href = url, 1000); }
-    async function loadBets() {
-      const body = document.getElementById('bets-body');
-      if (!token) { body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Veuillez vous connecter.</td></tr>'; return; }
-      const res = await fetch('/api/my-bets', { headers: { Authorization: 'Bearer ' + token } });
-      if (!res.ok) return;
-      const data = await res.json();
-      const bets = data.bets || data || [];
-      body.innerHTML = bets.length ? bets.map(b => `
-        <tr>
-          <td style="font-weight:700;">${b.game_name || b.game_slug || 'Sport'}</td>
-          <td>${Number(b.bet_amount || b.stake || 0).toFixed(2)} ${b.currency || 'USDT'}</td>
-          <td style="color:var(--blue);font-weight:700;">${Number(b.multiplier || b.total_odds || 0).toFixed(2)}x</td>
-          <td style="color:${(b.payout || 0) > 0 ? 'var(--gold)' : 'var(--muted)'};font-weight:800;">${Number(b.payout || 0).toFixed(2)} ${b.currency || 'USDT'}</td>
-          <td style="color:var(--muted);">${new Date(b.created_at).toLocaleDateString()}</td>
-        </tr>
-      `).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Aucune mise trouvée.</td></tr>';
+    const lang = localStorage.getItem('volton_lang') || 'fr';
+    if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+    const T = {
+      fr: { title:'🎲 Mes mises & Historique des paris', casino:'🎰 Casino', sport:'⚽ Paris Sportifs', back:'← Accueil' },
+      ar: { title:'🎲 رهاناتي وسجل اللعب', casino:'🎰 رهانات الكازينو', sport:'⚽ الرهانات الرياضية', back:'الرئيسية →' }
+    }[lang === 'ar' ? 'ar' : 'fr'];
+    document.querySelectorAll('[data-t]').forEach(el => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+    document.getElementById('back-btn').textContent = T.back;
+
+    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+    if (!token) window.location.href = '/index.html';
+
+    let casinoList = [];
+    let sportList = [];
+    let currentTab = 'casino';
+
+    function switchBetsTab(tab) {
+      currentTab = tab;
+      document.getElementById('tab-casino').classList.toggle('active', tab === 'casino');
+      document.getElementById('tab-sport').classList.toggle('active', tab === 'sport');
+      renderBets();
     }
-    loadBets();
+
+    function renderBets() {
+      const thead = document.getElementById('bets-thead');
+      const tbody = document.getElementById('bets-tbody');
+
+      if (currentTab === 'casino') {
+        thead.innerHTML = `<tr><th>Jeu</th><th>Mise</th><th>Multiplicateur</th><th>Gain</th><th>Date</th></tr>`;
+        if (!casinoList.length) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Aucune mise casino</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = casinoList.map(b => {
+          const won = Number(b.payout || 0) > 0;
+          return `
+            <tr>
+              <td><strong>${b.game_name || 'Jeu'}</strong></td>
+              <td>$${Number(b.bet_amount || 0).toFixed(2)}</td>
+              <td style="color:#60A5FA;font-weight:700;">${Number(b.multiplier || 0).toFixed(2)}x</td>
+              <td style="font-weight:800;color:${won ? 'var(--success)' : 'var(--muted)'};">${won ? '+' : ''}$${Number(b.payout || 0).toFixed(2)}</td>
+              <td style="color:var(--muted);font-size:11.5px;">${b.created_at ? new Date(b.created_at).toLocaleString() : '-'}</td>
+            </tr>
+          `;
+        }).join('');
+      } else {
+        thead.innerHTML = `<tr><th>Match / Sélection</th><th>Mise</th><th>Cote</th><th>Gain Potentiel</th><th>Statut</th></tr>`;
+        if (!sportList.length) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Aucun pari sportif</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = sportList.map(s => `
+          <tr>
+            <td><strong>${s.match_name || 'Match'}</strong> <span style="color:var(--accent);font-size:11.5px;">(${s.selection || '-'})</span></td>
+            <td>$${Number(s.stake || 0).toFixed(2)}</td>
+            <td style="font-weight:700;">${Number(s.odds || 1).toFixed(2)}</td>
+            <td style="color:var(--success);font-weight:800;">$${Number(s.potential_win || 0).toFixed(2)}</td>
+            <td><span class="badge b-${s.status || 'pending'}">${s.status || 'pending'}</span></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    async function loadMyBets() {
+      try {
+        const res = await fetch('/api/my-bets', { headers: { Authorization: 'Bearer ' + token } });
+        if (res.ok) {
+          const data = await res.json();
+          casinoList = data.casinoBets || [];
+          sportList = data.sportsBets || [];
+        }
+      } catch (e) {}
+      renderBets();
+    }
+
+    loadMyBets();
   </script>
 </body>
 </html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Échanger des cryptos / تبادل العملات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-body: #080B12; --bg-surface: #0F1420; --bg-card: #151C2C; --bg-elevated: #1C253A; --bg-input: #0C101B;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
+      --text: #FFFFFF; --muted: #94A3B8; --accent: #F59E0B; --sapphire: #3B82F6; --success: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-body); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; min-height: 100vh; padding-top: 66px; }
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: rgba(15,20,32,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; }
+    .logo { font-size: 20px; font-weight: 800; color: #FFF; text-decoration: none; }
+    .nav-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .nav-pill { padding: 7px 13px; border-radius: 9px; background: var(--bg-card); border: 1px solid var(--border); color: var(--muted); font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .nav-pill.active, .nav-pill:hover { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; border-color: transparent; }
+    .container { max-width: 680px; margin: 0 auto; padding: 18px 14px 50px; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .swap-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px; padding: 14px; margin-bottom: 10px; }
+    .swap-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+    input, select { background: var(--bg-input); border: 1px solid var(--border-strong); color: #FFF; padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none; }
+    input { flex: 1; width: 100%; font-weight: 700; }
+    select { width: 125px; font-weight: 800; cursor: pointer; }
+    .swap-flip { display: flex; justify-content: center; margin: -6px 0; position: relative; z-index: 2; }
+    .flip-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-elevated); border: 1px solid var(--accent); color: var(--accent); font-size: 16px; font-weight: 900; cursor: pointer; }
+    .rate-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin: 12px 0 16px; }
+    .btn { padding: 11px 16px; border-radius: 10px; border: none; font-weight: 800; font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-accent { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; width: 100%; }
+    .btn-dark { background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFF; text-decoration: none; padding: 7px 12px; font-size: 12px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--bg-elevated); border: 1px solid var(--accent); color: #FFF; padding: 10px 16px; border-radius: 10px; font-weight: 700; display: none; z-index: 999; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/index.html" class="logo">Volt<span style="color:var(--accent)">On</span></a>
+    <a href="/index.html" class="btn btn-dark" id="back-btn">← Accueil</a>
+  </header>
+
+  <div class="container">
+    <div class="nav-pills" style="margin-bottom:16px;">
+      <a href="/deposit.html" class="nav-pill" data-t="deposit">Dépôt</a>
+      <a href="/withdraw.html" class="nav-pill" data-t="withdraw">Retirer</a>
+      <a href="/tip.html" class="nav-pill" data-t="tip">Pourboires</a>
+      <a href="/vault.html" class="nav-pill" data-t="vault">Coffre-fort</a>
+      <a href="/exchange.html" class="nav-pill active" data-t="exchange">Échanger</a>
+      <a href="/transactions.html" class="nav-pill" data-t="transactions">Transactions</a>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:17px;font-weight:800;margin-bottom:14px;" data-t="title">🔄 Échanger des cryptomonnaies</h2>
+
+      <div class="swap-box">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+          <span data-t="from">Vous envoyez</span>
+          <span id="from-bal">Solde : 0.00</span>
+        </div>
+        <div class="swap-row">
+          <input type="number" id="swap-amount" min="0.0001" step="any" value="10" oninput="recalcSwap()" />
+          <select id="from-cur" onchange="recalcSwap()">
+            <option value="USDT">USDT</option>
+            <option value="BTC">BTC</option>
+            <option value="ETH">ETH</option>
+            <option value="SOL">SOL</option>
+            <option value="TRX">TRX</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="swap-flip">
+        <button type="button" class="flip-btn" onclick="flipCurrencies()">⇅</button>
+      </div>
+
+      <div class="swap-box">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+          <span data-t="to">Vous recevez (estimé)</span>
+          <span id="to-bal">Solde : 0.00</span>
+        </div>
+        <div class="swap-row">
+          <input type="text" id="receive-amount" readonly value="0.00" />
+          <select id="to-cur" onchange="recalcSwap()">
+            <option value="SOL">SOL</option>
+            <option value="USDT">USDT</option>
+            <option value="BTC">BTC</option>
+            <option value="ETH">ETH</option>
+            <option value="TRX">TRX</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rate-box">
+        <span data-t="rate_lbl">Taux de conversion :</span>
+        <strong id="rate-display" style="color:#FFF;">1 USDT = 0.0066 SOL</strong>
+      </div>
+
+      <button type="button" class="btn btn-accent" id="swap-btn" onclick="executeSwap()" data-t="submit">⚡ Convertir maintenant</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const lang = localStorage.getItem('volton_lang') || 'fr';
+    if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+    const T = {
+      fr: { deposit:'Dépôt', withdraw:'Retirer', tip:'Pourboires', vault:'Coffre-fort', exchange:'Échanger', transactions:'Transactions', title:'🔄 Échanger des cryptomonnaies', from:'Vous envoyez', to:'Vous recevez (estimé)', rate_lbl:'Taux de conversion :', submit:'⚡ Convertir maintenant', back:'← Accueil' },
+      ar: { deposit:'إيداع', withdraw:'سحب', tip:'إكراميات', vault:'الخزنة', exchange:'تبادل', transactions:'المعاملات', title:'🔄 تحويل وتبادل العملات الرقمية', from:'المبلغ المرسل', to:'المبلغ المستلم (تقديري)', rate_lbl:'سعر الصرف الفوري :', submit:'⚡ تحويل العملة الآن', back:'الرئيسية →' }
+    }[lang === 'ar' ? 'ar' : 'fr'];
+    document.querySelectorAll('[data-t]').forEach(el => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+    document.getElementById('back-btn').textContent = T.back;
+
+    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+    if (!token) window.location.href = '/index.html';
+
+    const USD_PRICES = { USDT: 1, BTC: 95000, ETH: 3200, SOL: 150, TRX: 0.25 };
+    let walletsMap = {};
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    function flipCurrencies() {
+      const f = document.getElementById('from-cur');
+      const t = document.getElementById('to-cur');
+      const tmp = f.value; f.value = t.value; t.value = tmp;
+      recalcSwap();
+    }
+
+    function recalcSwap() {
+      const from = document.getElementById('from-cur').value;
+      const to = document.getElementById('to-cur').value;
+      const amt = Math.max(0, parseFloat(document.getElementById('swap-amount').value) || 0);
+
+      document.getElementById('from-bal').textContent = `Solde : ${Number(walletsMap[from] || 0).toFixed(4)} ${from}`;
+      document.getElementById('to-bal').textContent = `Solde : ${Number(walletsMap[to] || 0).toFixed(4)} ${to}`;
+
+      const rate = (USD_PRICES[from] || 1) / (USD_PRICES[to] || 1);
+      const net = amt * rate * 0.995; // 0.5% spread
+      document.getElementById('receive-amount').value = net.toFixed(6);
+      document.getElementById('rate-display').textContent = `1 ${from} = ${rate.toFixed(6)} ${to}`;
+    }
+
+    async function loadWallets() {
+      const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+      if (res.ok) {
+        const me = await res.json();
+        walletsMap = {};
+        (me.wallets || []).forEach(w => walletsMap[w.currency] = Number(w.balance || 0));
+      }
+      recalcSwap();
+    }
+
+    async function executeSwap() {
+      const from_currency = document.getElementById('from-cur').value;
+      const to_currency = document.getElementById('to-cur').value;
+      const amount = parseFloat(document.getElementById('swap-amount').value) || 0;
+      if (from_currency === to_currency) return showToast(lang === 'ar' ? 'اختر عملتين مختلفتين' : 'Choisissez deux devises différentes');
+      if (amount <= 0) return showToast(lang === 'ar' ? 'أدخل مبلغاً صحيحاً' : 'Montant invalide');
+
+      const btn = document.getElementById('swap-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/wallet/exchange', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ from_currency, to_currency, amount })
+        });
+        const data = await res.json();
+        if (data.error) showToast(data.error);
+        else {
+          showToast(lang === 'ar' ? '✅ تم التحويل بنجاح!' : '✅ Conversion réussie !');
+          loadWallets();
+        }
+      } catch (e) { showToast('Erreur réseau'); }
+      finally { btn.disabled = false; }
+    }
+
+    loadWallets();
+  </script>
+</body>
+</html>

@@ -1,207 +1,784 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexoAdminBG — Support Direct & Chat Live</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>NexoAdminBG — الدعم المباشر وإدارة الشات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --elev:#1C253A; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; --danger:#EF4444; --success:#10B981; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; display:flex; min-height:100vh; }
-    .sidebar { width:240px; background:var(--surface); border-right:1px solid var(--border); padding:16px 10px; flex-shrink:0; display:flex; flex-direction:column; gap:4px; }
-    .brand { font-size:19px; font-weight:800; padding:6px 10px 16px; border-bottom:1px solid var(--border); margin-bottom:8px; }
-    .nav-a { display:flex; align-items:center; gap:9px; padding:9px 12px; border-radius:9px; color:var(--muted); text-decoration:none; font-weight:600; font-size:12.5px; }
-    .nav-a:hover, .nav-a.active { background:var(--elev); color:#FFF; }
-    .nav-a.active { border-left:3px solid var(--gold); color:var(--gold); }
-    .main { flex:1; padding:20px; max-width:1280px; }
-    .tabs { display:flex; gap:8px; margin-bottom:16px; }
-    .tab { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:8px 15px; border-radius:9px; font-weight:800; cursor:pointer; }
-    .tab.active { background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; border-color:transparent; }
-    .support-layout { display:grid; grid-template-columns:300px 1fr; gap:14px; height:72vh; }
-    .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; display:flex; flex-direction:column; overflow:hidden; }
-    .ticket-item { padding:10px; border-radius:9px; background:var(--card); border:1px solid var(--border); margin-bottom:8px; cursor:pointer; }
-    .ticket-item.active { border-color:var(--gold); }
-    .messages-box { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:8px 0; }
-    .msg-bubble { max-width:78%; padding:9px 12px; border-radius:11px; font-size:12.5px; line-height:1.45; }
-    .msg-user { background:var(--card); align-self:flex-start; border:1px solid var(--border); }
-    .msg-admin { background:rgba(245,158,11,0.18); border:1px solid rgba(245,158,11,0.4); align-self:flex-end; }
-    input, select { background:var(--bg); border:1px solid var(--border); color:#FFF; padding:9px 11px; border-radius:9px; font-size:12.5px; outline:none; }
-    .btn { padding:8px 14px; border-radius:9px; border:none; font-weight:800; cursor:pointer; }
-    .btn-gold { background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; }
-    .btn-danger { background:rgba(239,68,68,0.18); color:#FCA5A5; border:1px solid rgba(239,68,68,0.4); padding:4px 8px; font-size:11px; }
-    table { width:100%; border-collapse:collapse; font-size:12px; }
-    th, td { padding:9px 10px; text-align:left; border-bottom:1px solid var(--border); }
-    @media(max-width:860px) { body { flex-direction:column; } .sidebar { width:100%; flex-direction:row; overflow-x:auto; } .support-layout { grid-template-columns:1fr; height:auto; } }
+    :root {
+      --bg: #050505;
+      --surface: #0D0D10;
+      --card: #131317;
+      --elev: #1B1B20;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text: #FFFFFF;
+      --muted: #9CA3AF;
+      --plus: #10B981;
+      --minus: #EF4444;
+      --gold: #F59E0B;
+      --info: #38BDF8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      min-height: 100vh;
+    }
+
+    .admin-wrapper {
+      display: flex;
+      min-height: calc(100vh - 56px);
+    }
+
+    .sidebar {
+      width: 265px;
+      background: #0B0B0D;
+      border-left: 1px solid var(--border);
+      padding: 14px 10px;
+      flex-shrink: 0;
+    }
+
+    .main {
+      flex: 1;
+      padding: 22px;
+      max-width: 1440px;
+      overflow-x: hidden;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h2 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+    }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 2px;
+    }
+
+    /* Top Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 170px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      color: #FFFFFF;
+      background: var(--elev);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: #050505;
+      border-color: #FFFFFF;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.14);
+    }
+
+    /* Support Split Layout */
+    .support-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      height: 72vh;
+      min-height: 520px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-head {
+      font-size: 14.5px;
+      font-weight: 900;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tickets-scroll {
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-left: 2px;
+    }
+
+    .ticket-item {
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .ticket-item:hover {
+      background: var(--elev);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .ticket-item.active {
+      border-color: #FFFFFF;
+      background: #1B1B22;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .ticket-preview {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .messages-box {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px 4px;
+    }
+
+    .msg-bubble {
+      max-width: 78%;
+      padding: 10px 14px;
+      border-radius: 13px;
+      font-size: 13px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .msg-user {
+      background: var(--card);
+      align-self: flex-start;
+      border: 1px solid var(--border);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-admin {
+      background: #1B1B22;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      align-self: flex-end;
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-meta {
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reply-form {
+      display: flex;
+      gap: 8px;
+      padding-top: 12px;
+      margin-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    input[type="text"],
+    select {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: 'Cairo', sans-serif;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: #FFFFFF;
+      background: #18181D;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 800;
+      font-size: 12.5px;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-white {
+      background: #FFFFFF;
+      color: #050505;
+      box-shadow: 0 8px 22px rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-white:hover {
+      background: #E4E4E7;
+      transform: translateY(-1px);
+    }
+
+    .btn-dark {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+    }
+
+    .btn-dark:hover {
+      background: var(--elev);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-ok {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6EE7B7;
+    }
+
+    .btn-ok:hover {
+      background: rgba(16, 185, 129, 0.25);
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #FCA5A5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+
+    .badge {
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .badge-open {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-closed {
+      background: rgba(156, 163, 175, 0.15);
+      color: #D1D5DB;
+      border: 1px solid rgba(156, 163, 175, 0.3);
+    }
+
+    .badge-gold {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    /* Public Chat Moderation */
+    .mod-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .public-feed {
+      max-height: 58vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pub-msg-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pub-msg-row.is-admin {
+      border-color: rgba(255, 255, 255, 0.32);
+      background: #18181F;
+    }
+
+    /* Live Bets Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    th {
+      background: #0A0A0D;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12.5px;
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+    }
+
+    @media (max-width: 920px) {
+      .support-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .messages-box {
+        min-height: 280px;
+        max-height: 400px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .admin-wrapper { flex-direction: column; }
+      .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border); }
+    }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">Volt<span style="color:var(--gold)">On</span> Admin</div>
-    <a class="nav-a" href="dashboard.html">Dashboard</a>
-    <a class="nav-a" href="users.html">Utilisateurs</a>
-    <a class="nav-a" href="games.html">Jeux & Slots</a>
-    <a class="nav-a" href="sports.html">Paris Sportifs</a>
-    <a class="nav-a" href="deposits.html">Dépôts</a>
-    <a class="nav-a" href="withdrawals.html">Retraits</a>
-    <a class="nav-a" href="payment-methods.html">Méthodes Paiement</a>
-    <a class="nav-a" href="promotions-cms.html">Promotions CMS</a>
-    <a class="nav-a" href="promos.html">Codes Promo</a>
-    <a class="nav-a" href="partners-requests.html">Affiliés & Partenaires</a>
-    <a class="nav-a active" href="support-chat.html">Support & Chat Live</a>
-    <a class="nav-a" href="security-antifraud.html">Sécurité & Anti-Fraude</a>
-    <a class="nav-a" href="settings.html">Paramètres Système</a>
-  </aside>
+  <div class="admin-wrapper">
+    <aside class="sidebar" id="admin-sidebar"></aside>
 
-  <main class="main">
-    <h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">Centre d'Assistance en Direct & Modération Chat</h2>
-    <div class="tabs">
-      <button class="tab active" onclick="switchTab('support', this)">Assistance en Direct (Tickets)</button>
-      <button class="tab" onclick="switchTab('public_chat', this)">Chat Public & Messages Admin</button>
-      <button class="tab" onclick="switchTab('live_bets', this)">Mises en Direct</button>
-    </div>
-
-    <!-- TAB 1: LIVE SUPPORT -->
-    <div id="view-support" class="support-layout">
-      <div class="panel">
-        <div style="font-weight:800;margin-bottom:10px;">Conversations Joueurs</div>
-        <div id="tickets-list" style="overflow-y:auto;flex:1;"></div>
-      </div>
-      <div class="panel">
-        <div style="font-weight:800;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;">
-          <span id="active-ticket-title">Sélectionnez une conversation</span>
-          <span style="color:var(--gold);font-size:11px;">Support Officiel VoltOn</span>
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h2>مركز الدعم المباشر، إدارة الشات والرهانات الحية</h2>
+          <p>تواصل مباشرة مع اللاعبين، راقب غرف الشات العام، وتابع أحدث الرهانات والأرباح لحظة بلحظة.</p>
         </div>
-        <div class="messages-box" id="support-thread"></div>
-        <form onsubmit="sendSupportReply(event)" style="display:flex;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
-          <input type="text" id="support-reply-input" style="flex:1;" placeholder="Écrire une réponse au joueur..." />
-          <button type="submit" class="btn btn-gold">Répondre</button>
-        </form>
+        <button type="button" class="btn btn-dark" onclick="refreshActiveView()">↻ تحديث البيانات</button>
       </div>
-    </div>
 
-    <!-- TAB 2: PUBLIC CHAT MODERATION & ADMIN MESSAGE -->
-    <div id="view-public_chat" class="panel" style="display:none;">
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <div style="display:flex;gap:8px;flex:1;min-width:260px;">
-          <select id="mod-room" style="width:120px;" onchange="loadPublicChat()">
-            <option value="Global">Global</option>
-            <option value="Sport">Sport</option>
-          </select>
-          <input type="text" id="mod-admin-msg" style="flex:1;" placeholder="Publier une annonce officielle (Badge ADMIN)..." />
-          <button class="btn btn-gold" onclick="postAdminChat()">Publier en tant qu'Admin</button>
+      <!-- أزرار التنقل بين الأقسام -->
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="support" onclick="switchTab('support', this)">
+          <span>💬 الدعم المباشر (تذاكر اللاعبين)</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="public_chat" onclick="switchTab('public_chat', this)">
+          <span>🛡️ إدارة الشات العام والإعلانات</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="live_bets" onclick="switchTab('live_bets', this)">
+          <span>⚡ مراقبة الرهانات المباشرة</span>
+        </button>
+      </div>
+
+      <!-- التبويب 1: الدعم المباشر -->
+      <div id="view-support" class="support-layout">
+        <div class="panel">
+          <div class="panel-head">
+            <span>محادثات اللاعبين</span>
+            <span class="badge badge-gold" id="tickets-count">0</span>
+          </div>
+          <input type="text" id="ticket-search" placeholder="بحث باسم اللاعب..." style="margin-bottom:10px;width:100%;" oninput="renderTicketsList()" />
+          <div id="tickets-list" class="tickets-scroll">
+            <div style="text-align:center;color:var(--muted);padding:20px;">جاري تحميل المحادثات...</div>
+          </div>
         </div>
-        <button class="btn" id="toggle-chat-btn" style="background:var(--card);color:#FFF;border:1px solid var(--border);" onclick="toggleChatState()">Chargement état chat...</button>
-      </div>
-      <div id="public-chat-feed" style="max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
 
-    <!-- TAB 3: LIVE BETS MONITOR -->
-    <div id="view-live_bets" class="panel" style="display:none;">
-      <h3 style="margin-bottom:10px;">Dernières Mises & Gains de la Plateforme</h3>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>Joueur</th><th>Jeu</th><th>Mise</th><th>Multiplicateur</th><th>Gain</th><th>Date</th></tr></thead>
-          <tbody id="admin-bets-body"></tbody>
-        </table>
-      </div>
-    </div>
-  </main>
+        <div class="panel">
+          <div class="panel-head">
+            <span id="active-ticket-title">اختر محادثة من القائمة الجانبية</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="btn btn-ok btn-sm" id="close-ticket-btn" style="display:none;" onclick="closeActiveTicket()">✓ إغلاق التذكرة</button>
+              <span class="badge badge-gold">الدعم الرسمي</span>
+            </div>
+          </div>
 
+          <div class="messages-box" id="support-thread">
+            <div style="text-align:center;color:var(--muted);margin:auto;">حدد لاعباً لعرض الرسائل والرد عليه مباشرة.</div>
+          </div>
+
+          <form class="reply-form" onsubmit="sendSupportReply(event)">
+            <input type="text" id="support-reply-input" style="flex:1;" placeholder="اكتب ردك الرسمي للاعب..." />
+            <button type="submit" class="btn btn-white">إرسال الرد</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- التبويب 2: إدارة الشات العام -->
+      <div id="view-public_chat" class="panel" style="display:none;">
+        <div class="panel-head">
+          <span>مراقبة الشات العام ونشر الرسائل الإدارية</span>
+          <button type="button" class="btn btn-dark btn-sm" id="toggle-chat-btn" onclick="toggleChatState()">جاري التحقق من حالة الشات...</button>
+        </div>
+
+        <div class="mod-toolbar">
+          <div style="display:flex;gap:8px;flex:1;min-width:280px;flex-wrap:wrap;">
+            <select id="mod-room" style="width:120px;" onchange="loadPublicChat()">
+              <option value="Global">Global</option>
+              <option value="Sport">Sport</option>
+            </select>
+            <input type="text" id="mod-admin-msg" style="flex:1;min-width:200px;" placeholder="اكتب إعلاناً رسمياً يظهر بشارة ADMIN..." onkeydown="if(event.key==='Enter') postAdminChat()" />
+            <button type="button" class="btn btn-white" onclick="postAdminChat()">📢 نشر كأدمن</button>
+          </div>
+        </div>
+
+        <div id="public-chat-feed" class="public-feed">
+          <div style="text-align:center;color:var(--muted);padding:20px;">جاري تحميل رسائل الشات...</div>
+        </div>
+      </div>
+
+      <!-- التبويب 3: مراقبة الرهانات المباشرة -->
+      <div id="view-live_bets" class="panel" style="display:none;">
+        <div class="panel-head">
+          <span>أحدث الرهانات والأرباح على المنصة</span>
+          <input type="text" id="bets-search" placeholder="بحث باللاعب أو اللعبة..." style="width:230px;" oninput="renderLiveBets()" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>اللاعب</th>
+                <th>اللعبة / الحدث</th>
+                <th>قيمة الرهان</th>
+                <th>المضاعف</th>
+                <th>الربح المصروف</th>
+                <th>التوقيت</th>
+              </tr>
+            </thead>
+            <tbody id="admin-bets-body">
+              <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">جاري تحميل الرهانات المباشرة...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
   <script src="js/admin-common.js"></script>
   <script>
+    renderAdminShell('support-chat.html');
+
+    let currentTab = 'support';
+    let allTickets = [];
     let activeUserId = null;
+    let activeUsername = '';
     let chatEnabledState = true;
+    let allLiveBets = [];
+
+    const esc = (s) =>
+      String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    function notify(msg, type = 'plus', title = '') {
+      if (typeof adminToast === 'function') adminToast(msg, type, title);
+      else alert(msg);
+    }
 
     async function apiCall(url, opts = {}) {
       if (typeof adminFetch === 'function') return adminFetch(url, opts);
       const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
       const res = await fetch(url, {
         ...opts,
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(opts.headers || {}) }
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+          ...(opts.headers || {}),
+        },
       });
       return res.json();
     }
 
     function switchTab(tab, btn) {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      btn.classList.add('active');
-      ['support', 'public_chat', 'live_bets'].forEach(v => {
-        document.getElementById('view-' + v).style.display = (v === tab) ? (v === 'support' ? 'grid' : 'flex') : 'none';
+      currentTab = tab;
+      document.querySelectorAll('.tabs-bar .tab-btn').forEach((t) => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      ['support', 'public_chat', 'live_bets'].forEach((v) => {
+        const el = document.getElementById('view-' + v);
+        el.style.display = v === tab ? (v === 'support' ? 'grid' : 'flex') : 'none';
       });
-      if (tab === 'public_chat') loadPublicChat();
-      if (tab === 'live_bets') loadLiveBets();
+
+      refreshActiveView();
     }
 
+    function refreshActiveView() {
+      if (currentTab === 'support') {
+        loadTickets();
+        if (activeUserId) openThread(activeUserId, activeUsername, false);
+      } else if (currentTab === 'public_chat') {
+        loadPublicChat();
+      } else if (currentTab === 'live_bets') {
+        loadLiveBets();
+      }
+    }
+
+    /* ================= 1. الدعم المباشر ================= */
     async function loadTickets() {
       const data = await apiCall('/api/admin/support/tickets');
-      const list = data.tickets || [];
-      const box = document.getElementById('tickets-list');
-      box.innerHTML = list.length ? list.map(t => `
-        <div class="ticket-item ${activeUserId === t.user_id ? 'active' : ''}" onclick="openThread(${t.user_id}, '${t.username || 'Joueur'}')">
-          <div style="display:flex;justify-content:space-between;font-weight:800;">
-            <span>${t.username || 'Utilisateur #' + t.user_id}</span>
-            <span style="font-size:10px;color:var(--gold);">${t.status || 'Ouvert'}</span>
-          </div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.last_message || ''}</div>
-        </div>
-      `).join('') : '<div style="color:var(--muted);">Aucun message de support pour le moment.</div>';
+      allTickets = Array.isArray(data?.tickets) ? data.tickets : [];
+      document.getElementById('tickets-count').textContent = allTickets.length;
+      renderTicketsList();
     }
 
-    async function openThread(userId, username) {
-      activeUserId = userId;
-      document.getElementById('active-ticket-title').textContent = 'Conversation avec ' + username;
-      loadTickets();
-      const data = await apiCall('/api/admin/support/tickets/' + userId);
-      const msgs = data.messages || [];
+    function renderTicketsList() {
+      const q = document.getElementById('ticket-search').value.trim().toLowerCase();
+      const box = document.getElementById('tickets-list');
+
+      const filtered = allTickets.filter((t) => {
+        if (!q) return true;
+        return (
+          String(t.username || '').toLowerCase().includes(q) ||
+          String(t.user_id || '').includes(q) ||
+          String(t.last_message || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;">لا توجد محادثات دعم حالياً.</div>';
+        return;
+      }
+
+      box.innerHTML = filtered
+        .map((t) => {
+          const uname = t.username || 'لاعب #' + t.user_id;
+          const isClosed = String(t.status || '').toLowerCase() === 'closed';
+          return `
+            <div class="ticket-item ${Number(activeUserId) === Number(t.user_id) ? 'active' : ''}" onclick="openThread(${Number(t.user_id)}, '${esc(uname)}')">
+              <div class="ticket-top">
+                <span>${esc(uname)}</span>
+                <span class="badge ${isClosed ? 'badge-closed' : 'badge-open'}">${isClosed ? 'مغلقة' : 'مفتوحة'}</span>
+              </div>
+              <div class="ticket-preview">${esc(t.last_message || 'بدون رسائل بعد')}</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function openThread(userId, username, reloadList = true) {
+      activeUserId = Number(userId);
+      activeUsername = username;
+      document.getElementById('active-ticket-title').textContent = `محادثة مع: ${username}`;
+      document.getElementById('close-ticket-btn').style.display = 'inline-flex';
+      if (reloadList) renderTicketsList();
+
+      const data = await apiCall('/api/admin/support/tickets/' + activeUserId);
+      const msgs = Array.isArray(data?.messages) ? data.messages : [];
       const thread = document.getElementById('support-thread');
-      thread.innerHTML = msgs.map(m => `
-        <div class="msg-bubble ${m.sender === 'admin' ? 'msg-admin' : 'msg-user'}">
-          <div style="font-size:10px;font-weight:800;color:${m.sender === 'admin' ? 'var(--gold)' : 'var(--blue)'};margin-bottom:2px;">
-            ${m.sender === 'admin' ? 'ADMIN SUPPORT' : username}
-          </div>
-          <div>${m.message}</div>
-        </div>
-      `).join('');
+
+      if (!msgs.length) {
+        thread.innerHTML = '<div style="text-align:center;color:var(--muted);margin:auto;">لا توجد رسائل في هذه المحادثة بعد.</div>';
+        return;
+      }
+
+      thread.innerHTML = msgs
+        .map((m) => {
+          const isAdmin = m.sender === 'admin';
+          const timeStr = m.created_at
+            ? new Date(m.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+            : '';
+          return `
+            <div class="msg-bubble ${isAdmin ? 'msg-admin' : 'msg-user'}">
+              <div class="msg-meta" style="color:${isAdmin ? 'var(--gold)' : 'var(--info)'};">
+                <span>${isAdmin ? '🛡️ فريق الدعم' : '👤 ' + esc(username)}</span>
+                <span style="color:var(--muted);font-family:'JetBrains Mono',monospace;">${esc(timeStr)}</span>
+              </div>
+              <div>${esc(m.message)}</div>
+            </div>
+          `;
+        })
+        .join('');
       thread.scrollTop = thread.scrollHeight;
     }
 
     async function sendSupportReply(e) {
       e.preventDefault();
-      if (!activeUserId) return alert('Sélectionnez un joueur.');
+      if (!activeUserId) return notify('اختر محادثة لاعب أولاً من القائمة', 'minus', 'تنبيه');
       const inp = document.getElementById('support-reply-input');
       const message = inp.value.trim();
       if (!message) return;
-      await apiCall('/api/admin/support/reply', { method: 'POST', body: JSON.stringify({ user_id: activeUserId, message }) });
+
+      const res = await apiCall('/api/admin/support/reply', {
+        method: 'POST',
+        body: JSON.stringify({ user_id: activeUserId, message }),
+      });
+      if (res && res.error) return notify(res.error, 'minus', 'خطأ');
       inp.value = '';
-      openThread(activeUserId, document.getElementById('active-ticket-title').textContent.replace('Conversation avec ', ''));
+      openThread(activeUserId, activeUsername);
     }
 
+    async function closeActiveTicket() {
+      if (!activeUserId) return;
+      const res = await apiCall('/api/admin/support/close', {
+        method: 'POST',
+        body: JSON.stringify({ user_id: activeUserId }),
+      });
+      if (res && res.error) return notify(res.error, 'minus', 'خطأ');
+      notify('تم إغلاق التذكرة بنجاح', 'plus', 'الدعم المباشر');
+      loadTickets();
+    }
+
+    /* ================= 2. الشات العام ================= */
     async function loadPublicChat() {
       const set = await apiCall('/api/admin/settings');
-      chatEnabledState = String((set.settings || set).chat_enabled ?? '1') !== '0';
+      const cfg = set?.settings || set || {};
+      chatEnabledState = String(cfg.chat_enabled ?? '1') !== '0';
+
       const btn = document.getElementById('toggle-chat-btn');
-      btn.textContent = chatEnabledState ? 'Chat Public : ACTIVÉ (Cliquer pour couper)' : 'Chat Public : DÉSACTIVÉ (Cliquer pour activer)';
-      btn.style.borderColor = chatEnabledState ? '#10B981' : '#EF4444';
+      btn.textContent = chatEnabledState
+        ? '🟢 الشات العام: مفتوح (اضغط للقفل)'
+        : '🔴 الشات العام: مقفل (اضغط للفتح)';
+      btn.style.borderColor = chatEnabledState ? 'rgba(16,185,129,0.5)' : 'rgba(239,68,68,0.5)';
 
       const room = document.getElementById('mod-room').value;
-      const data = await apiCall('/api/admin/chat/messages?room=' + room);
-      const msgs = data.messages || [];
-      document.getElementById('public-chat-feed').innerHTML = msgs.map(m => `
-        <div style="background:var(--card);border:1px solid ${m.is_admin ? 'var(--gold)' : 'var(--border)'};padding:9px 12px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <strong style="color:${m.is_admin ? 'var(--gold)' : '#FFF'};">${m.is_admin ? '[ADMIN] ' : ''}${m.username}</strong>
-            <span style="color:var(--muted);font-size:11px;margin-left:6px;">${m.room}</span>
-            <div style="margin-top:3px;">${m.message}</div>
-          </div>
-          <button class="btn btn-danger" onclick="deleteChatMsg(${m.id})">Supprimer</button>
-        </div>
-      `).join('');
+      const data = await apiCall('/api/admin/chat/messages?room=' + encodeURIComponent(room));
+      const msgs = Array.isArray(data?.messages) ? data.messages : [];
+      const feed = document.getElementById('public-chat-feed');
+
+      if (!msgs.length) {
+        feed.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;">لا توجد رسائل في غرفة ${esc(room)}.</div>`;
+        return;
+      }
+
+      feed.innerHTML = msgs
+        .map((m) => {
+          const isAdmin = Boolean(m.is_admin);
+          return `
+            <div class="pub-msg-row ${isAdmin ? 'is-admin' : ''}">
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <strong style="color:${isAdmin ? 'var(--gold)' : '#FFFFFF'};">${isAdmin ? '🛡️ [ADMIN] ' : ''}${esc(m.username || 'لاعب')}</strong>
+                  <span class="badge badge-gold">${esc(m.room || room)}</span>
+                </div>
+                <div style="margin-top:4px;color:#E4E4E7;">${esc(m.message)}</div>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteChatMsg(${Number(m.id)})">حذف</button>
+            </div>
+          `;
+        })
+        .join('');
     }
 
     async function toggleChatState() {
       const next = chatEnabledState ? '0' : '1';
-      await apiCall('/api/admin/settings', { method: 'POST', body: JSON.stringify({ chat_enabled: next }) });
+      await apiCall('/api/admin/settings', {
+        method: 'POST',
+        body: JSON.stringify({ chat_enabled: next }),
+      });
+      notify(next === '1' ? 'تم فتح الشات العام' : 'تم قفل الشات العام', next === '1' ? 'plus' : 'minus', 'الشات');
       loadPublicChat();
     }
 
@@ -209,29 +786,82 @@
       const room = document.getElementById('mod-room').value;
       const message = document.getElementById('mod-admin-msg').value.trim();
       if (!message) return;
-      await apiCall('/api/admin/chat/send', { method: 'POST', body: JSON.stringify({ room, message }) });
+      const res = await apiCall('/api/admin/chat/send', {
+        method: 'POST',
+        body: JSON.stringify({ room, message }),
+      });
+      if (res && res.error) return notify(res.error, 'minus', 'خطأ');
       document.getElementById('mod-admin-msg').value = '';
+      notify('تم نشر الرسالة الرسمية في الشات', 'plus', 'الشات العام');
       loadPublicChat();
     }
 
     async function deleteChatMsg(id) {
-      await apiCall('/api/admin/chat/messages/' + id, { method: 'DELETE' });
+      const res = await apiCall('/api/admin/chat/messages/' + id, { method: 'DELETE' });
+      if (res && res.error) return notify(res.error, 'minus', 'خطأ');
+      notify('تم حذف الرسالة من الشات', 'plus', 'إدارة الشات');
       loadPublicChat();
     }
 
+    /* ================= 3. الرهانات المباشرة ================= */
     async function loadLiveBets() {
       const data = await apiCall('/api/admin/bets/live');
-      const bets = data.bets || [];
-      document.getElementById('admin-bets-body').innerHTML = bets.map(b => `
-        <tr>
-          <td><strong>${b.username || 'Joueur'}</strong></td>
-          <td>${b.game_name || b.game_slug}</td>
-          <td>${Number(b.bet_amount || 0).toFixed(2)} ${b.currency}</td>
-          <td style="color:var(--blue);font-weight:700;">${Number(b.multiplier || 0).toFixed(2)}x</td>
-          <td style="color:var(--gold);font-weight:800;">${Number(b.payout || 0).toFixed(2)} ${b.currency}</td>
-          <td style="color:var(--muted);">${new Date(b.created_at).toLocaleString()}</td>
-        </tr>
-      `).join('');
+      allLiveBets = Array.isArray(data?.bets) ? data.bets : [];
+      renderLiveBets();
+    }
+
+    function renderLiveBets() {
+      const q = document.getElementById('bets-search').value.trim().toLowerCase();
+      const tbody = document.getElementById('admin-bets-body');
+
+      const filtered = allLiveBets.filter((b) => {
+        if (!q) return true;
+        return (
+          String(b.username || '').toLowerCase().includes(q) ||
+          String(b.game_name || b.game_slug || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">لا توجد رهانات مسجلة حالياً.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((b) => {
+          const payout = Number(b.payout || 0);
+          return `
+            <tr>
+              <td><strong>${esc(b.username || 'لاعب')}</strong></td>
+              <td>${esc(b.game_name || b.game_slug || 'لعبة')}</td>
+              <td class="mono">${Number(b.bet_amount || 0).toFixed(2)} ${esc(b.currency || 'USDT')}</td>
+              <td class="mono" style="color:var(--info);">${Number(b.multiplier || 0).toFixed(2)}x</td>
+              <td class="mono" style="color:${payout > 0 ? 'var(--plus)' : 'var(--muted)'};">
+                ${payout.toFixed(2)} ${esc(b.currency || 'USDT')}
+              </td>
+              <td class="mono" style="color:var(--muted);font-size:11.5px;">
+                ${b.created_at ? esc(new Date(b.created_at).toLocaleString('en-GB')) : '—'}
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    // التحديث الحي عبر Socket.IO إن كان متصلاً
+    if (typeof io === 'function') {
+      try {
+        const socket = io();
+        socket.on('support:message', () => {
+          if (currentTab === 'support') refreshActiveView();
+        });
+        socket.on('chat:message', () => {
+          if (currentTab === 'public_chat') loadPublicChat();
+        });
+        socket.on('bet:new', () => {
+          if (currentTab === 'live_bets') loadLiveBets();
+        });
+      } catch (e) {}
     }
 
     loadTickets();

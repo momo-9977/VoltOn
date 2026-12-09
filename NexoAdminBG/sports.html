@@ -3,87 +3,1198 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexoAdminBG — الرياضة والرهانات</title>
-  <link rel="stylesheet" href="/css/style.css" />
+  <title>NexoAdminBG — إدارة المباريات والأودز الحية (1xBet Feed)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #0D0D10;
+      --card: #131317;
+      --elev: #1B1B20;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text: #FFFFFF;
+      --muted: #9CA3AF;
+      --plus: #10B981;
+      --minus: #EF4444;
+      --gold: #F59E0B;
+      --info: #38BDF8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      min-height: 100vh;
+    }
+
+    .admin-wrapper {
+      display: flex;
+      min-height: calc(100vh - 56px);
+    }
+
+    .sidebar {
+      width: 265px;
+      background: #0B0B0D;
+      border-left: 1px solid var(--border);
+      padding: 14px 10px;
+      flex-shrink: 0;
+    }
+
+    .main {
+      flex: 1;
+      padding: 22px;
+      max-width: 1440px;
+      overflow-x: hidden;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h2 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+    }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 2px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 21px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel.editing-mode {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), 0 14px 36px rgba(0, 0, 0, 0.6);
+    }
+
+    .panel h3 {
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 14px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .badge-live {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-info {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7DD3FC;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-gold {
+      background: rgba(245, 158, 11, 0.15);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #D4D4D8;
+      margin: 10px 0 5px;
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="datetime-local"],
+    select {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: 'Cairo', sans-serif;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input.mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      text-align: center;
+      direction: ltr;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #FFFFFF;
+      background: #18181D;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 800;
+      font-size: 12.5px;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn-white {
+      background: #FFFFFF;
+      color: #050505;
+      box-shadow: 0 8px 22px rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-white:hover {
+      background: #E4E4E7;
+      transform: translateY(-1px);
+    }
+
+    .btn-info {
+      background: #38BDF8;
+      color: #050505;
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.22);
+    }
+
+    .btn-info:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #050505;
+    }
+
+    .btn-dark {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+    }
+
+    .btn-dark:hover {
+      background: var(--elev);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-ok {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6EE7B7;
+    }
+
+    .btn-ok:hover {
+      background: rgba(16, 185, 129, 0.26);
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #FCA5A5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Switch */
+    .switch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #3F3F46;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .slider:before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      transition: 0.25s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--plus);
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* 1X2 Box */
+    .odds-1x2-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      margin-top: 12px;
+    }
+
+    .odds-1x2-title {
+      font-weight: 900;
+      font-size: 13px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .odds-pill-label {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Custom Markets Builder (Over/Under & Extra Options) */
+    .markets-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      margin-top: 12px;
+    }
+
+    .quick-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0 12px;
+    }
+
+    .preset-chip {
+      background: var(--elev);
+      border: 1px solid var(--border);
+      color: #E4E4E7;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      transition: 0.2s;
+    }
+
+    .preset-chip:hover {
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    .market-row-item {
+      display: grid;
+      grid-template-columns: 1.4fr 1.2fr 110px 42px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    /* Filter Toolbar & Table */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: #050505;
+      border-color: #FFFFFF;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 960px;
+    }
+
+    th {
+      background: #0A0A0D;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: middle;
+      font-size: 12.5px;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .match-teams {
+      font-weight: 900;
+      font-size: 13.5px;
+      color: #FFFFFF;
+    }
+
+    .match-league {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .odds-chips {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      direction: ltr;
+      justify-content: flex-end;
+    }
+
+    .odd-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .odd-chip span {
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .odd-chip.ou {
+      border-color: rgba(56, 189, 248, 0.3);
+      color: #7DD3FC;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .live-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #EF4444;
+      box-shadow: 0 0 8px #EF4444;
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Settle Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(5, 5, 5, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    @media (max-width: 1080px) {
+      .grid-4, .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 860px) {
+      .admin-wrapper { flex-direction: column; }
+      .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border); }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .market-row-item { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="admin-wrapper">
     <aside class="sidebar" id="admin-sidebar"></aside>
-    <main class="main-content">
-      <h2 style="margin-bottom:16px;">⚽ إدارة المباريات وتسوية الرهانات الرياضية</h2>
 
-      <div class="card">
-        <h3>🛡️ حدود المخاطر للرهانات الرياضية</h3>
-        <div style="display:flex;gap:10px;margin-top:8px;max-width:480px;">
-          <div><label>أقصى رهان ($)</label><input type="number" id="sp-max-bet" /></div>
-          <div><label>أقصى ربح للتذكرة ($)</label><input type="number" id="sp-max-pay" /></div>
-          <button class="btn btn-accent" style="margin-top:20px;" onclick="saveSportsLimits()">حفظ</button>
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h2>إدارة المباريات، الأودز الحية (1xBet Feed) وأسواق الرهان</h2>
+          <p>اجلب المباريات والأودز مباشرة من مزود 1xBet أو أضف مباريات وأسواق أهداف مخصصة (1 / X / 2 / Over-Under).</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-dark" onclick="loadMatches()">↻ تحديث القائمة</button>
+          <button type="button" class="btn btn-info" id="top-sync-btn" onclick="syncFrom1xBet()">⚡ جلب المباريات والأودز من 1xBet</button>
         </div>
       </div>
 
-      <div class="card">
-        <h3>+ إضافة مباراة جديدة (كرة قدم / تنس)</h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px;">
-          <select id="m-sport"><option value="football">Football</option><option value="tennis">Tennis</option></select>
-          <input type="text" id="m-league" placeholder="البطولة (LaLiga)" />
-          <input type="text" id="m-home" placeholder="الفريق 1" />
-          <input type="text" id="m-away" placeholder="الفريق 2" />
-          <input type="number" step="0.01" id="m-o1" placeholder="Odd 1 (2.10)" />
-          <input type="number" step="0.01" id="m-ox" placeholder="Odd X (3.40)" />
-          <input type="number" step="0.01" id="m-o2" placeholder="Odd 2 (3.10)" />
-          <button class="btn btn-accent" onclick="createMatch()">إضافة</button>
+      <!-- مؤشرات الأداء -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">إجمالي المباريات النشطة</span>
+          <span class="kpi-val" id="kpi-total">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">مباريات مباشرة الآن (LIVE)</span>
+          <span class="kpi-val" style="color:var(--minus);" id="kpi-live">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">المصدر المعتمد للأودز</span>
+          <span class="kpi-val" style="font-size:15px;font-family:'Cairo',sans-serif;color:var(--info);">1xBet Feed (مباشر)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">حالة المزامنة التلقائية</span>
+          <span class="kpi-val" style="font-size:15px;font-family:'Cairo',sans-serif;color:var(--plus);" id="kpi-autosync">مفعّلة (كل 60 ثانية)</span>
         </div>
       </div>
 
-      <div class="card table-wrap">
-        <table>
-          <thead><tr><th>الرياضة</th><th>المباراة</th><th>العوائد (1 / X / 2)</th><th>الحالة</th><th>تسوية النتيجة وتوزيع الأرباح</th></tr></thead>
-          <tbody id="matches-tbody"></tbody>
-        </table>
+      <!-- 1. لوحة الجلب التلقائي من 1xBet -->
+      <div class="panel">
+        <h3>
+          <span>1. مزامنة المباريات والأودز الحية من 1xBet</span>
+          <span class="badge badge-info">يجلب 1 / X / 2 + أكثر/أقل من 2.5 و 3.5 و 4.5 هدف</span>
+        </h3>
+
+        <div class="grid-4">
+          <div>
+            <label>نوع الرياضة</label>
+            <select id="sync-sport">
+              <option value="football">كرة القدم (Football)</option>
+              <option value="basketball">كرة السلة (Basketball)</option>
+              <option value="tennis">التنس (Tennis)</option>
+              <option value="all">جميع الرياضات</option>
+            </select>
+          </div>
+          <div>
+            <label>نطاق المباريات</label>
+            <select id="sync-mode">
+              <option value="both">المباشرة (Live) + مباريات اليوم</option>
+              <option value="live">المباريات المباشرة فقط (Live)</option>
+              <option value="prematch">المباريات القادمة فقط (Pre-Match)</option>
+            </select>
+          </div>
+          <div>
+            <label>تعديل الأودز (% هامش المنصة)</label>
+            <select id="sync-margin">
+              <option value="0">0% (نفس أودز 1xBet بالضبط)</option>
+              <option value="-2">-2% (هامش ربح خفيف للمنصة)</option>
+              <option value="-5">-5% (هامش ربح متوسط للمنصة)</option>
+              <option value="3">+3% (أودز ترويجية أعلى للاعبين)</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="button" class="btn btn-info" style="width:100%;" id="sync-now-btn" onclick="syncFrom1xBet()">⚡ جلب الآن من 1xBet</button>
+          </div>
+        </div>
+
+        <div class="switch-bar">
+          <div>
+            <div style="font-weight:900;color:#FFFFFF;">التحديث التلقائي المستمر للأودز والنتائج من 1xBet</div>
+            <div style="font-size:11.5px;color:var(--muted);">يقوم السيرفر بتحديث الأودز والنتائج الحية تلقائياً كل دقيقة وحسم الرهانات فور نهاية المباريات.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="auto-sync-toggle" checked onchange="toggleAutoSync(this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 2. إضافة أو تعديل مباراة وأسواق الرهان يدوياً -->
+      <div class="panel" id="match-builder-panel">
+        <h3>
+          <span id="builder-heading">2. إضافة مباراة جديدة أو تخصيص أسواق الرهان والأودز</span>
+          <button type="button" class="btn btn-dark btn-sm" id="cancel-edit-btn" style="display:none;" onclick="resetMatchForm()">✕ إلغاء التعديل</button>
+        </h3>
+
+        <div class="grid-4">
+          <div>
+            <label>الفريق الأول (1 — المستضيف) *</label>
+            <input type="text" id="m-home" placeholder="مثال: Real Madrid" />
+          </div>
+          <div>
+            <label>الفريق الثاني (2 — الضيف) *</label>
+            <input type="text" id="m-away" placeholder="مثال: FC Barcelona" />
+          </div>
+          <div>
+            <label>البطولة / الدوري *</label>
+            <input type="text" id="m-league" placeholder="مثال: La Liga / Champions League" />
+          </div>
+          <div>
+            <label>حالة المباراة</label>
+            <select id="m-live">
+              <option value="0">قادمة (Pre-Match)</option>
+              <option value="1">مباشرة الآن (LIVE)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- سوق 1 / X / 2 -->
+        <div class="odds-1x2-box">
+          <div class="odds-1x2-title">
+            <span>سوق النتيجة الأساسية (1 / X / 2)</span>
+            <span style="font-size:11px;color:var(--muted);">الفريق الأول • التعادل في الوسط • الفريق الثاني</span>
+          </div>
+          <div class="grid-3">
+            <div>
+              <div class="odds-pill-label">فوز الفريق الأول (1)</div>
+              <input type="number" id="m-odd-1" class="mono" value="1.85" step="0.01" min="1.01" />
+            </div>
+            <div>
+              <div class="odds-pill-label">التعادل في الوسط (X)</div>
+              <input type="number" id="m-odd-x" class="mono" value="3.50" step="0.01" min="1.01" />
+            </div>
+            <div>
+              <div class="odds-pill-label">فوز الفريق الثاني (2)</div>
+              <input type="number" id="m-odd-2" class="mono" value="4.10" step="0.01" min="1.01" />
+            </div>
+          </div>
+        </div>
+
+        <!-- أسواق الأهداف والخيارات الإضافية -->
+        <div class="markets-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:13px;">أسواق الأهداف والخيارات الإضافية (Over / Under وغيرها)</strong>
+            <button type="button" class="btn btn-dark btn-sm" onclick="addMarketRow()">+ إضافة خيار رهان جديد</button>
+          </div>
+
+          <div class="quick-presets">
+            <span style="font-size:11px;color:var(--muted);align-self:center;">إضافة سريعة:</span>
+            <button type="button" class="preset-chip" onclick="addMarketRow('الأهداف (2.5)', 'أكثر من 2.5 هدف (Over 2.5)', 1.75)">+ أكثر من 2.5 هدف</button>
+            <button type="button" class="preset-chip" onclick="addMarketRow('الأهداف (2.5)', 'أقل من 2.5 هدف (Under 2.5)', 2.05)">+ أقل من 2.5 هدف</button>
+            <button type="button" class="preset-chip" onclick="addMarketRow('الأهداف (3.5)', 'أكثر من 3.5 هدف (Over 3.5)', 2.65)">+ أكثر من 3.5 هدف</button>
+            <button type="button" class="preset-chip" onclick="addMarketRow('الأهداف (4.5)', 'أكثر من 4.5 هدف (Over 4.5)', 4.50)">+ أكثر من 4.5 هدف</button>
+            <button type="button" class="preset-chip" onclick="addMarketRow('كلا الفريقين يسجل', 'نعم (GG)', 1.68)">+ كلا الفريقين يسجل</button>
+          </div>
+
+          <div id="custom-markets-list"></div>
+        </div>
+
+        <div style="margin-top:14px;display:flex;gap:10px;justify-content:flex-end;">
+          <button type="button" class="btn btn-white" id="save-match-btn" onclick="saveMatch()">◆ نشر المباراة والأسواق</button>
+        </div>
+      </div>
+
+      <!-- 3. جدول المباريات والأودز النشطة -->
+      <div class="panel">
+        <h3>
+          <span>3. قائمة المباريات والأودز المعروضة للاعبين</span>
+          <span style="font-size:11px;color:var(--muted);" id="matches-count-label">0 مباراة</span>
+        </h3>
+
+        <div class="toolbar">
+          <div class="filter-tabs" id="match-filter-tabs">
+            <button type="button" class="tab-btn active" data-filter="all" onclick="setMatchFilter('all', this)">الكل</button>
+            <button type="button" class="tab-btn" data-filter="live" onclick="setMatchFilter('live', this)">مباشر الآن (LIVE)</button>
+            <button type="button" class="tab-btn" data-filter="1xbet" onclick="setMatchFilter('1xbet', this)">مجلوبة من 1xBet</button>
+          </div>
+
+          <input type="text" id="search-match" placeholder="بحث بالفريق أو البطولة..." style="width:240px;" oninput="renderMatchesTable()" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المباراة والبطولة</th>
+                <th>الحالة / النتيجة</th>
+                <th>الأودز (1 / X / 2)</th>
+                <th>أسواق الأهداف (Over/Under)</th>
+                <th>المصدر</th>
+                <th>إجراءات التحكم</th>
+              </tr>
+            </thead>
+            <tbody id="matches-tbody">
+              <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">جاري تحميل المباريات...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
   </div>
-  <script src="/NexoAdminBG/js/admin-common.js"></script>
+
+  <!-- نافذة حسم نتيجة المباراة وتوزيع الأرباح -->
+  <div class="modal-bg" id="settle-modal">
+    <div class="modal-box">
+      <h3 style="font-size:16px;font-weight:900;margin-bottom:6px;">حسم نتيجة المباراة وتوزيع الأرباح</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;" id="settle-match-title">—</p>
+
+      <div class="grid-2">
+        <div>
+          <label id="settle-home-lbl">أهداف الفريق الأول (1)</label>
+          <input type="number" id="settle-home-score" class="mono" value="0" min="0" />
+        </div>
+        <div>
+          <label id="settle-away-lbl">أهداف الفريق الثاني (2)</label>
+          <input type="number" id="settle-away-score" class="mono" value="0" min="0" />
+        </div>
+      </div>
+
+      <p style="font-size:11.5px;color:#A7F3D0;margin-top:10px;line-height:1.5;">
+        سيقوم السيرفر تلقائياً بحساب الفائز (<span dir="ltr">1 / X / 2</span>) ومجموع الأهداف (<span dir="ltr">Over / Under</span>) وصرف الأرباح في محافظ اللاعبين الفائزين فوراً.
+      </p>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+        <button type="button" class="btn btn-dark" onclick="closeSettleModal()">إلغاء</button>
+        <button type="button" class="btn btn-white" onclick="confirmSettleMatch()">✓ تأكيد النتيجة وصرف الأرباح</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/admin-common.js"></script>
   <script>
     renderAdminShell('sports.html');
-    async function loadSportsAdmin() {
-      const res = await adminApi('/api/nexoadmin/sports');
-      if (!res) return;
-      document.getElementById('sp-max-bet').value = res.max_bet;
-      document.getElementById('sp-max-pay').value = res.max_payout;
-      document.getElementById('matches-tbody').innerHTML = res.matches.map(m => `
-        <tr>
-          <td>${m.sport}</td>
-          <td><strong>${m.home_team} vs ${m.away_team}</strong><br/><small>${m.league}</small></td>
-          <td>${m.odd_1} / ${m.odd_x || '-'} / ${m.odd_2}</td>
-          <td>${m.status === 'finished' ? `منتهية (الفائز: ${m.result})` : 'مفتوحة للرهان'}</td>
-          <td>
-            ${m.status === 'upcoming' ? `
-              <button class="btn btn-accent btn-sm" onclick="settleMatchAdmin(${m.id}, '1')">فوز 1</button>
-              ${m.odd_x > 0 ? `<button class="btn btn-dark btn-sm" onclick="settleMatchAdmin(${m.id}, 'X')">تعادل X</button>` : ''}
-              <button class="btn btn-accent btn-sm" onclick="settleMatchAdmin(${m.id}, '2')">فوز 2</button>
-            ` : '✅ تمت التسوية'}
-          </td>
-        </tr>
-      `).join('');
+
+    let allMatches = [];
+    let editingMatchId = null;
+    let settlingMatchId = null;
+    let currentFilter = 'all';
+
+    const esc = (s) =>
+      String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    function notify(msg, type = 'plus', title = '') {
+      if (typeof adminToast === 'function') adminToast(msg, type, title);
+      else alert(msg);
     }
-    async function saveSportsLimits() {
-      await adminApi('/api/nexoadmin/sports', 'POST', { action: 'limits', max_bet: document.getElementById('sp-max-bet').value, max_payout: document.getElementById('sp-max-pay').value });
-      adminToast('تم حفظ الحدود');
+
+    async function sportsApi(path, method = 'GET', body = null) {
+      if (typeof adminApi === 'function') {
+        const res = await adminApi('/api/nexoadmin/sports' + path, method, body);
+        if (res && !res.error) return res;
+      }
+      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const opts = {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+        },
+      };
+      if (body) opts.body = JSON.stringify(body);
+      const r = await fetch('/api/admin/sports' + path, opts);
+      return await r.json();
     }
-    async function createMatch() {
-      await adminApi('/api/nexoadmin/sports', 'POST', {
-        action: 'create', sport: document.getElementById('m-sport').value, league: document.getElementById('m-league').value,
-        home_team: document.getElementById('m-home').value, away_team: document.getElementById('m-away').value,
-        odd_1: document.getElementById('m-o1').value, odd_x: document.getElementById('m-ox').value, odd_2: document.getElementById('m-o2').value
+
+    function addMarketRow(group = '', label = '', odds = 1.9) {
+      const container = document.getElementById('custom-markets-list');
+      const row = document.createElement('div');
+      row.className = 'market-row-item';
+      row.innerHTML = `
+        <input type="text" class="mk-group" placeholder="اسم السوق (مثال: الأهداف 2.5)" value="${esc(group)}" />
+        <input type="text" class="mk-label" placeholder="الخيار (مثال: أكثر من 2.5 هدف)" value="${esc(label)}" />
+        <input type="number" class="mono mk-odds" step="0.01" min="1.01" value="${Number(odds) || 1.9}" />
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()" title="حذف الخيار">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function collectCustomMarkets() {
+      const rows = document.querySelectorAll('#custom-markets-list .market-row-item');
+      const list = [];
+      rows.forEach((r) => {
+        const group = r.querySelector('.mk-group').value.trim() || 'أسواق إضافية';
+        const label = r.querySelector('.mk-label').value.trim();
+        const odds = parseFloat(r.querySelector('.mk-odds').value);
+        if (label && odds >= 1.01) {
+          list.push({ group, label, odds });
+        }
       });
-      adminToast('تمت إضافة المباراة'); loadSportsAdmin();
+      return list;
     }
-    async function settleMatchAdmin(match_id, winner) {
-      await adminApi('/api/nexoadmin/sports', 'POST', { action: 'settle', match_id, winner });
-      adminToast('✅ تمت تسوية المباراة وتوزيع الأرباح تلقائياً'); loadSportsAdmin();
+
+    async function syncFrom1xBet() {
+      const btn1 = document.getElementById('sync-now-btn');
+      const btn2 = document.getElementById('top-sync-btn');
+      btn1.disabled = btn2.disabled = true;
+      btn1.textContent = 'جاري الجلب من 1xBet...';
+
+      const payload = {
+        provider: '1xbet',
+        sport: document.getElementById('sync-sport').value,
+        mode: document.getElementById('sync-mode').value,
+        margin_pct: parseFloat(document.getElementById('sync-margin').value) || 0,
+      };
+
+      const res = await sportsApi('/sync-1xbet', 'POST', payload);
+      btn1.disabled = btn2.disabled = false;
+      btn1.textContent = '⚡ جلب الآن من 1xBet';
+
+      if (!res || res.error) {
+        return notify(res?.error || 'تعذر الاتصال بمزود 1xBet حالياً', 'minus', 'خطأ في المزامنة');
+      }
+
+      notify(
+        `تم جلب وتحديث ${res.synced_count ?? res.count ?? 0} مباراة بالأودز الحقيقية من 1xBet`,
+        'plus',
+        '1xBet Feed'
+      );
+      loadMatches();
     }
-    loadSportsAdmin();
+
+    async function toggleAutoSync(enabled) {
+      const lbl = document.getElementById('kpi-autosync');
+      lbl.textContent = enabled ? 'مفعّلة (كل 60 ثانية)' : 'متوقفة حالياً';
+      lbl.style.color = enabled ? 'var(--plus)' : 'var(--muted)';
+
+      await sportsApi('/auto-sync', 'POST', {
+        enabled: enabled ? 1 : 0,
+        provider: '1xbet',
+        sport: document.getElementById('sync-sport').value,
+        margin_pct: parseFloat(document.getElementById('sync-margin').value) || 0,
+      });
+
+      notify(
+        enabled ? 'تم تفعيل التحديث التلقائي من 1xBet' : 'تم إيقاف التحديث التلقائي',
+        enabled ? 'plus' : 'minus',
+        'المزامنة التلقائية'
+      );
+    }
+
+    async function loadMatches() {
+      const res = await sportsApi('');
+      if (!res || !Array.isArray(res.matches)) return;
+      allMatches = res.matches;
+
+      document.getElementById('kpi-total').textContent = allMatches.length;
+      document.getElementById('kpi-live').textContent = allMatches.filter((m) => Number(m.is_live) === 1).length;
+      renderMatchesTable();
+    }
+
+    function setMatchFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('#match-filter-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMatchesTable();
+    }
+
+    function renderMatchesTable() {
+      const q = document.getElementById('search-match').value.trim().toLowerCase();
+      const tbody = document.getElementById('matches-tbody');
+
+      const filtered = allMatches.filter((m) => {
+        if (currentFilter === 'live' && Number(m.is_live) !== 1) return false;
+        if (currentFilter === '1xbet' && String(m.source || '').toLowerCase() !== '1xbet') return false;
+        if (!q) return true;
+        return (
+          String(m.home_team || '').toLowerCase().includes(q) ||
+          String(m.away_team || '').toLowerCase().includes(q) ||
+          String(m.league || '').toLowerCase().includes(q)
+        );
+      });
+
+      document.getElementById('matches-count-label').textContent = `${filtered.length} مباراة`;
+
+      if (!filtered.length) {
+        tbody.innerHTML =
+          '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">لا توجد مباريات مطابقة حالياً. اضغط على "جلب الآن من 1xBet" أو أضف مباراة يدوياً.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((m) => {
+          let extraMarkets = [];
+          try {
+            extraMarkets = Array.isArray(m.markets) ? m.markets : JSON.parse(m.markets || '[]');
+          } catch {
+            extraMarkets = [];
+          }
+
+          const ouHtml = extraMarkets.length
+            ? extraMarkets
+                .slice(0, 4)
+                .map(
+                  (mk) =>
+                    `<span class="odd-chip ou"><span>${esc(mk.label)}</span>${Number(mk.odds).toFixed(2)}</span>`
+                )
+                .join('')
+            : '<span style="color:var(--muted);font-size:11px;">1X2 فقط</span>';
+
+          const isLive = Number(m.is_live) === 1;
+          const statusHtml = isLive
+            ? `<span class="live-badge">LIVE • ${esc(m.score_home ?? 0)} - ${esc(m.score_away ?? 0)}</span>`
+            : `<span class="badge badge-gold">قادمة</span>`;
+
+          return `
+            <tr>
+              <td>
+                <div class="match-teams">${esc(m.home_team)} <span style="color:var(--muted);font-weight:600;">vs</span> ${esc(m.away_team)}</div>
+                <div class="match-league">${esc(m.league || 'بطولة عامة')}</div>
+              </td>
+              <td>${statusHtml}</td>
+              <td>
+                <div class="odds-chips">
+                  <span class="odd-chip"><span>1</span>${Number(m.odd_1 || 1).toFixed(2)}</span>
+                  <span class="odd-chip"><span>X</span>${Number(m.odd_x || 1).toFixed(2)}</span>
+                  <span class="odd-chip"><span>2</span>${Number(m.odd_2 || 1).toFixed(2)}</span>
+                </div>
+              </td>
+              <td><div class="odds-chips">${ouHtml}</div></td>
+              <td>
+                <span class="badge ${String(m.source).toLowerCase() === '1xbet' ? 'badge-info' : 'badge-live'}">
+                  ${esc(m.source || 'يدوي')}
+                </span>
+              </td>
+              <td>
+                <div class="actions-cell">
+                  <button type="button" class="btn btn-dark btn-sm" onclick="startEditMatch(${Number(m.id)})">تعديل الأودز</button>
+                  <button type="button" class="btn btn-ok btn-sm" onclick="openSettleModal(${Number(m.id)})">حسم النتيجة</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteMatch(${Number(m.id)})">حذف</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function startEditMatch(id) {
+      const m = allMatches.find((item) => Number(item.id) === Number(id));
+      if (!m) return;
+
+      editingMatchId = Number(m.id);
+      document.getElementById('match-builder-panel').classList.add('editing-mode');
+      document.getElementById('builder-heading').textContent = `✎ تعديل المباراة والأودز: ${m.home_team} vs ${m.away_team}`;
+      document.getElementById('cancel-edit-btn').style.display = 'inline-flex';
+
+      const btn = document.getElementById('save-match-btn');
+      btn.className = 'btn btn-gold';
+      btn.textContent = '✓ حفظ تعديلات المباراة والأودز';
+
+      document.getElementById('m-home').value = m.home_team || '';
+      document.getElementById('m-away').value = m.away_team || '';
+      document.getElementById('m-league').value = m.league || '';
+      document.getElementById('m-live').value = String(Number(m.is_live) === 1 ? 1 : 0);
+      document.getElementById('m-odd-1').value = Number(m.odd_1 || 1.85).toFixed(2);
+      document.getElementById('m-odd-x').value = Number(m.odd_x || 3.4).toFixed(2);
+      document.getElementById('m-odd-2').value = Number(m.odd_2 || 4.1).toFixed(2);
+
+      const container = document.getElementById('custom-markets-list');
+      container.innerHTML = '';
+      let extraMarkets = [];
+      try {
+        extraMarkets = Array.isArray(m.markets) ? m.markets : JSON.parse(m.markets || '[]');
+      } catch {
+        extraMarkets = [];
+      }
+      extraMarkets.forEach((mk) => addMarketRow(mk.group, mk.label, mk.odds));
+
+      document.getElementById('match-builder-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetMatchForm() {
+      editingMatchId = null;
+      document.getElementById('match-builder-panel').classList.remove('editing-mode');
+      document.getElementById('builder-heading').textContent = '2. إضافة مباراة جديدة أو تخصيص أسواق الرهان والأودز';
+      document.getElementById('cancel-edit-btn').style.display = 'none';
+
+      const btn = document.getElementById('save-match-btn');
+      btn.className = 'btn btn-white';
+      btn.textContent = '◆ نشر المباراة والأسواق';
+
+      document.getElementById('m-home').value = '';
+      document.getElementById('m-away').value = '';
+      document.getElementById('m-league').value = '';
+      document.getElementById('m-live').value = '0';
+      document.getElementById('m-odd-1').value = '1.85';
+      document.getElementById('m-odd-x').value = '3.50';
+      document.getElementById('m-odd-2').value = '4.10';
+      document.getElementById('custom-markets-list').innerHTML = '';
+    }
+
+    async function saveMatch() {
+      const home_team = document.getElementById('m-home').value.trim();
+      const away_team = document.getElementById('m-away').value.trim();
+      const league = document.getElementById('m-league').value.trim() || 'بطولة عامة';
+
+      if (!home_team || !away_team) {
+        return notify('أدخل اسم الفريق الأول والفريق الثاني أولاً', 'minus', 'بيانات ناقصة');
+      }
+
+      const payload = {
+        home_team,
+        away_team,
+        league,
+        is_live: Number(document.getElementById('m-live').value) || 0,
+        odd_1: parseFloat(document.getElementById('m-odd-1').value) || 1.85,
+        odd_x: parseFloat(document.getElementById('m-odd-x').value) || 3.5,
+        odd_2: parseFloat(document.getElementById('m-odd-2').value) || 4.1,
+        markets: collectCustomMarkets(),
+      };
+
+      if (editingMatchId !== null) {
+        payload.action = 'update';
+        payload.id = editingMatchId;
+      }
+
+      const res = await sportsApi('', 'POST', payload);
+      if (!res || res.error) {
+        return notify(res?.error || 'تعذر حفظ المباراة', 'minus', 'خطأ');
+      }
+
+      notify(
+        editingMatchId !== null ? 'تم تحديث المباراة والأودز بنجاح' : 'تمت إضافة المباراة وأسواق الرهان بنجاح',
+        'plus',
+        'الرهانات الرياضية'
+      );
+      resetMatchForm();
+      loadMatches();
+    }
+
+    function openSettleModal(id) {
+      const m = allMatches.find((item) => Number(item.id) === Number(id));
+      if (!m) return;
+      settlingMatchId = Number(m.id);
+      document.getElementById('settle-match-title').textContent = `${m.home_team} vs ${m.away_team}`;
+      document.getElementById('settle-home-lbl').textContent = `أهداف ${m.home_team} (1)`;
+      document.getElementById('settle-away-lbl').textContent = `أهداف ${m.away_team} (2)`;
+      document.getElementById('settle-home-score').value = Number(m.score_home || 0);
+      document.getElementById('settle-away-score').value = Number(m.score_away || 0);
+      document.getElementById('settle-modal').classList.add('open');
+    }
+
+    function closeSettleModal() {
+      settlingMatchId = null;
+      document.getElementById('settle-modal').classList.remove('open');
+    }
+
+    async function confirmSettleMatch() {
+      if (!settlingMatchId) return;
+      const score_home = parseInt(document.getElementById('settle-home-score').value, 10) || 0;
+      const score_away = parseInt(document.getElementById('settle-away-score').value, 10) || 0;
+
+      const res = await sportsApi('/settle', 'POST', {
+        id: settlingMatchId,
+        score_home,
+        score_away,
+      });
+
+      if (!res || res.error) {
+        return notify(res?.error || 'تعذر حسم نتيجة المباراة', 'minus', 'خطأ');
+      }
+
+      closeSettleModal();
+      notify('تم حسم المباراة وتوزيع الأرباح على الرهانات الفائزة بنجاح', 'plus', 'تم الحسم');
+      loadMatches();
+    }
+
+    async function deleteMatch(id) {
+      if (!confirm('هل أنت متأكد من حذف هذه المباراة نهائياً؟')) return;
+      const res = await sportsApi('', 'POST', { action: 'delete', id });
+      if (!res || res.error) return notify(res?.error || 'تعذر الحذف', 'minus', 'خطأ');
+      if (editingMatchId === Number(id)) resetMatchForm();
+      notify('تم حذف المباراة بنجاح', 'plus', 'تم الحذف');
+      loadMatches();
+    }
+
+    // إضافة صفين افتراضيين جاهزين لأسواق الأهداف
+    addMarketRow('الأهداف (2.5)', 'أكثر من 2.5 هدف (Over 2.5)', 1.78);
+    addMarketRow('الأهداف (3.5)', 'أكثر من 3.5 هدف (Over 3.5)', 2.75);
+    loadMatches();
   </script>
 </body>
 </html>

@@ -6,7 +6,7 @@
   <title>VoltOn — Crypto & Fiat Casino, Slots & Sportsbook</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-body: #080B12;
@@ -17,7 +17,6 @@
       --border-color: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.15);
 
-      /* الهوية البصرية البريميوم: الأبيض + الذهبي الملكي + الأزرق الياقوتي */
       --text-primary: #FFFFFF;
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
@@ -32,6 +31,7 @@
       --sapphire-gradient: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
       --sapphire-glow: rgba(59, 130, 246, 0.25);
 
+      --success: #10B981;
       --danger: #EF4444;
       --radius-sm: 8px;
       --radius-md: 12px;
@@ -59,8 +59,19 @@
       min-height: 100vh;
     }
 
-    a { color: inherit; text-decoration: none; }
-    button, input, select, textarea { font-family: inherit; outline: none; }
+    html[dir="rtl"], html[dir="rtl"] body {
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      outline: none;
+    }
 
     /* ================= 1-SECOND GLASS PAGE TRANSITION LOADER ================= */
     #volton-page-loader {
@@ -86,7 +97,7 @@
     }
 
     .loader-glass-card {
-      background: rgba(21, 28, 44, 0.72);
+      background: rgba(21, 28, 44, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px var(--accent-glow);
       border-radius: 20px;
@@ -107,7 +118,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 22px;
+      font-size: 23px;
       font-weight: 800;
       letter-spacing: -0.5px;
       color: #FFFFFF;
@@ -184,7 +195,7 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
       letter-spacing: -0.5px;
       cursor: pointer;
@@ -198,11 +209,15 @@
       border-radius: 9px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       flex-shrink: 0;
+    }
+
+    .logo-api-wrap.has-img {
+      display: flex;
     }
 
     .logo-api-wrap img {
@@ -248,21 +263,33 @@
       white-space: nowrap;
     }
 
-    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
-    .btn-block { width: 100%; }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
 
     .btn-dark {
       background: var(--bg-card);
       border-color: var(--border-strong);
       color: #FFFFFF;
     }
-    .btn-dark:hover { background: var(--bg-elevated); border-color: var(--sapphire); }
+
+    .btn-dark:hover {
+      background: var(--bg-elevated);
+      border-color: var(--sapphire);
+    }
 
     .btn-accent {
       background: var(--accent-gradient);
       color: #080B12;
       box-shadow: 0 4px 16px var(--accent-glow);
     }
+
     .btn-accent:hover {
       filter: brightness(1.08);
       transform: translateY(-1px);
@@ -273,14 +300,22 @@
       color: #FFFFFF;
       box-shadow: 0 4px 16px var(--sapphire-glow);
     }
-    .btn-sapphire:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .btn-sapphire:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
 
     .btn-danger {
       background: rgba(239, 68, 68, 0.15);
       border-color: rgba(239, 68, 68, 0.4);
       color: #FCA5A5;
     }
-    .btn-danger:hover { background: var(--danger); color: #FFF; }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #FFF;
+    }
 
     /* Wallet Pill */
     .wallet-pill {
@@ -306,7 +341,10 @@
       cursor: pointer;
       border-radius: 8px;
     }
-    .wallet-balance-btn:hover { background: rgba(255, 255, 255, 0.05); }
+
+    .wallet-balance-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
 
     .wallet-deposit-btn {
       background: var(--accent-gradient);
@@ -322,15 +360,22 @@
       cursor: pointer;
       transition: var(--transition);
     }
-    .wallet-deposit-btn:hover { filter: brightness(1.08); }
+
+    .wallet-deposit-btn:hover {
+      filter: brightness(1.08);
+    }
 
     /* Profile Dropdown */
-    .dropdown-wrap { position: relative; }
+    .dropdown-wrap {
+      position: relative;
+    }
+
     .profile-menu {
       position: absolute;
       top: calc(100% + 10px);
       right: 0;
-      width: 245px;
+      left: auto;
+      width: 250px;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: 14px;
@@ -340,7 +385,16 @@
       z-index: 1200;
       animation: fadeDrop 0.18s ease;
     }
-    .profile-menu.open { display: block; }
+
+    html[dir="rtl"] .profile-menu {
+      right: auto;
+      left: 0;
+    }
+
+    .profile-menu.open {
+      display: block;
+    }
+
     @keyframes fadeDrop {
       from { opacity: 0; transform: translateY(-6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -362,6 +416,7 @@
       overflow: hidden;
       margin-top: 6px;
     }
+
     .progress-fill {
       height: 100%;
       background: var(--accent-gradient);
@@ -380,12 +435,20 @@
       cursor: pointer;
       transition: var(--transition);
     }
+
     .menu-link:hover {
       background: var(--bg-elevated);
       color: #FFFFFF;
     }
-    .menu-link.danger { color: #F87171; }
-    .menu-link.danger:hover { background: rgba(239, 68, 68, 0.15); color: #FCA5A5; }
+
+    .menu-link.danger {
+      color: #F87171;
+    }
+
+    .menu-link.danger:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #FCA5A5;
+    }
 
     /* ================= APP SHELL & COLLAPSIBLE SIDEBAR ================= */
     .app-shell {
@@ -402,6 +465,7 @@
       top: var(--topbar-h);
       bottom: 0;
       left: 0;
+      right: auto;
       overflow-y: auto;
       overflow-x: hidden;
       padding: 12px 10px 80px;
@@ -409,10 +473,22 @@
       z-index: 950;
     }
 
-    .sidebar::-webkit-scrollbar { width: 4px; }
-    .sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 99px; }
+    html[dir="rtl"] .sidebar {
+      left: auto;
+      right: 0;
+      border-right: none;
+      border-left: 1px solid var(--border-color);
+    }
 
-    /* Collapsed Sidebar State (Desktop): Clean Icon-Only Rail, Zero Text Leakage */
+    .sidebar::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+    }
+
     .sidebar.collapsed {
       width: var(--sidebar-collapsed-w);
       padding: 12px 8px 80px;
@@ -436,6 +512,7 @@
 
     .sidebar.collapsed .nav-sub {
       padding-left: 0;
+      padding-right: 0;
     }
 
     .nav-section {
@@ -479,7 +556,16 @@
       display: none;
       padding-left: 10px;
     }
-    .nav-sub.open { display: block; }
+
+    html[dir="rtl"] .nav-sub {
+      padding-left: 0;
+      padding-right: 10px;
+    }
+
+    .nav-sub.open {
+      display: block;
+    }
+
     .nav-sub .nav-item {
       font-size: 12.5px;
       padding: 7px 11px;
@@ -488,6 +574,7 @@
     .sidebar-lang-box {
       padding: 10px 8px;
     }
+
     .sidebar-lang-box label {
       display: block;
       font-size: 11px;
@@ -501,8 +588,9 @@
     .main-content {
       flex: 1;
       margin-left: var(--sidebar-w);
+      margin-right: 0;
       padding: 18px 22px 0;
-      transition: margin-left var(--transition);
+      transition: margin-left var(--transition), margin-right var(--transition);
       min-width: 0;
       display: flex;
       flex-direction: column;
@@ -510,6 +598,16 @@
 
     body.sidebar-collapsed .main-content {
       margin-left: var(--sidebar-collapsed-w);
+    }
+
+    html[dir="rtl"] .main-content {
+      margin-left: 0;
+      margin-right: var(--sidebar-w);
+    }
+
+    html[dir="rtl"] body.sidebar-collapsed .main-content {
+      margin-left: 0;
+      margin-right: var(--sidebar-collapsed-w);
     }
 
     /* ================= HERO + BANNER SLOT ================= */
@@ -566,7 +664,6 @@
       gap: 10px;
     }
 
-    /* Dedicated Banner Slot Directly Below Hero */
     .hero-banner-slot {
       width: 100%;
       border-radius: var(--radius-lg);
@@ -634,7 +731,10 @@
       margin-bottom: 14px;
       scrollbar-width: none;
     }
-    .category-pills::-webkit-scrollbar { display: none; }
+
+    .category-pills::-webkit-scrollbar {
+      display: none;
+    }
 
     .cat-pill {
       display: inline-flex;
@@ -658,7 +758,6 @@
       border-color: transparent;
     }
 
-    /* Compact Game Cards with Image + Overlaid Bottom Name (No Black Box) */
     .games-grid-compact {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
@@ -694,7 +793,6 @@
       transform: scale(1.06);
     }
 
-    /* Subtle transparent bottom gradient only so game name floats directly on image */
     .game-card-overlay {
       position: absolute;
       inset: 0;
@@ -795,6 +893,10 @@
       text-transform: uppercase;
     }
 
+    html[dir="rtl"] .wins-table th {
+      text-align: right;
+    }
+
     .wins-table td {
       padding: 9px 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.04);
@@ -882,13 +984,14 @@
       font-size: 11px;
     }
 
-    /* ================= RIGHT DRAWERS & MODALS ================= */
+    /* ================= RIGHT / OPPOSITE DRAWERS & MODALS ================= */
     .right-drawer {
       position: fixed;
       top: var(--topbar-h);
       right: 0;
+      left: auto;
       bottom: 0;
-      width: 320px;
+      width: 330px;
       max-width: 92vw;
       background: var(--bg-surface);
       border-left: 1px solid var(--border-strong);
@@ -899,7 +1002,19 @@
       z-index: 1050;
       box-shadow: -15px 0 40px rgba(0, 0, 0, 0.55);
     }
-    .right-drawer.open { transform: translateX(0); }
+
+    html[dir="rtl"] .right-drawer {
+      right: auto;
+      left: 0;
+      border-left: none;
+      border-right: 1px solid var(--border-strong);
+      transform: translateX(-100%);
+      box-shadow: 15px 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .right-drawer.open {
+      transform: translateX(0) !important;
+    }
 
     .chat-messages {
       flex: 1;
@@ -910,10 +1025,29 @@
       gap: 8px;
     }
 
+    .chat-msg-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .chat-msg-card.is-admin {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .chat-msg-card.is-rain {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(59, 130, 246, 0.12));
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(8, 11, 18, 0.72);
+      background: rgba(8, 11, 18, 0.76);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
@@ -921,7 +1055,10 @@
       padding: 14px;
       z-index: 2000;
     }
-    .modal-backdrop.open { display: flex; }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
 
     .modal-box {
       width: 100%;
@@ -935,7 +1072,10 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
       animation: loaderSlideIn 0.22s ease;
     }
-    .modal-box.wide { max-width: 780px; }
+
+    .modal-box.wide {
+      max-width: 780px;
+    }
 
     .modal-header {
       display: flex;
@@ -945,7 +1085,12 @@
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border-color);
     }
-    .modal-header h3 { font-size: 16px; font-weight: 800; color: #FFFFFF; }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
 
     .modal-close {
       background: var(--bg-card);
@@ -959,7 +1104,11 @@
       align-items: center;
       justify-content: center;
     }
-    .modal-close:hover { color: #FFFFFF; border-color: var(--accent); }
+
+    .modal-close:hover {
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
 
     .tabs {
       display: flex;
@@ -969,6 +1118,7 @@
       border-radius: 10px;
       margin-bottom: 14px;
     }
+
     .tab-btn {
       flex: 1;
       padding: 7px 10px;
@@ -981,12 +1131,18 @@
       cursor: pointer;
       transition: var(--transition);
     }
+
     .tab-btn.active {
       background: var(--accent-gradient);
       color: #080B12;
     }
 
-    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    select,
+    textarea {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border-strong);
@@ -996,13 +1152,87 @@
       font-size: 13px;
       transition: border-color 0.2s;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    /* Live Support Overlay Modal Specifics */
+    .support-social-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .support-social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: #FFFFFF;
+      transition: var(--transition);
+    }
+
+    .support-social-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    .support-chat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      height: 250px;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sup-bubble {
+      max-width: 82%;
+      padding: 8px 11px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .sup-bubble.user {
+      align-self: flex-end;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #FFFFFF;
+    }
+
+    .sup-bubble.admin {
+      align-self: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: #FFFFFF;
+    }
 
     .toast {
       position: fixed;
       bottom: 74px;
       right: 16px;
+      left: auto;
       background: var(--bg-elevated);
       border: 1px solid var(--accent);
       color: #FFFFFF;
@@ -1016,7 +1246,16 @@
       transition: all 0.25s ease;
       z-index: 3000;
     }
-    .toast.show { transform: translateY(0); opacity: 1; }
+
+    html[dir="rtl"] .toast {
+      right: auto;
+      left: 16px;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
 
     /* Mobile Bottom Navigation Bar */
     .mobile-bottom-bar {
@@ -1048,7 +1287,10 @@
       cursor: pointer;
       padding: 4px 8px;
     }
-    .mob-nav-btn.active, .mob-nav-btn:hover { color: var(--accent); }
+
+    .mob-nav-btn.active, .mob-nav-btn:hover {
+      color: var(--accent);
+    }
 
     .sidebar-mobile-backdrop {
       display: none;
@@ -1058,97 +1300,196 @@
       backdrop-filter: blur(4px);
       z-index: 940;
     }
-    .sidebar-mobile-backdrop.open { display: block; }
+
+    .sidebar-mobile-backdrop.open {
+      display: block;
+    }
 
     /* ================= ULTRA-COMPACT MOBILE RESPONSIVENESS ================= */
     @media (max-width: 900px) {
-      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
     }
 
     @media (max-width: 768px) {
-      :root { --topbar-h: 52px; }
+      :root {
+        --topbar-h: 52px;
+      }
 
-      body { font-size: 12.5px; padding-bottom: 62px; }
+      body {
+        font-size: 12.5px;
+        padding-bottom: 62px;
+      }
 
-      .topbar { padding: 0 10px; }
-      .logo { font-size: 17px; gap: 6px; }
-      .logo-api-wrap { width: 26px; height: 26px; border-radius: 7px; }
-      .icon-btn { width: 31px; height: 31px; border-radius: 8px; }
-      .svg-ico { width: 15px; height: 15px; }
-      .btn { padding: 7px 11px; font-size: 11.5px; border-radius: 8px; }
+      .topbar {
+        padding: 0 10px;
+      }
 
-      .wallet-balance-btn { padding: 4px 7px; font-size: 11.5px; gap: 4px; }
-      .wallet-deposit-btn { padding: 5px 9px; font-size: 11px; }
+      .logo {
+        font-size: 18px;
+        gap: 6px;
+      }
 
-      /* Slide-in Sidebar on Mobile */
+      .logo-api-wrap {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+      }
+
+      .icon-btn {
+        width: 31px;
+        height: 31px;
+        border-radius: 8px;
+      }
+
+      .svg-ico {
+        width: 15px;
+        height: 15px;
+      }
+
+      .btn {
+        padding: 7px 11px;
+        font-size: 11.5px;
+        border-radius: 8px;
+      }
+
+      .wallet-balance-btn {
+        padding: 4px 7px;
+        font-size: 11.5px;
+        gap: 4px;
+      }
+
+      .wallet-deposit-btn {
+        padding: 5px 9px;
+        font-size: 11px;
+      }
+
+      /* Slide-in Sidebar on Mobile (LTR = from Left, RTL = from Right) */
       .sidebar {
-        width: 240px !important;
+        width: 245px !important;
         transform: translateX(-100%);
         padding: 10px 8px 80px;
       }
-      .sidebar.mobile-open { transform: translateX(0); }
+
+      html[dir="rtl"] .sidebar {
+        transform: translateX(100%);
+      }
+
+      .sidebar.mobile-open {
+        transform: translateX(0) !important;
+      }
+
       .sidebar.collapsed .nav-label,
       .sidebar.collapsed .nav-arrow,
-      .sidebar.collapsed .sidebar-lang-box { display: initial !important; }
+      .sidebar.collapsed .sidebar-lang-box {
+        display: initial !important;
+      }
 
-      .main-content, body.sidebar-collapsed .main-content {
+      .main-content,
+      body.sidebar-collapsed .main-content,
+      html[dir="rtl"] .main-content,
+      html[dir="rtl"] body.sidebar-collapsed .main-content {
         margin-left: 0 !important;
+        margin-right: 0 !important;
         padding: 12px 10px 0;
       }
 
-      /* Compact Hero & Banner on Mobile */
       .volton-hero {
         padding: 16px 14px;
         border-radius: 13px;
         margin-bottom: 10px;
       }
-      .hero-title { font-size: 17px; margin-bottom: 5px; }
-      .hero-sub { font-size: 11.5px; margin-bottom: 12px; }
-      .hero-badge { font-size: 9.5px; padding: 3px 8px; margin-bottom: 7px; }
+
+      .hero-title {
+        font-size: 17px;
+        margin-bottom: 5px;
+      }
+
+      .hero-sub {
+        font-size: 11.5px;
+        margin-bottom: 12px;
+      }
+
+      .hero-badge {
+        font-size: 9.5px;
+        padding: 3px 8px;
+        margin-bottom: 7px;
+      }
 
       .hero-banner-slot {
         min-height: 76px;
         border-radius: 12px;
         margin-bottom: 14px;
       }
-      .banner-placeholder { padding: 12px 14px; }
 
-      /* Compact Explorer & 3-Column Small Game Cards on Any Phone */
+      .banner-placeholder {
+        padding: 12px 14px;
+      }
+
       .explorer-frame {
         padding: 12px 10px;
         border-radius: 13px;
         margin-bottom: 16px;
       }
-      .explorer-title { font-size: 14px; }
-      .cat-pill { padding: 5px 10px; font-size: 11px; }
+
+      .explorer-title {
+        font-size: 14px;
+      }
+
+      .cat-pill {
+        padding: 5px 10px;
+        font-size: 11px;
+      }
 
       .games-grid-compact {
         grid-template-columns: repeat(3, 1fr);
         gap: 8px;
       }
-      .game-card-pro { border-radius: 9px; }
-      .game-card-overlay { padding: 6px; }
-      .game-card-title-float { font-size: 10px; }
-      .game-live-dot { font-size: 8.5px; padding: 1px 5px; }
+
+      .game-card-pro {
+        border-radius: 9px;
+      }
+
+      .game-card-overlay {
+        padding: 6px;
+      }
+
+      .game-card-title-float {
+        font-size: 10px;
+      }
+
+      .game-live-dot {
+        font-size: 8.5px;
+        padding: 1px 5px;
+      }
 
       .global-footer {
         margin: 0 -10px;
         padding: 22px 14px 18px;
       }
-      .footer-grid { grid-template-columns: 1fr; gap: 18px; }
-      .mobile-bottom-bar { display: flex; }
-      .hide-mobile { display: none !important; }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .mobile-bottom-bar {
+        display: flex;
+      }
+
+      .hide-mobile {
+        display: none !important;
+      }
     }
   </style>
 </head>
 <body>
-
   <!-- 1-SECOND TRANSPARENT GLASS TRANSITION OVERLAY -->
   <div id="volton-page-loader">
     <div class="loader-glass-card">
       <div class="loader-brand">
         <img id="loader-api-logo" src="" alt="VoltOn" style="display:none;" />
-        <svg id="loader-fallback-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         <span>Volt<span style="color:var(--accent)">On</span></span>
       </div>
       <div class="loader-bar-track">
@@ -1167,9 +1508,8 @@
         <svg class="svg-ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
       <a class="logo" onclick="navigateWithGlass('home')">
-        <div class="logo-api-wrap">
+        <div class="logo-api-wrap" id="topbar-logo-wrap">
           <img id="platform-api-logo" src="" alt="VoltOn Logo" style="display:none;" />
-          <svg id="platform-fallback-svg" class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         </div>
         <span>Volt<span style="color:var(--accent)">On</span></span>
       </a>
@@ -1180,6 +1520,9 @@
       <button class="icon-btn" onclick="openSearchModal()" title="Rechercher">
         <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </button>
+      <button class="icon-btn" onclick="navigateWithGlass('rewards')" title="Récompenses">
+        <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+      </button>
       <button class="btn btn-dark" onclick="openAuthModal('login')" data-i18n="login">Connexion</button>
       <button class="btn btn-accent" onclick="openAuthModal('register')" data-i18n="register">S'inscrire</button>
     </div>
@@ -1187,12 +1530,12 @@
     <!-- Authenticated Controls -->
     <div id="auth-controls" style="display:none;align-items:center;gap:8px;">
       <div class="wallet-pill">
-        <button class="wallet-balance-btn" onclick="openCurrencyModal()">
+        <button class="wallet-balance-btn" onclick="navigateWithGlass('currency')">
           <span id="active-currency-badge" style="color:var(--accent);font-weight:800;">USDT</span>
           <span id="active-balance-display">$0.00</span>
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <button class="wallet-deposit-btn" onclick="navigateWithGlass('wallet', 'deposit')">
+        <button class="wallet-deposit-btn" onclick="navigateWithGlass('deposit')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span data-i18n="deposit">Dépôt</span>
         </button>
@@ -1201,18 +1544,22 @@
       <button class="icon-btn hide-mobile" onclick="openSearchModal()" title="Explorer">
         <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </button>
-      <button class="icon-btn hide-mobile" onclick="navigateWithGlass('elite-club')" title="Avantages Elite Club">
+
+      <!-- زر الكادو العلوي: يوجه إلى صفحة المكافآت المستقلة -->
+      <button class="icon-btn" onclick="navigateWithGlass('rewards')" title="Récompenses">
         <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
       </button>
+
       <button class="icon-btn hide-mobile" onclick="toggleDrawer('chat-drawer')" title="Chat">
         <svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       </button>
+
       <button class="icon-btn" onclick="toggleDrawer('betslip-drawer')" title="Coupon de pari">
         <svg class="svg-ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
         <span id="betslip-count" style="position:absolute;top:-4px;right:-4px;background:var(--accent);color:#080B12;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;">0</span>
       </button>
 
-      <!-- User Profile Dropdown -->
+      <!-- User Profile Dropdown (كل عنصر يفتح صفحته المستقلة + حذف Affilié) -->
       <div class="dropdown-wrap">
         <button class="icon-btn" onclick="toggleProfileMenu()" style="border-color:var(--accent);color:var(--accent);">
           <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -1232,23 +1579,23 @@
             <strong id="menu-total-balance" style="color:#FFFFFF;">$0.00</strong>
           </div>
 
-          <div class="menu-link" onclick="navigateWithGlass('wallet', 'deposit')">
+          <div class="menu-link" onclick="navigateWithGlass('deposit')">
             <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
             <span data-i18n="deposit">Dépôt</span>
           </div>
-          <div class="menu-link" onclick="navigateWithGlass('wallet', 'withdraw')">
+          <div class="menu-link" onclick="navigateWithGlass('withdraw')">
             <svg class="svg-ico" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
             <span data-i18n="withdraw">Retirer</span>
           </div>
-          <div class="menu-link" onclick="navigateWithGlass('wallet', 'tip')">
+          <div class="menu-link" onclick="navigateWithGlass('tip')">
             <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
             <span data-i18n="tips">Pourboires</span>
           </div>
-          <div class="menu-link" onclick="navigateWithGlass('wallet', 'vault')">
+          <div class="menu-link" onclick="navigateWithGlass('vault')">
             <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             <span data-i18n="vault">Coffre-fort</span>
           </div>
-          <div class="menu-link" onclick="openWalletModal('exchange')">
+          <div class="menu-link" onclick="navigateWithGlass('exchange')">
             <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
             <span data-i18n="exchange_crypto">Échanger des cryptos</span>
           </div>
@@ -1260,22 +1607,19 @@
             <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><circle cx="15.5" cy="15.5" r="1.5"/></svg>
             <span data-i18n="my_bets">Mes mises</span>
           </div>
-          <div class="menu-link" onclick="openCurrencyModal()">
+          <div class="menu-link" onclick="navigateWithGlass('currency')">
             <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="6" x2="12" y2="18"/><path d="M15 9.5a3 3 0 0 0-6 0c0 3 6 2 6 5a3 3 0 0 1-6 0"/></svg>
             <span data-i18n="display_currency">Devise affichée</span>
           </div>
-          <div class="menu-link" onclick="openSettingsModal()">
+          <div class="menu-link" onclick="navigateWithGlass('settings')">
             <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span data-i18n="settings">Paramètres</span>
           </div>
-          <div class="menu-link" onclick="openStatsModal()">
+          <div class="menu-link" onclick="navigateWithGlass('stats')">
             <svg class="svg-ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             <span data-i18n="my_stats">Mes statistiques</span>
           </div>
-          <div class="menu-link" onclick="navigateWithGlass('partners')">
-            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span data-i18n="affiliate">Affilié</span>
-          </div>
+
           <hr style="border-color:var(--border-color);margin:6px 0;" />
           <div class="menu-link danger" onclick="openLogoutConfirmModal()">
             <svg class="svg-ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -1287,21 +1631,23 @@
   </header>
 
   <div class="app-shell">
-    <!-- LEFT SIDEBAR (PREMIUM SVG ICONS + CLEAN COLLAPSE) -->
+    <!-- SIDEBAR (AUTOMATICALLY MIRRORS TO RIGHT IN ARABIC RTL) -->
     <aside class="sidebar" id="sidebar">
       <div class="nav-section">
         <div class="nav-item active" onclick="navigateWithGlass('home')" title="Accueil">
           <div class="nav-item-left">
             <svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            <span class="nav-label">Accueil</span>
+            <span class="nav-label" data-i18n="home">Accueil</span>
           </div>
         </div>
+
         <div class="nav-item" onclick="navigateWithGlass('promotions')" title="Promotions">
           <div class="nav-item-left">
             <svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
             <span class="nav-label" data-i18n="promotions">Promotions</span>
           </div>
         </div>
+
         <div id="auth-sidebar-links" style="display:none;">
           <div class="nav-item" onclick="navigateWithGlass('casino', 'recent')" title="Derniers Joués">
             <div class="nav-item-left">
@@ -1309,19 +1655,22 @@
               <span class="nav-label" data-i18n="recent_played">Derniers Joués</span>
             </div>
           </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'popular')" title="Pour vous">
+
+          <div class="nav-item" onclick="filterHomeExplorer('popular')" title="Pour vous">
             <div class="nav-item-left">
               <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               <span class="nav-label" data-i18n="for_you">Pour vous</span>
             </div>
           </div>
         </div>
+
         <div class="nav-item" onclick="navigateWithGlass('rewards')" title="Récompenses">
           <div class="nav-item-left">
             <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
             <span class="nav-label" data-i18n="rewards">Récompenses</span>
           </div>
         </div>
+
         <div id="auth-mybets-link" style="display:none;">
           <div class="nav-item" onclick="navigateWithGlass('my-bets')" title="Mes mises">
             <div class="nav-item-left">
@@ -1330,6 +1679,7 @@
             </div>
           </div>
         </div>
+
         <div class="nav-item" onclick="navigateWithGlass('elite-club')" title="VoltOn Elite Club">
           <div class="nav-item-left">
             <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
@@ -1444,27 +1794,32 @@
             <span class="nav-label" data-i18n="promo_code">Code de Réduction</span>
           </div>
         </div>
+
         <div class="nav-item" onclick="navigateWithGlass('referrals')" title="Parrainer un Ami">
           <div class="nav-item-left">
             <svg class="svg-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
             <span class="nav-label" data-i18n="refer_friend">Parrainer un Ami</span>
           </div>
         </div>
-        <a class="nav-item" id="sidebar-telegram" href="https://t.me/volton_official" target="_blank" title="Telegram">
+
+        <a class="nav-item" id="sidebar-telegram" href="https://t.me/volton_official" target="_blank" rel="noopener" title="Telegram">
           <div class="nav-item-left">
             <svg class="svg-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             <span class="nav-label">Telegram</span>
           </div>
         </a>
-        <a class="nav-item" id="sidebar-app" href="#download" onclick="showToast('Téléchargement de VoltOn APK démarré...')" title="Télécharger l'App">
+
+        <a class="nav-item" id="sidebar-app" href="#download-app" onclick="handleDownloadApp(event)" title="Télécharger l'App">
           <div class="nav-item-left">
             <svg class="svg-ico" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
             <span class="nav-label" data-i18n="download_app">Télécharger l'App</span>
           </div>
         </a>
-        <div class="nav-item" id="sidebar-sponsoring" style="display:none;" onclick="navigateWithGlass('promotions')" title="Sponsoring">
+
+        <!-- Sponsoring: يظهر تلقائياً عند تفعيله أو إضافة رعاة في لوحة التحكم -->
+        <div class="nav-item" id="sidebar-sponsoring" style="display:none;" onclick="navigateWithGlass('promotions', 'sponsoring')" title="Sponsoring">
           <div class="nav-item-left">
-            <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             <span class="nav-label" data-i18n="sponsoring">Sponsoring</span>
           </div>
         </div>
@@ -1472,12 +1827,13 @@
 
       <!-- Support & Language Switcher -->
       <div>
-        <div class="nav-item" onclick="openSupportModal()" title="Assistance en direct">
+        <div class="nav-item" onclick="openLiveSupportOverlay()" title="Assistance en direct">
           <div class="nav-item-left">
             <svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
             <span class="nav-label" data-i18n="live_support">Assistance en direct</span>
           </div>
         </div>
+
         <div class="sidebar-lang-box">
           <label data-i18n="language">Langue</label>
           <select id="sidebar-lang-select" onchange="changeLanguage(this.value)">
@@ -1495,19 +1851,18 @@
       <section class="volton-hero">
         <div>
           <div class="hero-badge">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             <span>VOLTON GAMING & SPORTS</span>
           </div>
           <h1 class="hero-title" data-i18n="hero_title">Jouez, pariez et gagnez instantanément sur VoltOn</h1>
-          <p class="hero-sub">Découvrez une expérience de casino nouvelle génération, des machines à sous exclusives et les meilleures cotes sportives en direct.</p>
+          <p class="hero-sub" data-i18n="hero_sub">Découvrez une expérience de casino nouvelle génération, des machines à sous exclusives et les meilleures cotes sportives en direct.</p>
           <div class="hero-actions">
             <button class="btn btn-accent" onclick="navigateWithGlass('casino')">
               <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span>Explorer le Casino</span>
+              <span data-i18n="explore_casino">Explorer le Casino</span>
             </button>
             <button class="btn btn-sapphire" onclick="navigateWithGlass('sports', 'football')">
               <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
-              <span>Paris Sportifs</span>
+              <span data-i18n="sports">Paris Sportifs</span>
             </button>
           </div>
         </div>
@@ -1524,19 +1879,18 @@
         </div>
       </section>
 
-      <!-- EXPLORER LARGE FRAME (IMAGE CARDS + FLOATING OVERLAY TITLE) -->
+      <!-- EXPLORER LARGE FRAME -->
       <section class="explorer-frame" id="explorer-section">
         <div class="explorer-header">
           <div class="explorer-title">
             <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            <span>Explorer</span>
+            <span data-i18n="explorer">Explorer</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;max-width:240px;width:100%;">
             <input type="text" id="home-explorer-search" placeholder="Rechercher un jeu..." oninput="renderHomeExplorer()" style="padding:6px 11px;font-size:12px;" />
           </div>
         </div>
 
-        <!-- Dynamic Categories Pills -->
         <div class="category-pills" id="home-category-pills">
           <button class="cat-pill active" data-cat="all" onclick="filterHomeExplorer('all')">Tous</button>
           <button class="cat-pill" data-cat="popular" onclick="filterHomeExplorer('popular')">Populaires</button>
@@ -1551,19 +1905,19 @@
           <button class="cat-pill" data-cat="bonus_buy" onclick="filterHomeExplorer('bonus_buy')">Achat Bonus</button>
         </div>
 
-        <!-- Compact Image Cards Grid -->
         <div class="games-grid-compact" id="explorer-games-grid"></div>
       </section>
 
-      <!-- LIVE WINS SECTION MOVED TO BOTTOM ABOVE FOOTER -->
+      <!-- LIVE WINS SECTION -->
       <section class="live-wins-section">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
           <div style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#FFFFFF;">
             <span style="width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;"></span>
-            <span>Derniers gains en direct</span>
+            <span data-i18n="live_wins">Derniers gains en direct</span>
           </div>
           <span style="font-size:11px;color:var(--text-muted);font-weight:600;">Temps réel</span>
         </div>
+
         <div class="wins-table-wrap">
           <table class="wins-table">
             <thead>
@@ -1586,9 +1940,8 @@
         <div class="footer-grid">
           <div class="footer-col">
             <div class="logo" style="margin-bottom:10px;" onclick="navigateWithGlass('home')">
-              <div class="logo-api-wrap">
+              <div class="logo-api-wrap" id="footer-logo-wrap">
                 <img id="footer-api-logo" src="" alt="VoltOn" style="display:none;" />
-                <svg id="footer-fallback-svg" class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               </div>
               <span>Volt<span style="color:var(--accent)">On</span></span>
             </div>
@@ -1611,9 +1964,9 @@
           <div class="footer-col">
             <h4>Assistance & Règles</h4>
             <div class="footer-links">
-              <span onclick="openSupportModal()">Assistance en direct 24/7</span>
+              <span onclick="openLiveSupportOverlay()">Assistance en direct 24/7</span>
               <span onclick="navigateWithGlass('rewards')">Codes Promotionnels</span>
-              <span onclick="navigateWithGlass('wallet', 'vault')">Sécurité & Coffre-fort</span>
+              <span onclick="navigateWithGlass('vault')">Sécurité & Coffre-fort</span>
               <span>Jeu Responsable</span>
             </div>
           </div>
@@ -1621,19 +1974,19 @@
           <div class="footer-col">
             <h4>Contactez-nous</h4>
             <div class="footer-links">
-              <a id="footer-telegram" href="https://t.me/volton_official" target="_blank">
+              <a id="footer-telegram" href="https://t.me/volton_official" target="_blank" rel="noopener">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                 <span>Telegram Officiel</span>
               </a>
-              <a id="footer-whatsapp" href="https://whatsapp.com/channel/volton" target="_blank">
+              <a id="footer-whatsapp" href="https://whatsapp.com/channel/volton" target="_blank" rel="noopener">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
                 <span>Canal WhatsApp</span>
               </a>
-              <a id="footer-instagram" href="https://instagram.com/volton_casino" target="_blank">
+              <a id="footer-instagram" href="https://instagram.com/volton_casino" target="_blank" rel="noopener">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
                 <span>Instagram</span>
               </a>
-              <a id="footer-twitter" href="https://x.com/volton_casino" target="_blank">
+              <a id="footer-twitter" href="https://x.com/volton_casino" target="_blank" rel="noopener">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l16 16M20 4L4 20"/></svg>
                 <span>X (Twitter)</span>
               </a>
@@ -1666,7 +2019,7 @@
       <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
       <span>Sports</span>
     </button>
-    <button class="mob-nav-btn" onclick="navigateWithGlass('wallet', 'deposit')">
+    <button class="mob-nav-btn" onclick="navigateWithGlass('deposit')">
       <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
       <span>Dépôt</span>
     </button>
@@ -1676,20 +2029,20 @@
     </button>
   </nav>
 
-  <!-- RIGHT DRAWER: COMMUNITY CHAT -->
+  <!-- LIVE COMMUNITY CHAT DRAWER (REAL-TIME + RAIN) -->
   <aside class="right-drawer" id="chat-drawer">
     <div style="padding:12px 14px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
       <div style="display:flex;gap:6px;">
-        <button class="btn btn-sm btn-accent" id="chat-room-global" onclick="switchChatRoom('Global')">Global</button>
-        <button class="btn btn-sm btn-dark" id="chat-room-sport" onclick="switchChatRoom('Sport')">Sport</button>
+        <button class="btn btn-sm btn-accent" id="chat-room-global" onclick="switchLiveChatRoom('Global')">Global</button>
+        <button class="btn btn-sm btn-dark" id="chat-room-sport" onclick="switchLiveChatRoom('Sport')">Sport</button>
       </div>
       <div style="display:flex;gap:6px;">
-        <button class="btn btn-sm btn-dark" onclick="openRainModal()" title="Faire pleuvoir">Rain</button>
+        <button class="btn btn-sm btn-sapphire" onclick="openRainDropModal()" title="Faire pleuvoir USDT">🌧️ Rain</button>
         <button class="modal-close" onclick="toggleDrawer('chat-drawer')">✕</button>
       </div>
     </div>
     <div class="chat-messages" id="chat-messages-list"></div>
-    <form onsubmit="sendChatMessage(event)" style="padding:10px;border-top:1px solid var(--border-color);display:flex;gap:8px;">
+    <form onsubmit="sendLiveChatMsg(event)" style="padding:10px;border-top:1px solid var(--border-color);display:flex;gap:8px;">
       <input type="text" id="chat-input" placeholder="Écrire un message..." />
       <button type="submit" class="btn btn-accent btn-sm">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
@@ -1697,7 +2050,7 @@
     </form>
   </aside>
 
-  <!-- RIGHT DRAWER: SPORTS BET SLIP -->
+  <!-- SPORTS BET SLIP DRAWER -->
   <aside class="right-drawer" id="betslip-drawer">
     <div style="padding:12px 14px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
       <strong data-i18n="bet_slip">Coupon de pari</strong>
@@ -1720,6 +2073,88 @@
       <button class="btn btn-accent btn-block" onclick="submitSportsBet()" data-i18n="place_bet">Placer le pari</button>
     </div>
   </aside>
+
+  <!-- MODAL: RAIN (FAIRE PLEUVOIR USDT SUR LES JOUEURS DU CHAT) -->
+  <div class="modal-backdrop" id="rain-modal">
+    <div class="modal-box" style="max-width:410px;">
+      <div class="modal-header">
+        <h3>🌧️ Faire pleuvoir (Rain USDT)</h3>
+        <button class="modal-close" onclick="closeModal('rain-modal')">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">
+        Partagez des USDT avec les joueurs actifs dans le chat. Le montant total est divisé équitablement entre les participants.
+      </p>
+      <div style="margin-bottom:11px;">
+        <label>Montant total (USDT — Minimum 5.00 $)</label>
+        <input type="number" id="rain-amount-input" min="5" step="0.5" value="5" oninput="updateRainSplitPreview()" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Nombre de joueurs (2 à 50)</label>
+        <input type="number" id="rain-players-input" min="2" max="50" step="1" value="5" oninput="updateRainSplitPreview()" />
+      </div>
+      <div style="background:var(--bg-input);border:1px solid var(--border-strong);border-radius:10px;padding:10px 12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;color:var(--text-secondary);">Gain par joueur :</span>
+        <strong id="rain-per-player-preview" style="color:var(--success);font-size:14px;">1.00 USDT</strong>
+      </div>
+      <button type="button" class="btn btn-accent btn-block" id="launch-rain-btn" onclick="submitChatRain()">
+        🌧️ Lancer la pluie
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: LIVE SUPPORT OVERLAY (TELEGRAM + WHATSAPP + IN-PAGE LIVE CHAT) -->
+  <div class="modal-backdrop" id="live-support-modal">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-header">
+        <h3>🎧 Assistance en direct 24/7</h3>
+        <button class="modal-close" onclick="closeLiveSupportOverlay()">✕</button>
+      </div>
+
+      <!-- أزرار التواصل السريع عبر تيليغرام و واتساب -->
+      <div class="support-social-grid">
+        <a id="sup-tg-link" href="https://t.me/volton_official" target="_blank" rel="noopener" class="support-social-btn">
+          <svg width="16" height="16" style="color:#38BDF8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span>Contacter sur Telegram</span>
+        </a>
+        <a id="sup-wa-link" href="https://whatsapp.com/channel/volton" target="_blank" rel="noopener" class="support-social-btn">
+          <svg width="16" height="16" style="color:#10B981;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>Contacter sur WhatsApp</span>
+        </a>
+      </div>
+
+      <!-- حالة الزائر غير المسجل: إدخال البريد الإلكتروني ثم المتابعة -->
+      <div id="support-guest-gate" style="display:none;">
+        <div style="background:var(--bg-card);border:1px solid var(--border-strong);border-radius:12px;padding:14px;">
+          <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;">Démarrer une discussion en direct</div>
+          <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
+            Entrez votre adresse e-mail pour discuter immédiatement avec notre équipe d'assistance.
+          </p>
+          <form onsubmit="startGuestSupportChat(event)">
+            <label>Adresse e-mail *</label>
+            <input type="email" id="support-guest-email" required placeholder="votre@email.com" style="margin-bottom:10px;" />
+            <button type="submit" class="btn btn-accent btn-block">Continuer</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- نافذة المحادثة المباشرة (للمسجلين أو بعد إدخال البريد الإلكتروني) -->
+      <div id="support-live-thread-wrap" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11.5px;color:var(--text-secondary);">
+          <span id="support-identity-badge">Connecté au support</span>
+          <span style="color:var(--success);font-weight:700;">● En ligne</span>
+        </div>
+
+        <div class="support-chat-box" id="support-overlay-messages">
+          <div style="text-align:center;color:var(--text-muted);margin:auto;">Écrivez votre message ci-dessous, un agent vous répondra dans un instant.</div>
+        </div>
+
+        <form onsubmit="sendSupportOverlayMessage(event)" style="display:flex;gap:8px;">
+          <input type="text" id="support-overlay-input" placeholder="Écrivez votre message au support..." required />
+          <button type="submit" class="btn btn-accent">Envoyer</button>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: AUTH (LOGIN / REGISTER) -->
   <div class="modal-backdrop" id="auth-modal">
@@ -1771,101 +2206,6 @@
     </div>
   </div>
 
-  <!-- MODAL: CURRENCY & DISPLAY CURRENCY -->
-  <div class="modal-backdrop" id="currency-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 data-i18n="select_currency">Sélectionner une devise</h3>
-        <button class="modal-close" onclick="closeModal('currency-modal')">✕</button>
-      </div>
-      <div style="margin-bottom:12px;">
-        <input type="text" id="currency-search" placeholder="Rechercher une devise (USDT, BTC, SOL...)" oninput="renderCurrencyList()" />
-      </div>
-      <div id="currency-list" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
-
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--bg-input);border-radius:8px;margin-bottom:12px;">
-        <span style="font-size:12.5px;" data-i18n="hide_zero">Masquer soldes nuls</span>
-        <input type="checkbox" id="hide-zero-toggle" style="width:auto;" onchange="renderCurrencyList()" />
-      </div>
-
-      <div>
-        <label data-i18n="display_currency">Affichage de la devise (Conversion visuelle)</label>
-        <select id="display-currency-select" onchange="updateDisplayCurrency(this.value)">
-          <option value="USD">USD ($)</option>
-          <option value="MAD">MAD (DH)</option>
-          <option value="ARS">ARS ($)</option>
-          <option value="EUR">EUR (€)</option>
-          <option value="AUCUN">Aucun (Crypto brut)</option>
-        </select>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: WALLET -->
-  <div class="modal-backdrop" id="wallet-modal">
-    <div class="modal-box wide">
-      <div class="modal-header">
-        <h3>Portefeuille VoltOn</h3>
-        <button class="modal-close" onclick="closeModal('wallet-modal')">✕</button>
-      </div>
-      <div class="tabs">
-        <button class="tab-btn active" id="wtab-deposit" onclick="switchWalletTab('deposit')" data-i18n="deposit">Dépôt</button>
-        <button class="tab-btn" id="wtab-buy" onclick="switchWalletTab('buy')" data-i18n="buy">Acheter</button>
-        <button class="tab-btn" id="wtab-tip" onclick="switchWalletTab('tip')" data-i18n="tip">Pourboire</button>
-        <button class="tab-btn" id="wtab-exchange" onclick="switchWalletTab('exchange')" data-i18n="exchange">Échange</button>
-      </div>
-      <div id="wallet-modal-body"></div>
-    </div>
-  </div>
-
-  <!-- MODAL: WITHDRAW -->
-  <div class="modal-backdrop" id="withdraw-modal">
-    <div class="modal-box wide">
-      <div class="modal-header">
-        <h3 data-i18n="withdraw">Retirer des fonds</h3>
-        <button class="modal-close" onclick="closeModal('withdraw-modal')">✕</button>
-      </div>
-      <div id="withdraw-modal-body"></div>
-    </div>
-  </div>
-
-  <!-- MODAL: VAULT -->
-  <div class="modal-backdrop" id="vault-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 data-i18n="vault">Coffre-fort VoltOn</h3>
-        <button class="modal-close" onclick="closeModal('vault-modal')">✕</button>
-      </div>
-      <div id="vault-modal-body"></div>
-    </div>
-  </div>
-
-  <!-- MODAL: SETTINGS -->
-  <div class="modal-backdrop" id="settings-modal">
-    <div class="modal-box wide">
-      <div class="modal-header">
-        <h3 data-i18n="settings">Paramètres du compte</h3>
-        <button class="modal-close" onclick="closeModal('settings-modal')">✕</button>
-      </div>
-      <div class="tabs">
-        <button class="tab-btn active" id="stab-general" onclick="switchSettingsTab('general')">Général</button>
-        <button class="tab-btn" id="stab-security" onclick="switchSettingsTab('security')">Sécurité</button>
-      </div>
-      <div id="settings-modal-body"></div>
-    </div>
-  </div>
-
-  <!-- MODAL: MY STATISTICS -->
-  <div class="modal-backdrop" id="stats-modal">
-    <div class="modal-box wide">
-      <div class="modal-header">
-        <h3 data-i18n="my_stats">Mes statistiques</h3>
-        <button class="modal-close" onclick="closeModal('stats-modal')">✕</button>
-      </div>
-      <div id="stats-modal-body"></div>
-    </div>
-  </div>
-
   <!-- MODAL: LOGOUT CONFIRMATION -->
   <div class="modal-backdrop" id="logout-modal">
     <div class="modal-box" style="max-width:380px;text-align:center;">
@@ -1874,20 +2214,6 @@
       <div style="display:flex;gap:10px;">
         <button class="btn btn-dark btn-block" onclick="closeModal('logout-modal')" data-i18n="cancel">Annuler</button>
         <button class="btn btn-danger btn-block" onclick="confirmLogout()" data-i18n="yes_confirm">Oui, confirmer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: AFFILIATE CONFIRMATION -->
-  <div class="modal-backdrop" id="affiliate-modal">
-    <div class="modal-box" style="max-width:420px;text-align:center;">
-      <h3 style="margin-bottom:8px;">VoltOn Partners Program</h3>
-      <p id="affiliate-modal-text" style="color:var(--text-secondary);font-size:13px;margin-bottom:18px;" data-i18n="partner_confirm_msg">
-        Êtes-vous sûr de vouloir devenir l'un de nos partenaires affiliés ?
-      </p>
-      <div id="affiliate-modal-actions" style="display:flex;gap:10px;">
-        <button class="btn btn-dark btn-block" onclick="closeModal('affiliate-modal')" data-i18n="cancel">Annuler</button>
-        <button class="btn btn-accent btn-block" onclick="submitPartnerRequest()" data-i18n="yes_confirm">Oui, confirmer</button>
       </div>
     </div>
   </div>
@@ -1903,7 +2229,7 @@
     </div>
   </div>
 
-  <!-- MODAL: GENERIC INFO / SEARCH / SUPPORT -->
+  <!-- MODAL: GENERIC INFO / SEARCH -->
   <div class="modal-backdrop" id="generic-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1916,24 +2242,184 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="/socket.io/socket.io.js"></script>
   <script src="/js/i18n.js"></script>
   <script src="/js/games.js"></script>
   <script src="/js/sports.js"></script>
   <script src="/js/app.js"></script>
 
-  <!-- HOME UI CONTROLLER, API HYDRATION & STANDALONE PAGE ROUTER -->
   <script>
     let homeBootstrapGames = [];
     let activeExplorerCategory = 'all';
+    let currentUserData = null;
+    let activeChatRoom = 'Global';
+    let chatPollInterval = null;
+    let supportPollInterval = null;
+
+    const LOCAL_I18N = {
+      fr: {
+        home: 'Accueil',
+        promotions: 'Promotions',
+        recent_played: 'Derniers Joués',
+        for_you: 'Pour vous',
+        rewards: 'Récompenses',
+        my_bets: 'Mes mises',
+        elite_club: 'VoltOn Elite Club',
+        casino: 'Casino',
+        popular_games: 'Jeux populaires',
+        new_games: 'Nouveaux jeux',
+        slots: 'Machines à sous',
+        crash_games: 'Jeux de Crash',
+        live_casino: 'Casino en direct',
+        game_shows: 'Jeu télévisé',
+        blackjack: 'Blackjack',
+        roulette: 'Roulette',
+        baccarat: 'Baccara',
+        bonus_buy: 'Achat de Bonus',
+        sports: 'Sports',
+        football: 'Football',
+        tennis: 'Tennis',
+        promo_code: 'Code de Réduction',
+        refer_friend: 'Parrainer un Ami',
+        download_app: "Télécharger l'App",
+        sponsoring: 'Sponsoring',
+        live_support: 'Assistance en direct',
+        language: 'Langue',
+        login: 'Connexion',
+        register: "S'inscrire",
+        deposit: 'Dépôt',
+        withdraw: 'Retirer',
+        tips: 'Pourboires',
+        vault: 'Coffre-fort',
+        exchange_crypto: 'Échanger des cryptos',
+        transactions: 'Transactions',
+        display_currency: 'Devise affichée',
+        settings: 'Paramètres',
+        my_stats: 'Mes statistiques',
+        logout: 'Se déconnecter',
+        total_balance: 'Solde total',
+        explorer: 'Explorer',
+        live_wins: 'Derniers gains en direct'
+      },
+      ar: {
+        home: 'الرئيسية',
+        promotions: 'العروض الترويجية',
+        recent_played: 'آخر الألعاب الملعوبة',
+        for_you: 'مقترحة لك',
+        rewards: 'المكافآت',
+        my_bets: 'رهاناتي',
+        elite_club: 'نادي النخبة VoltOn',
+        casino: 'الكازينو',
+        popular_games: 'الألعاب الشائعة',
+        new_games: 'ألعاب جديدة',
+        slots: 'ماكينات السلوتس',
+        crash_games: 'ألعاب الكراش',
+        live_casino: 'كازينو مباشر',
+        game_shows: 'عروض الألعاب',
+        blackjack: 'بلاك جاك',
+        roulette: 'روليت',
+        baccarat: 'باكارا',
+        bonus_buy: 'شراء البونص',
+        sports: 'الرياضة',
+        football: 'كرة القدم',
+        tennis: 'التنس',
+        promo_code: 'كود الخصم',
+        refer_friend: 'إحالة صديق',
+        download_app: 'تحميل التطبيق',
+        sponsoring: 'الرعاة والشراكات',
+        live_support: 'المساعدة المباشرة',
+        language: 'اللغة',
+        login: 'تسجيل الدخول',
+        register: 'إنشاء حساب',
+        deposit: 'إيداع',
+        withdraw: 'سحب',
+        tips: 'إكراميات',
+        vault: 'الخزنة',
+        exchange_crypto: 'تبادل العملات الرقمية',
+        transactions: 'المعاملات',
+        display_currency: 'العملة المعروضة',
+        settings: 'الإعدادات',
+        my_stats: 'إحصائياتي',
+        logout: 'تسجيل الخروج',
+        total_balance: 'الرصيد الإجمالي',
+        explorer: 'استكشاف الألعاب',
+        live_wins: 'أحدث الأرباح المباشرة'
+      },
+      en: {
+        home: 'Home',
+        promotions: 'Promotions',
+        recent_played: 'Recently Played',
+        for_you: 'For You',
+        rewards: 'Rewards',
+        my_bets: 'My Bets',
+        elite_club: 'VoltOn Elite Club',
+        casino: 'Casino',
+        popular_games: 'Popular Games',
+        new_games: 'New Games',
+        slots: 'Slots',
+        crash_games: 'Crash Games',
+        live_casino: 'Live Casino',
+        game_shows: 'Game Shows',
+        blackjack: 'Blackjack',
+        roulette: 'Roulette',
+        baccarat: 'Baccarat',
+        bonus_buy: 'Bonus Buy',
+        sports: 'Sports',
+        football: 'Football',
+        tennis: 'Tennis',
+        promo_code: 'Promo Code',
+        refer_friend: 'Refer a Friend',
+        download_app: 'Download App',
+        sponsoring: 'Sponsoring',
+        live_support: 'Live Support',
+        language: 'Language',
+        login: 'Log In',
+        register: 'Sign Up',
+        deposit: 'Deposit',
+        withdraw: 'Withdraw',
+        tips: 'Tips',
+        vault: 'Vault',
+        exchange_crypto: 'Exchange Crypto',
+        transactions: 'Transactions',
+        display_currency: 'Display Currency',
+        settings: 'Settings',
+        my_stats: 'My Statistics',
+        logout: 'Log Out',
+        total_balance: 'Total Balance',
+        explorer: 'Explore',
+        live_wins: 'Recent Live Wins'
+      }
+    };
+
+    // Language & RTL Direction Handler
+    const _legacyChangeLang = window.changeLanguage;
+    window.changeLanguage = function(lang) {
+      const chosen = lang || 'fr';
+      localStorage.setItem('volton_lang', chosen);
+      document.documentElement.lang = chosen;
+      document.documentElement.dir = chosen === 'ar' ? 'rtl' : 'ltr';
+
+      const sel = document.getElementById('sidebar-lang-select');
+      if (sel) sel.value = chosen;
+
+      const dict = LOCAL_I18N[chosen] || LOCAL_I18N.fr;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      if (typeof _legacyChangeLang === 'function') {
+        try { _legacyChangeLang(chosen); } catch (e) {}
+      }
+    };
 
     // Protect #main-view from legacy SPA overwrite when on home
-    const _legacyNavigate = window.navigate;
     window.navigate = function(view, param) {
       if (!view || view === 'home') return;
       navigateWithGlass(view, param);
     };
 
-    // 1. Sidebar Toggle (Desktop Collapse + Mobile Slide Drawer)
+    // 1. Sidebar Toggle (Desktop Collapse + Mobile Slide Drawer in both LTR and RTL)
     function handleSidebarToggle() {
       const sb = document.getElementById('sidebar');
       const backdrop = document.getElementById('sidebar-backdrop');
@@ -1951,9 +2437,12 @@
       document.getElementById('sidebar-backdrop').classList.remove('open');
     }
 
-    // 2. 1-Second Transparent Glass Page Transition to Standalone Pages
+    // 2. 1-Second Transparent Glass Page Transition to Dedicated Standalone Pages
     function navigateWithGlass(view, param) {
       closeMobileSidebar();
+      const pm = document.getElementById('profile-menu');
+      if (pm) pm.classList.remove('open');
+
       const loader = document.getElementById('volton-page-loader');
       loader.classList.add('active');
 
@@ -1964,22 +2453,39 @@
           if (param) filterHomeExplorer(param);
           return;
         }
+
         const pageMap = {
           'casino': '/casino.html',
           'sports': '/sports.html',
           'promotions': '/promotions.html',
           'rewards': '/rewards.html',
           'elite-club': '/elite-club.html',
-          'my-bets': '/my-bets.html',
+          'deposit': '/deposit.html',
+          'withdraw': '/withdraw.html',
+          'tip': '/tip.html',
+          'vault': '/vault.html',
+          'exchange': '/exchange.html',
           'transactions': '/transactions.html',
+          'my-bets': '/my-bets.html',
+          'currency': '/currency.html',
+          'settings': '/settings.html',
+          'stats': '/stats.html',
           'referrals': '/referrals.html',
-          'wallet': '/wallet.html',
           'partners': '/partners.html'
         };
+
         const target = pageMap[view] || ('/' + view + '.html');
         const query = param ? ('?filter=' + encodeURIComponent(param)) : '';
         window.location.href = target + query;
       }, 1000);
+    }
+
+    function handleDownloadApp(e) {
+      const href = document.getElementById('sidebar-app')?.getAttribute('href');
+      if (!href || href === '#download-app') {
+        e.preventDefault();
+        if (typeof showToast === 'function') showToast('Téléchargement de VoltOn App démarré...');
+      }
     }
 
     // 3. Filter & Render Compact Image Game Cards in "Explorer"
@@ -1997,8 +2503,8 @@
     function renderHomeExplorer() {
       const grid = document.getElementById('explorer-games-grid');
       if (!grid) return;
-      const query = (document.getElementById('home-explorer-search')?.value || '').trim().toLowerCase();
 
+      const query = (document.getElementById('home-explorer-search')?.value || '').trim().toLowerCase();
       const filtered = homeBootstrapGames.filter(g => {
         if (query && !g.name.toLowerCase().includes(query)) return false;
         if (activeExplorerCategory === 'all') return true;
@@ -2015,9 +2521,7 @@
       }
 
       grid.innerHTML = filtered.map(g => {
-        const coverStyle = g.image_url
-          ? ''
-          : `background:${g.image_color || 'linear-gradient(135deg,#1E293B,#0F172A)'};`;
+        const coverStyle = g.image_url ? '' : `background:${g.image_color || 'linear-gradient(135deg,#1E293B,#0F172A)'};`;
         const imgTag = g.image_url
           ? `<img class="game-cover-img" src="${g.image_url}" alt="${g.name}" loading="lazy" />`
           : `<div style="width:100%;height:100%;${coverStyle}"></div>`;
@@ -2039,7 +2543,6 @@
       }).join('');
     }
 
-    // Launch either Admin Custom HTML Game or Native Built-in Game
     function launchVoltOnGame(slug) {
       const g = homeBootstrapGames.find(x => x.slug === slug);
       if (g && g.custom_html) {
@@ -2061,18 +2564,256 @@
       document.getElementById('game-arena-body').innerHTML = '';
     }
 
-    // 4. Hydrate API Data (Auth State, Logo URL, Banner Slot, Categories, Games, Bottom Live Wins)
+    /* ================= 4. LIVE SUPPORT OVERLAY (IN-PAGE MODAL) ================= */
+    function openLiveSupportOverlay() {
+      closeMobileSidebar();
+      document.getElementById('live-support-modal').classList.add('open');
+
+      const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
+      const guestEmail = localStorage.getItem('volton_guest_support_email') || '';
+
+      if (tok && currentUserData) {
+        document.getElementById('support-guest-gate').style.display = 'none';
+        document.getElementById('support-live-thread-wrap').style.display = 'block';
+        document.getElementById('support-identity-badge').textContent = `Compte : ${currentUserData.username}`;
+        loadSupportOverlayMessages();
+      } else if (guestEmail) {
+        document.getElementById('support-guest-gate').style.display = 'none';
+        document.getElementById('support-live-thread-wrap').style.display = 'block';
+        document.getElementById('support-identity-badge').textContent = `Invité : ${guestEmail}`;
+        loadSupportOverlayMessages();
+      } else {
+        document.getElementById('support-guest-gate').style.display = 'block';
+        document.getElementById('support-live-thread-wrap').style.display = 'none';
+      }
+
+      clearInterval(supportPollInterval);
+      supportPollInterval = setInterval(() => {
+        if (document.getElementById('live-support-modal').classList.contains('open')) {
+          loadSupportOverlayMessages();
+        }
+      }, 2000);
+    }
+
+    function closeLiveSupportOverlay() {
+      document.getElementById('live-support-modal').classList.remove('open');
+      clearInterval(supportPollInterval);
+    }
+
+    function startGuestSupportChat(e) {
+      e.preventDefault();
+      const email = document.getElementById('support-guest-email').value.trim();
+      if (!email) return;
+      localStorage.setItem('volton_guest_support_email', email);
+      document.getElementById('support-guest-gate').style.display = 'none';
+      document.getElementById('support-live-thread-wrap').style.display = 'block';
+      document.getElementById('support-identity-badge').textContent = `Invité : ${email}`;
+      loadSupportOverlayMessages();
+    }
+
+    async function loadSupportOverlayMessages() {
+      const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
+      const guestEmail = localStorage.getItem('volton_guest_support_email') || '';
+      const box = document.getElementById('support-overlay-messages');
+      if (!box) return;
+
+      try {
+        let res;
+        if (tok && currentUserData) {
+          res = await fetch('/api/support/messages', {
+            headers: { Authorization: 'Bearer ' + tok }
+          });
+        } else if (guestEmail) {
+          res = await fetch('/api/support/guest/messages?email=' + encodeURIComponent(guestEmail));
+        } else {
+          return;
+        }
+
+        if (!res.ok) return;
+        const data = await res.json();
+        const msgs = data.messages || [];
+        if (!msgs.length) return;
+
+        box.innerHTML = msgs.map(m => `
+          <div class="sup-bubble ${m.sender === 'admin' ? 'admin' : 'user'}">
+            <div style="font-size:10px;font-weight:800;color:${m.sender === 'admin' ? 'var(--accent)' : '#CBD5E1'};margin-bottom:2px;">
+              ${m.sender === 'admin' ? 'Support VoltOn' : 'Vous'}
+            </div>
+            <div>${m.message}</div>
+          </div>
+        `).join('');
+        box.scrollTop = box.scrollHeight;
+      } catch (e) {}
+    }
+
+    async function sendSupportOverlayMessage(e) {
+      e.preventDefault();
+      const inp = document.getElementById('support-overlay-input');
+      const message = inp.value.trim();
+      if (!message) return;
+
+      const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
+      const guestEmail = localStorage.getItem('volton_guest_support_email') || '';
+
+      try {
+        if (tok && currentUserData) {
+          await fetch('/api/support/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+            body: JSON.stringify({ message })
+          });
+        } else if (guestEmail) {
+          await fetch('/api/support/guest/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: guestEmail, message })
+          });
+        }
+        inp.value = '';
+        loadSupportOverlayMessages();
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Erreur d’envoi du message');
+      }
+    }
+
+    /* ================= 5. REAL-TIME LIVE CHAT + RAIN (FAIRE PLEUVOIR) ================= */
+    function switchLiveChatRoom(room) {
+      activeChatRoom = room;
+      document.getElementById('chat-room-global').className = room === 'Global' ? 'btn btn-sm btn-accent' : 'btn btn-sm btn-dark';
+      document.getElementById('chat-room-sport').className = room === 'Sport' ? 'btn btn-sm btn-accent' : 'btn btn-sm btn-dark';
+      fetchLiveChatMessages();
+    }
+
+    async function fetchLiveChatMessages() {
+      try {
+        const res = await fetch('/api/chat/messages?room=' + encodeURIComponent(activeChatRoom));
+        if (!res.ok) return;
+        const data = await res.json();
+        const msgs = data.messages || [];
+        const list = document.getElementById('chat-messages-list');
+        if (!list) return;
+
+        const wasAtBottom = list.scrollHeight - list.scrollTop <= list.clientHeight + 60;
+        list.innerHTML = msgs.map(m => {
+          const isRain = String(m.message || '').includes('🌧️') || m.type === 'rain';
+          return `
+            <div class="chat-msg-card ${m.is_admin ? 'is-admin' : ''} ${isRain ? 'is-rain' : ''}">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+                <strong style="font-size:11.5px;color:${m.is_admin ? 'var(--accent)' : '#FFFFFF'};">
+                  ${m.is_admin ? '[ADMIN] ' : ''}${m.username || 'Joueur'}
+                </strong>
+                <span style="font-size:10px;color:var(--text-muted);">${m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
+              </div>
+              <div style="color:#E2E8F0;word-break:break-word;">${m.message}</div>
+            </div>
+          `;
+        }).join('');
+
+        if (wasAtBottom) list.scrollTop = list.scrollHeight;
+      } catch (e) {}
+    }
+
+    async function sendLiveChatMsg(e) {
+      e.preventDefault();
+      const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
+      if (!tok) {
+        if (typeof openAuthModal === 'function') openAuthModal('login');
+        return;
+      }
+      const inp = document.getElementById('chat-input');
+      const message = inp.value.trim();
+      if (!message) return;
+
+      inp.value = '';
+      try {
+        const res = await fetch('/api/chat/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+          body: JSON.stringify({ room: activeChatRoom, message })
+        });
+        const data = await res.json();
+        if (data && data.error && typeof showToast === 'function') {
+          showToast(data.error);
+        }
+        fetchLiveChatMessages();
+      } catch (err) {}
+    }
+
+    function openRainDropModal() {
+      const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
+      if (!tok) {
+        if (typeof openAuthModal === 'function') openAuthModal('login');
+        return;
+      }
+      updateRainSplitPreview();
+      document.getElementById('rain-modal').classList.add('open');
+    }
+
+    function updateRainSplitPreview() {
+      const amt = Math.max(0, parseFloat(document.getElementById('rain-amount-input')?.value) || 0);
+      const players = Math.max(1, parseInt(document.getElementById('rain-players-input')?.value, 10) || 1);
+      const each = amt / players;
+      const el = document.getElementById('rain-per-player-preview');
+      if (el) el.textContent = `${each.toFixed(2)} USDT`;
+    }
+
+    async function submitChatRain() {
+      const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
+      if (!tok) return;
+
+      const amount = parseFloat(document.getElementById('rain-amount-input').value) || 0;
+      const players_count = parseInt(document.getElementById('rain-players-input').value, 10) || 0;
+
+      if (amount < 5) {
+        if (typeof showToast === 'function') showToast('Le montant minimum pour lancer la pluie est 5.00 USDT');
+        return;
+      }
+      if (players_count < 2 || players_count > 50) {
+        if (typeof showToast === 'function') showToast('Choisissez entre 2 et 50 joueurs');
+        return;
+      }
+
+      const btn = document.getElementById('launch-rain-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/chat/rain', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+          body: JSON.stringify({ room: activeChatRoom, amount, players_count })
+        });
+        const data = await res.json();
+        if (data && data.error) {
+          if (typeof showToast === 'function') showToast(data.error);
+        } else {
+          closeModal('rain-modal');
+          if (typeof showToast === 'function') showToast(`🌧️ Pluie de ${amount.toFixed(2)} USDT distribuée aux joueurs du chat !`);
+          fetchLiveChatMessages();
+          hydrateVoltOnHome();
+        }
+      } catch (e) {
+        if (typeof showToast === 'function') showToast('Erreur lors du lancement de la pluie');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* ================= 6. HYDRATE API DATA ================= */
     async function hydrateVoltOnHome() {
+      const savedLang = localStorage.getItem('volton_lang') || 'fr';
+      changeLanguage(savedLang);
+
       try {
         const tok = localStorage.getItem('volton_token') || localStorage.getItem('token');
         if (tok) {
           const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + tok } });
           if (meRes.ok) {
             const me = await meRes.json();
+            currentUserData = me.user || null;
             document.getElementById('guest-controls').style.display = 'none';
             document.getElementById('auth-controls').style.display = 'flex';
             document.getElementById('auth-sidebar-links').style.display = 'block';
             document.getElementById('auth-mybets-link').style.display = 'block';
+
             if (me.user) {
               document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
               document.getElementById('menu-vip-tier').textContent = me.user.vip_tier || 'Bronze I';
@@ -2091,16 +2832,17 @@
         if (!res.ok) return;
         const data = await res.json();
 
-        // API Platform Logo
+        // API Platform Logo (Sans aucun symbole d'éclair)
         if (data.settings && data.settings.logo_url) {
           ['platform-api-logo', 'footer-api-logo', 'loader-api-logo'].forEach(id => {
             const el = document.getElementById(id);
-            if (el) { el.src = data.settings.logo_url; el.style.display = 'block'; }
+            if (el) {
+              el.src = data.settings.logo_url;
+              el.style.display = 'block';
+            }
           });
-          ['platform-fallback-svg', 'footer-fallback-svg', 'loader-fallback-svg'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.style.display = 'none';
-          });
+          document.getElementById('topbar-logo-wrap')?.classList.add('has-img');
+          document.getElementById('footer-logo-wrap')?.classList.add('has-img');
         }
 
         // API Hero Banner Slot
@@ -2108,6 +2850,15 @@
           const bannerSlot = document.getElementById('hero-banner-slot');
           const link = data.settings.banner_link || '/promotions.html';
           bannerSlot.innerHTML = `<a href="${link}" style="display:block;width:100%;"><img src="${data.settings.banner_url}" alt="VoltOn Banner" /></a>`;
+        }
+
+        // Sponsoring Link Visibility from Admin Dashboard
+        const hasSponsors =
+          (data.settings && String(data.settings.sponsoring_enabled || '') === '1') ||
+          (Array.isArray(data.sponsors) && data.sponsors.length > 0);
+        if (hasSponsors) {
+          const spEl = document.getElementById('sidebar-sponsoring');
+          if (spEl) spEl.style.display = 'flex';
         }
 
         // Dynamic Custom Categories from Admin
@@ -2118,15 +2869,20 @@
           });
         }
 
-        // Social & App API Links
+        // Social, Support & App API Links
         if (data.settings) {
           if (data.settings.telegram_url) {
             document.getElementById('sidebar-telegram').href = data.settings.telegram_url;
             document.getElementById('footer-telegram').href = data.settings.telegram_url;
+            document.getElementById('sup-tg-link').href = data.settings.telegram_url;
           }
-          if (data.settings.whatsapp_url) document.getElementById('footer-whatsapp').href = data.settings.whatsapp_url;
+          if (data.settings.whatsapp_url) {
+            document.getElementById('footer-whatsapp').href = data.settings.whatsapp_url;
+            document.getElementById('sup-wa-link').href = data.settings.whatsapp_url;
+          }
           if (data.settings.instagram_url) document.getElementById('footer-instagram').href = data.settings.instagram_url;
           if (data.settings.twitter_url) document.getElementById('footer-twitter').href = data.settings.twitter_url;
+          if (data.settings.app_download_url) document.getElementById('sidebar-app').href = data.settings.app_download_url;
         }
 
         // Games Catalog in Explorer
@@ -2149,6 +2905,23 @@
         }
       } catch (e) {
         console.error('Bootstrap hydration warning:', e);
+      }
+
+      // Start Live Chat Updates (1.5s interval + Socket.IO)
+      fetchLiveChatMessages();
+      clearInterval(chatPollInterval);
+      chatPollInterval = setInterval(fetchLiveChatMessages, 1500);
+
+      if (typeof io === 'function') {
+        try {
+          const socket = io();
+          socket.on('chat:message', () => fetchLiveChatMessages());
+          socket.on('support:message', () => {
+            if (document.getElementById('live-support-modal').classList.contains('open')) {
+              loadSupportOverlayMessages();
+            }
+          });
+        } catch (e) {}
       }
     }
 

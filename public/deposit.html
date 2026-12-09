@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Dépôt / الإيداع</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-body: #080B12; --bg-surface: #0F1420; --bg-card: #151C2C; --bg-elevated: #1C253A; --bg-input: #0C101B;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
+      --text: #FFFFFF; --muted: #94A3B8; --accent: #F59E0B; --sapphire: #3B82F6; --success: #10B981; --danger: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-body); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; min-height: 100vh; padding-top: 66px; }
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: rgba(15,20,32,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; }
+    .logo { font-size: 20px; font-weight: 800; color: #FFF; text-decoration: none; }
+    .nav-pills { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
+    .nav-pill { padding: 7px 13px; border-radius: 9px; background: var(--bg-card); border: 1px solid var(--border); color: var(--muted); font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: 0.2s; }
+    .nav-pill:hover, .nav-pill.active { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; border-color: transparent; }
+    .container { max-width: 960px; margin: 0 auto; padding: 18px 14px 50px; }
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .card h2, .card h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+    input, select { width: 100%; background: var(--bg-input); border: 1px solid var(--border-strong); color: #FFF; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; outline: none; margin-bottom: 12px; }
+    input:focus, select:focus { border-color: var(--accent); }
+    .methods-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .method-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 11px; padding: 10px; cursor: pointer; transition: 0.2s; text-align: center; }
+    .method-card:hover, .method-card.active { border-color: var(--accent); background: rgba(245,158,11,0.12); }
+    .quick-amts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .q-btn { background: var(--bg-card); border: 1px solid var(--border); color: #FFF; padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .q-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .addr-box { background: var(--bg-input); border: 1px dashed var(--accent); border-radius: 11px; padding: 12px; margin-bottom: 12px; }
+    .addr-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg-card); padding: 8px 10px; border-radius: 8px; margin-top: 6px; }
+    .addr-text { font-family: monospace; font-size: 12px; color: #FBBF24; word-break: break-all; direction: ltr; }
+    .btn { padding: 10px 16px; border-radius: 10px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-accent { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; width: 100%; }
+    .btn-dark { background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFF; text-decoration: none; padding: 7px 12px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: start; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .badge { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+    .st-pending { background: rgba(245,158,11,0.16); color: #FBBF24; }
+    .st-approved { background: rgba(16,185,129,0.16); color: #34D399; }
+    .st-rejected { background: rgba(239,68,68,0.16); color: #F87171; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--bg-elevated); border: 1px solid var(--accent); color: #FFF; padding: 10px 16px; border-radius: 10px; font-weight: 700; display: none; z-index: 999; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/index.html" class="logo">Volt<span style="color:var(--accent)">On</span></a>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="hdr-bal" style="background:var(--bg-card);border:1px solid var(--border-strong);padding:6px 11px;border-radius:9px;font-weight:800;color:var(--success);">$0.00</span>
+      <a href="/index.html" class="btn btn-dark" id="back-btn">← Accueil</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="nav-pills" style="margin-bottom:16px;">
+      <a href="/deposit.html" class="nav-pill active" data-t="deposit">Dépôt</a>
+      <a href="/withdraw.html" class="nav-pill" data-t="withdraw">Retirer</a>
+      <a href="/tip.html" class="nav-pill" data-t="tip">Pourboires</a>
+      <a href="/vault.html" class="nav-pill" data-t="vault">Coffre-fort</a>
+      <a href="/exchange.html" class="nav-pill" data-t="exchange">Échanger</a>
+      <a href="/transactions.html" class="nav-pill" data-t="transactions">Transactions</a>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 data-t="title">💳 Déposer des fonds sur VoltOn</h2>
+        <label data-t="choose_method">1. Choisissez la méthode ou le réseau</label>
+        <div class="methods-grid" id="methods-grid"></div>
+
+        <label data-t="amount">2. Montant du dépôt ($ / USDT)</label>
+        <input type="number" id="dep-amount" min="1" step="0.1" value="20" oninput="updateDepositSummary()" />
+        <div class="quick-amts">
+          <button type="button" class="q-btn" onclick="setDepAmt(10)">$10</button>
+          <button type="button" class="q-btn" onclick="setDepAmt(25)">$25</button>
+          <button type="button" class="q-btn" onclick="setDepAmt(50)">$50</button>
+          <button type="button" class="q-btn" onclick="setDepAmt(100)">$100</button>
+          <button type="button" class="q-btn" onclick="setDepAmt(500)">$500</button>
+        </div>
+
+        <div class="addr-box">
+          <div style="font-size:12px;color:var(--muted);" id="selected-method-info">Adresse de dépôt officielle :</div>
+          <div class="addr-row">
+            <span class="addr-text" id="deposit-address">Chargement...</span>
+            <button type="button" class="q-btn" onclick="copyDepositAddr()">Copier</button>
+          </div>
+          <div style="font-size:11.5px;color:#CBD5E1;margin-top:6px;" id="method-instructions"></div>
+        </div>
+
+        <label data-t="txid">3. Hash de transaction (TXID) ou Référence de paiement</label>
+        <input type="text" id="dep-txid" placeholder="Ex: 0x9f8a... ou Référence virement" />
+
+        <button type="button" class="btn btn-accent" id="submit-dep-btn" onclick="submitDeposit()" data-t="submit">✅ Confirmer mon dépôt</button>
+      </div>
+
+      <div class="card">
+        <h3 data-t="history">📋 Mes derniers dépôts</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Méthode</th>
+                <th>Montant</th>
+                <th>Statut</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="deposits-history-body">
+              <tr><td colspan="4" style="text-align:center;color:var(--muted);">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const lang = localStorage.getItem('volton_lang') || 'fr';
+    if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+    const T = {
+      fr: { deposit:'Dépôt', withdraw:'Retirer', tip:'Pourboires', vault:'Coffre-fort', exchange:'Échanger', transactions:'Transactions', title:'💳 Déposer des fonds sur VoltOn', choose_method:'1. Choisissez la méthode ou le réseau', amount:'2. Montant du dépôt ($ / USDT)', txid:'3. Hash de transaction (TXID) ou Référence', submit:'✅ Confirmer mon dépôt', history:'📋 Mes derniers dépôts', back:'← Accueil' },
+      ar: { deposit:'إيداع', withdraw:'سحب', tip:'إكراميات', vault:'الخزنة', exchange:'تبادل', transactions:'المعاملات', title:'💳 إيداع الرصيد في حسابك', choose_method:'1. اختر وسيلة الإيداع أو الشبكة', amount:'2. مبلغ الإيداع ($ / USDT)', txid:'3. رقم المعاملة (TXID) أو مرجع التحويل', submit:'✅ تأكيد طلب الإيداع', history:'📋 آخر عمليات الإيداع', back:'الرئيسية →' }
+    }[lang === 'ar' ? 'ar' : 'fr'];
+    document.querySelectorAll('[data-t]').forEach(el => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+    document.getElementById('back-btn').textContent = T.back;
+
+    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+    if (!token) window.location.href = '/index.html';
+
+    let methods = [];
+    let selectedMethod = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    function setDepAmt(v) { document.getElementById('dep-amount').value = v; updateDepositSummary(); }
+    function updateDepositSummary() {}
+
+    function copyDepositAddr() {
+      const txt = document.getElementById('deposit-address').textContent;
+      navigator.clipboard?.writeText(txt);
+      showToast(lang === 'ar' ? 'تم نسخ عنوان الإيداع' : 'Adresse copiée !');
+    }
+
+    function selectMethod(idx) {
+      selectedMethod = methods[idx];
+      document.querySelectorAll('.method-card').forEach((c, i) => c.classList.toggle('active', i === idx));
+      if (!selectedMethod) return;
+      document.getElementById('selected-method-info').textContent = `${selectedMethod.name} (${selectedMethod.network || selectedMethod.currency || 'USDT'}) — Min: $${selectedMethod.min_amount || 5}`;
+      document.getElementById('deposit-address').textContent = selectedMethod.address || selectedMethod.wallet_address || 'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE';
+      document.getElementById('method-instructions').textContent = selectedMethod.instructions || '';
+    }
+
+    async function initPage() {
+      try {
+        const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+        if (meRes.ok) {
+          const me = await meRes.json();
+          const w = (me.wallets || []).find(x => x.currency === 'USDT') || (me.wallets || [])[0];
+          if (w) document.getElementById('hdr-bal').textContent = `$${Number(w.balance).toFixed(2)}`;
+        }
+
+        const bootRes = await fetch('/api/public/bootstrap');
+        const boot = bootRes.ok ? await bootRes.json() : {};
+        methods = (boot.paymentMethods || boot.payment_methods || []).filter(m => m.type !== 'withdraw');
+        if (!methods.length) {
+          methods = [
+            { id: 1, name: 'USDT', network: 'TRC20', currency: 'USDT', min_amount: 5, address: 'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE' },
+            { id: 2, name: 'USDT', network: 'BEP20', currency: 'USDT', min_amount: 5, address: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F' },
+            { id: 3, name: 'Bitcoin', network: 'BTC', currency: 'BTC', min_amount: 10, address: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh' },
+            { id: 4, name: 'Solana', network: 'SOL', currency: 'SOL', min_amount: 5, address: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU' }
+          ];
+        }
+        document.getElementById('methods-grid').innerHTML = methods.map((m, i) => `
+          <div class="method-card ${i === 0 ? 'active' : ''}" onclick="selectMethod(${i})">
+            <div style="font-weight:800;font-size:13.5px;">${m.name}</div>
+            <div style="font-size:11px;color:var(--accent);">${m.network || m.currency || 'USD'}</div>
+          </div>
+        `).join('');
+        selectMethod(0);
+        loadDepositsHistory();
+      } catch (e) {}
+    }
+
+    async function loadDepositsHistory() {
+      try {
+        const res = await fetch('/api/transactions?type=deposit', { headers: { Authorization: 'Bearer ' + token } });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = (data.deposits || data.transactions || []).slice(0, 15);
+        const body = document.getElementById('deposits-history-body');
+        if (!list.length) {
+          body.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Aucune transaction</td></tr>`;
+          return;
+        }
+        body.innerHTML = list.map(d => `
+          <tr>
+            <td><strong>${d.method_name || d.currency || 'USDT'}</strong></td>
+            <td style="color:var(--success);font-weight:800;">+$${Number(d.amount || 0).toFixed(2)}</td>
+            <td><span class="badge st-${d.status || 'pending'}">${d.status || 'pending'}</span></td>
+            <td style="color:var(--muted);font-size:11.5px;">${d.created_at ? new Date(d.created_at).toLocaleDateString() : '-'}</td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function submitDeposit() {
+      const amount = parseFloat(document.getElementById('dep-amount').value) || 0;
+      const txid = document.getElementById('dep-txid').value.trim();
+      if (amount <= 0) return showToast(lang === 'ar' ? 'أدخل مبلغاً صحيحاً' : 'Montant invalide');
+      if (!txid) return showToast(lang === 'ar' ? 'أدخل رقم المعاملة TXID' : 'Veuillez saisir le TXID / référence');
+
+      const btn = document.getElementById('submit-dep-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/wallet/deposit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({
+            method_id: selectedMethod?.id || null,
+            method_name: selectedMethod?.name || 'USDT',
+            network: selectedMethod?.network || 'TRC20',
+            currency: selectedMethod?.currency || 'USDT',
+            amount,
+            txid
+          })
+        });
+        const data = await res.json();
+        if (data.error) showToast(data.error);
+        else {
+          showToast(lang === 'ar' ? '✅ تم إرسال طلب الإيداع بنجاح' : '✅ Demande de dépôt envoyée !');
+          document.getElementById('dep-txid').value = '';
+          loadDepositsHistory();
+        }
+      } catch (e) { showToast('Erreur réseau'); }
+      finally { btn.disabled = false; }
+    }
+
+    initPage();
+  </script>
+</body>
+</html>

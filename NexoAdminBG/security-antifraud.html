@@ -1,204 +1,739 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexoAdminBG — Bouclier Anti-Fraude & Multi-Comptes</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>NexoAdminBG — درع الحماية ومكافحة الاحتيال</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#080B12; --surface:#0F1420; --card:#151C2C; --elev:#1C253A; --border:rgba(255,255,255,0.09); --text:#FFF; --muted:#94A3B8; --gold:#F59E0B; --blue:#3B82F6; --danger:#EF4444; --success:#10B981; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; display:flex; min-height:100vh; }
-    .sidebar { width:240px; background:var(--surface); border-right:1px solid var(--border); padding:16px 10px; flex-shrink:0; display:flex; flex-direction:column; gap:4px; }
-    .brand { font-size:19px; font-weight:800; padding:6px 10px 16px; border-bottom:1px solid var(--border); margin-bottom:8px; }
-    .nav-a { display:flex; align-items:center; gap:9px; padding:9px 12px; border-radius:9px; color:var(--muted); text-decoration:none; font-weight:600; font-size:12.5px; }
-    .nav-a:hover, .nav-a.active { background:var(--elev); color:#FFF; }
-    .nav-a.active { border-left:3px solid var(--gold); color:var(--gold); }
-    .main { flex:1; padding:20px; max-width:1280px; overflow-x:hidden; }
-    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:18px; }
-    .kpi-card { background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:14px; }
-    .kpi-val { font-size:22px; font-weight:800; margin-top:4px; }
-    .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:16px; }
-    .rules-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-top:10px; }
-    .rule-box { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px; }
-    input[type="number"], select { width:100%; background:var(--bg); border:1px solid var(--border); color:#FFF; padding:8px 10px; border-radius:8px; margin-top:6px; }
-    .btn { padding:7px 12px; border-radius:8px; border:none; font-weight:800; font-size:11.5px; cursor:pointer; }
-    .btn-gold { background:linear-gradient(135deg,#F59E0B,#D97706); color:#080B12; }
-    .btn-danger { background:rgba(239,68,68,0.2); color:#FCA5A5; border:1px solid rgba(239,68,68,0.45); }
-    .btn-warn { background:rgba(245,158,11,0.2); color:#FCD34D; border:1px solid rgba(245,158,11,0.45); }
-    .btn-ok { background:rgba(16,185,129,0.2); color:#6EE7B7; border:1px solid rgba(16,185,129,0.45); }
-    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:12px; }
-    th, td { padding:10px; text-align:left; border-bottom:1px solid var(--border); }
-    th { color:var(--muted); font-size:11px; text-transform:uppercase; }
-    .risk-high { background:rgba(239,68,68,0.2); color:#FCA5A5; padding:3px 8px; border-radius:99px; font-weight:800; font-size:10.5px; }
-    .risk-med { background:rgba(245,158,11,0.2); color:#FCD34D; padding:3px 8px; border-radius:99px; font-weight:800; font-size:10.5px; }
-    .user-chip { display:inline-block; background:var(--elev); border:1px solid var(--border); padding:2px 7px; border-radius:6px; margin:2px; font-size:11px; font-weight:700; }
-    @media(max-width:860px) { body { flex-direction:column; } .sidebar { width:100%; flex-direction:row; overflow-x:auto; } }
+    :root {
+      --bg: #050505;
+      --surface: #0D0D10;
+      --card: #131317;
+      --elev: #1B1B20;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text: #FFFFFF;
+      --muted: #9CA3AF;
+      --plus: #10B981;
+      --minus: #EF4444;
+      --gold: #F59E0B;
+      --info: #38BDF8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      min-height: 100vh;
+    }
+
+    .admin-wrapper {
+      display: flex;
+      min-height: calc(100vh - 56px);
+    }
+
+    .sidebar {
+      width: 265px;
+      background: #0B0B0D;
+      border-left: 1px solid var(--border);
+      padding: 14px 10px;
+      flex-shrink: 0;
+    }
+
+    .main {
+      flex: 1;
+      padding: 22px;
+      max-width: 1420px;
+      overflow-x: hidden;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h2 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+    }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 2px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 21px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .shield-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--plus);
+    }
+
+    .shield-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--plus);
+      box-shadow: 0 0 10px var(--plus);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel h3 {
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 14px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Rules Grid */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .rule-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rule-title {
+      font-weight: 900;
+      font-size: 13px;
+      color: #FFFFFF;
+    }
+
+    .rule-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: #08080A;
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: 'Cairo', sans-serif;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input.mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #FFFFFF;
+      background: #121216;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 800;
+      font-size: 12px;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn-white {
+      background: #FFFFFF;
+      color: #050505;
+      box-shadow: 0 8px 22px rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-white:hover {
+      background: #E4E4E7;
+      transform: translateY(-1px);
+    }
+
+    .btn-dark {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+    }
+
+    .btn-dark:hover {
+      background: var(--elev);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-warn:hover {
+      background: rgba(245, 158, 11, 0.24);
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #FFFFFF;
+    }
+
+    .btn-ok {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-ok:hover {
+      background: rgba(16, 185, 129, 0.25);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: #050505;
+      border-color: #FFFFFF;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 840px;
+    }
+
+    th {
+      background: #0A0A0D;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: middle;
+      font-size: 12.5px;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .ip-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 12.5px;
+      color: #FFFFFF;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .device-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--elev);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 7px;
+      margin: 2px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #E4E4E7;
+    }
+
+    .user-chip b {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+
+    .risk-high {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(239, 68, 68, 0.16);
+      color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 11px;
+    }
+
+    .risk-med {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(245, 158, 11, 0.16);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 11px;
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 860px) {
+      .admin-wrapper { flex-direction: column; }
+      .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border); }
+    }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">Volt<span style="color:var(--gold)">On</span> Admin</div>
-    <a class="nav-a" href="dashboard.html">Dashboard</a>
-    <a class="nav-a" href="users.html">Utilisateurs</a>
-    <a class="nav-a" href="games.html">Jeux & Slots</a>
-    <a class="nav-a" href="sports.html">Paris Sportifs</a>
-    <a class="nav-a" href="deposits.html">Dépôts</a>
-    <a class="nav-a" href="withdrawals.html">Retraits</a>
-    <a class="nav-a" href="payment-methods.html">Méthodes Paiement</a>
-    <a class="nav-a" href="promotions-cms.html">Promotions CMS</a>
-    <a class="nav-a" href="promos.html">Codes Promo</a>
-    <a class="nav-a" href="partners-requests.html">Affiliés & Partenaires</a>
-    <a class="nav-a" href="support-chat.html">Support & Chat Live</a>
-    <a class="nav-a active" href="security-antifraud.html">Sécurité & Anti-Fraude</a>
-    <a class="nav-a" href="settings.html">Paramètres Système</a>
-  </aside>
+  <div class="admin-wrapper">
+    <aside class="sidebar" id="admin-sidebar"></aside>
 
-  <main class="main">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-      <div>
-        <h2 style="font-size:18px;font-weight:800;">Bouclier Anti-Fraude & Détection Multi-Comptes</h2>
-        <p style="color:var(--muted);font-size:12px;">Surveillance en temps réel des adresses IP partagées, empreintes d'appareils, abus de bonus et retraits suspects.</p>
-      </div>
-      <button class="btn btn-gold" onclick="loadSecurityData()">Actualiser le Scan</button>
-    </div>
-
-    <!-- KPI CARDS -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div style="font-size:11px;color:var(--muted);font-weight:700;">CLUSTERS MULTI-COMPTES (IP)</div>
-        <div class="kpi-val" id="kpi-clusters" style="color:var(--danger);">0</div>
-      </div>
-      <div class="kpi-card">
-        <div style="font-size:11px;color:var(--muted);font-weight:700;">COMPTES SUSPECTS LIÉS</div>
-        <div class="kpi-val" id="kpi-flagged" style="color:var(--gold);">0</div>
-      </div>
-      <div class="kpi-card">
-        <div style="font-size:11px;color:var(--muted);font-weight:700;">RETRAITS BLOQUÉS (SÉCURITÉ)</div>
-        <div class="kpi-val" id="kpi-blocked-wd" style="color:var(--blue);">0</div>
-      </div>
-      <div class="kpi-card">
-        <div style="font-size:11px;color:var(--muted);font-weight:700;">ÉTAT DU PARE-FEU</div>
-        <div class="kpi-val" style="color:var(--success);font-size:17px;">ACTIF & PROTÉGÉ</div>
-      </div>
-    </div>
-
-    <!-- SECURITY RULES ENGINE -->
-    <div class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="font-size:15px;font-weight:800;">Règles Automatiques de Protection</h3>
-        <button class="btn btn-gold" onclick="saveSecurityRules()">Enregistrer les Règles</button>
-      </div>
-      <div class="rules-grid">
-        <div class="rule-box">
-          <div style="font-weight:800;">Limite max de comptes par IP</div>
-          <div style="font-size:11px;color:var(--muted);">Alerte immédiate si dépassé</div>
-          <input type="number" id="rule-max-ip" value="1" min="1" max="10" />
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h2>درع الحماية ومكافحة الاحتيال وتعدد الحسابات</h2>
+          <p>مراقبة فورية لعناوين IP المشتركة، بصمات الأجهزة، استغلال البونص، والسحوبات المشبوهة.</p>
         </div>
-        <div class="rule-box">
-          <div style="font-weight:800;">Blocage auto des retraits multi-comptes</div>
-          <div style="font-size:11px;color:var(--muted);">Gèle le retrait si même IP / appareil</div>
-          <select id="rule-auto-freeze">
-            <option value="1">Activé (Recommandé)</option>
-            <option value="0">Désactivé (Alerte uniquement)</option>
-          </select>
-        </div>
-        <div class="rule-box">
-          <div style="font-weight:800;">Vérification manuelle retrait dès ($)</div>
-          <div style="font-size:11px;color:var(--muted);">Seuil de sécurité en USDT</div>
-          <input type="number" id="rule-wd-threshold" value="200" min="10" />
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-dark" onclick="loadSecurityData()">↻ تحديث الفحص الآن</button>
+          <button type="button" class="btn btn-white" id="save-rules-top" onclick="saveSecurityRules()">◆ حفظ قواعد الحماية</button>
         </div>
       </div>
-    </div>
 
-    <!-- DETECTED MULTI-ACCOUNT CLUSTERS TABLE -->
-    <div class="panel">
-      <h3 style="font-size:15px;font-weight:800;">Alertes Multi-Comptes & Empreintes IP Détectées</h3>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Adresse IP / Empreinte</th>
-              <th>Comptes Associés</th>
-              <th>Niveau de Risque</th>
-              <th>Dernière Activité</th>
-              <th>Actions Immédiates</th>
-            </tr>
-          </thead>
-          <tbody id="fraud-clusters-body">
-            <tr><td colspan="5" style="text-align:center;color:var(--muted);">Analyse des adresses IP et appareils en cours...</td></tr>
-          </tbody>
-        </table>
+      <!-- مؤشرات الأمان -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">مجموعات تعدد الحسابات (IP)</span>
+          <span class="kpi-val" id="kpi-clusters" style="color:var(--minus);">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">الحسابات المشبوهة المرتبطة</span>
+          <span class="kpi-val" id="kpi-flagged" style="color:var(--gold);">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">السحوبات المجمّدة أمنياً</span>
+          <span class="kpi-val" id="kpi-blocked-wd" style="color:var(--info);">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">حالة جدار الحماية</span>
+          <span class="shield-status"><span class="shield-dot"></span> نشط ومفعّل</span>
+        </div>
       </div>
-    </div>
-  </main>
 
+      <!-- محرك القواعد التلقائية -->
+      <div class="panel">
+        <h3>
+          <span>1. قواعد الحماية التلقائية (Security Rules Engine)</span>
+          <button type="button" class="btn btn-white btn-sm" id="save-rules-btn" onclick="saveSecurityRules()">✓ حفظ التعديلات</button>
+        </h3>
+
+        <div class="rules-grid">
+          <div class="rule-box">
+            <div>
+              <div class="rule-title">الحد الأقصى للحسابات لكل عنوان IP</div>
+              <div class="rule-desc">إصدار تنبيه فوري وتصنيف المجموعة عند تجاوز هذا العدد من الحسابات.</div>
+            </div>
+            <input type="number" id="rule-max-ip" class="mono" value="1" min="1" max="10" />
+          </div>
+
+          <div class="rule-box">
+            <div>
+              <div class="rule-title">تجميد سحوبات الحسابات المتعددة تلقائياً</div>
+              <div class="rule-desc">تعليق طلب السحب تلقائياً إذا تطابق عنوان IP أو بصمة الجهاز مع حساب آخر.</div>
+            </div>
+            <select id="rule-auto-freeze">
+              <option value="1">مفعّل (موصى به)</option>
+              <option value="0">معطّل (تنبيه فقط بدون تجميد)</option>
+            </select>
+          </div>
+
+          <div class="rule-box">
+            <div>
+              <div class="rule-title">سقف المراجعة اليدوية للسحوبات ($)</div>
+              <div class="rule-desc">إخضاع أي سحب يساوي أو يتجاوز هذا المبلغ للفحص الأمني اليدوي.</div>
+            </div>
+            <input type="number" id="rule-wd-threshold" class="mono" value="200" min="10" />
+          </div>
+
+          <div class="rule-box">
+            <div>
+              <div class="rule-title">حماية أكواد البرومو من التكرار</div>
+              <div class="rule-desc">منع تفعيل نفس كود البرومو أو الفري سبين أكثر من مرة من نفس IP.</div>
+            </div>
+            <select id="rule-promo-guard">
+              <option value="1">مفعّل (حظر التكرار)</option>
+              <option value="0">معطّل</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- جدول التنبيهات والمجموعات المكتشفة -->
+      <div class="panel">
+        <h3>
+          <span>2. تنبيهات تعدد الحسابات وبصمات IP المكتشفة</span>
+          <span style="font-size:11px;color:var(--muted);" id="clusters-count-label">0 مجموعة مكتشفة</span>
+        </h3>
+
+        <div class="toolbar">
+          <div class="filter-tabs" id="risk-filter-tabs">
+            <button type="button" class="tab-btn active" data-risk="all" onclick="setRiskFilter('all', this)">الكل</button>
+            <button type="button" class="tab-btn" data-risk="high" onclick="setRiskFilter('high', this)">خطر مرتفع (3+ حسابات)</button>
+            <button type="button" class="tab-btn" data-risk="med" onclick="setRiskFilter('med', this)">مشبوه (حسابان)</button>
+          </div>
+
+          <input type="text" id="search-fraud" placeholder="بحث بـ IP، اسم المستخدم أو الجهاز..." style="width:240px;" oninput="renderClustersTable()" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>عنوان IP / بصمة الجهاز</th>
+                <th>الحسابات المرتبطة</th>
+                <th>مستوى الخطورة</th>
+                <th>آخر نشاط</th>
+                <th>إجراءات أمنية فورية</th>
+              </tr>
+            </thead>
+            <tbody id="fraud-clusters-body">
+              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">جاري فحص عناوين IP وبصمات الأجهزة...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
   <script src="js/admin-common.js"></script>
   <script>
-    async function apiCall(url, opts = {}) {
-      if (typeof adminFetch === 'function') return adminFetch(url, opts);
+    renderAdminShell('security-antifraud.html');
+
+    let allClusters = [];
+    let currentRiskFilter = 'all';
+
+    const esc = (s) =>
+      String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    async function securityRequest(pathSuffix, method = 'GET', body = null) {
+      if (typeof adminApi === 'function') {
+        const res = await adminApi('/api/nexoadmin/security' + pathSuffix, method, body);
+        if (res && !res.error) return res;
+      }
       const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
-      const res = await fetch(url, {
-        ...opts,
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(opts.headers || {}) }
-      });
-      return res.json();
+      const opts = {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+        },
+      };
+      if (body) opts.body = JSON.stringify(body);
+      const r = await fetch('/api/admin/security' + pathSuffix, opts);
+      return await r.json();
     }
 
     async function loadSecurityData() {
       try {
-        const data = await apiCall('/api/admin/security/overview');
-        const clusters = data.clusters || [];
-        document.getElementById('kpi-clusters').textContent = clusters.length;
-        document.getElementById('kpi-flagged').textContent = data.flagged_users_count || clusters.reduce((s, c) => s + (c.users?.length || 0), 0);
+        const data = await securityRequest('/overview');
+        if (!data || data.error) return;
+
+        allClusters = Array.isArray(data.clusters) ? data.clusters : [];
+        document.getElementById('kpi-clusters').textContent = allClusters.length;
+        document.getElementById('kpi-flagged').textContent =
+          data.flagged_users_count ?? allClusters.reduce((s, c) => s + (c.users?.length || 0), 0);
         document.getElementById('kpi-blocked-wd').textContent = data.blocked_withdrawals_count || 0;
 
         if (data.rules) {
-          if (data.rules.max_accounts_per_ip) document.getElementById('rule-max-ip').value = data.rules.max_accounts_per_ip;
-          if (data.rules.auto_freeze_multi !== undefined) document.getElementById('rule-auto-freeze').value = String(data.rules.auto_freeze_multi);
-          if (data.rules.wd_review_threshold) document.getElementById('rule-wd-threshold').value = data.rules.wd_review_threshold;
+          if (data.rules.max_accounts_per_ip != null) {
+            document.getElementById('rule-max-ip').value = data.rules.max_accounts_per_ip;
+          }
+          if (data.rules.auto_freeze_multi !== undefined) {
+            document.getElementById('rule-auto-freeze').value = String(data.rules.auto_freeze_multi);
+          }
+          if (data.rules.wd_review_threshold != null) {
+            document.getElementById('rule-wd-threshold').value = data.rules.wd_review_threshold;
+          }
+          if (data.rules.promo_ip_guard !== undefined) {
+            document.getElementById('rule-promo-guard').value = String(data.rules.promo_ip_guard);
+          }
         }
 
-        const body = document.getElementById('fraud-clusters-body');
-        if (!clusters.length) {
-          body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--success);font-weight:700;">Aucune activité frauduleuse ou multi-compte suspect détecté.</td></tr>';
-          return;
-        }
+        renderClustersTable();
+      } catch (e) {
+        console.error(e);
+      }
+    }
 
-        body.innerHTML = clusters.map(c => {
-          const usersHtml = (c.users || []).map(u => `<span class="user-chip">${u.username} (#${u.id})</span>`).join('');
-          const high = (c.users || []).length >= 3;
+    function setRiskFilter(risk, btn) {
+      currentRiskFilter = risk;
+      document.querySelectorAll('#risk-filter-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderClustersTable();
+    }
+
+    function renderClustersTable() {
+      const q = document.getElementById('search-fraud').value.trim().toLowerCase();
+      const body = document.getElementById('fraud-clusters-body');
+
+      const filtered = allClusters.filter((c) => {
+        const count = (c.users || []).length;
+        const isHigh = count >= 3;
+        if (currentRiskFilter === 'high' && !isHigh) return false;
+        if (currentRiskFilter === 'med' && isHigh) return false;
+
+        if (!q) return true;
+        const ipMatch = String(c.ip_address || '').toLowerCase().includes(q);
+        const devMatch = String(c.device_info || '').toLowerCase().includes(q);
+        const userMatch = (c.users || []).some(
+          (u) =>
+            String(u.username || '').toLowerCase().includes(q) ||
+            String(u.id || '').includes(q)
+        );
+        return ipMatch || devMatch || userMatch;
+      });
+
+      document.getElementById('clusters-count-label').textContent = `${filtered.length} مجموعة معروضة`;
+
+      if (!filtered.length) {
+        body.innerHTML =
+          '<tr><td colspan="5" style="text-align:center;color:var(--plus);font-weight:800;padding:24px;">✓ لا توجد أي حالات تعدد حسابات أو نشاط احتيالي مطابق حالياً.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered
+        .map((c) => {
+          const users = c.users || [];
+          const usersHtml = users
+            .map((u) => `<span class="user-chip">${esc(u.username)} <b>#${esc(u.id)}</b></span>`)
+            .join('');
+          const high = users.length >= 3;
+          const ipSafe = esc(c.ip_address || '');
+
           return `
             <tr>
-              <td><strong>${c.ip_address || 'IP Masquée'}</strong><div style="font-size:10.5px;color:var(--muted);">${c.device_info || 'Appareil partagé'}</div></td>
+              <td>
+                <span class="ip-badge">${ipSafe || 'IP مخفي'}</span>
+                <div class="device-sub">${esc(c.device_info || 'بصمة جهاز مشتركة')}</div>
+              </td>
               <td>${usersHtml}</td>
-              <td><span class="${high ? 'risk-high' : 'risk-med'}">${high ? 'CRITIQUE (' + c.users.length + ' comptes)' : 'SUSPECT (' + c.users.length + ' comptes)'}</span></td>
-              <td style="color:var(--muted);">${c.last_seen ? new Date(c.last_seen).toLocaleString() : 'Récent'}</td>
-              <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button class="btn btn-warn" onclick="runFraudAction('freeze_withdrawals', '${c.ip_address}')">Bloquer Retraits</button>
-                <button class="btn btn-danger" onclick="runFraudAction('ban_cluster', '${c.ip_address}')">Bannir Tous</button>
-                <button class="btn btn-ok" onclick="runFraudAction('whitelist_ip', '${c.ip_address}')">Ignorer / Sûr</button>
+              <td>
+                <span class="${high ? 'risk-high' : 'risk-med'}">
+                  ${high ? 'حرج (' + users.length + ' حسابات)' : 'مشبوه (' + users.length + ' حسابات)'}
+                </span>
+              </td>
+              <td style="color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11.5px;">
+                ${c.last_seen ? esc(new Date(c.last_seen).toLocaleString('en-GB')) : 'حديث'}
+              </td>
+              <td>
+                <div class="actions-cell">
+                  <button type="button" class="btn btn-warn btn-sm" onclick="runFraudAction('freeze_withdrawals', '${ipSafe}')">تجميد السحوبات</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="runFraudAction('ban_cluster', '${ipSafe}')">حظر الكل</button>
+                  <button type="button" class="btn btn-ok btn-sm" onclick="runFraudAction('whitelist_ip', '${ipSafe}')">تجاهل / موثوق</button>
+                </div>
               </td>
             </tr>
           `;
-        }).join('');
-      } catch (e) { console.error(e); }
+        })
+        .join('');
     }
 
     async function saveSecurityRules() {
+      const btn1 = document.getElementById('save-rules-btn');
+      const btn2 = document.getElementById('save-rules-top');
+      btn1.disabled = btn2.disabled = true;
+
       const payload = {
-        max_accounts_per_ip: document.getElementById('rule-max-ip').value,
-        auto_freeze_multi: document.getElementById('rule-auto-freeze').value,
-        wd_review_threshold: document.getElementById('rule-wd-threshold').value
+        max_accounts_per_ip: Number(document.getElementById('rule-max-ip').value) || 1,
+        auto_freeze_multi: Number(document.getElementById('rule-auto-freeze').value),
+        wd_review_threshold: Number(document.getElementById('rule-wd-threshold').value) || 200,
+        promo_ip_guard: Number(document.getElementById('rule-promo-guard').value),
       };
-      const res = await apiCall('/api/admin/security/rules', { method: 'POST', body: JSON.stringify(payload) });
-      alert(res.error ? res.error : 'Règles de sécurité mises à jour !');
+
+      const res = await securityRequest('/rules', 'POST', payload);
+      btn1.disabled = btn2.disabled = false;
+
+      if (!res || res.error) {
+        return adminToast(res?.error || 'تعذر حفظ قواعد الحماية', 'minus', 'خطأ');
+      }
+      adminToast('تم تحديث قواعد الحماية ومكافحة الاحتيال بنجاح', 'plus', 'تم الحفظ');
     }
 
     async function runFraudAction(action, ip_address) {
-      if (!confirm('Confirmer cette action de sécurité sur ' + ip_address + ' ?')) return;
-      const res = await apiCall('/api/admin/security/action', { method: 'POST', body: JSON.stringify({ action, ip_address }) });
-      alert(res.error ? res.error : 'Action de sécurité exécutée !');
+      const labels = {
+        freeze_withdrawals: 'تجميد السحوبات لجميع الحسابات المرتبطة بـ',
+        ban_cluster: 'حظر جميع الحسابات المرتبطة بـ',
+        whitelist_ip: 'اعتبار هذا العنوان موثوقاً وتجاهل التنبيه لـ',
+      };
+      if (!confirm(`هل تؤكد ${labels[action] || 'تنفيذ الإجراء على'} ${ip_address}؟`)) return;
+
+      const res = await securityRequest('/action', 'POST', { action, ip_address });
+      if (!res || res.error) {
+        return adminToast(res?.error || 'فشل تنفيذ الإجراء الأمني', 'minus', 'خطأ');
+      }
+      adminToast('تم تنفيذ الإجراء الأمني بنجاح', 'plus', 'درع الحماية');
       loadSecurityData();
     }
 

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Pourboires / الإكراميات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-body: #080B12; --bg-surface: #0F1420; --bg-card: #151C2C; --bg-elevated: #1C253A; --bg-input: #0C101B;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
+      --text: #FFFFFF; --muted: #94A3B8; --accent: #F59E0B; --success: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-body); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; min-height: 100vh; padding-top: 66px; }
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: rgba(15,20,32,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; }
+    .logo { font-size: 20px; font-weight: 800; color: #FFF; text-decoration: none; }
+    .nav-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .nav-pill { padding: 7px 13px; border-radius: 9px; background: var(--bg-card); border: 1px solid var(--border); color: var(--muted); font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .nav-pill.active, .nav-pill:hover { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; border-color: transparent; }
+    .container { max-width: 680px; margin: 0 auto; padding: 18px 14px 50px; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    h2 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    p.sub { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
+    label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+    input, select { width: 100%; background: var(--bg-input); border: 1px solid var(--border-strong); color: #FFF; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; outline: none; margin-bottom: 12px; }
+    input:focus { border-color: var(--accent); }
+    .btn { padding: 10px 16px; border-radius: 10px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-accent { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; width: 100%; }
+    .btn-dark { background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFF; text-decoration: none; padding: 7px 12px; font-size: 12px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--bg-elevated); border: 1px solid var(--accent); color: #FFF; padding: 10px 16px; border-radius: 10px; font-weight: 700; display: none; z-index: 999; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/index.html" class="logo">Volt<span style="color:var(--accent)">On</span></a>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="hdr-bal" style="background:var(--bg-card);border:1px solid var(--border-strong);padding:6px 11px;border-radius:9px;font-weight:800;color:var(--success);">$0.00</span>
+      <a href="/index.html" class="btn btn-dark" id="back-btn">← Accueil</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="nav-pills" style="margin-bottom:16px;">
+      <a href="/deposit.html" class="nav-pill" data-t="deposit">Dépôt</a>
+      <a href="/withdraw.html" class="nav-pill" data-t="withdraw">Retirer</a>
+      <a href="/tip.html" class="nav-pill active" data-t="tip">Pourboires</a>
+      <a href="/vault.html" class="nav-pill" data-t="vault">Coffre-fort</a>
+      <a href="/exchange.html" class="nav-pill" data-t="exchange">Échanger</a>
+      <a href="/transactions.html" class="nav-pill" data-t="transactions">Transactions</a>
+    </div>
+
+    <div class="card">
+      <h2 data-t="title">🎁 Envoyer un pourboire à un joueur</h2>
+      <p class="sub" data-t="desc">Transférez instantanément des fonds de votre solde vers le compte d'un autre membre VoltOn.</p>
+
+      <label data-t="recipient">Nom d'utilisateur ou ID du destinataire</label>
+      <input type="text" id="tip-recipient" placeholder="Ex: Ahmed_99 ou 12" />
+
+      <label data-t="amount">Montant du pourboire (USDT)</label>
+      <input type="number" id="tip-amount" min="0.5" step="0.5" value="5" />
+
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:16px;color:#E2E8F0;">
+        <input type="checkbox" id="tip-public" checked style="width:auto;margin:0;" />
+        <span data-t="public_chat">Afficher l'envoi dans le chat public</span>
+      </label>
+
+      <button type="button" class="btn btn-accent" id="send-tip-btn" onclick="sendTip()" data-t="submit">🚀 Envoyer le pourboire</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const lang = localStorage.getItem('volton_lang') || 'fr';
+    if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+    const T = {
+      fr: { deposit:'Dépôt', withdraw:'Retirer', tip:'Pourboires', vault:'Coffre-fort', exchange:'Échanger', transactions:'Transactions', title:'🎁 Envoyer un pourboire à un joueur', desc:"Transférez instantanément des fonds de votre solde vers le compte d'un autre membre VoltOn.", recipient:"Nom d'utilisateur ou ID du destinataire", amount:'Montant du pourboire (USDT)', public_chat:"Afficher l'envoi dans le chat public", submit:'🚀 Envoyer le pourboire', back:'← Accueil' },
+      ar: { deposit:'إيداع', withdraw:'سحب', tip:'إكراميات', vault:'الخزنة', exchange:'تبادل', transactions:'المعاملات', title:'🎁 إرسال إكرامية للاعب آخر', desc:'حوّل الرصيد فوراً وبشكل مباشر إلى حساب أي لاعب آخر على منصة VoltOn.', recipient:'اسم المستخدم أو رقم ID المستلم', amount:'مبلغ الإكرامية (USDT)', public_chat:'إظهار الإكرامية في الشات العام', submit:'🚀 إرسال الإكرامية الآن', back:'الرئيسية →' }
+    }[lang === 'ar' ? 'ar' : 'fr'];
+    document.querySelectorAll('[data-t]').forEach(el => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+    document.getElementById('back-btn').textContent = T.back;
+
+    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+    if (!token) window.location.href = '/index.html';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    async function loadBal() {
+      const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+      if (meRes.ok) {
+        const me = await meRes.json();
+        const w = (me.wallets || []).find(x => x.currency === 'USDT') || (me.wallets || [])[0];
+        if (w) document.getElementById('hdr-bal').textContent = `$${Number(w.balance).toFixed(2)}`;
+      }
+    }
+
+    async function sendTip() {
+      const recipient = document.getElementById('tip-recipient').value.trim();
+      const amount = parseFloat(document.getElementById('tip-amount').value) || 0;
+      const announce_chat = document.getElementById('tip-public').checked;
+      if (!recipient) return showToast(lang === 'ar' ? 'أدخل اسم أو ID المستلم' : 'Entrez le destinataire');
+      if (amount <= 0) return showToast(lang === 'ar' ? 'أدخل مبلغاً صحيحاً' : 'Montant invalide');
+
+      const btn = document.getElementById('send-tip-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/wallet/tip', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ recipient, amount, currency: 'USDT', announce_chat })
+        });
+        const data = await res.json();
+        if (data.error) showToast(data.error);
+        else {
+          showToast(lang === 'ar' ? '✅ تم إرسال الإكرامية بنجاح' : '✅ Pourboire envoyé avec succès !');
+          document.getElementById('tip-recipient').value = '';
+          loadBal();
+        }
+      } catch (e) { showToast('Erreur réseau'); }
+      finally { btn.disabled = false; }
+    }
+
+    loadBal();
+  </script>
+</body>
+</html>

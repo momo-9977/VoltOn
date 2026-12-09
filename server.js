@@ -3,11 +3,11 @@ const http = require('http');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
 const { v4: uuidv4 } = require('uuid');
-
 const { initDB } = require('./database');
 const pf = require('./services/provablyFair');
 const { syncFreeSportsFeed, settleMatch } = require('./services/sportsEngine');
@@ -15,6 +15,7 @@ const { syncFreeSportsFeed, settleMatch } = require('./services/sportsEngine');
 const app = express();
 const server = http.createServer(app);
 const PORT = process.env.PORT || 3000;
+
 const JWT_SECRET = process.env.JWT_SECRET || 'volton_super_secret_jwt_2026_key';
 const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET || 'nexoadminbg_ultra_secret_2026';
 
@@ -67,7 +68,7 @@ const storage = multer.diskStorage({
 });
 const upload = multer({
   storage,
-  limits: { fileSize: 20 * 1024 * 1024 } // 20 MB max
+  limits: { fileSize: 20 * 1024 * 1024 }
 });
 
 let db;
@@ -79,19 +80,22 @@ function getClientIp(req) {
   return req.socket?.remoteAddress || req.ip || '0.0.0.0';
 }
 
-// Helper: Run safe auto-migrations for new features
+// Helper: Run safe auto-migrations for all features & 12 pages
 async function runAutoMigrations() {
   const safeExec = async (sql) => {
     try { await db.run(sql); } catch (e) {}
   };
 
-  // Users extended columns (withdraw toggle, IP tracking, fingerprint, fraud flag)
+  // Users extended columns
   await safeExec("ALTER TABLE users ADD COLUMN withdraw_enabled INTEGER DEFAULT 1");
   await safeExec("ALTER TABLE users ADD COLUMN last_ip TEXT DEFAULT ''");
   await safeExec("ALTER TABLE users ADD COLUMN device_fingerprint TEXT DEFAULT ''");
   await safeExec("ALTER TABLE users ADD COLUMN is_flagged INTEGER DEFAULT 0");
+  await safeExec("ALTER TABLE users ADD COLUMN last_daily_claim TEXT DEFAULT ''");
+  await safeExec("ALTER TABLE users ADD COLUMN last_weekly_claim TEXT DEFAULT ''");
+  await safeExec("ALTER TABLE users ADD COLUMN last_rakeback_wager REAL DEFAULT 0");
 
-  // Games catalog extended columns (cover image, multi-categories, online count, custom HTML)
+  // Games catalog extended columns
   await safeExec("ALTER TABLE games_catalog ADD COLUMN image_url TEXT DEFAULT ''");
   await safeExec("ALTER TABLE games_catalog ADD COLUMN categories TEXT DEFAULT 'slots'");
   await safeExec("ALTER TABLE games_catalog ADD COLUMN players_online INTEGER DEFAULT 120");
@@ -113,17 +117,19 @@ async function runAutoMigrations() {
     )
   `);
 
-  // Live Support Tickets / Messages Table
+  // Live Support Tickets / Messages Table (Supports both Members & Guests)
   await safeExec(`
     CREATE TABLE IF NOT EXISTS support_messages (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL,
+      guest_name TEXT DEFAULT '',
       sender TEXT DEFAULT 'user',
       message TEXT NOT NULL,
       is_read INTEGER DEFAULT 0,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
+  await safeExec("ALTER TABLE support_messages ADD COLUMN guest_name TEXT DEFAULT ''");
 
   // Custom Game Categories Table
   await safeExec(`
@@ -143,13 +149,30 @@ async function runAutoMigrations() {
     )
   `);
 
+  // Ensure default cryptos exist for exchange & wallets
+  const baseCryptos = [
+    ['USDT', 'Tether USD', '["TRC20","BEP20"]', '{"TRC20":"TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE","BEP20":"0x71C7656EC7ab88b098defB751B7401B5f6d8976F"}', 5, 1, 1],
+    ['BTC', 'Bitcoin', '["Bitcoin"]', '{"Bitcoin":"bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh"}', 10, 2, 95000],
+    ['ETH', 'Ethereum', '["ERC20"]', '{"ERC20":"0x71C7656EC7ab88b098defB751B7401B5f6d8976F"}', 10, 2, 3200],
+    ['SOL', 'Solana', '["Solana"]', '{"Solana":"7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU"}', 5, 0.5, 150],
+    ['TRX', 'TRON', '["TRC20"]', '{"TRC20":"TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE"}', 5, 0.2, 0.25]
+  ];
+  for (const [cur, name, nets, addrs, minW, fee, rate] of baseCryptos) {
+    await safeExec(
+      `INSERT INTO crypto_settings (currency, name, networks_json, addresses_json, min_withdraw, withdraw_fee, usd_rate, is_active)
+       VALUES ('${cur}', '${name}', '${nets}', '${addrs}', ${minW}, ${fee}, ${rate}, 1)
+       ON CONFLICT (currency) DO NOTHING`
+    );
+  }
+
   // Default Platform Settings keys
   const defaultSettings = [
     ['site_name', 'VoltOn'],
     ['logo_url', ''],
     ['banner_url', ''],
-    ['banner_link', '/promotions.html'],
+    ['banner_link', '/rewards.html'],
     ['chat_enabled', '1'],
+    ['min_tip_usd', '1'],
     ['referral_commission_pct', '20'],
     ['max_accounts_per_ip', '1'],
     ['auto_freeze_multi', '1'],
@@ -173,15 +196,14 @@ async function ensureUserWallets(userId) {
   }
 }
 
-// Helper: Update VIP Tier based on XP
-function computeVipTier(xp) {
-  if (xp >= 24000000) return { tier: 'Diamant', next: 50000000, pct: 100 };
-  if (xp >= 240000) return { tier: 'Platine I', next: 24000000, pct: Math.min(100, ((xp - 240000) / (24000000 - 240000)) * 100) };
-  if (xp >= 24000) return { tier: 'Or I', next: 240000, pct: Math.min(100, ((xp - 24000) / (240000 - 24000)) * 100) };
-  if (xp >= 1500) return { tier: 'Argent I', next: 24000, pct: Math.min(100, ((xp - 1500) / (24000 - 1500)) * 100) };
-  if (xp >= 250) return { tier: 'Bronze III', next: 1500, pct: Math.min(100, ((xp - 250) / (1500 - 250)) * 100) };
-  if (xp >= 100) return { tier: 'Bronze II', next: 250, pct: Math.min(100, ((xp - 100) / (250 - 100)) * 100) };
-  return { tier: 'Bronze I', next: 100, pct: Math.min(100, (xp / 100) * 100) };
+// Helper: Compute VIP Tier aligned with elite-club.html
+function computeVipTier(wagered) {
+  if (wagered >= 500000) return { tier: 'VoltOn Elite', next: 1000000, pct: 100 };
+  if (wagered >= 100000) return { tier: 'Diamond', next: 500000, pct: Math.min(100, ((wagered - 100000) / 400000) * 100) };
+  if (wagered >= 25000) return { tier: 'Platinum', next: 100000, pct: Math.min(100, ((wagered - 25000) / 75000) * 100) };
+  if (wagered >= 5000) return { tier: 'Gold', next: 25000, pct: Math.min(100, ((wagered - 5000) / 20000) * 100) };
+  if (wagered >= 1000) return { tier: 'Silver', next: 5000, pct: Math.min(100, ((wagered - 1000) / 4000) * 100) };
+  return { tier: 'Bronze', next: 1000, pct: Math.min(100, (wagered / 1000) * 100) };
 }
 
 // Middleware: User Auth
@@ -239,11 +261,50 @@ app.get('/api/public/bootstrap', async (req, res) => {
     const cryptos = await db.all("SELECT currency, name, networks_json, addresses_json, min_withdraw, withdraw_fee, usd_rate FROM crypto_settings WHERE is_active = 1");
     const fiatMethods = await db.all("SELECT * FROM fiat_methods WHERE is_active = 1");
     const fiatBanks = await db.all("SELECT * FROM fiat_banks WHERE is_active = 1");
+
     const recentWins = await db.all(`
       SELECT c.game_name, c.currency, c.payout, c.multiplier, u.username, u.ghost_mode
       FROM casino_bets c JOIN users u ON c.user_id = u.id
       WHERE c.payout > 0 ORDER BY c.id DESC LIMIT 16
     `);
+
+    // Build unified paymentMethods list for deposit.html
+    const parsedCryptos = cryptos.map(c => ({
+      ...c,
+      networks: JSON.parse(c.networks_json || '[]'),
+      addresses: JSON.parse(c.addresses_json || '{}')
+    }));
+
+    const paymentMethods = [];
+    let pmIdx = 1;
+    for (const c of parsedCryptos) {
+      const nets = c.networks.length ? c.networks : [c.currency];
+      for (const net of nets) {
+        paymentMethods.push({
+          id: pmIdx++,
+          type: 'crypto',
+          name: c.name || c.currency,
+          network: net,
+          currency: c.currency,
+          min_amount: c.min_withdraw || 5,
+          address: (c.addresses && c.addresses[net]) || Object.values(c.addresses || {})[0] || '',
+          instructions: `Envoyez uniquement ${c.currency} via le réseau ${net}.`
+        });
+      }
+    }
+    for (const f of fiatMethods) {
+      const bank = fiatBanks[0];
+      paymentMethods.push({
+        id: pmIdx++,
+        type: 'fiat',
+        name: f.name,
+        network: f.currencies || 'MAD / USD',
+        currency: 'USDT',
+        min_amount: f.min_amount || 10,
+        address: bank ? `${bank.bank_name} — ${bank.beneficiary_name} — RIB: ${bank.rib_number}` : 'Contactez le support live pour le RIB',
+        instructions: 'Indiquez votre référence de transfert ci-dessous.'
+      });
+    }
 
     res.json({
       settings,
@@ -251,17 +312,11 @@ app.get('/api/public/bootstrap', async (req, res) => {
       custom_categories,
       promotions,
       sponsors,
-      cryptos: cryptos.map(c => ({
-        ...c,
-        networks: JSON.parse(c.networks_json),
-        addresses: JSON.parse(c.addresses_json)
-      })),
+      cryptos: parsedCryptos,
       fiatMethods,
       fiatBanks,
-      recentWins: recentWins.map(w => ({
-        ...w,
-        username: w.ghost_mode ? 'Masqué' : w.username
-      }))
+      paymentMethods,
+      recentWins: recentWins.map(w => ({ ...w, username: w.ghost_mode ? 'Masqué' : w.username }))
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -311,10 +366,8 @@ app.post('/api/auth/register', async (req, res) => {
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
       [cleanUser, cleanEmail, hash, verifyCode, myRefCode, referredBy, clientIp, ua, withdrawAllowed, isMultiAccount ? 1 : 0]
     );
-
     const userId = result.lastID;
     await ensureUserWallets(userId);
-
     await db.run(
       "INSERT INTO partner_links (user_id, campaign_name, slug) VALUES ($1, 'Default Campaign', $2)",
       [userId, myRefCode.toLowerCase()]
@@ -332,7 +385,6 @@ app.post('/api/auth/login', async (req, res) => {
   try {
     const { identifier, password, fingerprint } = req.body;
     if (!identifier || !password) return res.status(400).json({ error: 'MISSING_FIELDS' });
-
     const clean = identifier.trim();
     const user = await db.get(
       "SELECT * FROM users WHERE email = $1 OR username = $2 OR phone = $3",
@@ -347,8 +399,8 @@ app.post('/api/auth/login', async (req, res) => {
     const clientIp = getClientIp(req);
     const ua = String(fingerprint || req.headers['user-agent'] || '').slice(0, 120);
     await db.run("UPDATE users SET last_ip = $1, device_fingerprint = $2 WHERE id = $3", [clientIp, ua, user.id]);
-
     await ensureUserWallets(user.id);
+
     const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, { expiresIn: '30d' });
     res.json({ token });
   } catch (err) {
@@ -369,7 +421,15 @@ app.get('/api/me', authUser, async (req, res) => {
       WHERE w.user_id = $1 AND c.is_active = 1
     `, [user.id]);
 
-    const vip = computeVipTier(user.vip_xp);
+    const cWagerRow = await db.get("SELECT COALESCE(SUM(bet_amount),0) as total FROM casino_bets WHERE user_id = $1", [user.id]);
+    const sWagerRow = await db.get("SELECT COALESCE(SUM(stake),0) as total FROM sports_bets WHERE user_id = $1", [user.id]);
+    const totalWagered = Math.max(
+      Number(user.vip_xp || 0),
+      Number(user.deposit_wagered || 0),
+      Number(cWagerRow?.total || 0) + Number(sWagerRow?.total || 0)
+    );
+
+    const vip = computeVipTier(totalWagered);
     if (vip.tier !== user.vip_tier) {
       await db.run("UPDATE users SET vip_tier = $1 WHERE id = $2", [vip.tier, user.id]);
     }
@@ -378,7 +438,6 @@ app.get('/api/me', authUser, async (req, res) => {
       "SELECT * FROM user_rewards WHERE user_id = $1 AND status = 'active' ORDER BY id DESC",
       [user.id]
     );
-
     const hasDeposited = await db.get("SELECT COUNT(*) as cnt FROM deposits WHERE user_id = $1 AND status = 'approved'", [user.id]);
     const availableBonuses = await db.all("SELECT * FROM promo_codes WHERE is_active = 1 AND reward_type = 'deposit_bonus'");
     const filteredBonuses = availableBonuses.filter(b => {
@@ -389,7 +448,13 @@ app.get('/api/me', authUser, async (req, res) => {
 
     const { password_hash, ...safeUser } = user;
     res.json({
-      user: { ...safeUser, vip_tier: vip.tier, vip_pct: vip.pct, vip_next: vip.next },
+      user: {
+        ...safeUser,
+        total_wagered: Number(totalWagered.toFixed(2)),
+        vip_tier: vip.tier,
+        vip_pct: vip.pct,
+        vip_next: vip.next
+      },
       wallets,
       activeRewards,
       availableDepositBonuses: filteredBonuses
@@ -399,16 +464,16 @@ app.get('/api/me', authUser, async (req, res) => {
   }
 });
 
-// ================= USER SETTINGS & VERIFICATION =================
-app.post('/api/user/settings', authUser, async (req, res) => {
+// ================= USER SETTINGS & VERIFICATION (settings.html + index.html) =================
+app.post(['/api/user/settings', '/api/settings/profile'], authUser, async (req, res) => {
   try {
-    const { language, display_currency, ghost_mode, new_username, phone } = req.body;
+    const { language, display_currency, ghost_mode, new_username, phone, email } = req.body;
     const user = await db.get("SELECT * FROM users WHERE id = $1", [req.user.id]);
 
     if (language && ['fr', 'ar', 'en'].includes(language)) {
       await db.run("UPDATE users SET language = $1 WHERE id = $2", [language, user.id]);
     }
-    if (display_currency && ['USD', 'MAD', 'ARS', 'EUR', 'AUCUN'].includes(display_currency)) {
+    if (display_currency && ['USD', 'MAD', 'ARS', 'EUR', 'USDT', 'BTC', 'ETH', 'SOL', 'AUCUN'].includes(display_currency)) {
       await db.run("UPDATE users SET display_currency = $1 WHERE id = $2", [display_currency, user.id]);
     }
     if (typeof ghost_mode === 'boolean' || typeof ghost_mode === 'number') {
@@ -420,9 +485,33 @@ app.post('/api/user/settings', authUser, async (req, res) => {
       if (taken) return res.status(400).json({ error: 'USERNAME_TAKEN' });
       await db.run("UPDATE users SET username = $1, username_changed = 1 WHERE id = $2", [new_username.trim(), user.id]);
     }
+    if (email !== undefined && email.trim() && email.trim().toLowerCase() !== (user.email || '').toLowerCase()) {
+      const cleanEmail = email.trim().toLowerCase();
+      const dup = await db.get("SELECT id FROM users WHERE LOWER(email) = $1 AND id != $2", [cleanEmail, user.id]);
+      if (dup) return res.status(400).json({ error: 'EMAIL_ALREADY_IN_USE' });
+      await db.run("UPDATE users SET email = $1 WHERE id = $2", [cleanEmail, user.id]);
+    }
     if (phone !== undefined) {
       await db.run("UPDATE users SET phone = $1, phone_verified = 1 WHERE id = $2", [phone.trim(), user.id]);
     }
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/settings/password', authUser, async (req, res) => {
+  try {
+    const { current_password, new_password } = req.body;
+    if (!current_password || !new_password || new_password.length < 6) {
+      return res.status(400).json({ error: 'PASSWORD_TOO_SHORT' });
+    }
+    const user = await db.get("SELECT password_hash FROM users WHERE id = $1", [req.user.id]);
+    if (!user || !(await bcrypt.compare(current_password, user.password_hash))) {
+      return res.status(400).json({ error: 'WRONG_CURRENT_PASSWORD' });
+    }
+    const hash = await bcrypt.hash(new_password, 10);
+    await db.run("UPDATE users SET password_hash = $1 WHERE id = $2", [hash, req.user.id]);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -471,6 +560,38 @@ app.post('/api/user/security', authUser, async (req, res) => {
 });
 
 // ================= WALLET: DEPOSIT, WITHDRAW, VAULT, TIP, EXCHANGE =================
+
+// Unified Deposit Endpoint (Used by deposit.html)
+app.post('/api/wallet/deposit', authUser, async (req, res) => {
+  try {
+    const { method_name, network, currency, amount, txid, tx_id, bonus_id } = req.body;
+    const numAmount = parseFloat(amount);
+    if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
+
+    const cur = (currency || 'USDT').toUpperCase();
+    const cryptoInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [cur]);
+    const usdEq = Number((numAmount * (cryptoInfo ? cryptoInfo.usd_rate : 1)).toFixed(2));
+    const finalTx = String(txid || tx_id || '').trim();
+
+    const result = await db.run(
+      `INSERT INTO deposits (user_id, method_type, method_name, currency, network, amount, usd_equivalent, tx_id, bonus_id, status)
+       VALUES ($1, 'crypto', $2, $3, $4, $5, $6, $7, $8, 'pending') RETURNING id`,
+      [req.user.id, method_name || `${cur} (${network || 'TRC20'})`, cur, network || cur, numAmount, usdEq, finalTx, bonus_id || null]
+    );
+    await db.run(
+      `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
+       VALUES ($1, 'deposit', $2, $3, 'pending', $4, $5)`,
+      [req.user.id, cur, numAmount, `DEP-${result.lastID}`, `Dépôt ${method_name || cur} ${network ? '- ' + network : ''}`]
+    );
+
+    emitLiveEvent('new_deposit', { username: req.user.username, amount: usdEq, currency: cur });
+    emitLiveEvent('nexoadmin:update', null);
+    res.json({ success: true, deposit_id: result.lastID });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.post('/api/wallet/deposit/fiat', authUser, upload.single('screenshot'), async (req, res) => {
   try {
     const { method_name, currency, amount, phone, bank_selected, sender_name, sender_rib, bonus_id } = req.body;
@@ -487,7 +608,6 @@ app.post('/api/wallet/deposit/fiat', authUser, upload.single('screenshot'), asyn
        VALUES ($1, 'fiat', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'pending') RETURNING id`,
       [req.user.id, method_name || 'Bank Transfer', currency, numAmount, usdEq, phone || '', bank_selected || '', sender_name || '', sender_rib || '', screenshotUrl, bonus_id || null]
     );
-
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
        VALUES ($1, 'deposit', $2, $3, 'pending', $4, $5)`,
@@ -504,7 +624,7 @@ app.post('/api/wallet/deposit/fiat', authUser, upload.single('screenshot'), asyn
 
 app.post('/api/wallet/deposit/crypto', authUser, async (req, res) => {
   try {
-    const { currency, network, amount, tx_id, bonus_id } = req.body;
+    const { currency, network, amount, tx_id, txid, bonus_id } = req.body;
     const numAmount = parseFloat(amount);
     if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
 
@@ -515,9 +635,8 @@ app.post('/api/wallet/deposit/crypto', authUser, async (req, res) => {
     const result = await db.run(
       `INSERT INTO deposits (user_id, method_type, method_name, currency, network, amount, usd_equivalent, tx_id, bonus_id, status)
        VALUES ($1, 'crypto', $2, $3, $4, $5, $6, $7, $8, 'pending') RETURNING id`,
-      [req.user.id, `${currency} (${network})`, currency, network || currency, numAmount, usdEq, tx_id || '', bonus_id || null]
+      [req.user.id, `${currency} (${network})`, currency, network || currency, numAmount, usdEq, tx_id || txid || '', bonus_id || null]
     );
-
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
        VALUES ($1, 'deposit', $2, $3, 'pending', $4, $5)`,
@@ -552,22 +671,17 @@ app.get('/api/wallet/withdraw/eligibility', authUser, async (req, res) => {
 
 app.post('/api/wallet/withdraw', authUser, async (req, res) => {
   try {
-    const { method_type, method_name, currency, network, amount, destination, account_holder } = req.body;
+    const { method_type, method_name, currency, network, amount, fee: reqFee, destination, account_holder } = req.body;
     const user = await db.get("SELECT * FROM users WHERE id = $1", [req.user.id]);
 
-    // Check if account withdrawals are disabled (Streamer / Test / Anti-Fraud block)
     if ((user.withdraw_enabled ?? 1) === 0) {
       return res.status(403).json({ error: 'WITHDRAWALS_DISABLED_FOR_ACCOUNT' });
     }
 
-    if (!user.email_verified) {
-      return res.status(403).json({ error: 'EMAIL_NOT_VERIFIED' });
-    }
-
-    const remainingWager = Math.max(0, user.deposit_wager_required - user.deposit_wagered);
+    const remainingWager = Math.max(0, (user.deposit_wager_required || 0) - (user.deposit_wagered || 0));
     if (remainingWager > 0) {
       return res.status(403).json({
-        error: 'DEPOSIT_WAGER_REQUIRED',
+        error: `Condition de mise requise : $${remainingWager.toFixed(2)} restants`,
         required: user.deposit_wager_required,
         wagered: user.deposit_wagered,
         remaining: remainingWager
@@ -576,21 +690,22 @@ app.post('/api/wallet/withdraw', authUser, async (req, res) => {
 
     const numAmount = parseFloat(amount);
     if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
+    if (!destination || !String(destination).trim()) return res.status(400).json({ error: 'DESTINATION_REQUIRED' });
 
-    const walletCurrency = method_type === 'fiat' ? 'USDT' : currency;
+    const inferredType = method_type || (String(method_name || '').toUpperCase() === 'BANK' ? 'fiat' : 'crypto');
+    const walletCurrency = inferredType === 'fiat' ? 'USDT' : (currency || 'USDT');
     const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [user.id, walletCurrency]);
     if (!wallet || wallet.balance < numAmount) {
       return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
     }
 
-    let fee = 0;
-    if (method_type === 'crypto') {
-      const cInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [currency]);
-      if (!cInfo) return res.status(400).json({ error: 'INVALID_CURRENCY' });
-      if (numAmount < cInfo.min_withdraw) return res.status(400).json({ error: 'BELOW_MIN_WITHDRAW', min: cInfo.min_withdraw });
-      fee = cInfo.withdraw_fee;
-    } else {
-      if (currency !== 'USD') return res.status(400).json({ error: 'FIAT_WITHDRAW_USD_ONLY' });
+    let fee = Number(reqFee || 0);
+    if (inferredType === 'crypto') {
+      const cInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [walletCurrency]);
+      if (cInfo) {
+        if (numAmount < cInfo.min_withdraw) return res.status(400).json({ error: `Minimum de retrait : ${cInfo.min_withdraw} ${walletCurrency}` });
+        fee = cInfo.withdraw_fee;
+      }
     }
 
     if (method_name === 'VoltOn Vault') {
@@ -607,16 +722,15 @@ app.post('/api/wallet/withdraw', authUser, async (req, res) => {
     const wRes = await db.run(
       `INSERT INTO withdrawals (user_id, method_type, method_name, currency, network, amount, fee, destination, account_holder, status)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending') RETURNING id`,
-      [user.id, method_type, method_name || currency, currency, network || '', numAmount, fee, destination, account_holder || '']
+      [user.id, inferredType, method_name || walletCurrency, walletCurrency, network || '', numAmount, fee, String(destination).trim(), account_holder || '']
     );
-
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
        VALUES ($1, 'withdrawal', $2, $3, 'pending', $4, $5)`,
-      [user.id, currency, numAmount, `WDR-${wRes.lastID}`, `Retrait ${currency} (${destination.slice(0, 12)}...)`]
+      [user.id, walletCurrency, numAmount, `WDR-${wRes.lastID}`, `Retrait ${method_name || walletCurrency} (${String(destination).slice(0, 12)}...)`]
     );
 
-    emitLiveEvent('new_withdrawal', { username: user.username, amount: numAmount, currency });
+    emitLiveEvent('new_withdrawal', { username: user.username, amount: numAmount, currency: walletCurrency });
     emitLiveEvent('nexoadmin:update', null);
     res.json({ success: true, withdrawal_id: wRes.lastID });
   } catch (err) {
@@ -628,10 +742,11 @@ app.post('/api/wallet/withdraw', authUser, async (req, res) => {
 app.post('/api/wallet/vault', authUser, async (req, res) => {
   try {
     const { action, currency, amount } = req.body;
+    const cur = currency || 'USDT';
     const numAmount = parseFloat(amount);
     if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
 
-    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, currency]);
+    const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, cur]);
     if (!wallet) return res.status(400).json({ error: 'INVALID_WALLET' });
 
     if (action === 'deposit') {
@@ -640,7 +755,7 @@ app.post('/api/wallet/vault', authUser, async (req, res) => {
       await db.run(
         `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
          VALUES ($1, 'vault_in', $2, $3, 'completed', $4, 'Dépôt dans Coffre-fort')`,
-        [req.user.id, currency, numAmount, `VLT-${Date.now()}`]
+        [req.user.id, cur, numAmount, `VLT-${Date.now()}`]
       );
     } else if (action === 'withdraw') {
       if (wallet.vault_balance < numAmount) return res.status(400).json({ error: 'INSUFFICIENT_VAULT_BALANCE' });
@@ -648,7 +763,7 @@ app.post('/api/wallet/vault', authUser, async (req, res) => {
       await db.run(
         `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
          VALUES ($1, 'vault_out', $2, $3, 'completed', $4, 'Retrait depuis Coffre-fort')`,
-        [req.user.id, currency, numAmount, `VLT-${Date.now()}`]
+        [req.user.id, cur, numAmount, `VLT-${Date.now()}`]
       );
     }
     res.json({ success: true });
@@ -657,47 +772,61 @@ app.post('/api/wallet/vault', authUser, async (req, res) => {
   }
 });
 
-// Pourboire (User-to-User Tip)
+// Pourboire (User-to-User Tip — Supports username OR numeric ID + public chat announcement)
 app.post('/api/wallet/tip', authUser, async (req, res) => {
   try {
-    const { recipient_username, currency, amount } = req.body;
-    const numAmount = parseFloat(amount);
+    const rawTarget = String(req.body.recipient || req.body.recipient_username || '').replace(/^#/, '').trim();
+    const cur = (req.body.currency || 'USDT').toUpperCase();
+    const numAmount = parseFloat(req.body.amount);
+    const announceChat = Boolean(req.body.announce_chat);
+
+    if (!rawTarget) return res.status(400).json({ error: 'RECIPIENT_REQUIRED' });
+    if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
+
     const minTipRow = await db.get("SELECT value FROM platform_settings WHERE key = 'min_tip_usd'");
-    const minTipUsd = parseFloat(minTipRow ? minTipRow.value : '10');
+    const minTipUsd = parseFloat(minTipRow ? minTipRow.value : '0.5');
 
     const sender = await db.get("SELECT * FROM users WHERE id = $1", [req.user.id]);
     if ((sender.withdraw_enabled ?? 1) === 0) return res.status(403).json({ error: 'TRANSFERS_DISABLED_FOR_ACCOUNT' });
-    if (!sender.email_verified) return res.status(403).json({ error: 'EMAIL_NOT_VERIFIED' });
 
-    const cryptoInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [currency]);
-    if (!cryptoInfo) return res.status(400).json({ error: 'INVALID_CURRENCY' });
-
-    const usdValue = numAmount * cryptoInfo.usd_rate;
+    const cryptoInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [cur]);
+    const usdValue = numAmount * (cryptoInfo ? cryptoInfo.usd_rate : 1);
     if (usdValue < minTipUsd) {
-      return res.status(400).json({ error: 'BELOW_MIN_TIP', min_usd: minTipUsd });
+      return res.status(400).json({ error: `Minimum pourboire : $${minTipUsd}` });
     }
 
-    const recipient = await db.get("SELECT * FROM users WHERE username = $1", [recipient_username.trim()]);
+    let recipient = await db.get("SELECT * FROM users WHERE LOWER(username) = $1", [rawTarget.toLowerCase()]);
+    if (!recipient && /^\d+$/.test(rawTarget)) {
+      recipient = await db.get("SELECT * FROM users WHERE id = $1", [parseInt(rawTarget, 10)]);
+    }
     if (!recipient || recipient.id === sender.id) return res.status(400).json({ error: 'RECIPIENT_NOT_FOUND' });
 
-    const senderWallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [sender.id, currency]);
+    const senderWallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [sender.id, cur]);
     if (!senderWallet || senderWallet.balance < numAmount) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
 
     await ensureUserWallets(recipient.id);
-    await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE user_id = $2 AND currency = $3", [numAmount, sender.id, currency]);
-    await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = $3", [numAmount, recipient.id, currency]);
+    await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE user_id = $2 AND currency = $3", [numAmount, sender.id, cur]);
+    await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = $3", [numAmount, recipient.id, cur]);
 
     const refId = `TIP-${Date.now()}`;
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
        VALUES ($1, 'tip_sent', $2, $3, 'completed', $4, $5)`,
-      [sender.id, currency, numAmount, refId, `Pourboire envoyé à ${recipient.username}`]
+      [sender.id, cur, -numAmount, refId, `Pourboire envoyé à ${recipient.username}`]
     );
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
        VALUES ($1, 'tip_received', $2, $3, 'completed', $4, $5)`,
-      [recipient.id, currency, numAmount, refId, `Pourboire reçu de ${sender.username}`]
+      [recipient.id, cur, numAmount, refId, `Pourboire reçu de ${sender.username}`]
     );
+
+    if (announceChat) {
+      await db.run(
+        "INSERT INTO chat_messages (room, username, vip_tier, message, is_rain, is_admin) VALUES ('Global', $1, $2, $3, 1, 0)",
+        [sender.username, sender.vip_tier || 'Bronze', `🎁 A envoyé un pourboire de ${numAmount} ${cur} à @${recipient.username} !`]
+      );
+      emitLiveEvent('chat:new_message', { room: 'Global' });
+    }
 
     res.json({ success: true });
   } catch (err) {
@@ -705,7 +834,7 @@ app.post('/api/wallet/tip', authUser, async (req, res) => {
   }
 });
 
-// Échange (Crypto Swap)
+// Échange (Crypto Swap — Aligned with exchange.html 0.5% spread)
 app.post('/api/wallet/exchange', authUser, async (req, res) => {
   try {
     const { from_currency, to_currency, amount } = req.body;
@@ -714,15 +843,20 @@ app.post('/api/wallet/exchange', authUser, async (req, res) => {
       return res.status(400).json({ error: 'INVALID_EXCHANGE' });
     }
 
+    await ensureUserWallets(req.user.id);
+    const fallbackRates = { USDT: 1, USD: 1, BTC: 95000, ETH: 3200, SOL: 150, TRX: 0.25 };
     const fromInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [from_currency]);
     const toInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [to_currency]);
-    if (!fromInfo || !toInfo) return res.status(400).json({ error: 'INVALID_CURRENCY' });
+
+    const fromRate = fromInfo ? Number(fromInfo.usd_rate) : fallbackRates[from_currency];
+    const toRate = toInfo ? Number(toInfo.usd_rate) : fallbackRates[to_currency];
+    if (!fromRate || !toRate) return res.status(400).json({ error: 'INVALID_CURRENCY' });
 
     const fromWallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, from_currency]);
     if (!fromWallet || fromWallet.balance < numAmount) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
 
-    const usdVal = numAmount * fromInfo.usd_rate;
-    const receivedAmount = Number((usdVal / toInfo.usd_rate).toFixed(6));
+    const usdVal = numAmount * fromRate;
+    const receivedAmount = Number(((usdVal / toRate) * 0.995).toFixed(6));
 
     await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE user_id = $2 AND currency = $3", [numAmount, req.user.id, from_currency]);
     await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = $3", [receivedAmount, req.user.id, to_currency]);
@@ -739,66 +873,129 @@ app.post('/api/wallet/exchange', authUser, async (req, res) => {
   }
 });
 
-// ================= PROMO CODES & REWARDS =================
+// ================= PROMO CODES & REWARDS (rewards.html) =================
+async function handleRedeemPromoCode(userId, rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code) throw new Error('EMPTY_CODE');
+
+  const promo = await db.get("SELECT * FROM promo_codes WHERE UPPER(code) = $1 AND is_active = 1", [code]);
+  if (!promo) throw new Error('INVALID_PROMO_CODE');
+  if (promo.used_count >= promo.max_uses) throw new Error('PROMO_EXHAUSTED');
+
+  const alreadyClaimed = await db.get("SELECT id FROM user_rewards WHERE user_id = $1 AND promo_id = $2", [userId, promo.id]);
+  if (alreadyClaimed) throw new Error('ALREADY_CLAIMED');
+
+  const hasDep = await db.get("SELECT COUNT(*) as cnt FROM deposits WHERE user_id = $1 AND status = 'approved'", [userId]);
+  if (promo.target_audience === 'depositors' && hasDep.cnt === 0) throw new Error('DEPOSITORS_ONLY');
+  if (promo.target_audience === 'non_depositors' && hasDep.cnt > 0) throw new Error('NEW_PLAYERS_ONLY');
+
+  const expiresAt = new Date(Date.now() + (promo.duration_hours || 72) * 3600 * 1000).toISOString();
+  const wagerReq = Number(((promo.bonus_amount || 5) * (promo.wagering_multiplier || 1)).toFixed(2));
+
+  await db.run(
+    `INSERT INTO user_rewards (user_id, promo_id, title, reward_type, game_slug, free_spins_left, bonus_amount, wagering_multiplier, wagering_required, max_win_cap, expires_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+    [
+      userId, promo.id, promo.title, promo.reward_type, promo.game_slug,
+      promo.free_spins_count, promo.bonus_amount, promo.wagering_multiplier, wagerReq, promo.max_win_cap, expiresAt
+    ]
+  );
+
+  const creditedAmt = Number(promo.bonus_amount || 0);
+  if (creditedAmt > 0) {
+    await ensureUserWallets(userId);
+    await db.run("UPDATE user_wallets SET bonus_balance = bonus_balance + $1 WHERE user_id = $2 AND currency = 'USDT'", [creditedAmt, userId]);
+  }
+  await db.run("UPDATE promo_codes SET used_count = used_count + 1 WHERE id = $1", [promo.id]);
+  await db.run(
+    `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
+     VALUES ($1, 'bonus', 'USDT', $2, 'completed', $3, $4)`,
+    [userId, creditedAmt || promo.free_spins_count, promo.code, `${promo.title} (Wager x${promo.wagering_multiplier})`]
+  );
+
+  return {
+    amount: creditedAmt || promo.free_spins_count,
+    reward: {
+      title: promo.title,
+      reward_type: promo.reward_type,
+      game_slug: promo.game_slug,
+      free_spins_count: promo.free_spins_count,
+      bonus_amount: promo.bonus_amount,
+      wagering_multiplier: promo.wagering_multiplier,
+      max_win_cap: promo.max_win_cap,
+      expires_at: expiresAt
+    }
+  };
+}
+
+app.post('/api/promo/redeem', authUser, async (req, res) => {
+  try {
+    const result = await handleRedeemPromoCode(req.user.id, req.body.code);
+    res.json({ success: true, ...result });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 app.post('/api/rewards/claim', authUser, async (req, res) => {
   try {
-    const { code } = req.body;
-    if (!code) return res.status(400).json({ error: 'EMPTY_CODE' });
+    const { code, type } = req.body;
 
-    const promo = await db.get("SELECT * FROM promo_codes WHERE UPPER(code) = $1 AND is_active = 1", [code.trim().toUpperCase()]);
-    if (!promo) return res.status(404).json({ error: 'INVALID_PROMO_CODE' });
-    if (promo.used_count >= promo.max_uses) return res.status(400).json({ error: 'PROMO_EXHAUSTED' });
-
-    const alreadyClaimed = await db.get("SELECT id FROM user_rewards WHERE user_id = $1 AND promo_id = $2", [req.user.id, promo.id]);
-    if (alreadyClaimed) return res.status(400).json({ error: 'ALREADY_CLAIMED' });
-
-    const hasDep = await db.get("SELECT COUNT(*) as cnt FROM deposits WHERE user_id = $1 AND status = 'approved'", [req.user.id]);
-    if (promo.target_audience === 'depositors' && hasDep.cnt === 0) {
-      return res.status(403).json({ error: 'DEPOSITORS_ONLY' });
-    }
-    if (promo.target_audience === 'non_depositors' && hasDep.cnt > 0) {
-      return res.status(403).json({ error: 'NEW_PLAYERS_ONLY' });
+    // 1. If promo code passed
+    if (code) {
+      const result = await handleRedeemPromoCode(req.user.id, code);
+      return res.json({ success: true, ...result });
     }
 
-    const expiresAt = new Date(Date.now() + promo.duration_hours * 3600 * 1000).toISOString();
-    const wagerReq = Number(((promo.bonus_amount || 5) * promo.wagering_multiplier).toFixed(2));
+    // 2. Daily / Rakeback / Weekly VIP rewards from rewards.html
+    const user = await db.get("SELECT * FROM users WHERE id = $1", [req.user.id]);
+    await ensureUserWallets(req.user.id);
+    const now = Date.now();
+    let rewardAmount = 0;
+    let label = '';
 
-    await db.run(
-      `INSERT INTO user_rewards (user_id, promo_id, title, reward_type, game_slug, free_spins_left, bonus_amount, wagering_multiplier, wagering_required, max_win_cap, expires_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-      [
-        req.user.id, promo.id, promo.title, promo.reward_type, promo.game_slug,
-        promo.free_spins_count, promo.bonus_amount, promo.wagering_multiplier,
-        wagerReq, promo.max_win_cap, expiresAt
-      ]
-    );
-
-    if (promo.bonus_amount > 0) {
-      await db.run("UPDATE user_wallets SET bonus_balance = bonus_balance + $1 WHERE user_id = $2 AND currency = 'USDT'", [promo.bonus_amount, req.user.id]);
+    if (type === 'daily') {
+      const last = user.last_daily_claim ? new Date(user.last_daily_claim).getTime() : 0;
+      if (now - last < 24 * 3600 * 1000) {
+        return res.status(400).json({ error: 'Bonus quotidien déjà réclamé (revenez dans 24h)' });
+      }
+      rewardAmount = 0.50;
+      label = 'Coffre Quotidien VoltOn';
+      await db.run("UPDATE users SET last_daily_claim = $1 WHERE id = $2", [new Date(now).toISOString(), user.id]);
+    } else if (type === 'rakeback') {
+      const cWagerRow = await db.get("SELECT COALESCE(SUM(bet_amount),0) as total FROM casino_bets WHERE user_id = $1", [user.id]);
+      const currentWager = Number(cWagerRow?.total || 0);
+      const lastRakeWager = Number(user.last_rakeback_wager || 0);
+      const diff = Math.max(0, currentWager - lastRakeWager);
+      rewardAmount = Number((diff * 0.005).toFixed(2)); // 0.5% instant rakeback
+      if (rewardAmount < 0.05) {
+        return res.status(400).json({ error: 'Aucun rakeback disponible pour le moment (jouez pour accumuler)' });
+      }
+      label = 'Rakeback Instantané';
+      await db.run("UPDATE users SET last_rakeback_wager = $1 WHERE id = $2", [currentWager, user.id]);
+    } else if (type === 'weekly') {
+      const last = user.last_weekly_claim ? new Date(user.last_weekly_claim).getTime() : 0;
+      if (now - last < 7 * 24 * 3600 * 1000) {
+        return res.status(400).json({ error: 'Cashback hebdomadaire déjà réclamé cette semaine' });
+      }
+      const tierBonus = { Bronze: 1, Silver: 5, Gold: 15, Platinum: 50, Diamond: 150, 'VoltOn Elite': 500 };
+      rewardAmount = tierBonus[user.vip_tier] || 1;
+      label = `Cashback VIP Hebdo (${user.vip_tier || 'Bronze'})`;
+      await db.run("UPDATE users SET last_weekly_claim = $1 WHERE id = $2", [new Date(now).toISOString(), user.id]);
+    } else {
+      return res.status(400).json({ error: 'INVALID_REWARD_TYPE' });
     }
 
-    await db.run("UPDATE promo_codes SET used_count = used_count + 1 WHERE id = $1", [promo.id]);
+    await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = 'USDT'", [rewardAmount, user.id]);
     await db.run(
       `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
        VALUES ($1, 'bonus', 'USDT', $2, 'completed', $3, $4)`,
-      [req.user.id, promo.bonus_amount || promo.free_spins_count, promo.code, `${promo.title} (Wager x${promo.wagering_multiplier}, Max Win $${promo.max_win_cap})`]
+      [user.id, rewardAmount, `REW-${Date.now()}`, label]
     );
 
-    res.json({
-      success: true,
-      reward: {
-        title: promo.title,
-        reward_type: promo.reward_type,
-        game_slug: promo.game_slug,
-        free_spins_count: promo.free_spins_count,
-        bonus_amount: promo.bonus_amount,
-        wagering_multiplier: promo.wagering_multiplier,
-        max_win_cap: promo.max_win_cap,
-        expires_at: expiresAt
-      }
-    });
+    res.json({ success: true, amount: rewardAmount });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(400).json({ error: err.message });
   }
 });
 
@@ -866,6 +1063,206 @@ async function recordCasinoPlay(userId, gameSlug, gameName, currency, betAmount,
   return betRes.lastID;
 }
 
+// Universal Game Engine (For all Crash & Admin-Added Custom Games)
+function initUniversalGameEngine(appInstance, options = {}) {
+  const {
+    authMiddleware,
+    getUserId = (req) => req.user?.id || req.userId || null,
+    getGameBySlug,
+    walletAdapter,
+    onBalanceUpdate,
+  } = options;
+
+  const K = 0.12;
+  const WAIT_MS = 5000;
+  const PAUSE_MS = 2500;
+  const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const rooms = new Map();
+  const locks = new Set();
+
+  function crashFrom(seed, edge) {
+    const h = crypto.createHmac('sha256', seed).update('crash').digest('hex');
+    const r = parseInt(h.slice(0, 13), 16) / 2 ** 52;
+    return Math.min(1000, Math.max(1, Math.floor((100 * (1 - edge)) / (1 - r)) / 100));
+  }
+
+  async function computeEdge(slug) {
+    if (typeof getGameBySlug === 'function') {
+      const g = await getGameBySlug(slug).catch(() => null);
+      if (g && g.rtp != null) {
+        return Math.min(0.45, Math.max(0.01, (100 - Number(g.rtp)) / 100));
+      }
+    }
+    return 0.04;
+  }
+
+  async function startRound(room) {
+    room.edge = await computeEdge(room.slug);
+    const seed = crypto.randomBytes(32).toString('hex');
+    room.R = {
+      id: crypto.randomUUID(),
+      seed,
+      commit: sha(seed),
+      phase: 'wait',
+      waitEnd: Date.now() + WAIT_MS,
+      t0: 0,
+      endAt: 0,
+      edge: room.edge,
+      crashAt: crashFrom(seed, room.edge),
+    };
+    room.bets.clear();
+  }
+
+  async function getOrCreateRoom(slug) {
+    if (rooms.has(slug)) return rooms.get(slug);
+    const room = { slug, edge: 0.04, R: null, history: [], bets: new Map() };
+    rooms.set(slug, room);
+    await startRound(room);
+    return room;
+  }
+
+  const mult = (R, now) => Math.exp((K * (now - R.t0)) / 1000);
+
+  async function settleBet(room, userId, m) {
+    const key = String(userId);
+    const b = room.bets.get(key);
+    const rid = room.R.id;
+    if (!b || b.done) return null;
+    b.done = true;
+    const safeMult = Math.min(m, room.R.crashAt);
+    b.at = Math.floor(safeMult * 100) / 100;
+    b.win = Math.min(50000, Math.floor(b.amount * safeMult * 100) / 100);
+    for (let i = 0; i < 3; i++) {
+      try {
+        const newBal = await walletAdapter.credit(userId, b.win, `game:${room.slug}:${rid}:${key}:win`, b.amount, b.at);
+        if (typeof onBalanceUpdate === 'function') onBalanceUpdate(userId, newBal);
+        return b.win;
+      } catch {
+        await sleep(400);
+      }
+    }
+    return b.win;
+  }
+
+  setInterval(() => {
+    const now = Date.now();
+    for (const room of rooms.values()) {
+      const R = room.R;
+      if (!R) continue;
+      if (R.phase === 'wait' && now >= R.waitEnd) {
+        R.phase = 'fly';
+        R.t0 = now;
+      } else if (R.phase === 'fly') {
+        const m = mult(R, now);
+        for (const [, b] of room.bets) {
+          if (!b.done && b.auto && b.auto <= R.crashAt && m >= b.auto) {
+            settleBet(room, b.userId, b.auto);
+          }
+        }
+        if (m >= R.crashAt) {
+          R.phase = 'crash';
+          R.endAt = now + PAUSE_MS;
+          room.history.unshift(R.crashAt);
+          room.history = room.history.slice(0, 25);
+        }
+      } else if (R.phase === 'crash' && now >= R.endAt) {
+        startRound(room);
+      }
+    }
+  }, 50);
+
+  const guard = authMiddleware ? [authMiddleware] : [];
+
+  appInstance.get('/api/game/:slug/state', ...guard, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) return res.status(401).json({ error: 'سجل الدخول أولاً' });
+      const slug = String(req.params.slug || 'crash');
+      if (typeof getGameBySlug === 'function') {
+        const game = await getGameBySlug(slug);
+        if (game && Number(game.is_active) === 0) {
+          return res.status(403).json({ error: 'هذه اللعبة غير مفعلة حالياً' });
+        }
+      }
+      const room = await getOrCreateRoom(slug);
+      const R = room.R;
+      const now = Date.now();
+      const b = room.bets.get(String(userId));
+      const balance = await walletAdapter.getBalance(userId);
+      res.json({
+        phase: R.phase,
+        commit: R.commit,
+        waitLeft: R.phase === 'wait' ? Math.max(0, (R.waitEnd - now) / 1000) : 0,
+        elapsed: R.phase === 'fly' ? (now - R.t0) / 1000 : R.phase === 'crash' ? Math.log(R.crashAt) / K : 0,
+        crashAt: R.phase === 'crash' ? R.crashAt : null,
+        history: room.history.slice(0, 20),
+        balance: Number(balance || 0),
+        bet: b ? { amount: b.amount, auto: b.auto, done: b.done, win: b.done ? b.win : 0 } : null,
+      });
+    } catch (e) {
+      res.status(500).json({ error: 'خطأ في السيرفر' });
+    }
+  });
+
+  appInstance.post('/api/game/:slug/bet', ...guard, async (req, res) => {
+    const userId = getUserId(req);
+    if (!userId) return res.status(401).json({ error: 'سجل الدخول أولاً' });
+    const slug = String(req.params.slug || 'crash');
+    const lockKey = `bet:${slug}:${userId}`;
+    if (locks.has(lockKey)) return res.status(429).json({ error: 'الطلب قيد التنفيذ' });
+    locks.add(lockKey);
+    try {
+      const room = await getOrCreateRoom(slug);
+      const R = room.R;
+      const key = String(userId);
+      const amount = Math.round(Number(req.body?.amount) * 100) / 100;
+      const autoVal = Number(req.body?.auto) >= 1.01 ? Number(req.body.auto) : 0;
+      if (R.phase !== 'wait') return res.status(400).json({ error: 'الرهان سد فهاد الجولة' });
+      if (room.bets.has(key)) return res.status(400).json({ error: 'عندك رهان مسجل فهاد الجولة' });
+      if (!(amount >= 0.1 && amount <= 10000)) return res.status(400).json({ error: 'مبلغ الرهان غير صالح' });
+      const rid = R.id;
+      room.bets.set(key, { userId, amount, auto: autoVal, done: false, win: 0 });
+      try {
+        const newBal = await walletAdapter.debit(userId, amount, `game:${slug}:${rid}:${key}:bet`);
+        if (typeof onBalanceUpdate === 'function') onBalanceUpdate(userId, newBal);
+      } catch (err) {
+        room.bets.delete(key);
+        return res.status(400).json({ error: err.message || 'الرصيد ما كافيش' });
+      }
+      if (room.R.id !== rid || room.R.phase !== 'wait') {
+        room.bets.delete(key);
+        await walletAdapter.credit(userId, amount, `game:${slug}:${rid}:${key}:refund`, amount, 1).catch(() => {});
+        return res.status(400).json({ error: 'الرهان سد' });
+      }
+      res.json({ ok: true });
+    } finally {
+      locks.delete(lockKey);
+    }
+  });
+
+  appInstance.post('/api/game/:slug/cashout', ...guard, async (req, res) => {
+    const userId = getUserId(req);
+    if (!userId) return res.status(401).json({ error: 'سجل الدخول أولاً' });
+    const slug = String(req.params.slug || 'crash');
+    const lockKey = `cash:${slug}:${userId}`;
+    if (locks.has(lockKey)) return res.status(429).json({ error: 'الطلب قيد التنفيذ' });
+    locks.add(lockKey);
+    try {
+      const room = await getOrCreateRoom(slug);
+      const R = room.R;
+      const b = room.bets.get(String(userId));
+      if (R.phase !== 'fly' || !b || b.done) return res.status(400).json({ error: 'ما كاين والو تسحب' });
+      const m = mult(R, Date.now());
+      if (m >= R.crashAt) return res.status(400).json({ error: 'الطائرة تحطمت' });
+      const win = await settleBet(room, userId, m);
+      res.json({ win, at: Math.floor(m * 100) / 100 });
+    } finally {
+      locks.delete(lockKey);
+    }
+  });
+}
+
 // 1. Custom 5x3 Slots Engine
 app.post('/api/games/play/slot', authUser, async (req, res) => {
   try {
@@ -906,7 +1303,6 @@ app.post('/api/games/play/slot', authUser, async (req, res) => {
     const seedHash = pf.hashSeed(serverSeed);
     const cSeed = client_seed || 'volton_player';
     const nonce = Date.now() % 100000;
-
     const grid = pf.generateSlotGrid(serverSeed, cSeed, nonce);
 
     const paytable = [1.5, 2.5, 4.0, 6.0, 10.0, 20.0, 0];
@@ -1004,7 +1400,6 @@ app.post('/api/games/play/crash', authUser, async (req, res) => {
     const seedHash = pf.hashSeed(serverSeed);
     const cSeed = client_seed || 'volton_crash';
     const nonce = Date.now() % 100000;
-
     const crashPoint = pf.calculateCrashPoint(serverSeed, cSeed, nonce, 0.015);
     const won = crashPoint >= target;
     const payout = won ? Number((bet * target).toFixed(4)) : 0;
@@ -1012,15 +1407,9 @@ app.post('/api/games/play/crash', authUser, async (req, res) => {
     if (won) {
       await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE id = $2", [payout, wallet.id]);
     }
-
     await recordCasinoPlay(req.user.id, 'volt-crash', 'VOLT CRASH', currency, bet, won ? target : 0, payout, seedHash, cSeed, nonce);
 
-    res.json({
-      crashPoint,
-      won,
-      payout,
-      provablyFair: { serverSeed, seedHash, clientSeed: cSeed, nonce }
-    });
+    res.json({ crashPoint, won, payout, provablyFair: { serverSeed, seedHash, clientSeed: cSeed, nonce } });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1044,10 +1433,9 @@ app.post('/api/games/play/mines', authUser, async (req, res) => {
     const seedHash = pf.hashSeed(serverSeed);
     const cSeed = client_seed || 'volton_mines';
     const nonce = Date.now() % 100000;
-
     const minePositions = pf.generateMinesBoard(serverSeed, cSeed, nonce, mines);
-    const hitMine = picks.some(idx => minePositions.includes(idx));
 
+    const hitMine = picks.some(idx => minePositions.includes(idx));
     let mult = 0.99;
     for (let i = 0; i < picks.length; i++) {
       mult *= (25 - i) / (25 - mines - i);
@@ -1058,16 +1446,9 @@ app.post('/api/games/play/mines', authUser, async (req, res) => {
     if (!hitMine) {
       await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE id = $2", [payout, wallet.id]);
     }
-
     await recordCasinoPlay(req.user.id, 'volt-mines', 'VOLT MINES', currency, bet, hitMine ? 0 : mult, payout, seedHash, cSeed, nonce);
 
-    res.json({
-      hitMine,
-      minePositions,
-      multiplier: hitMine ? 0 : mult,
-      payout,
-      provablyFair: { serverSeed, seedHash, clientSeed: cSeed, nonce }
-    });
+    res.json({ hitMine, minePositions, multiplier: hitMine ? 0 : mult, payout, provablyFair: { serverSeed, seedHash, clientSeed: cSeed, nonce } });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1090,7 +1471,6 @@ app.post('/api/games/play/dice', authUser, async (req, res) => {
     const seedHash = pf.hashSeed(serverSeed);
     const cSeed = client_seed || 'volton_dice';
     const nonce = Date.now() % 100000;
-
     const roll = pf.calculateDiceRoll(serverSeed, cSeed, nonce);
     const won = roll < chance;
     const mult = Number((99 / chance).toFixed(2));
@@ -1099,7 +1479,6 @@ app.post('/api/games/play/dice', authUser, async (req, res) => {
     if (won) {
       await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE id = $2", [payout, wallet.id]);
     }
-
     await recordCasinoPlay(req.user.id, 'volt-dice', 'VOLT DICE', currency, bet, won ? mult : 0, payout, seedHash, cSeed, nonce);
 
     res.json({ roll, won, multiplier: won ? mult : 0, payout, provablyFair: { serverSeed, seedHash, clientSeed: cSeed, nonce } });
@@ -1164,7 +1543,6 @@ app.post('/api/games/play/roulette', authUser, async (req, res) => {
     const nonce = Date.now() % 100000;
     const r = pf.getFloatResult(serverSeed, 'roulette', nonce, 0);
     const number = Math.floor(r * 37);
-
     const reds = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
     const color = number === 0 ? 'green' : reds.includes(number) ? 'red' : 'black';
 
@@ -1222,14 +1600,7 @@ app.post('/api/sports/bet', authUser, async (req, res) => {
       const odd = s.pick === '1' ? m.odd_1 : s.pick === 'X' ? m.odd_x : m.odd_2;
       if (!odd || odd <= 1) return res.status(400).json({ error: 'INVALID_SELECTION' });
       totalOdds *= odd;
-      enrichedSelections.push({
-        match_id: m.id,
-        sport: m.sport,
-        match_name: `${m.home_team} vs ${m.away_team}`,
-        pick: s.pick,
-        odd,
-        status: 'pending'
-      });
+      enrichedSelections.push({ match_id: m.id, sport: m.sport, match_name: `${m.home_team} vs ${m.away_team}`, pick: s.pick, odd, status: 'pending' });
     }
 
     totalOdds = Number(totalOdds.toFixed(2));
@@ -1263,24 +1634,48 @@ app.post('/api/sports/bet', authUser, async (req, res) => {
   }
 });
 
-// ================= HISTORY, STATS, CHAT, LIVE SUPPORT & REFERRALS =================
+// ================= HISTORY, STATS, CHAT (WITH REAL RAIN), LIVE SUPPORT & REFERRALS =================
 app.get('/api/my-bets', authUser, async (req, res) => {
   try {
-    const casinoBets = await db.all("SELECT * FROM casino_bets WHERE user_id = $1 ORDER BY id DESC LIMIT 50", [req.user.id]);
-    const sportsBets = await db.all("SELECT * FROM sports_bets WHERE user_id = $1 ORDER BY id DESC LIMIT 50", [req.user.id]);
-    res.json({
-      casinoBets,
-      sportsBets: sportsBets.map(b => ({ ...b, selections: JSON.parse(b.selections_json) }))
+    const casinoBets = await db.all("SELECT * FROM casino_bets WHERE user_id = $1 ORDER BY id DESC LIMIT 100", [req.user.id]);
+    const sportsBetsRaw = await db.all("SELECT * FROM sports_bets WHERE user_id = $1 ORDER BY id DESC LIMIT 100", [req.user.id]);
+
+    const sportsBets = sportsBetsRaw.map(b => {
+      let sels = [];
+      try { sels = JSON.parse(b.selections_json || '[]'); } catch (e) {}
+      const first = sels[0] || {};
+      const matchName = sels.length > 1
+        ? `Combiné (${sels.length} matchs)`
+        : (first.match_name || 'Pari Sportif');
+      const selectionLabel = sels.map(x => `${x.match_name || ''}: ${x.pick}`).join(' | ') || first.pick || '-';
+      return {
+        ...b,
+        selections: sels,
+        match_name: matchName,
+        selection: selectionLabel,
+        odds: b.total_odds || first.odd || 1
+      };
     });
+
+    res.json({ casinoBets, sportsBets });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
+// Unified Transactions Endpoint (Used by deposit.html, withdraw.html & transactions.html)
 app.get('/api/transactions', authUser, async (req, res) => {
   try {
-    const txs = await db.all("SELECT * FROM transactions WHERE user_id = $1 ORDER BY id DESC LIMIT 100", [req.user.id]);
-    res.json({ transactions: txs });
+    const txsRaw = await db.all("SELECT * FROM transactions WHERE user_id = $1 ORDER BY id DESC LIMIT 200", [req.user.id]);
+    const deposits = await db.all("SELECT * FROM deposits WHERE user_id = $1 ORDER BY id DESC LIMIT 100", [req.user.id]);
+    const withdrawals = await db.all("SELECT * FROM withdrawals WHERE user_id = $1 ORDER BY id DESC LIMIT 100", [req.user.id]);
+
+    const transactions = txsRaw.map(t => ({
+      ...t,
+      description: t.details || t.description || t.type
+    }));
+
+    res.json({ deposits, withdrawals, transactions });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1299,16 +1694,13 @@ app.get('/api/stats', authUser, async (req, res) => {
   }
 });
 
-// Public Chat (Respects Admin Enable/Disable Toggle)
+// Public Chat (Respects Admin Enable/Disable Toggle & Distributes Rain)
 app.get('/api/chat', async (req, res) => {
   try {
     const room = req.query.room || 'Global';
     const chatState = await db.get("SELECT value FROM platform_settings WHERE key = 'chat_enabled'");
     const messages = await db.all("SELECT * FROM chat_messages WHERE room = $1 ORDER BY id DESC LIMIT 40", [room]);
-    res.json({
-      chat_enabled: String(chatState?.value ?? '1') !== '0',
-      messages: messages.reverse()
-    });
+    res.json({ chat_enabled: String(chatState?.value ?? '1') !== '0', messages: messages.reverse() });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1330,7 +1722,27 @@ app.post('/api/chat', authUser, async (req, res) => {
       const cnt = Math.min(53, Math.max(1, parseInt(rain_users) || 5));
       const wallet = await db.get("SELECT balance FROM user_wallets WHERE user_id = $1 AND currency = 'USDT'", [req.user.id]);
       if (!wallet || wallet.balance < amt || amt <= 0) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
+
       await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE user_id = $2 AND currency = 'USDT'", [amt, req.user.id]);
+
+      // Distribute rain to up to `cnt` active users
+      const recipients = await db.all(
+        "SELECT id, username FROM users WHERE id != $1 AND is_banned = 0 ORDER BY id DESC LIMIT $2",
+        [req.user.id, cnt]
+      );
+      if (recipients.length > 0) {
+        const share = Number((amt / recipients.length).toFixed(4));
+        for (const r of recipients) {
+          await ensureUserWallets(r.id);
+          await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = 'USDT'", [share, r.id]);
+          await db.run(
+            `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details)
+             VALUES ($1, 'bonus', 'USDT', $2, 'completed', $3, $4)`,
+            [r.id, share, `RAIN-${Date.now()}`, `Pluie Chat reçue de ${user.username}`]
+          );
+        }
+      }
+
       await db.run(
         "INSERT INTO chat_messages (room, username, vip_tier, message, is_rain, is_admin) VALUES ($1, $2, $3, $4, 1, 0)",
         [room || 'Global', user.username, user.vip_tier, `🌧️ A fait pleuvoir $${amt.toFixed(2)} USDT sur ${cnt} joueurs !`]
@@ -1351,7 +1763,7 @@ app.post('/api/chat', authUser, async (req, res) => {
   }
 });
 
-// User Live Support Chat Endpoints
+// Live Support Chat Endpoints (Members + Guests)
 app.get('/api/support/messages', authUser, async (req, res) => {
   try {
     const messages = await db.all("SELECT * FROM support_messages WHERE user_id = $1 ORDER BY id ASC LIMIT 100", [req.user.id]);
@@ -1371,6 +1783,34 @@ app.post('/api/support/messages', authUser, async (req, res) => {
     );
     emitLiveEvent('support:new_message', { user_id: req.user.id, username: req.user.username });
     res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Guest / Visitor Live Support Endpoints (No account required)
+app.get('/api/support/guest/:guestId', async (req, res) => {
+  try {
+    const gid = -Math.abs(parseInt(req.params.guestId, 10) || 1);
+    const messages = await db.all("SELECT * FROM support_messages WHERE user_id = $1 ORDER BY id ASC LIMIT 100", [gid]);
+    res.json({ messages });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/support/guest', async (req, res) => {
+  try {
+    const { guest_id, guest_name, message } = req.body;
+    if (!message || !message.trim()) return res.status(400).json({ error: 'EMPTY_MESSAGE' });
+    const gid = -Math.abs(parseInt(guest_id, 10) || Math.floor(100000 + Math.random() * 899999));
+    const gName = String(guest_name || `Visiteur #${Math.abs(gid)}`).slice(0, 40);
+    await db.run(
+      "INSERT INTO support_messages (user_id, guest_name, sender, message) VALUES ($1, $2, 'user', $3)",
+      [gid, gName, message.trim().slice(0, 1000)]
+    );
+    emitLiveEvent('support:new_message', { user_id: gid, username: gName });
+    res.json({ success: true, guest_id: Math.abs(gid) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1429,21 +1869,17 @@ app.get('/api/partners/dashboard', authUser, async (req, res) => {
     if (user.partner_status !== 'approved') {
       return res.status(403).json({ error: 'PARTNER_NOT_APPROVED', status: user.partner_status });
     }
-
     const links = await db.all("SELECT * FROM partner_links WHERE user_id = $1 ORDER BY id DESC", [user.id]);
     const players = await db.all(`
       SELECT u.id, u.username, u.vip_tier, u.created_at,
         COALESCE((SELECT SUM(usd_equivalent) FROM deposits WHERE user_id = u.id AND status = 'approved'), 0) as total_deposits,
         COALESCE((SELECT SUM(bet_amount) FROM casino_bets WHERE user_id = u.id), 0) as total_wagered
-      FROM users u WHERE u.referred_by = $1
-      ORDER BY u.id DESC
+      FROM users u WHERE u.referred_by = $1 ORDER BY u.id DESC
     `, [user.id]);
-
     const subAffiliates = await db.all(`
       SELECT username, partner_status, partner_total_earned, created_at
       FROM users WHERE referred_by = $1 AND partner_status = 'approved'
     `, [user.id]);
-
     const payments = await db.all(
       "SELECT * FROM transactions WHERE user_id = $1 AND type = 'affiliate' ORDER BY id DESC",
       [user.id]
@@ -1482,7 +1918,6 @@ app.post('/api/partners/links', authUser, async (req, res) => {
   try {
     const user = await db.get("SELECT partner_status FROM users WHERE id = $1", [req.user.id]);
     if (user.partner_status !== 'approved') return res.status(403).json({ error: 'PARTNER_NOT_APPROVED' });
-
     const { campaign_name, custom_slug } = req.body;
     const slug = (custom_slug || `volt_${Math.random().toString(36).substring(2, 8)}`).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
     const dup = await db.get("SELECT id FROM partner_links WHERE slug = $1", [slug]);
@@ -1562,7 +1997,7 @@ adminRouter.post('/login', async (req, res) => {
   }
 });
 
-// Dashboard Live Overview (Supports both /overview and /dashboard/live)
+// Dashboard Live Overview
 async function getOverviewPayload() {
   const users = await db.get("SELECT COUNT(*) as cnt FROM users");
   const pendingDeposits = await db.get("SELECT COUNT(*) as cnt, COALESCE(SUM(usd_equivalent),0) as total FROM deposits WHERE status = 'pending'");
@@ -1588,7 +2023,6 @@ async function getOverviewPayload() {
     pending_withdrawals_usd: Number(pendingWithdrawals.total.toFixed(2)),
     partner_requests_count: partnerReqs.cnt,
     casino_ggr_usd: netGgr,
-    // Aliases for compatibility
     pending_deposits: pendingDeposits.cnt,
     pending_deposits_amount: Number(pendingDeposits.total.toFixed(2)),
     accepted_deposits: netDep,
@@ -1604,8 +2038,7 @@ adminRouter.get(['/overview', '/dashboard/live'], authAdmin, async (req, res) =>
     const overview = await getOverviewPayload();
     const recentOps = await db.all(`
       SELECT t.id, u.username, t.type, t.amount, t.currency, t.details as method, t.status, t.created_at
-      FROM transactions t
-      LEFT JOIN users u ON t.user_id = u.id
+      FROM transactions t LEFT JOIN users u ON t.user_id = u.id
       WHERE t.type IN ('deposit', 'withdrawal', 'bonus', 'affiliate')
       ORDER BY t.id DESC LIMIT 30
     `);
@@ -1645,8 +2078,7 @@ adminRouter.get('/reports/financial', authAdmin, async (req, res) => {
     const overview = await getOverviewPayload();
     const operations = await db.all(`
       SELECT t.id, u.username, t.type, t.amount, t.currency, t.details as method, t.status, t.created_at
-      FROM transactions t
-      LEFT JOIN users u ON t.user_id = u.id
+      FROM transactions t LEFT JOIN users u ON t.user_id = u.id
       WHERE t.type IN ('deposit', 'withdrawal', 'bonus', 'affiliate')
       ORDER BY t.id DESC LIMIT 500
     `);
@@ -1672,7 +2104,7 @@ adminRouter.post('/settings', authAdmin, async (req, res) => {
   try {
     const allowedKeys = [
       'site_name', 'logo_url', 'banner_url', 'banner_link',
-      'referral_commission_pct', 'chat_enabled',
+      'referral_commission_pct', 'chat_enabled', 'min_tip_usd',
       'telegram_url', 'whatsapp_url', 'instagram_url', 'twitter_url', 'app_download_url'
     ];
     for (const key of allowedKeys) {
@@ -1690,14 +2122,12 @@ adminRouter.post('/settings', authAdmin, async (req, res) => {
   }
 });
 
-// Change Primary or Current Admin Password
 adminRouter.post('/change-password', authAdmin, async (req, res) => {
   try {
     const { old_password, new_password } = req.body;
     if (!old_password || !new_password || new_password.length < 4) {
       return res.status(400).json({ error: 'INVALID_PASSWORD_LENGTH' });
     }
-
     if (req.admin.id === 0) {
       const pRow = await db.get("SELECT value FROM platform_settings WHERE key = 'admin_pass_hash'");
       if (!pRow || !(await bcrypt.compare(old_password, pRow.value))) {
@@ -1713,7 +2143,6 @@ adminRouter.post('/change-password', authAdmin, async (req, res) => {
       const newHash = await bcrypt.hash(new_password, 10);
       await db.run("UPDATE admin_users SET password_hash = $1 WHERE id = $2", [newHash, req.admin.id]);
     }
-
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1789,11 +2218,13 @@ adminRouter.delete('/chat/messages/:id', authAdmin, async (req, res) => {
   }
 });
 
-// ================= LIVE SUPPORT TICKETS (ADMIN) =================
+// ================= LIVE SUPPORT TICKETS (ADMIN — MEMBERS & GUESTS) =================
 adminRouter.get('/support/tickets', authAdmin, async (req, res) => {
   try {
     const tickets = await db.all(`
-      SELECT s.user_id, u.username, u.email,
+      SELECT s.user_id,
+        COALESCE(u.username, MAX(s.guest_name), 'Visiteur') as username,
+        COALESCE(u.email, 'Visiteur non inscrit') as email,
         (SELECT message FROM support_messages WHERE user_id = s.user_id ORDER BY id DESC LIMIT 1) as last_message,
         MAX(s.created_at) as last_at
       FROM support_messages s
@@ -1819,7 +2250,7 @@ adminRouter.get('/support/tickets/:userId', authAdmin, async (req, res) => {
 adminRouter.post('/support/reply', authAdmin, async (req, res) => {
   try {
     const { user_id, message } = req.body;
-    if (!user_id || !message || !message.trim()) return res.status(400).json({ error: 'MISSING_FIELDS' });
+    if (user_id === undefined || !message || !message.trim()) return res.status(400).json({ error: 'MISSING_FIELDS' });
     await db.run(
       "INSERT INTO support_messages (user_id, sender, message) VALUES ($1, 'admin', $2)",
       [user_id, message.trim()]
@@ -1866,6 +2297,7 @@ adminRouter.get('/security/overview', authAdmin, async (req, res) => {
 
     const clusters = [];
     let flaggedUsersCount = 0;
+
     for (const row of multiIps) {
       if (whiteSet.has(row.ip_address)) continue;
       const clusterUsers = await db.all(
@@ -1942,8 +2374,9 @@ adminRouter.post('/security/action', authAdmin, async (req, res) => {
 adminRouter.get('/users', authAdmin, async (req, res) => {
   try {
     const users = await db.all(`
-      SELECT u.*, COALESCE((SELECT balance FROM user_wallets WHERE user_id = u.id AND currency = 'USDT'), 0) as usdt_balance,
-      COALESCE((SELECT bonus_balance FROM user_wallets WHERE user_id = u.id AND currency = 'USDT'), 0) as usdt_bonus
+      SELECT u.*,
+        COALESCE((SELECT balance FROM user_wallets WHERE user_id = u.id AND currency = 'USDT'), 0) as usdt_balance,
+        COALESCE((SELECT bonus_balance FROM user_wallets WHERE user_id = u.id AND currency = 'USDT'), 0) as usdt_bonus
       FROM users u ORDER BY u.id DESC
     `);
     res.json({ users });
@@ -1952,7 +2385,6 @@ adminRouter.get('/users', authAdmin, async (req, res) => {
   }
 });
 
-// Create Streamer / Custom Player Account (With or Without Withdrawal Permission)
 adminRouter.post('/users/create-custom', authAdmin, async (req, res) => {
   try {
     const { username, email, password, currency, balance, withdraw_enabled } = req.body;
@@ -1972,7 +2404,6 @@ adminRouter.post('/users/create-custom', authAdmin, async (req, res) => {
        VALUES ($1, $2, $3, 1, $4, $5) RETURNING id`,
       [cleanUser, cleanEmail, hash, myRefCode, canWithdraw]
     );
-
     const userId = result.lastID;
     await ensureUserWallets(userId);
 
@@ -2058,7 +2489,8 @@ adminRouter.post('/partners/status', authAdmin, async (req, res) => {
 adminRouter.get('/deposits', authAdmin, async (req, res) => {
   try {
     const deposits = await db.all(`
-      SELECT d.*, u.username, u.email FROM deposits d JOIN users u ON d.user_id = u.id ORDER BY d.id DESC
+      SELECT d.*, u.username, u.email FROM deposits d
+      JOIN users u ON d.user_id = u.id ORDER BY d.id DESC
     `);
     res.json({ deposits });
   } catch (err) {
@@ -2107,7 +2539,8 @@ adminRouter.post('/deposits/review', authAdmin, async (req, res) => {
 adminRouter.get('/withdrawals', authAdmin, async (req, res) => {
   try {
     const withdrawals = await db.all(`
-      SELECT w.*, u.username, u.email FROM withdrawals w JOIN users u ON w.user_id = u.id ORDER BY w.id DESC
+      SELECT w.*, u.username, u.email FROM withdrawals w
+      JOIN users u ON w.user_id = u.id ORDER BY w.id DESC
     `);
     res.json({ withdrawals });
   } catch (err) {
@@ -2142,7 +2575,7 @@ adminRouter.get('/payments-config', authAdmin, async (req, res) => {
     const fiatBanks = await db.all("SELECT * FROM fiat_banks");
     const cryptos = await db.all("SELECT * FROM crypto_settings");
     const minTip = await db.get("SELECT value FROM platform_settings WHERE key = 'min_tip_usd'");
-    res.json({ fiatMethods, fiatBanks, cryptos, min_tip_usd: minTip ? minTip.value : '10' });
+    res.json({ fiatMethods, fiatBanks, cryptos, min_tip_usd: minTip ? minTip.value : '1' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -2199,18 +2632,10 @@ adminRouter.post('/promos', authAdmin, async (req, res) => {
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
       [
         (code || `VOLT${Date.now().toString().slice(-4)}`).toUpperCase(),
-        title,
-        description || '',
-        reward_type,
-        game_slug || null,
-        parseInt(free_spins_count) || 0,
-        parseFloat(bonus_amount) || 0,
-        parseFloat(bonus_percent) || 0,
-        parseFloat(min_deposit) || 0,
-        parseFloat(wagering_multiplier) || 50,
-        parseFloat(max_win_cap) || 50,
-        target_audience || 'all',
-        parseInt(duration_hours) || 72
+        title, description || '', reward_type || 'bonus_cash', game_slug || null,
+        parseInt(free_spins_count) || 0, parseFloat(bonus_amount) || 0, parseFloat(bonus_percent) || 0,
+        parseFloat(min_deposit) || 0, parseFloat(wagering_multiplier) || 50, parseFloat(max_win_cap) || 50,
+        target_audience || 'all', parseInt(duration_hours) || 72
       ]
     );
     res.json({ success: true });
@@ -2218,325 +2643,6 @@ adminRouter.post('/promos', authAdmin, async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-
-// Crash game server. Node 18+, no dependencies. Run: node server.js
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
-
-const C = {
-  port: +process.env.PORT || 3000,
-  edge: +process.env.HOUSE_EDGE || 0.04,
-  minBet: +process.env.MIN_BET || 1,
-  maxBet: +process.env.MAX_BET || 1000,
-  maxWin: +process.env.MAX_WIN || 50000,
-  jwtSecret: process.env.JWT_SECRET || 'change-me',
-  adminKey: process.env.ADMIN_KEY || '',
-  walletUrl: process.env.WALLET_URL || '',
-  walletSecret: process.env.WALLET_SECRET || '',
-  origin: process.env.ALLOWED_ORIGIN || '*',
-  clientHtmlPath: process.env.CRASH_HTML || path.join(__dirname, 'crash.html'),
-};
-
-const K = 0.12;
-const WAIT = 5000;
-const PAUSE = 2500;
-
-const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-// ---------- Wallet adapter ----------
-const mem = new Map();
-const locks = new Set();
-
-async function wcall(pathName, bodyObj) {
-  const raw = JSON.stringify(bodyObj);
-  const sig = crypto.createHmac('sha256', C.walletSecret).update(raw).digest('hex');
-  const r = await fetch(C.walletUrl + pathName, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Signature': sig,
-    },
-    body: raw,
-  });
-  if (!r.ok) throw new Error('wallet ' + r.status);
-  return r.json();
-}
-
-const wallet = {
-  async balance(p) {
-    if (C.walletUrl) {
-      const res = await wcall('/balance', { player: p });
-      return Number(res.balance ?? 0);
-    }
-    if (!mem.has(p)) mem.set(p, 1000);
-    return mem.get(p);
-  },
-  async debit(p, amount, ref) {
-    if (C.walletUrl) return wcall('/debit', { player: p, amount, ref });
-    const b = await this.balance(p);
-    if (b < amount) throw new Error('insufficient');
-    mem.set(p, Math.round((b - amount) * 100) / 100);
-  },
-  async credit(p, amount, ref) {
-    if (C.walletUrl) return wcall('/credit', { player: p, amount, ref });
-    const b = await this.balance(p);
-    mem.set(p, Math.round((b + amount) * 100) / 100);
-  },
-};
-
-// ---------- Auth: HS256 JWT ----------
-function auth(req) {
-  const authHeader = req.headers.authorization || '';
-  const tokenStr = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  const t = tokenStr.split('.');
-  if (t.length !== 3) return null;
-  const sig = Buffer.from(
-    crypto.createHmac('sha256', C.jwtSecret).update(t[0] + '.' + t[1]).digest('base64url')
-  );
-  const got = Buffer.from(t[2]);
-  if (sig.length !== got.length || !crypto.timingSafeEqual(sig, got)) return null;
-  try {
-    const p = JSON.parse(Buffer.from(t[1], 'base64url').toString());
-    if (p.exp && p.exp < Date.now() / 1000) return null;
-    return String(p.sub || '') || null;
-  } catch {
-    return null;
-  }
-}
-
-// ---------- Rounds (Provably Fair) ----------
-let R;
-let history = [];
-const bets = new Map();
-
-function crashFrom(seed, edge) {
-  const h = crypto.createHmac('sha256', seed).update('crash').digest('hex');
-  const r = parseInt(h.slice(0, 13), 16) / 2 ** 52;
-  return Math.min(1000, Math.max(1, Math.floor((100 * (1 - edge)) / (1 - r)) / 100));
-}
-
-function newRound() {
-  const seed = crypto.randomBytes(32).toString('hex');
-  R = {
-    id: crypto.randomUUID(),
-    seed,
-    commit: sha(seed),
-    phase: 'wait',
-    waitEnd: Date.now() + WAIT,
-    t0: 0,
-    endAt: 0,
-    edge: C.edge,
-    crashAt: crashFrom(seed, C.edge),
-  };
-  bets.clear();
-}
-
-const mult = (now) => Math.exp((K * (now - R.t0)) / 1000);
-
-async function settle(p, m) {
-  const b = bets.get(p);
-  const rid = R.id;
-  if (!b || b.done) return null;
-  b.done = true;
-  const safeMult = Math.min(m, R.crashAt);
-  b.at = Math.floor(safeMult * 100) / 100;
-  b.win = Math.min(C.maxWin, Math.floor(b.amount * safeMult * 100) / 100);
-
-  for (let i = 0; i < 3; i++) {
-    try {
-      await wallet.credit(p, b.win, rid + ':' + p + ':win');
-      return b.win;
-    } catch {
-      await sleep(500);
-    }
-  }
-  console.error('CREDIT FAILED, reconcile manually:', rid, p, b.win);
-  return b.win;
-}
-
-newRound();
-
-setInterval(() => {
-  const now = Date.now();
-  if (R.phase === 'wait' && now >= R.waitEnd) {
-    R.phase = 'fly';
-    R.t0 = now;
-  } else if (R.phase === 'fly') {
-    const m = mult(now);
-    for (const [p, b] of bets) {
-      if (!b.done && b.auto && b.auto <= R.crashAt && m >= b.auto) {
-        settle(p, b.auto);
-      }
-    }
-    if (m >= R.crashAt) {
-      R.phase = 'crash';
-      R.endAt = now + PAUSE;
-      history.unshift({ crashAt: R.crashAt, seed: R.seed, commit: R.commit });
-      history = history.slice(0, 30);
-    }
-  } else if (R.phase === 'crash' && now >= R.endAt) {
-    newRound();
-  }
-}, 50);
-
-// ---------- HTTP Helpers ----------
-const readBody = (req) =>
-  new Promise((res) => {
-    let d = '';
-    req.on('data', (c) => {
-      d += c;
-      if (d.length > 1e4) req.destroy();
-    });
-    req.on('end', () => {
-      try {
-        res(JSON.parse(d || '{}'));
-      } catch {
-        res({});
-      }
-    });
-  });
-
-const send = (res, code, o) => {
-  res.writeHead(code, {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': C.origin,
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Key',
-    'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS',
-  });
-  res.end(JSON.stringify(o));
-};
-
-http
-  .createServer(async (req, res) => {
-    try {
-      if (req.method === 'OPTIONS') return send(res, 204, {});
-      const url = req.url.split('?')[0];
-
-      // Optional: serve crash HTML if present next to server.js
-      if ((url === '/' || url === '/crash.html') && req.method === 'GET' && fs.existsSync(C.clientHtmlPath)) {
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        return fs.createReadStream(C.clientHtmlPath).pipe(res);
-      }
-
-      // Admin: update house edge for future rounds
-      if (url === '/admin/config' && req.method === 'PUT') {
-        if (!C.adminKey || req.headers['x-admin-key'] !== C.adminKey) {
-          return send(res, 401, { error: 'unauthorized' });
-        }
-        const { edge } = await readBody(req);
-        if (!(edge >= 0.01 && edge <= 0.1)) {
-          return send(res, 400, { error: 'edge must be between 0.01 and 0.10' });
-        }
-        console.log(new Date().toISOString(), 'HOUSE_EDGE', C.edge, '->', edge);
-        C.edge = edge;
-        return send(res, 200, { edge, rtp: 1 - edge, appliesFrom: 'next round' });
-      }
-
-      if (url === '/api/config' && req.method === 'GET') {
-        return send(res, 200, {
-          rtp: 1 - C.edge,
-          minBet: C.minBet,
-          maxBet: C.maxBet,
-          maxWin: C.maxWin,
-        });
-      }
-
-      const p = auth(req);
-      if (!p) return send(res, 401, { error: 'غير مصرح' });
-
-      if (url === '/api/state' && req.method === 'GET') {
-        const now = Date.now();
-        const b = bets.get(p);
-        return send(res, 200, {
-          phase: R.phase,
-          commit: R.commit,
-          waitLeft: R.phase === 'wait' ? Math.max(0, (R.waitEnd - now) / 1000) : 0,
-          elapsed:
-            R.phase === 'fly'
-              ? (now - R.t0) / 1000
-              : R.phase === 'crash'
-              ? Math.log(R.crashAt) / K
-              : 0,
-          crashAt: R.phase === 'crash' ? R.crashAt : null,
-          history: history.slice(0, 20).map((h) => h.crashAt),
-          balance: await wallet.balance(p),
-          bet: b
-            ? { amount: b.amount, auto: b.auto, done: b.done, win: b.done ? b.win : 0 }
-            : null,
-        });
-      }
-
-      if (url === '/api/bet' && req.method === 'POST') {
-        if (locks.has('bet:' + p)) return send(res, 429, { error: 'الطلب قيد التنفيذ' });
-        locks.add('bet:' + p);
-        try {
-          const { amount, auto } = await readBody(req);
-          const a = Math.floor(+amount);
-          const autoVal = +auto >= 1.01 ? +auto : 0;
-
-          if (R.phase !== 'wait') return send(res, 400, { error: 'الرهان سد' });
-          if (bets.has(p)) return send(res, 400, { error: 'عندك رهان فهاد الجولة' });
-          if (!(a >= C.minBet && a <= C.maxBet)) {
-            return send(res, 400, { error: `الرهان بين ${C.minBet} و ${C.maxBet}` });
-          }
-
-          const rid = R.id;
-          bets.set(p, { amount: a, auto: autoVal, done: false });
-
-          try {
-            await wallet.debit(p, a, rid + ':' + p + ':bet');
-          } catch {
-            bets.delete(p);
-            return send(res, 400, { error: 'الرصيد ما كافيش' });
-          }
-
-          if (R.id !== rid || R.phase !== 'wait') {
-            bets.delete(p);
-            await wallet
-              .credit(p, a, rid + ':' + p + ':refund')
-              .catch(() => console.error('REFUND FAILED', rid, p, a));
-            return send(res, 400, { error: 'الرهان سد' });
-          }
-
-          return send(res, 200, { ok: true });
-        } finally {
-          locks.delete('bet:' + p);
-        }
-      }
-
-      if (url === '/api/cashout' && req.method === 'POST') {
-        if (locks.has('cash:' + p)) return send(res, 429, { error: 'الطلب قيد التنفيذ' });
-        locks.add('cash:' + p);
-        try {
-          const b = bets.get(p);
-          if (R.phase !== 'fly' || !b || b.done) {
-            return send(res, 400, { error: 'ما كاين والو تسحب' });
-          }
-          const m = mult(Date.now());
-          if (m >= R.crashAt) return send(res, 400, { error: 'تحطات' });
-          const win = await settle(p, m);
-          return send(res, 200, { win, at: Math.floor(m * 100) / 100 });
-        } finally {
-          locks.delete('cash:' + p);
-        }
-      }
-
-      send(res, 404, { error: 'not found' });
-    } catch (e) {
-      console.error(e);
-      send(res, 500, { error: 'server error' });
-    }
-  })
-  .listen(C.port, () => {
-    console.log(
-      `crash server on :${C.port} | RTP: ${((1 - C.edge) * 100).toFixed(1)}% | Wallet: ${
-        C.walletUrl ? 'EXTERNAL' : 'MEMORY (1000)'
-      }`
-    );
-  });
 
 // ================= GAMES CATALOG, ADD-GAMES (HTML) & CATEGORIES =================
 adminRouter.get('/games', authAdmin, async (req, res) => {
@@ -2550,13 +2656,9 @@ adminRouter.get('/games', authAdmin, async (req, res) => {
 
 adminRouter.post('/games', authAdmin, async (req, res) => {
   try {
-    const {
-      name, slug, image_url, category, categories,
-      players_online, rtp, house_edge, max_bet, max_payout,
-      is_popular, is_new, has_bonus_buy, is_active, custom_html
-    } = req.body;
-
+    const { name, slug, image_url, category, categories, players_online, rtp, house_edge, max_bet, max_payout, is_popular, is_new, has_bonus_buy, is_active, custom_html } = req.body;
     if (!name) return res.status(400).json({ error: 'GAME_NAME_REQUIRED' });
+
     const cleanSlug = (slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-')).replace(/(^-|-$)/g, '');
     const calcRtp = parseFloat(rtp) || 96.5;
     const calcEdge = house_edge !== undefined ? parseFloat(house_edge) : Number((100 - calcRtp).toFixed(2));
@@ -2593,24 +2695,33 @@ adminRouter.post('/games/update', authAdmin, async (req, res) => {
     const { id, name, image_url, categories, players_online, rtp, house_edge, max_bet, max_payout, is_popular, is_new, is_active, custom_html } = req.body;
     await db.run(
       `UPDATE games_catalog SET
-        name = COALESCE($1, name),
-        image_url = COALESCE($2, image_url),
-        categories = COALESCE($3, categories),
-        players_online = COALESCE($4, players_online),
-        rtp = COALESCE($5, rtp),
-        house_edge = COALESCE($6, house_edge),
-        max_bet = COALESCE($7, max_bet),
-        max_payout = COALESCE($8, max_payout),
-        is_popular = $9,
-        is_new = $10,
-        is_active = $11,
-        custom_html = COALESCE($12, custom_html)
+         name = COALESCE($1, name),
+         image_url = COALESCE($2, image_url),
+         categories = COALESCE($3, categories),
+         players_online = COALESCE($4, players_online),
+         rtp = COALESCE($5, rtp),
+         house_edge = COALESCE($6, house_edge),
+         max_bet = COALESCE($7, max_bet),
+         max_payout = COALESCE($8, max_payout),
+         is_popular = $9,
+         is_new = $10,
+         is_active = $11,
+         custom_html = COALESCE($12, custom_html)
        WHERE id = $13`,
       [
-        name ?? null, image_url ?? null, categories ?? null, players_online ?? null,
-        rtp ?? null, house_edge ?? null, max_bet ?? null, max_payout ?? null,
-        is_popular ? 1 : 0, is_new ? 1 : 0, is_active ? 1 : 0,
-        custom_html ?? null, id
+        name ?? null,
+        image_url ?? null,
+        categories ?? null,
+        players_online ?? null,
+        rtp ?? null,
+        house_edge ?? null,
+        max_bet ?? null,
+        max_payout ?? null,
+        is_popular ? 1 : 0,
+        is_new ? 1 : 0,
+        is_active ? 1 : 0,
+        custom_html ?? null,
+        id
       ]
     );
     res.json({ success: true });
@@ -2716,6 +2827,38 @@ adminRouter.post('/cms', authAdmin, async (req, res) => {
 app.use('/api/nexoadmin', adminRouter);
 app.use('/api/admin', adminRouter);
 
+// Wire Universal Game Engine to Main Database & Wallets
+initUniversalGameEngine(app, {
+  authMiddleware: authUser,
+  getUserId: (req) => req.user?.id || null,
+  getGameBySlug: async (slug) => db.get("SELECT * FROM games_catalog WHERE slug = $1", [slug]),
+  walletAdapter: {
+    getBalance: async (userId) => {
+      await ensureUserWallets(userId);
+      const w = await db.get("SELECT balance FROM user_wallets WHERE user_id = $1 AND currency = 'USDT'", [userId]);
+      return Number(w?.balance || 0);
+    },
+    debit: async (userId, amount, ref) => {
+      await ensureUserWallets(userId);
+      const w = await db.get("SELECT balance FROM user_wallets WHERE user_id = $1 AND currency = 'USDT'", [userId]);
+      if (!w || Number(w.balance) < amount) throw new Error('الرصيد غير كافٍ');
+      await db.run("UPDATE user_wallets SET balance = balance - $1 WHERE user_id = $2 AND currency = 'USDT'", [amount, userId]);
+      const slug = ref.split(':')[1] || 'crash';
+      await recordCasinoPlay(userId, slug, slug.toUpperCase(), 'USDT', amount, 0, 0, 'universal', 'volton', Date.now() % 100000);
+      const updated = await db.get("SELECT balance FROM user_wallets WHERE user_id = $1 AND currency = 'USDT'", [userId]);
+      return Number(updated?.balance || 0);
+    },
+    credit: async (userId, amount, ref, origBet = 0, mult = 1) => {
+      await ensureUserWallets(userId);
+      await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = 'USDT'", [amount, userId]);
+      const slug = ref.split(':')[1] || 'crash';
+      await recordCasinoPlay(userId, slug, slug.toUpperCase(), 'USDT', 0, mult, amount, 'universal', 'volton', Date.now() % 100000);
+      const updated = await db.get("SELECT balance FROM user_wallets WHERE user_id = $1 AND currency = 'USDT'", [userId]);
+      return Number(updated?.balance || 0);
+    }
+  }
+});
+
 // Static Files
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -2724,6 +2867,7 @@ initDB().then(async (database) => {
   db = database;
   await runAutoMigrations();
   await syncFreeSportsFeed(db);
+
   // Periodic background sports sync every 15 minutes
   setInterval(() => syncFreeSportsFeed(db).catch(() => {}), 15 * 60 * 1000);
 

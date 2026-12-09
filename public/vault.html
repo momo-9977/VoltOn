@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Coffre-fort / الخزنة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-body: #080B12; --bg-surface: #0F1420; --bg-card: #151C2C; --bg-elevated: #1C253A; --bg-input: #0C101B;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
+      --text: #FFFFFF; --muted: #94A3B8; --accent: #F59E0B; --sapphire: #3B82F6; --success: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-body); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; min-height: 100vh; padding-top: 66px; }
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: rgba(15,20,32,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; }
+    .logo { font-size: 20px; font-weight: 800; color: #FFF; text-decoration: none; }
+    .nav-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .nav-pill { padding: 7px 13px; border-radius: 9px; background: var(--bg-card); border: 1px solid var(--border); color: var(--muted); font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .nav-pill.active, .nav-pill:hover { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; border-color: transparent; }
+    .container { max-width: 680px; margin: 0 auto; padding: 18px 14px 50px; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .bal-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .bal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .tabs { display: flex; gap: 8px; background: var(--bg-input); padding: 4px; border-radius: 10px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 8px; border: none; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 800; cursor: pointer; }
+    .tab-btn.active { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; }
+    label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+    input { width: 100%; background: var(--bg-input); border: 1px solid var(--border-strong); color: #FFF; padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none; margin-bottom: 14px; }
+    .btn { padding: 10px 16px; border-radius: 10px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-accent { background: linear-gradient(135deg,#F59E0B,#D97706); color: #080B12; width: 100%; }
+    .btn-dark { background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFF; text-decoration: none; padding: 7px 12px; font-size: 12px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--bg-elevated); border: 1px solid var(--accent); color: #FFF; padding: 10px 16px; border-radius: 10px; font-weight: 700; display: none; z-index: 999; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/index.html" class="logo">Volt<span style="color:var(--accent)">On</span></a>
+    <a href="/index.html" class="btn btn-dark" id="back-btn">← Accueil</a>
+  </header>
+
+  <div class="container">
+    <div class="nav-pills" style="margin-bottom:16px;">
+      <a href="/deposit.html" class="nav-pill" data-t="deposit">Dépôt</a>
+      <a href="/withdraw.html" class="nav-pill" data-t="withdraw">Retirer</a>
+      <a href="/tip.html" class="nav-pill" data-t="tip">Pourboires</a>
+      <a href="/vault.html" class="nav-pill active" data-t="vault">Coffre-fort</a>
+      <a href="/exchange.html" class="nav-pill" data-t="exchange">Échanger</a>
+      <a href="/transactions.html" class="nav-pill" data-t="transactions">Transactions</a>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:17px;font-weight:800;margin-bottom:12px;" data-t="title">🔒 Coffre-fort VoltOn</h2>
+
+      <div class="bal-strip">
+        <div class="bal-box">
+          <div style="font-size:11.5px;color:var(--muted);" data-t="wallet_bal">Solde disponible (Jeu)</div>
+          <div id="main-usdt-bal" style="font-size:20px;font-weight:800;color:var(--success);margin-top:4px;">$0.00</div>
+        </div>
+        <div class="bal-box" style="border-color:rgba(245,158,11,0.35);">
+          <div style="font-size:11.5px;color:var(--muted);" data-t="vault_bal">Solde sécurisé (Coffre)</div>
+          <div id="vault-usdt-bal" style="font-size:20px;font-weight:800;color:var(--accent);margin-top:4px;">$0.00</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="vtab-in" onclick="setVaultMode('deposit')" data-t="tab_in">Déposer dans le coffre</button>
+        <button type="button" class="tab-btn" id="vtab-out" onclick="setVaultMode('withdraw')" data-t="tab_out">Retirer vers le solde</button>
+      </div>
+
+      <label data-t="amount">Montant (USDT)</label>
+      <input type="number" id="vault-amount" min="1" step="0.5" value="10" />
+
+      <button type="button" class="btn btn-accent" id="vault-submit-btn" onclick="submitVault()" data-t="confirm">🔒 Confirmer le transfert</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const lang = localStorage.getItem('volton_lang') || 'fr';
+    if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+    const T = {
+      fr: { deposit:'Dépôt', withdraw:'Retirer', tip:'Pourboires', vault:'Coffre-fort', exchange:'Échanger', transactions:'Transactions', title:'🔒 Coffre-fort VoltOn', wallet_bal:'Solde disponible (Jeu)', vault_bal:'Solde sécurisé (Coffre)', tab_in:'Déposer dans le coffre', tab_out:'Retirer vers le solde', amount:'Montant (USDT)', confirm:'🔒 Confirmer le transfert', back:'← Accueil' },
+      ar: { deposit:'إيداع', withdraw:'سحب', tip:'إكراميات', vault:'الخزنة', exchange:'تبادل', transactions:'المعاملات', title:'🔒 خزنة الأمان VoltOn', wallet_bal:'الرصيد المتاح للعب', vault_bal:'الرصيد المحفوظ في الخزنة', tab_in:'إيداع في الخزنة', tab_out:'سحب من الخزنة للرصيد', amount:'المبلغ (USDT)', confirm:'🔒 تأكيد التحويل', back:'الرئيسية →' }
+    }[lang === 'ar' ? 'ar' : 'fr'];
+    document.querySelectorAll('[data-t]').forEach(el => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+    document.getElementById('back-btn').textContent = T.back;
+
+    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+    if (!token) window.location.href = '/index.html';
+
+    let vaultMode = 'deposit';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    function setVaultMode(m) {
+      vaultMode = m;
+      document.getElementById('vtab-in').classList.toggle('active', m === 'deposit');
+      document.getElementById('vtab-out').classList.toggle('active', m === 'withdraw');
+    }
+
+    async function loadVaultBalances() {
+      const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+      if (meRes.ok) {
+        const me = await meRes.json();
+        const w = (me.wallets || []).find(x => x.currency === 'USDT') || (me.wallets || [])[0];
+        if (w) {
+          document.getElementById('main-usdt-bal').textContent = `$${Number(w.balance || 0).toFixed(2)}`;
+          document.getElementById('vault-usdt-bal').textContent = `$${Number(w.vault_balance || me.user?.vault_balance || 0).toFixed(2)}`;
+        }
+      }
+    }
+
+    async function submitVault() {
+      const amount = parseFloat(document.getElementById('vault-amount').value) || 0;
+      if (amount <= 0) return showToast(lang === 'ar' ? 'أدخل مبلغاً صحيحاً' : 'Montant invalide');
+
+      const btn = document.getElementById('vault-submit-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/wallet/vault', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ action: vaultMode, currency: 'USDT', amount })
+        });
+        const data = await res.json();
+        if (data.error) showToast(data.error);
+        else {
+          showToast(lang === 'ar' ? '✅ تم تحديث رصيد الخزنة بنجاح' : '✅ Transfert effectué avec succès !');
+          loadVaultBalances();
+        }
+      } catch (e) { showToast('Erreur réseau'); }
+      finally { btn.disabled = false; }
+    }
+
+    loadVaultBalances();
+  </script>
+</body>
+</html>

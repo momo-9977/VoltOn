@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Mes statistiques / إحصائياتي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-body: #080B12; --bg-surface: #0F1420; --bg-card: #151C2C; --bg-elevated: #1C253A;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
+      --text: #FFFFFF; --muted: #94A3B8; --accent: #F59E0B; --sapphire: #3B82F6; --success: #10B981; --danger: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-body); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; min-height: 100vh; padding-top: 66px; }
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: rgba(15,20,32,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; }
+    .logo { font-size: 20px; font-weight: 800; color: #FFF; text-decoration: none; }
+    .container { max-width: 960px; margin: 0 auto; padding: 18px 14px 50px; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px; padding: 15px; }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+    .kpi-val { font-size: 21px; font-weight: 800; }
+    .progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--sapphire), var(--accent)); border-radius: 99px; }
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .stat-line { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .btn-dark { background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFF; text-decoration: none; padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; }
+    @media (max-width: 768px) { .split-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/index.html" class="logo">Volt<span style="color:var(--accent)">On</span></a>
+    <a href="/index.html" class="btn-dark" id="back-btn">← Accueil</a>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <h2 style="font-size:18px;font-weight:800;" id="stat-username">📊 Statistiques du joueur</h2>
+          <span style="font-size:12px;color:var(--muted);" id="stat-joined">Membre VoltOn</span>
+        </div>
+        <span id="stat-vip-badge" style="background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.4);color:var(--accent);padding:6px 14px;border-radius:99px;font-weight:800;">Bronze I</span>
+      </div>
+
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;">
+          <span data-t="vip_prog">Progression VIP</span>
+          <strong id="stat-vip-pct" style="color:var(--accent);">0%</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="stat-vip-bar" style="width:5%;"></div></div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-lbl" data-t="total_wagered">Volume total misé (Wagered)</div>
+          <div class="kpi-val" style="color:var(--accent);" id="kpi-wagered">$0.00</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl" data-t="total_bets">Nombre total de paris</div>
+          <div class="kpi-val" style="color:#60A5FA;" id="kpi-count">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl" data-t="total_won">Total des gains remportés</div>
+          <div class="kpi-val" style="color:var(--success);" id="kpi-won">$0.00</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl" data-t="biggest_mult">Meilleur multiplicateur</div>
+          <div class="kpi-val" style="color:#FBBF24;" id="kpi-mult">0.00x</div>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px;">
+          <h3 style="font-size:14px;font-weight:800;margin-bottom:8px;" data-t="casino_perf">🎰 Performance Casino</h3>
+          <div class="stat-line"><span style="color:var(--muted);">Parties jouées</span><strong id="c-count">0</strong></div>
+          <div class="stat-line"><span style="color:var(--muted);">Total misé</span><strong id="c-wager">$0.00</strong></div>
+          <div class="stat-line" style="border:none;"><span style="color:var(--muted);">Total gagné</span><strong id="c-won" style="color:var(--success);">$0.00</strong></div>
+        </div>
+
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px;">
+          <h3 style="font-size:14px;font-weight:800;margin-bottom:8px;" data-t="sport_perf">⚽ Performance Sports</h3>
+          <div class="stat-line"><span style="color:var(--muted);">Coupons placés</span><strong id="s-count">0</strong></div>
+          <div class="stat-line"><span style="color:var(--muted);">Paris gagnants</span><strong id="s-wins" style="color:var(--success);">0</strong></div>
+          <div class="stat-line" style="border:none;"><span style="color:var(--muted);">Total misé</span><strong id="s-wager">$0.00</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const lang = localStorage.getItem('volton_lang') || 'fr';
+    if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+    const T = {
+      fr: { vip_prog:'Progression VIP', total_wagered:'Volume total misé (Wagered)', total_bets:'Nombre total de paris', total_won:'Total des gains remportés', biggest_mult:'Meilleur multiplicateur', casino_perf:'🎰 Performance Casino', sport_perf:'⚽ Performance Sports', back:'← Accueil' },
+      ar: { vip_prog:'تقدم مستوى VIP', total_wagered:'إجمالي حجم الرهانات (Wagered)', total_bets:'إجمالي عدد الرهانات', total_won:'إجمالي الأرباح المحققة', biggest_mult:'أعلى مضاعف ربح', casino_perf:'🎰 إحصائيات الكازينو', sport_perf:'⚽ إحصائيات الرياضة', back:'الرئيسية →' }
+    }[lang === 'ar' ? 'ar' : 'fr'];
+    document.querySelectorAll('[data-t]').forEach(el => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+    document.getElementById('back-btn').textContent = T.back;
+
+    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+    if (!token) window.location.href = '/index.html';
+
+    async function loadStats() {
+      try {
+        const [meRes, betsRes] = await Promise.all([
+          fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } }),
+          fetch('/api/my-bets', { headers: { Authorization: 'Bearer ' + token } })
+        ]);
+
+        let wagered = 0;
+        if (meRes.ok) {
+          const me = await meRes.json();
+          const u = me.user || {};
+          document.getElementById('stat-username').textContent = `📊 ${u.username || 'Joueur'}`;
+          document.getElementById('stat-vip-badge').textContent = u.vip_tier || 'Bronze I';
+          if (u.created_at) document.getElementById('stat-joined').textContent = `Membre depuis ${new Date(u.created_at).toLocaleDateString()}`;
+          wagered = Number(u.total_wagered || u.deposit_wagered || 0);
+        }
+
+        if (betsRes.ok) {
+          const b = await betsRes.json();
+          const cBets = b.casinoBets || [];
+          const sBets = b.sportsBets || [];
+
+          const cWager = cBets.reduce((s, x) => s + Number(x.bet_amount || 0), 0);
+          const cWon = cBets.reduce((s, x) => s + Number(x.payout || 0), 0);
+          const maxMult = cBets.reduce((m, x) => Math.max(m, Number(x.multiplier || 0)), 0);
+
+          const sWager = sBets.reduce((s, x) => s + Number(x.stake || 0), 0);
+          const sWins = sBets.filter(x => x.status === 'won').length;
+          const sWonAmt = sBets.filter(x => x.status === 'won').reduce((s, x) => s + Number(x.potential_win || 0), 0);
+
+          const totalW = Math.max(wagered, cWager + sWager);
+          const pct = Math.min(100, Math.round((totalW % 1000) / 10));
+
+          document.getElementById('stat-vip-pct').textContent = pct + '%';
+          document.getElementById('stat-vip-bar').style.width = Math.max(5, pct) + '%';
+          document.getElementById('kpi-wagered').textContent = `$${totalW.toFixed(2)}`;
+          document.getElementById('kpi-count').textContent = cBets.length + sBets.length;
+          document.getElementById('kpi-won').textContent = `$${(cWon + sWonAmt).toFixed(2)}`;
+          document.getElementById('kpi-mult').textContent = `${maxMult.toFixed(2)}x`;
+
+          document.getElementById('c-count').textContent = cBets.length;
+          document.getElementById('c-wager').textContent = `$${cWager.toFixed(2)}`;
+          document.getElementById('c-won').textContent = `$${cWon.toFixed(2)}`;
+
+          document.getElementById('s-count').textContent = sBets.length;
+          document.getElementById('s-wins').textContent = sWins;
+          document.getElementById('s-wager').textContent = `$${sWager.toFixed(2)}`;
+        }
+      } catch (e) {}
+    }
+
+    loadStats();
+  </script>
+</body>
+</html>

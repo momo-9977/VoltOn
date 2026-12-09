@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Devise affichée / العملة المعروضة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-body: #080B12; --bg-surface: #0F1420; --bg-card: #151C2C; --bg-elevated: #1C253A;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
+      --text: #FFFFFF; --muted: #94A3B8; --accent: #F59E0B; --success: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-body); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; min-height: 100vh; padding-top: 66px; }
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: rgba(15,20,32,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; }
+    .logo { font-size: 20px; font-weight: 800; color: #FFF; text-decoration: none; }
+    .container { max-width: 720px; margin: 0 auto; padding: 18px 14px 50px; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 20px; }
+    .cur-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+    .cur-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer; transition: 0.2s; }
+    .cur-card:hover, .cur-card.active { border-color: var(--accent); background: rgba(245,158,11,0.12); }
+    .btn-dark { background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFF; text-decoration: none; padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--bg-elevated); border: 1px solid var(--accent); color: #FFF; padding: 10px 16px; border-radius: 10px; font-weight: 700; display: none; z-index: 999; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/index.html" class="logo">Volt<span style="color:var(--accent)">On</span></a>
+    <a href="/index.html" class="btn-dark" id="back-btn">← Accueil</a>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2 style="font-size:17px;font-weight:800;margin-bottom:6px;" data-t="title">💱 Devise affichée & Portefeuilles</h2>
+      <p style="font-size:12.5px;color:var(--muted);" data-t="sub">Sélectionnez votre devise principale d'affichage dans la barre supérieure et les jeux.</p>
+
+      <div class="cur-grid" id="currency-grid"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const lang = localStorage.getItem('volton_lang') || 'fr';
+    if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+    const T = {
+      fr: { title:'💱 Devise affichée & Portefeuilles', sub:"Sélectionnez votre devise principale d'affichage dans la barre supérieure et les jeux.", back:'← Accueil' },
+      ar: { title:'💱 العملة المعروضة والمحافظ', sub:'اختر العملة الرئيسية لعرض رصيدك في الشريط العلوي وداخل الألعاب.', back:'الرئيسية →' }
+    }[lang === 'ar' ? 'ar' : 'fr'];
+    document.querySelectorAll('[data-t]').forEach(el => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+    document.getElementById('back-btn').textContent = T.back;
+
+    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+    if (!token) window.location.href = '/index.html';
+
+    const CURRENCIES = [
+      { code: 'USDT', name: 'Tether USD', symbol: '$' },
+      { code: 'USD', name: 'US Dollar', symbol: '$' },
+      { code: 'EUR', name: 'Euro', symbol: '€' },
+      { code: 'MAD', name: 'Dirham Marocain', symbol: 'DH' },
+      { code: 'BTC', name: 'Bitcoin', symbol: '₿' },
+      { code: 'ETH', name: 'Ethereum', symbol: 'Ξ' },
+      { code: 'SOL', name: 'Solana', symbol: '◎' }
+    ];
+
+    let wallets = {};
+    let activeCur = localStorage.getItem('volton_currency') || 'USDT';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2800);
+    }
+
+    function selectCurrency(code) {
+      activeCur = code;
+      localStorage.setItem('volton_currency', code);
+      renderCurrencies();
+      showToast(lang === 'ar' ? `✅ تم اختيار عملة ${code}` : `✅ Devise active : ${code}`);
+    }
+
+    function renderCurrencies() {
+      const usdtBal = Number(wallets['USDT'] || 0);
+      const rates = { USDT: 1, USD: 1, EUR: 0.92, MAD: 10.0, BTC: 1 / 95000, ETH: 1 / 3200, SOL: 1 / 150 };
+      document.getElementById('currency-grid').innerHTML = CURRENCIES.map(c => {
+        const direct = wallets[c.code];
+        const converted = direct !== undefined ? direct : (usdtBal * (rates[c.code] || 1));
+        return `
+          <div class="cur-card ${activeCur === c.code ? 'active' : ''}" onclick="selectCurrency('${c.code}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:15px;color:var(--accent);">${c.code}</strong>
+              <span style="font-size:12px;color:var(--muted);">${c.symbol}</span>
+            </div>
+            <div style="font-size:12px;color:#CBD5E1;margin-bottom:4px;">${c.name}</div>
+            <div style="font-size:14px;font-weight:800;color:var(--success);">${Number(converted).toFixed(c.code === 'BTC' ? 6 : 2)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function init() {
+      const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+      if (res.ok) {
+        const me = await res.json();
+        (me.wallets || []).forEach(w => wallets[w.currency] = Number(w.balance || 0));
+      }
+      renderCurrencies();
+    }
+
+    init();
+  </script>
+</body>
+</html>
