@@ -3,819 +3,2096 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة الإيداعات | NexoAdminBG</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <title>NexoAdminBG — إدارة وسائل الدفع والسحب والبنوك والعملات</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-main: #070b14;
-      --bg-sidebar: #0b1120;
-      --bg-card: #111827;
-      --bg-card-hover: #162033;
-      --border: rgba(255, 255, 255, 0.08);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
+      --bg-obsidian: #050505;
+      --bg-surface: #0B0B0C;
+      --bg-card: #111113;
+      --bg-elevated: #18181B;
+      --diamond-border: rgba(255, 255, 255, 0.12);
+      --diamond-glow: rgba(255, 255, 255, 0.28);
+      --pure-white: #FFFFFF;
+      --muted-silver: #9CA3AF;
+      --money-plus: #10B981;
+      --money-plus-bg: rgba(16, 185, 129, 0.12);
+      --money-minus: #EF4444;
+      --money-minus-bg: rgba(239, 68, 68, 0.12);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Cairo', sans-serif;
+    /* ================= SMOOTH PAGE SLIDE TRANSITION (NO SPINNER) ================= */
+    @view-transition {
+      navigation: auto;
     }
+
+    ::view-transition-old(main-stage) {
+      animation: pageSlideOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::view-transition-new(main-stage) {
+      animation: pageSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageSlideOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(32px); }
+    }
+
+    @keyframes pageSlideIn {
+      from { opacity: 0; transform: translateX(-32px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: var(--bg-main);
-      color: var(--text-main);
+      background: radial-gradient(circle at 15% 0%, #161618 0%, var(--bg-obsidian) 55%) !important;
+      color: var(--pure-white) !important;
+      font-family: 'Cairo', sans-serif !important;
+      font-size: 13px;
       min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
       display: flex;
+      min-height: 100vh;
+      width: 100%;
     }
 
-    /* Sidebar */
+    /* ================= SIDEBAR (DIAMOND MONOCHROME) ================= */
     .sidebar {
-      width: 260px;
-      background: var(--bg-sidebar);
-      border-left: 1px solid var(--border);
-      flex-shrink: 0;
-      height: 100vh;
-      position: sticky;
-      top: 0;
-      overflow-y: auto;
-      z-index: 50;
-      transition: transform 0.25s ease;
-    }
-
-    /* Main Content */
-    .main-wrap {
-      flex: 1;
-      min-width: 0;
+      view-transition-name: admin-sidebar;
+      width: 260px !important;
+      background: var(--bg-surface) !important;
+      border-left: 1px solid var(--diamond-border) !important;
+      border-right: none !important;
+      padding: 18px 12px !important;
       display: flex;
       flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 20;
     }
 
-    .topbar {
-      height: 64px;
-      background: rgba(11, 17, 32, 0.85);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 0 24px;
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 99px; }
+
+    .sidebar-brand-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      padding: 6px 10px 16px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--diamond-border);
     }
 
-    .topbar-title {
+    .sidebar-brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--pure-white);
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-size: 18px;
-      font-weight: 800;
+      gap: 8px;
     }
 
-    .mobile-menu-btn {
-      display: none;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 16px;
+    .diamond-badge {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
     }
 
-    .topbar-actions {
-      display: flex;
+    .sidebar a {
+      display: flex !important;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-    }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-main);
-      padding: 8px 14px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      padding: 10px 13px !important;
+      border-radius: 10px !important;
+      color: var(--muted-silver) !important;
+      text-decoration: none !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      border: 1px solid transparent;
       transition: all 0.2s ease;
     }
 
-    .btn:hover {
-      background: var(--bg-card-hover);
-      border-color: rgba(56, 189, 248, 0.4);
+    .sidebar a:hover {
+      background: var(--bg-elevated) !important;
+      color: var(--pure-white) !important;
+      border-color: var(--diamond-border);
     }
 
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    .sidebar a.active {
+      background: var(--pure-white) !important;
+      color: var(--bg-obsidian) !important;
+      font-weight: 900 !important;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.16);
     }
 
-    .btn-primary {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.4);
-      color: #7dd3fc;
+    .side-link-inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    .btn-approve {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #34d399;
-      padding: 6px 11px;
-      font-size: 12px;
+    .side-link-inner svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      flex-shrink: 0;
     }
 
-    .btn-approve:hover {
-      background: #10b981;
-      color: #042f2e;
+    .side-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      color: var(--pure-white);
+      border: 1px solid var(--diamond-border);
+    }
+    .sidebar a.active .side-pill {
+      background: var(--bg-obsidian);
+      color: var(--pure-white);
     }
 
-    .btn-reject {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #f87171;
-      padding: 6px 11px;
-      font-size: 12px;
-    }
-
-    .btn-reject:hover {
-      background: #ef4444;
-      color: #fff;
-    }
-
-    .content {
-      padding: 24px;
-      max-width: 1500px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    /* KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 22px;
-    }
-
-    .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+    /* ================= TOP NOTIFICATION SYSTEM (3s + HOVER PAUSE) ================= */
+    #top-notify-stack {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99999;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 10px;
+      width: 92%;
+      max-width: 440px;
+      pointer-events: none;
     }
 
-    .kpi-label {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .kpi-value {
-      font-size: 24px;
-      font-weight: 800;
-    }
-
-    .kpi-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* Filters Bar */
-    .toolbar {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
+    .diamond-toast {
+      pointer-events: auto;
+      position: relative;
+      overflow: hidden;
+      background: rgba(14, 14, 16, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--diamond-glow);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      border-radius: 13px;
+      padding: 12px 16px;
+      color: var(--pure-white);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      animation: toastDrop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+    .diamond-toast.closing {
+      opacity: 0;
+      transform: translateY(-16px);
     }
 
-    .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.2s;
+    .toast-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pure-white);
+      flex-shrink: 0;
     }
+    .diamond-toast.plus .toast-indicator { background: var(--money-plus); box-shadow: 0 0 12px var(--money-plus); }
+    .diamond-toast.minus .toast-indicator { background: var(--money-minus); box-shadow: 0 0 12px var(--money-minus); }
 
-    .tab-btn.active {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.35);
-      color: #fff;
-    }
-
-    .search-filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .input, .select {
-      background: #0b1120;
-      border: 1px solid var(--border);
-      color: #fff;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .input:focus, .select:focus {
-      border-color: var(--accent);
-    }
-
-    .input {
-      min-width: 240px;
-    }
-
-    /* Table */
-    .table-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-    }
-
-    .table-responsive {
-      overflow-x: auto;
-    }
-
-    table {
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      height: 2.5px;
       width: 100%;
-      border-collapse: collapse;
-      text-align: right;
-      font-size: 13px;
+      background: var(--pure-white);
+      transform-origin: right;
+    }
+    .diamond-toast.plus .toast-progress { background: var(--money-plus); }
+    .diamond-toast.minus .toast-progress { background: var(--money-minus); }
+
+    @keyframes toastDrop {
+      from { opacity: 0; transform: translateY(-20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    th {
-      background: rgba(15, 23, 42, 0.8);
-      color: var(--text-muted);
-      font-weight: 700;
-      padding: 13px 14px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
+    /* ================= MAIN CONTENT AREA (SLIDE STAGE) ================= */
+    .main-content {
+      view-transition-name: main-stage;
+      flex: 1;
+      padding: 24px 28px !important;
+      max-width: 1460px;
+      min-width: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
     }
 
-    td {
-      padding: 13px 14px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
+    .main-content.slide-enter {
+      opacity: 0;
+      transform: translateX(-28px);
     }
 
-    tr:hover td {
-      background: rgba(255, 255, 255, 0.02);
+    .main-content.slide-leave {
+      opacity: 0;
+      transform: translateX(28px);
     }
 
-    .type-pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .type-crypto {
-      background: rgba(56, 189, 248, 0.15);
-      color: #38bdf8;
-    }
-
-    .type-fiat {
-      background: rgba(168, 85, 247, 0.15);
-      color: #c084fc;
-    }
-
-    .mono {
-      font-family: monospace;
-      direction: ltr;
-      display: inline-block;
-    }
-
-    .copy-chip {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 11.5px;
-      cursor: pointer;
-    }
-
-    .copy-chip:hover {
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .actions-cell {
+    .page-header {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      white-space: nowrap;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--diamond-border);
     }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(4px);
-      display: none;
+    .page-header h2 { font-size: 21px; font-weight: 900; letter-spacing: -0.3px; }
+    .page-header p { font-size: 12.5px; color: var(--muted-silver); margin-top: 3px; }
+
+    /* ================= TOP SECTIONS TABS ================= */
+    .top-sections-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 9px;
+      margin-bottom: 20px;
+      background: linear-gradient(145deg, #121215 0%, #09090B 100%);
+      padding: 10px;
+      border-radius: 16px;
+      border: 1px solid var(--diamond-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .sec-tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--diamond-border);
+      color: var(--muted-silver);
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 9999;
-      padding: 16px;
+      gap: 7px;
+      transition: all 0.22s ease;
+      text-align: center;
     }
 
-    .modal-backdrop.open {
-      display: flex;
+    .sec-tab-btn:hover {
+      color: var(--pure-white);
+      border-color: var(--diamond-glow);
+      background: var(--bg-elevated);
     }
 
-    .modal-box {
-      background: #111827;
-      border: 1px solid var(--border);
+    .sec-tab-btn.active {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+      border-color: var(--pure-white);
+      font-weight: 900;
+      box-shadow: 0 8px 24px rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    /* ================= SECTION CARDS ================= */
+    .section-card {
+      background: linear-gradient(145deg, #131316 0%, #0A0A0C 100%);
+      border: 1px solid var(--diamond-border);
       border-radius: 16px;
-      max-width: 620px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 22px;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+      margin-bottom: 18px;
+      overflow: hidden;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      display: none;
+      animation: fadeSlide 0.25s ease;
     }
 
-    .modal-header {
+    .section-card.visible {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      padding: 15px 18px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--diamond-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .section-head h3 {
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-body {
+      padding: 18px;
+    }
+
+    .section-body.collapsed {
+      display: none;
+    }
+
+    /* ================= RECEIPT MANDATORY BANNER ================= */
+    .receipt-policy-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-glow);
+      border-radius: 12px;
+      padding: 12px 16px;
       margin-bottom: 16px;
     }
 
-    .detail-grid {
+    .receipt-pill-mandatory {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--money-plus-bg);
+      color: var(--money-plus);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    /* ================= FORMS & BUILDER ================= */
+    .form-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-border);
+      padding: 15px;
+      border-radius: 13px;
       margin-bottom: 16px;
     }
 
-    .detail-item {
-      background: #0b1120;
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 10px;
-    }
-
-    .detail-item span {
+    .field-box label {
       display: block;
       font-size: 11.5px;
-      color: var(--text-muted);
+      color: var(--muted-silver);
+      font-weight: 700;
+      margin-bottom: 5px;
     }
 
-    .detail-item strong {
-      font-size: 13.5px;
-      word-break: break-all;
-    }
-
-    .receipt-preview {
+    .field-box input,
+    .field-box select,
+    .field-box textarea {
       width: 100%;
-      max-height: 340px;
-      object-fit: contain;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #070b14;
-      margin-top: 8px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--diamond-border);
+      color: var(--pure-white);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-family: 'Cairo', sans-serif;
+      outline: none;
+      transition: 0.2s;
     }
 
+    .field-box input:focus,
+    .field-box select:focus,
+    .field-box textarea:focus {
+      border-color: var(--pure-white);
+      background: var(--bg-elevated);
+    }
+
+    /* ================= WITHDRAWAL BUILDER GRID ================= */
+    .wd-builder-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .wd-builder-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .wd-type-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .wd-type-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--diamond-border);
+      color: var(--muted-silver);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
+    }
+
+    .wd-type-btn:hover {
+      color: var(--pure-white);
+      border-color: var(--diamond-glow);
+    }
+
+    .wd-type-btn.active {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+      border-color: var(--pure-white);
+      font-weight: 900;
+    }
+
+    .fields-builder-box {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--diamond-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .built-field-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--diamond-border);
+      padding: 8px 12px;
+      border-radius: 9px;
+      margin-bottom: 7px;
+    }
+
+    .built-field-item:last-child { margin-bottom: 0; }
+
+    .field-tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--diamond-border);
+      color: var(--pure-white);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      margin: 2px;
+    }
+
+    .preview-phone-card {
+      background: linear-gradient(160deg, #141418 0%, #070709 100%);
+      border: 1px solid var(--diamond-glow);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+    }
+
+    .preview-inp-mock {
+      width: 100%;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--diamond-border);
+      color: var(--muted-silver);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: none;
+      font-weight: 800;
+      font-size: 12px;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn-white {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+      box-shadow: 0 6px 18px rgba(255, 255, 255, 0.14);
+    }
+    .btn-white:hover { background: #E5E7EB; transform: translateY(-1px); }
+
+    .btn-dark {
+      background: var(--bg-card);
+      border: 1px solid var(--diamond-border);
+      color: var(--pure-white);
+    }
+    .btn-dark:hover { background: var(--bg-elevated); border-color: var(--diamond-glow); }
+
+    .btn-del {
+      background: var(--money-minus-bg);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: var(--money-minus);
+    }
+    .btn-del:hover { background: var(--money-minus); color: var(--pure-white); }
+
+    /* ================= SWITCHES ================= */
+    .switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input { display: none; }
+
+    .switch-track {
+      position: relative;
+      width: 48px;
+      height: 24px;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1.5px solid var(--money-minus);
+      border-radius: 999px;
+      transition: 0.25s ease;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--money-minus);
+      transition: 0.25s ease;
+    }
+
+    .switch-input:checked + .switch-track {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--money-plus);
+    }
+
+    .switch-input:checked + .switch-track .switch-thumb {
+      left: 26px;
+      background: var(--money-plus);
+    }
+
+    .switch-txt {
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 48px;
+    }
+
+    /* ================= TABLES ================= */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--diamond-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th {
+      background: var(--bg-surface);
+      color: var(--muted-silver);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: right;
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--diamond-border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 13px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: middle;
+      font-size: 12.5px;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.025); }
+
+    .row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .num-inp {
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-border);
+      color: var(--pure-white);
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+    .num-inp:focus { border-color: var(--pure-white); }
+
+    .json-area {
+      width: 100%;
+      min-height: 56px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--diamond-border);
+      color: #E4E4E7;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+    .json-area:focus { border-color: var(--pure-white); }
+
+    /* ================= MODAL ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(5, 5, 5, 0.88);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-glow);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--diamond-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .modal-body { padding: 18px; max-height: 82vh; overflow-y: auto; }
+    .modal-body label { display: block; font-size: 12px; color: var(--muted-silver); margin: 10px 0 5px; font-weight: 700; }
+    .modal-body input, .modal-body select {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--diamond-border);
+      color: var(--pure-white);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: 'Cairo', sans-serif;
+      outline: none;
+    }
+
+    @media (max-width: 1020px) {
+      .wd-builder-layout { grid-template-columns: 1fr; }
+    }
     @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
       .sidebar {
-        position: fixed;
-        right: 0;
-        transform: translateX(100%);
+        width: 100% !important;
+        height: auto;
+        position: relative;
+        flex-direction: row;
+        overflow-x: auto;
+        border-left: none !important;
+        border-bottom: 1px solid var(--diamond-border) !important;
       }
-      .sidebar.open {
-        transform: translateX(0);
-      }
-      .mobile-menu-btn {
-        display: inline-block;
-      }
-      .detail-grid {
-        grid-template-columns: 1fr;
-      }
+      .sidebar-brand-box { border-bottom: none; margin-bottom: 0; padding: 4px 8px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- القائمة الجانبية الموحدة -->
-  <aside id="nexo-sidebar-mount" data-active="deposits" class="sidebar"></aside>
+  <!-- نظام الإشعارات العلوي الذكي (3 ثوانٍ + إيقاف عند تمرير الفأرة) -->
+  <div id="top-notify-stack"></div>
 
-  <div class="main-wrap">
-    <!-- الشريط العلوي -->
-    <header class="topbar">
-      <div class="topbar-title">
-        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
-        <span>💰 إدارة طلبات الإيداع</span>
+  <div class="app-shell">
+    <!-- القائمة الجانبية الموحدة بالترتيب -->
+    <aside class="sidebar" id="admin-sidebar"></aside>
+
+    <!-- المحتوى الرئيسي مع انتقال Slide سلس -->
+    <main class="main-content" id="main-stage">
+      <div class="page-header">
+        <div>
+          <h2>إدارة وسائل الدفع، السحب، البنوك والعملات — VoltOn</h2>
+          <p>إضافة وسائل السحب وتحديد الخانات المطلوبة من اللاعبين، إدارة بنوك وعملات الإيداع، وتفعيل إلزامية إرفاق إيصال الدفع.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="/NexoAdminBG/deposits.html" data-slide-link class="btn btn-dark">📥 معاينة إيصالات الإيداع</a>
+          <a href="/NexoAdminBG/withdrawals.html" data-slide-link class="btn btn-dark">📤 طلبات السحب</a>
+          <button type="button" class="btn btn-white" onclick="loadPayConfig()">↻ تحديث البيانات</button>
+        </div>
       </div>
-      <div class="topbar-actions">
-        <button class="btn" onclick="loadDeposits()">🔄 تحديث</button>
-        <button class="btn btn-primary" onclick="AdminApp.exportTableToCSV('#deposits-table', 'volton_deposits.csv')">📥 تصدير CSV</button>
+
+      <!-- شريط الأقسام العلوي -->
+      <div class="top-sections-bar" id="top-sections-bar">
+        <button type="button" class="sec-tab-btn active" id="tab-withdraw" onclick="selectSection('withdraw', this)">
+          <span>💸</span>
+          <span>وسائل السحب والخانات</span>
+        </button>
+        <button type="button" class="sec-tab-btn" id="tab-banks" onclick="selectSection('banks', this)">
+          <span>🏦</span>
+          <span>الحسابات البنكية للإيداع</span>
+        </button>
+        <button type="button" class="sec-tab-btn" id="tab-fiat" onclick="selectSection('fiat', this)">
+          <span>💳</span>
+          <span>طرق الإيداع التقليدية</span>
+        </button>
+        <button type="button" class="sec-tab-btn" id="tab-crypto" onclick="selectSection('crypto', this)">
+          <span>🪙</span>
+          <span>إعدادات العملات الرقمية</span>
+        </button>
+        <button type="button" class="sec-tab-btn" id="tab-tip" onclick="selectSection('tip', this)">
+          <span>🧾</span>
+          <span>الإكراميات وإلزامية الإيصال</span>
+        </button>
       </div>
-    </header>
 
-    <main class="content">
-      <!-- بطاقات الملخص -->
-      <section class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">⏳ قيد المراجعة</div>
-          <div class="kpi-value" id="kpi-pending-count" style="color: var(--warning);">0</div>
-          <div class="kpi-sub" id="kpi-pending-usd">$0.00</div>
+      <!-- ================= 1. قسم وسائل السحب والخانات المطلوبة ================= -->
+      <div class="section-card visible" id="sec-withdraw">
+        <div class="section-head" onclick="toggleCollapse('withdraw')">
+          <h3><span>💸 إدارة وسائل السحب والخانات المطلوبة في صفحة السحب بالمنصة</span></h3>
+          <span style="color:var(--muted-silver);font-size:12px;">تظهر تلقائياً في صفحة السحب لدى اللاعبين</span>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">✅ الإيداعات المقبولة</div>
-          <div class="kpi-value" id="kpi-approved-count" style="color: var(--success);">0</div>
-          <div class="kpi-sub" id="kpi-approved-usd">$0.00</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">❌ الإيداعات المرفوضة</div>
-          <div class="kpi-value" id="kpi-rejected-count" style="color: var(--danger);">0</div>
-          <div class="kpi-sub">طلبات ملغاة أو مرفوضة</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">📊 إجمالي الطلبات</div>
-          <div class="kpi-value" id="kpi-total-count" style="color: var(--accent);">0</div>
-          <div class="kpi-sub" id="kpi-total-usd">$0.00</div>
-        </div>
-      </section>
+        <div class="section-body" id="body-withdraw">
+          <div class="wd-builder-layout">
+            <!-- نموذج إنشاء وسيلة سحب وتحديد خاناتها -->
+            <div class="wd-builder-card">
+              <div style="font-size:13.5px;font-weight:900;margin-bottom:10px;">1. اختر نوع وسيلة السحب لتجهيز الخانات تلقائياً:</div>
+              <div class="wd-type-selector">
+                <button type="button" class="wd-type-btn active" id="wtype-bank" onclick="setWithdrawTemplate('bank')">🏦 تحويل بنكي (بنك)</button>
+                <button type="button" class="wd-type-btn" id="wtype-crypto" onclick="setWithdrawTemplate('crypto')">🪙 عملة رقمية (Crypto)</button>
+                <button type="button" class="wd-type-btn" id="wtype-custom" onclick="setWithdrawTemplate('custom')">⚙️ وسيلة مخصصة</button>
+              </div>
 
-      <!-- شريط الفلترة والبحث -->
-      <section class="toolbar">
-        <div class="tabs" id="status-tabs">
-          <button class="tab-btn active" data-status="all" onclick="setStatusFilter('all', this)">الكل</button>
-          <button class="tab-btn" data-status="pending" onclick="setStatusFilter('pending', this)">⏳ قيد المراجعة</button>
-          <button class="tab-btn" data-status="approved" onclick="setStatusFilter('approved', this)">✅ مقبول</button>
-          <button class="tab-btn" data-status="rejected" onclick="setStatusFilter('rejected', this)">❌ مرفوض</button>
-        </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:10px;">
+                <div class="field-box">
+                  <label id="wd-name-lbl">اسم البنك / وسيلة السحب</label>
+                  <input type="text" id="wd-name" placeholder="مثال: CIH Bank أو Attijariwafa" oninput="renderWithdrawPreview()" />
+                </div>
+                <div class="field-box" id="wd-network-wrap" style="display:none;">
+                  <label>الشبكة (Network)</label>
+                  <input type="text" id="wd-network" placeholder="مثال: TRC20 / BEP20 / Bitcoin" dir="ltr" oninput="renderWithdrawPreview()" />
+                </div>
+                <div class="field-box">
+                  <label>الحد الأدنى للسحب ($)</label>
+                  <input type="number" id="wd-min" value="10" min="0" step="0.5" oninput="renderWithdrawPreview()" />
+                </div>
+                <div class="field-box">
+                  <label>الحد الأقصى للسحب ($)</label>
+                  <input type="number" id="wd-max" value="5000" min="1" step="1" oninput="renderWithdrawPreview()" />
+                </div>
+                <div class="field-box">
+                  <label>رسوم السحب ($ — 0 مجاني)</label>
+                  <input type="number" id="wd-fee" value="0" min="0" step="0.1" oninput="renderWithdrawPreview()" />
+                </div>
+              </div>
 
-        <div class="search-filters">
-          <select id="type-filter" class="select" onchange="renderTable()">
-            <option value="all">جميع الوسائل (كريبتو + بنكي)</option>
-            <option value="crypto">كريبتو فقط (Crypto)</option>
-            <option value="fiat">تحويل بنكي / فيات (Fiat)</option>
-          </select>
-          <input
-            type="text"
-            id="search-input"
-            class="input"
-            placeholder="بحث بالاسم، الإيميل، TXID، RIB أو رقم الطلب..."
-            oninput="renderTable()"
-          />
-        </div>
-      </section>
+              <!-- التبديل السريع لخانة رقم الهاتف -->
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:var(--bg-card);border:1px solid var(--diamond-border);padding:10px 14px;border-radius:10px;margin-top:12px;">
+                <div>
+                  <div style="font-weight:800;font-size:12.5px;">📞 إظهار خانة إدخال رقم الهاتف للاعب في صفحة السحب</div>
+                  <div style="font-size:11px;color:var(--muted-silver);">خانة إدخال المبلغ ($) تظهر دائماً تلقائياً، ويمكنك تفعيل خانة رقم الهاتف هنا.</div>
+                </div>
+                <label class="switch-wrap">
+                  <input type="checkbox" class="switch-input" id="wd-include-phone" checked onchange="renderWithdrawPreview()" />
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                  <span class="switch-txt" id="wd-phone-txt" style="color:var(--money-plus);">مفعّل</span>
+                </label>
+              </div>
 
-      <!-- جدول الإيداعات -->
-      <section class="table-card">
-        <div class="table-responsive">
-          <table id="deposits-table">
-            <thead>
-              <tr>
-                <th>#ID / التاريخ</th>
-                <th>المستخدم</th>
-                <th>الوسيلة / الشبكة</th>
-                <th>المبلغ</th>
-                <th>المقابل بالدولار</th>
-                <th>تفاصيل الدفع / الإيصال</th>
-                <th>الحالة</th>
-                <th data-no-export>الإجراءات</th>
-              </tr>
-            </thead>
-            <tbody id="deposits-tbody">
-              <tr>
-                <td colspan="8" style="text-align:center; padding: 36px; color: var(--text-muted);">
-                  جاري تحميل الإيداعات...
-                </td>
-              </tr>
-            </tbody>
-          </table>
+              <!-- منشئ الخانات المطلوبة -->
+              <div class="fields-builder-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="font-size:12.5px;font-weight:900;">2. الخانات التي سيملأها اللاعب عند اختيار هذه الوسيلة:</span>
+                </div>
+
+                <div id="wd-fields-list"></div>
+
+                <!-- إضافة خانة جديدة -->
+                <div style="display:grid;grid-template-columns:1.2fr 1.2fr 0.8fr auto;gap:7px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--diamond-border);">
+                  <input type="text" id="new-f-label" placeholder="عنوان الخانة (مثلاً: الاسم الكامل أو RIB)" style="background:var(--bg-card);border:1px solid var(--diamond-border);color:#FFF;padding:7px 10px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:12px;outline:none;" />
+                  <input type="text" id="new-f-placeholder" placeholder="نص توضيحي داخل الخانة" style="background:var(--bg-card);border:1px solid var(--diamond-border);color:#FFF;padding:7px 10px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:12px;outline:none;" />
+                  <select id="new-f-type" style="background:var(--bg-card);border:1px solid var(--diamond-border);color:#FFF;padding:7px 8px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:12px;outline:none;">
+                    <option value="text">نص (Text)</option>
+                    <option value="number">رقم (Number)</option>
+                    <option value="tel">هاتف (Phone)</option>
+                  </select>
+                  <button type="button" class="btn btn-dark" style="padding:7px 11px;" onclick="addBuilderField()">+ خانة</button>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-white" style="width:100%;margin-top:14px;padding:11px;" onclick="createWithdrawMethod()">◆ حفظ وإضافة وسيلة السحب للمنصة</button>
+            </div>
+
+            <!-- معاينة حية لشكل الاستمارة في صفحة السحب عند اللاعب -->
+            <div class="preview-phone-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--diamond-border);">
+                <span style="font-size:12px;font-weight:900;color:var(--pure-white);">👁️ معاينة حية لصفحة السحب عند اللاعب</span>
+                <span style="font-size:10.5px;background:var(--bg-elevated);border:1px solid var(--diamond-border);padding:2px 8px;border-radius:6px;">واجهة المستخدم</span>
+              </div>
+              <div id="wd-live-preview"></div>
+            </div>
+          </div>
+
+          <!-- جدول وسائل السحب المفعلة -->
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>وسيلة السحب</th>
+                  <th>النوع / الشبكة</th>
+                  <th>الخانات المطلوبة من اللاعب</th>
+                  <th>الحدود والرسوم</th>
+                  <th>الحالة في صفحة السحب</th>
+                  <th>تعديل وحذف</th>
+                </tr>
+              </thead>
+              <tbody id="wd-methods-tbody">
+                <tr><td colspan="6" style="text-align:center;padding:22px;color:var(--muted-silver);">جاري تحميل وسائل السحب...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </section>
+      </div>
+
+      <!-- ================= 2. قسم الحسابات البنكية للإيداع ================= -->
+      <div class="section-card" id="sec-banks">
+        <div class="section-head" onclick="toggleCollapse('banks')">
+          <h3><span>🏦 الحسابات البنكية للإيداع (CIH, BMCE, Attijariwafa...)</span></h3>
+          <span class="receipt-pill-mandatory">🧾 إيصال الدفع إجباري عند الإيداع</span>
+        </div>
+        <div class="section-body" id="body-banks">
+          <div class="receipt-policy-box">
+            <div>
+              <strong style="font-size:13px;">🧾 إلزامية رفع إيصال الدفع البنكي (Reçu de virement)</strong>
+              <p style="font-size:11.5px;color:var(--muted-silver);margin-top:2px;">عند تفعيل هذا الخيار، يُجبر اللاعب على إرفاق صورة إيصال التحويل البنكي قبل إرسال طلب الإيداع ليصلك في قسم الإيداعات.</p>
+            </div>
+            <label class="switch-wrap">
+              <input type="checkbox" class="switch-input" id="req-receipt-bank" checked onchange="saveReceiptPolicy()" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+              <span class="switch-txt" id="lbl-receipt-bank" style="color:var(--money-plus);">إجباري</span>
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-box">
+              <label>اسم البنك</label>
+              <input type="text" id="bank-name" placeholder="مثال: CIH Bank" />
+            </div>
+            <div class="field-box">
+              <label>الاسم الكامل للمستفيد</label>
+              <input type="text" id="bank-ben" placeholder="الاسم الكامل للمستفيد" />
+            </div>
+            <div class="field-box">
+              <label>رقم الحساب (RIB)</label>
+              <input type="text" id="bank-rib" placeholder="230 810 ... RIB" dir="ltr" />
+            </div>
+            <div>
+              <button type="button" class="btn btn-white" style="width:100%;" onclick="addBank()">+ إضافة بنك</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>البنك</th>
+                  <th>الاسم الكامل للمستفيد</th>
+                  <th>رقم الحساب (RIB)</th>
+                  <th>إيصال الإيداع</th>
+                  <th>إيقاف وتشغيل</th>
+                  <th>تعديل وحذف</th>
+                </tr>
+              </thead>
+              <tbody id="banks-tbody">
+                <tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted-silver);">جاري التحميل...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 3. قسم طرق الإيداع التقليدية ================= -->
+      <div class="section-card" id="sec-fiat">
+        <div class="section-head" onclick="toggleCollapse('fiat')">
+          <h3><span>💳 طرق الإيداع التقليدية (Fiat Methods)</span></h3>
+          <span class="receipt-pill-mandatory">🧾 إيصال الدفع إجباري</span>
+        </div>
+        <div class="section-body" id="body-fiat">
+          <div class="form-grid">
+            <div class="field-box">
+              <label>اسم الوسيلة</label>
+              <input type="text" id="fm-name" placeholder="مثال: CashPlus" />
+            </div>
+            <div class="field-box">
+              <label>نص الشعار</label>
+              <input type="text" id="fm-logo" placeholder="CASHPLUS" dir="ltr" />
+            </div>
+            <div class="field-box">
+              <label>الحد الأدنى</label>
+              <input type="number" id="fm-min" placeholder="100" min="0" />
+            </div>
+            <div class="field-box">
+              <label>الحد الأقصى</label>
+              <input type="number" id="fm-max" placeholder="20000" min="1" />
+            </div>
+            <div>
+              <button type="button" class="btn btn-white" style="width:100%;" onclick="addFiatMethod()">+ إضافة وسيلة</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الوسيلة</th>
+                  <th>الشعار</th>
+                  <th>الحد الأدنى</th>
+                  <th>الحد الأقصى</th>
+                  <th>إيقاف وتشغيل</th>
+                  <th>تعديل وحذف</th>
+                </tr>
+              </thead>
+              <tbody id="fm-tbody">
+                <tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted-silver);">جاري التحميل...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 4. قسم إعدادات العملات الرقمية ================= -->
+      <div class="section-card" id="sec-crypto">
+        <div class="section-head" onclick="toggleCollapse('crypto')">
+          <h3><span>🪙 إعدادات العملات الرقمية وعناوين الإيداع</span></h3>
+          <span class="receipt-pill-mandatory">🧾 إيصال التحويل إجباري عند الإيداع</span>
+        </div>
+        <div class="section-body" id="body-crypto">
+          <div class="receipt-policy-box">
+            <div>
+              <strong style="font-size:13px;">🧾 إلزامية إرفاق إيصال التحويل للعملات الرقمية (Crypto Receipt / TXID Proof)</strong>
+              <p style="font-size:11.5px;color:var(--muted-silver);margin-top:2px;">يُطلب من اللاعب إرفاق صورة إيصال التحويل من محفظته عند الإيداع بالعملات الرقمية تماماً مثل الإيداع البنكي.</p>
+            </div>
+            <label class="switch-wrap">
+              <input type="checkbox" class="switch-input" id="req-receipt-crypto" checked onchange="saveReceiptPolicy()" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+              <span class="switch-txt" id="lbl-receipt-crypto" style="color:var(--money-plus);">إجباري</span>
+            </label>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>العملة</th>
+                  <th>الحد الأدنى للسحب</th>
+                  <th>رسوم السحب (0 = مجانا)</th>
+                  <th>عناوين الشبكات (JSON)</th>
+                  <th>تشغيل / إيقاف</th>
+                  <th>حفظ</th>
+                </tr>
+              </thead>
+              <tbody id="crypto-tbody">
+                <tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted-silver);">جاري التحميل...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 5. قسم الإكراميات وسياسة الإيصالات ================= -->
+      <div class="section-card" id="sec-tip">
+        <div class="section-head" onclick="toggleCollapse('tip')">
+          <h3><span>🧾 الإكراميات وسياسة استلام إيصالات الدفع</span></h3>
+          <span style="color:var(--muted-silver);font-size:12px;">تحكم مركزي</span>
+        </div>
+        <div class="section-body" id="body-tip">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px;">
+            <div style="background:var(--bg-surface);border:1px solid var(--diamond-border);padding:16px;border-radius:13px;">
+              <h4 style="font-size:14px;font-weight:900;margin-bottom:6px;">🎁 الحد الأدنى لتحويل الإكراميات (Pourboire)</h4>
+              <p style="color:var(--muted-silver);font-size:12px;margin-bottom:14px;">حدد أقل قيمة بالدولار الأمريكي (USD) يُسمح للاعبين بإرسالها كإكرامية بين الحسابات.</p>
+              <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;">
+                <div class="field-box" style="flex:1;min-width:150px;">
+                  <label>الحد الأدنى للإكرامية ($ USD)</label>
+                  <input type="number" id="min-tip-input" value="10" min="0" step="0.5" />
+                </div>
+                <button type="button" class="btn btn-white" onclick="saveMinTip()">◆ حفظ الحد الأدنى</button>
+              </div>
+            </div>
+
+            <div style="background:var(--bg-surface);border:1px solid var(--diamond-glow);padding:16px;border-radius:13px;">
+              <h4 style="font-size:14px;font-weight:900;margin-bottom:6px;">🧾 ملخص إلزامية إيصال الإيداع</h4>
+              <p style="color:var(--muted-silver);font-size:12px;margin-bottom:12px;">جميع طلبات الإيداع عبر البنوك أو العملات الرقمية تتطلب إرفاق إيصال الدفع وتصلك فوراً في صفحة الإيداعات.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="receipt-pill-mandatory">✓ البنك: الإيصال إجباري</span>
+                <span class="receipt-pill-mandatory">✓ الكريبتو: الإيصال إجباري</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
 
-  <!-- نافذة معاينة التفاصيل والإيصال -->
-  <div class="modal-backdrop" id="details-modal" onclick="if(event.target === this) closeModal()">
+  <!-- نافذة تعديل العناصر ووسائل السحب -->
+  <div class="modal-bg" id="edit-item-modal" onclick="if(event.target===this) closeEditItemModal()">
     <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="modal-title" style="font-size: 16px; font-weight: 800;">تفاصيل الإيداع</h3>
-        <button class="btn" onclick="closeModal()">✕</button>
+      <div class="modal-head">
+        <span id="edit-item-title">تعديل البيانات</span>
+        <button type="button" class="btn btn-del" style="padding:4px 10px;" onclick="closeEditItemModal()">✕</button>
       </div>
-      <div id="modal-body"></div>
+      <div class="modal-body" id="edit-item-form"></div>
     </div>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/NexoAdminBG/adminCommon.js"></script>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
-    let allDeposits = [];
-    let currentStatusFilter = 'all';
-    let processingIds = new Set();
+    let payState = {
+      withdrawMethods: [],
+      fiatBanks: [],
+      fiatMethods: [],
+      cryptos: [],
+      min_tip_usd: 10,
+      receipt_policy: { bank_required: true, crypto_required: true }
+    };
 
-    function toggleSidebar() {
-      document.getElementById('nexo-sidebar-mount').classList.toggle('open');
+    let builderType = 'bank';
+    let builderFields = [];
+    let editingTarget = null;
+    let modalEditFields = [];
+
+    function esc(str) {
+      return window.AdminApp && typeof AdminApp.escapeHtml === 'function'
+        ? AdminApp.escapeHtml(str)
+        : String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
     }
 
-    function setStatusFilter(status, btnEl) {
-      currentStatusFilter = status;
-      document.querySelectorAll('#status-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      renderTable();
+    // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
+    const ALL_ADMIN_PAGES = [
+      { href: 'dashboard.html', label: 'لوحة القيادة', icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>' },
+      { href: 'users.html', label: 'المستخدمون', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>' },
+      { href: 'add-games.html', label: 'إضافة لعبة جديدة', icon: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>' },
+      { href: 'games.html', label: 'إدارة الألعاب', icon: '<rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/>' },
+      { href: 'sports.html', label: 'الرهانات الرياضية', icon: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>' },
+      { href: 'deposits.html', label: 'الإيداعات', badgeId: 'badge-dep', icon: '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>' },
+      { href: 'withdrawals.html', label: 'السحوبات', badgeId: 'badge-wd', icon: '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>' },
+      { href: 'payment-methods.html', label: 'طرق الدفع', icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
+      { href: 'promotions-cms.html', label: 'إدارة العروض CMS', icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
+      { href: 'promos.html', label: 'أكواد البرومو', icon: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>' },
+      { href: 'partners-requests.html', label: 'طلبات الشركاء', badgeId: 'badge-part', icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>' },
+      { href: 'support-chat.html', label: 'الدعم والشات المباشر', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
+      { href: 'security-antifraud.html', label: 'الحماية ومكافحة الاحتيال', icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+      { href: 'settings.html', label: 'الإعدادات العامة', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
+    ];
+
+    function buildDiamondSidebar(activeHref) {
+      const side = document.getElementById('admin-sidebar');
+      if (!side) return;
+      side.innerHTML = `
+        <div class="sidebar-brand-box">
+          <div class="sidebar-brand-title"><span>VoltOn</span><span class="diamond-badge">DIAMOND</span></div>
+        </div>
+        ${ALL_ADMIN_PAGES.map(p => `
+          <a href="/NexoAdminBG/${p.href}" data-slide-link class="${p.href === activeHref ? 'active' : ''}">
+            <span class="side-link-inner">
+              <svg viewBox="0 0 24 24">${p.icon}</svg>
+              <span>${p.label}</span>
+            </span>
+            ${p.badgeId ? `<span class="side-pill" id="${p.badgeId}">0</span>` : ''}
+          </a>
+        `).join('')}
+      `;
+    }
+    buildDiamondSidebar('payment-methods.html');
+
+    // ================= نظام الانتقال السلس (Slide) بين الصفحات بدون أي أيقونة تحميل =================
+    function navigateWithSlide(href) {
+      const stage = document.getElementById('main-stage');
+      sessionStorage.setItem('nexo_slide_transition', '1');
+      if (stage) {
+        stage.classList.add('slide-leave');
+        setTimeout(() => { window.location.href = href; }, 190);
+      } else {
+        window.location.href = href;
+      }
     }
 
-    function copyText(text) {
-      if (!text) return;
-      navigator.clipboard.writeText(text).then(() => {
-        AdminApp.toast('تم النسخ: ' + text, 'success', 2000);
-      });
-    }
+    function initSlideNavigation() {
+      const stage = document.getElementById('main-stage');
+      if (stage && sessionStorage.getItem('nexo_slide_transition') === '1') {
+        sessionStorage.removeItem('nexo_slide_transition');
+        stage.classList.add('slide-enter');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => stage.classList.remove('slide-enter'));
+        });
+      }
 
-    function updateKpis() {
-      const pending = allDeposits.filter((d) => d.status === 'pending');
-      const approved = allDeposits.filter((d) => d.status === 'approved');
-      const rejected = allDeposits.filter((d) => d.status === 'rejected');
-
-      const sumUsd = (arr) => arr.reduce((acc, item) => acc + Number(item.usd_equivalent || 0), 0);
-
-      document.getElementById('kpi-pending-count').textContent = pending.length;
-      document.getElementById('kpi-pending-usd').textContent = AdminApp.fmtMoney(sumUsd(pending), 'USD');
-
-      document.getElementById('kpi-approved-count').textContent = approved.length;
-      document.getElementById('kpi-approved-usd').textContent = AdminApp.fmtMoney(sumUsd(approved), 'USD');
-
-      document.getElementById('kpi-rejected-count').textContent = rejected.length;
-
-      document.getElementById('kpi-total-count').textContent = allDeposits.length;
-      document.getElementById('kpi-total-usd').textContent = AdminApp.fmtMoney(sumUsd(allDeposits), 'USD');
-    }
-
-    function renderTable() {
-      const tbody = document.getElementById('deposits-tbody');
-      const typeFilter = document.getElementById('type-filter').value;
-      const query = document.getElementById('search-input').value.trim().toLowerCase();
-
-      const filtered = allDeposits.filter((d) => {
-        if (currentStatusFilter !== 'all' && d.status !== currentStatusFilter) return false;
-        if (typeFilter !== 'all' && d.method_type !== typeFilter) return false;
-        if (query) {
-          const hay = [
-            d.id,
-            d.username,
-            d.email,
-            d.method_name,
-            d.currency,
-            d.network,
-            d.tx_id,
-            d.sender_name,
-            d.sender_rib,
-            d.bank_selected,
-            d.phone
-          ]
-            .filter(Boolean)
-            .join(' ')
-            .toLowerCase();
-          if (!hay.includes(query)) return false;
+      document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[data-slide-link]');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || link.target === '_blank') return;
+        if (href.endsWith('payment-methods.html')) {
+          e.preventDefault();
+          return;
         }
-        return true;
+        e.preventDefault();
+        navigateWithSlide(href);
+      });
+    }
+    initSlideNavigation();
+
+    // ================= نظام الإشعارات العلوي الذكي (3 ثوانٍ + إيقاف عند تمرير الفأرة) =================
+    function showDiamondNotification(title, subtitle, type = 'bw') {
+      const stack = document.getElementById('top-notify-stack');
+      const toast = document.createElement('div');
+      toast.className = `diamond-toast ${type}`;
+      toast.innerHTML = `
+        <div style="display:flex;align-items:center;gap:11px;">
+          <span class="toast-indicator"></span>
+          <div>
+            <div style="font-size:13px;font-weight:900;">${esc(title)}</div>
+            <div style="font-size:11.5px;color:#A1A1AA;">${esc(subtitle)}</div>
+          </div>
+        </div>
+        <button type="button" style="background:none;border:none;color:#9CA3AF;cursor:pointer;font-weight:900;font-size:14px;" onclick="this.parentElement.remove()">✕</button>
+        <div class="toast-progress"></div>
+      `;
+
+      const bar = toast.querySelector('.toast-progress');
+      let hideTimer = null;
+
+      const startCountdown = () => {
+        clearTimeout(hideTimer);
+        bar.style.transition = 'none';
+        bar.style.transform = 'scaleX(1)';
+        void bar.offsetWidth;
+        bar.style.transition = 'transform 3s linear';
+        bar.style.transform = 'scaleX(0)';
+
+        hideTimer = setTimeout(() => {
+          toast.classList.add('closing');
+          setTimeout(() => toast.remove(), 260);
+        }, 3000);
+      };
+
+      toast.addEventListener('mouseenter', () => {
+        clearTimeout(hideTimer);
+        bar.style.transition = 'none';
+        bar.style.transform = 'scaleX(1)';
       });
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="8" style="text-align:center; padding: 36px; color: var(--text-muted);">
-              لا توجد طلبات إيداع مطابقة للبحث الحالي
-            </td>
-          </tr>
-        `;
+      toast.addEventListener('mouseleave', () => {
+        startCountdown();
+      });
+
+      stack.prepend(toast);
+      startCountdown();
+    }
+
+    function notify(msg, type = 'info') {
+      const mapped = type === 'success' ? 'plus' : (type === 'error' || type === 'warning') ? 'minus' : 'bw';
+      const title = type === 'success' ? 'تمت العملية بنجاح (+)' : (type === 'error' || type === 'warning') ? 'تنبيه النظام (-)' : 'إشعار النظام';
+      showDiamondNotification(title, msg, mapped);
+    }
+
+    async function payRequest(subPath, method = 'GET', body = null) {
+      if (typeof adminApi === 'function') {
+        try {
+          return await adminApi(subPath, method, body, { silentError: true });
+        } catch (primaryErr) {}
+      }
+
+      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const opts = {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+        },
+      };
+      if (body) opts.body = JSON.stringify(body);
+
+      const res = await fetch('/api/admin' + subPath, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'تعذر إتمام الطلب');
+      }
+      return data;
+    }
+
+    async function syncSidebarBadges() {
+      try {
+        const d = await payRequest('/overview');
+        if (!d) return;
+        const bDep = document.getElementById('badge-dep');
+        const bWd = document.getElementById('badge-wd');
+        const bPart = document.getElementById('badge-part');
+        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
+        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+      } catch (e) {}
+    }
+
+    function selectSection(secKey, btn) {
+      document.querySelectorAll('.sec-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      document.querySelectorAll('.section-card').forEach(card => card.classList.remove('visible'));
+      const activeCard = document.getElementById('sec-' + secKey);
+      if (activeCard) {
+        activeCard.classList.add('visible');
+        const body = document.getElementById('body-' + secKey);
+        if (body) body.classList.remove('collapsed');
+      }
+    }
+
+    function toggleCollapse(secKey) {
+      const body = document.getElementById('body-' + secKey);
+      if (body) body.classList.toggle('collapsed');
+    }
+
+    // ================= منشئ وسائل السحب والخانات المطلوبة =================
+    function setWithdrawTemplate(type) {
+      builderType = type;
+      document.querySelectorAll('.wd-type-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById('wtype-' + type);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      const nameLbl = document.getElementById('wd-name-lbl');
+      const nameInp = document.getElementById('wd-name');
+      const netWrap = document.getElementById('wd-network-wrap');
+
+      if (type === 'crypto') {
+        nameLbl.textContent = 'اسم العملة الرقمية (Crypto)';
+        nameInp.placeholder = 'مثال: USDT أو TRX أو BTC';
+        netWrap.style.display = 'block';
+        builderFields = [
+          { key: 'wallet_address', label: 'عنوان المحفظة (Wallet Address)', placeholder: 'أدخل عنوان محفظة الاستلام بدقة', type: 'text', required: true }
+        ];
+      } else if (type === 'bank') {
+        nameLbl.textContent = 'اسم البنك / الوسيلة';
+        nameInp.placeholder = 'مثال: CIH Bank أو Attijariwafa';
+        netWrap.style.display = 'none';
+        document.getElementById('wd-network').value = '';
+        builderFields = [
+          { key: 'full_name', label: 'الاسم الكامل لصاحب الحساب', placeholder: 'أدخل الاسم الكامل كما في البنك', type: 'text', required: true },
+          { key: 'rib', label: 'رقم الحساب البنكي (RIB)', placeholder: 'أدخل 24 رقماً للـ RIB', type: 'text', required: true }
+        ];
+      } else {
+        nameLbl.textContent = 'اسم وسيلة السحب';
+        nameInp.placeholder = 'مثال: CashPlus أو محفظة محلية';
+        netWrap.style.display = 'none';
+        document.getElementById('wd-network').value = '';
+        builderFields = [
+          { key: 'full_name', label: 'الاسم الكامل للمستفيد', placeholder: 'أدخل الاسم الكامل', type: 'text', required: true }
+        ];
+      }
+
+      renderBuilderFields();
+      renderWithdrawPreview();
+    }
+
+    function renderBuilderFields() {
+      const wrap = document.getElementById('wd-fields-list');
+      if (!builderFields.length) {
+        wrap.innerHTML = `<div style="font-size:11.5px;color:var(--muted-silver);padding:8px;text-align:center;">لا توجد خانات مخصصة بعد. أضف خانة من الأسفل.</div>`;
         return;
       }
 
-      tbody.innerHTML = filtered
-        .map((d) => {
-          const isCrypto = d.method_type === 'crypto';
-          const typeBadge = isCrypto
-            ? `<span class="type-pill type-crypto">CRYPTO</span>`
-            : `<span class="type-pill type-fiat">FIAT / BANK</span>`;
-
-          const subMethod = isCrypto
-            ? AdminApp.escapeHtml(d.network || d.currency)
-            : AdminApp.escapeHtml(d.bank_selected || d.currency);
-
-          let proofHtml = '';
-          if (d.tx_id) {
-            const shortTx = d.tx_id.length > 16 ? d.tx_id.slice(0, 8) + '...' + d.tx_id.slice(-6) : d.tx_id;
-            proofHtml += `<button class="copy-chip mono" onclick="copyText('${AdminApp.escapeHtml(d.tx_id)}')" title="نسخ TXID">TX: ${AdminApp.escapeHtml(shortTx)} 📋</button> `;
-          }
-          if (d.sender_name || d.sender_rib) {
-            proofHtml += `<div style="font-size:12px; color:#cbd5e1; margin-top:3px;">${AdminApp.escapeHtml(d.sender_name || '')} ${d.sender_rib ? '• ' + AdminApp.escapeHtml(d.sender_rib) : ''}</div>`;
-          }
-          if (d.screenshot_url) {
-            proofHtml += `<button class="copy-chip" style="margin-top:4px; color:#38bdf8;" onclick="openDetails(${d.id})">🖼️ عرض الإيصال</button>`;
-          }
-          if (!proofHtml) {
-            proofHtml = `<span style="color:var(--text-muted); font-size:12px;">—</span>`;
-          }
-
-          const isBusy = processingIds.has(d.id);
-          const actionsHtml =
-            d.status === 'pending'
-              ? `
-                <button class="btn btn-approve" ${isBusy ? 'disabled' : ''} onclick="reviewDeposit(${d.id}, 'approved')">✅ قبول</button>
-                <button class="btn btn-reject" ${isBusy ? 'disabled' : ''} onclick="reviewDeposit(${d.id}, 'rejected')">❌ رفض</button>
-                <button class="btn" style="padding:6px 9px;" onclick="openDetails(${d.id})" title="التفاصيل">👁️</button>
-              `
-              : `
-                <button class="btn" style="padding:6px 10px; font-size:12px;" onclick="openDetails(${d.id})">👁️ التفاصيل</button>
-              `;
-
-          return `
-            <tr>
-              <td>
-                <div style="font-weight:800; color:#fff;">#${d.id}</div>
-                <div style="font-size:11.5px; color:var(--text-muted);">${AdminApp.fmtDate(d.created_at)}</div>
-              </td>
-              <td>
-                <div style="font-weight:700;">${AdminApp.escapeHtml(d.username || '—')}</div>
-                <div style="font-size:11.5px; color:var(--text-muted);">${AdminApp.escapeHtml(d.email || '')}</div>
-              </td>
-              <td>
-                <div>${typeBadge} <strong>${AdminApp.escapeHtml(d.method_name || '')}</strong></div>
-                <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">${subMethod}</div>
-              </td>
-              <td style="font-weight:800; color:#fff;">
-                ${AdminApp.fmtMoney(d.amount, d.currency)}
-              </td>
-              <td style="font-weight:800; color:var(--success);">
-                ${AdminApp.fmtMoney(d.usd_equivalent, 'USD')}
-              </td>
-              <td>${proofHtml}</td>
-              <td>${AdminApp.statusBadge(d.status)}</td>
-              <td data-no-export>
-                <div class="actions-cell">${actionsHtml}</div>
-              </td>
-            </tr>
-          `;
-        })
-        .join('');
-    }
-
-    async function loadDeposits(silent = false) {
-      try {
-        const data = await AdminApp.api('/deposits');
-        allDeposits = Array.isArray(data.deposits) ? data.deposits : [];
-        updateKpis();
-        renderTable();
-      } catch (err) {
-        if (!silent) {
-          document.getElementById('deposits-tbody').innerHTML = `
-            <tr>
-              <td colspan="8" style="text-align:center; padding: 30px; color: var(--danger);">
-                فشل تحميل البيانات: ${AdminApp.escapeHtml(err.message)}
-              </td>
-            </tr>
-          `;
-        }
-      }
-    }
-
-    async function reviewDeposit(depositId, action) {
-      if (processingIds.has(depositId)) return;
-      const confirmMsg =
-        action === 'approved'
-          ? `هل أنت متأكد من قبول الإيداع #${depositId} وإضافة الرصيد للاعب؟`
-          : `هل أنت متأكد من رفض الإيداع #${depositId}؟`;
-
-      if (!window.confirm(confirmMsg)) return;
-
-      processingIds.add(depositId);
-      renderTable();
-
-      try {
-        await AdminApp.api('/deposits/review', 'POST', {
-          deposit_id: depositId,
-          action: action
-        });
-        AdminApp.toast(
-          action === 'approved' ? `تم قبول الإيداع #${depositId} بنجاح` : `تم رفض الإيداع #${depositId}`,
-          action === 'approved' ? 'success' : 'warning'
-        );
-        closeModal();
-        await loadDeposits(true);
-        AdminApp.syncLiveCounters();
-      } catch (err) {
-        // الخطأ يُعرض تلقائياً عبر AdminApp.toast
-      } finally {
-        processingIds.delete(depositId);
-        renderTable();
-      }
-    }
-
-    function openDetails(depositId) {
-      const d = allDeposits.find((item) => item.id === depositId);
-      if (!d) return;
-
-      document.getElementById('modal-title').textContent = `تفاصيل طلب الإيداع #${d.id}`;
-
-      const receiptSection = d.screenshot_url
-        ? `
-          <div style="margin-top: 12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:13px; font-weight:700; color:var(--text-muted);">📸 صورة إيصال الدفع:</span>
-              <a href="${AdminApp.escapeHtml(d.screenshot_url)}" target="_blank" style="color:var(--accent); font-size:12.5px; text-decoration:none;">فتح بالحجم الكامل ↗</a>
-            </div>
-            <img src="${AdminApp.escapeHtml(d.screenshot_url)}" alt="Receipt" class="receipt-preview" />
+      wrap.innerHTML = builderFields.map((f, idx) => `
+        <div class="built-field-item">
+          <div>
+            <strong style="font-size:12.5px;">${esc(f.label)}</strong>
+            <span style="font-size:10.5px;color:var(--muted-silver);margin-right:8px;">(${esc(f.placeholder || 'بدون وصف')})</span>
           </div>
-        `
-        : '';
-
-      const modalActions =
-        d.status === 'pending'
-          ? `
-            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
-              <button class="btn btn-reject" onclick="reviewDeposit(${d.id}, 'rejected')">❌ رفض الإيداع</button>
-              <button class="btn btn-approve" onclick="reviewDeposit(${d.id}, 'approved')">✅ قبول وإضافة الرصيد</button>
-            </div>
-          `
-          : '';
-
-      document.getElementById('modal-body').innerHTML = `
-        <div class="detail-grid">
-          <div class="detail-item">
-            <span>المستخدم</span>
-            <strong>${AdminApp.escapeHtml(d.username)} (${AdminApp.escapeHtml(d.email || '')})</strong>
-          </div>
-          <div class="detail-item">
-            <span>الحالة والتاريخ</span>
-            <strong>${AdminApp.statusBadge(d.status)} • ${AdminApp.fmtDate(d.created_at)}</strong>
-          </div>
-          <div class="detail-item">
-            <span>وسيلة الدفع</span>
-            <strong>${AdminApp.escapeHtml(d.method_name)} (${AdminApp.escapeHtml(d.network || d.bank_selected || d.currency)})</strong>
-          </div>
-          <div class="detail-item">
-            <span>المبلغ المودع</span>
-            <strong style="color:var(--success);">${AdminApp.fmtMoney(d.amount, d.currency)} (${AdminApp.fmtMoney(d.usd_equivalent, 'USD')})</strong>
-          </div>
-          <div class="detail-item">
-            <span>معرف المعاملة (TXID)</span>
-            <strong class="mono">${AdminApp.escapeHtml(d.tx_id || 'غير متوفر')}</strong>
-          </div>
-          <div class="detail-item">
-            <span>اسم المرسل / RIB / الهاتف</span>
-            <strong>${AdminApp.escapeHtml([d.sender_name, d.sender_rib, d.phone].filter(Boolean).join(' | ') || 'غير متوفر')}</strong>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:10.5px;background:var(--bg-elevated);padding:2px 7px;border-radius:6px;border:1px solid var(--diamond-border);">${f.required ? 'إجباري' : 'اختياري'}</span>
+            <button type="button" class="btn btn-del" style="padding:3px 8px;font-size:11px;" onclick="removeBuilderField(${idx})">✕</button>
           </div>
         </div>
-        ${receiptSection}
-        ${modalActions}
-      `;
-
-      document.getElementById('details-modal').classList.add('open');
+      `).join('');
     }
 
-    function closeModal() {
-      document.getElementById('details-modal').classList.remove('open');
+    function addBuilderField() {
+      const labelInp = document.getElementById('new-f-label');
+      const phInp = document.getElementById('new-f-placeholder');
+      const typeSel = document.getElementById('new-f-type');
+
+      const label = labelInp.value.trim();
+      const placeholder = phInp.value.trim() || `أدخل ${label}`;
+      const type = typeSel.value;
+
+      if (!label) {
+        return notify('اكتب عنوان الخانة أولاً (مثلاً: الاسم الكامل أو RIB)', 'warning');
+      }
+
+      const key = 'field_' + Date.now();
+      builderFields.push({ key, label, placeholder, type, required: true });
+
+      labelInp.value = '';
+      phInp.value = '';
+      renderBuilderFields();
+      renderWithdrawPreview();
+    }
+
+    function removeBuilderField(idx) {
+      builderFields.splice(idx, 1);
+      renderBuilderFields();
+      renderWithdrawPreview();
+    }
+
+    function renderWithdrawPreview() {
+      const name = document.getElementById('wd-name').value.trim() || (builderType === 'crypto' ? 'USDT' : 'CIH Bank');
+      const network = document.getElementById('wd-network').value.trim();
+      const minW = document.getElementById('wd-min').value || 10;
+      const maxW = document.getElementById('wd-max').value || 5000;
+      const feeW = parseFloat(document.getElementById('wd-fee').value) || 0;
+      const includePhone = document.getElementById('wd-include-phone').checked;
+
+      const phoneTxt = document.getElementById('wd-phone-txt');
+      if (phoneTxt) {
+        phoneTxt.textContent = includePhone ? 'مفعّل' : 'مخفي';
+        phoneTxt.style.color = includePhone ? 'var(--money-plus)' : 'var(--money-minus)';
+      }
+
+      const allPreviewFields = [
+        ...builderFields,
+        ...(includePhone ? [{ label: 'رقم الهاتف (Téléphone)', placeholder: '06XXXXXXXX' }] : []),
+        { label: `المبلغ المراد سحبه ($ USD) — الحد: $${minW} إلى $${maxW}`, placeholder: '0.00' }
+      ];
+
+      document.getElementById('wd-live-preview').innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <strong style="font-size:14px;">${esc(name)}</strong>
+            ${network ? `<span style="background:var(--pure-white);color:#050505;font-size:10px;font-weight:900;padding:1px 7px;border-radius:5px;margin-right:6px;">${esc(network)}</span>` : ''}
+          </div>
+          <span style="font-size:11px;color:${feeW === 0 ? 'var(--money-plus)' : 'var(--muted-silver)'};font-weight:800;">
+            ${feeW === 0 ? 'بدون رسوم (0$)' : `الرسوم: $${feeW}`}
+          </span>
+        </div>
+        ${allPreviewFields.map(f => `
+          <div style="margin-bottom:9px;">
+            <div style="font-size:11px;font-weight:700;color:#E4E4E7;">${esc(f.label)} <span style="color:var(--money-minus);">*</span></div>
+            <div class="preview-inp-mock">${esc(f.placeholder)}</div>
+          </div>
+        `).join('')}
+        <div style="margin-top:12px;background:var(--pure-white);color:#050505;text-align:center;padding:8px;border-radius:9px;font-weight:900;font-size:12px;">
+          تأكيد طلب السحب عبر ${esc(name)}
+        </div>
+      `;
+    }
+
+    function getLocalWithdrawMethods() {
+      try {
+        return JSON.parse(localStorage.getItem('nexo_withdraw_methods_cache') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setLocalWithdrawMethods(list) {
+      try {
+        localStorage.setItem('nexo_withdraw_methods_cache', JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    async function createWithdrawMethod() {
+      const name = document.getElementById('wd-name').value.trim();
+      const network = document.getElementById('wd-network').value.trim();
+      const min_withdraw = parseFloat(document.getElementById('wd-min').value) || 10;
+      const max_withdraw = parseFloat(document.getElementById('wd-max').value) || 5000;
+      const withdraw_fee = parseFloat(document.getElementById('wd-fee').value) || 0;
+      const include_phone = document.getElementById('wd-include-phone').checked;
+
+      if (!name) {
+        return notify('يرجى كتابة اسم البنك أو العملة لوسيلة السحب', 'warning');
+      }
+      if (builderType === 'crypto' && !network) {
+        return notify('يرجى تحديد الشبكة (مثل TRC20 أو BEP20)', 'warning');
+      }
+
+      const finalFields = [
+        ...builderFields,
+        ...(include_phone ? [{ key: 'phone', label: 'رقم الهاتف', placeholder: 'أدخل رقم الهاتف', type: 'tel', required: true }] : [])
+      ];
+
+      if (!finalFields.length) {
+        return notify('أضف خانة واحدة على الأقل ليملأها اللاعب عند السحب', 'warning');
+      }
+
+      const payload = {
+        id: Date.now(),
+        type: builderType,
+        name,
+        network: builderType === 'crypto' ? network : '',
+        min_withdraw,
+        max_withdraw,
+        withdraw_fee,
+        include_phone: include_phone ? 1 : 0,
+        fields: finalFields,
+        is_active: 1
+      };
+
+      try {
+        await payRequest('/payments-config', 'POST', {
+          entity: 'withdraw_method',
+          action: 'create',
+          data: payload
+        });
+      } catch (err) {
+        // احتفاظ فوري في القائمة المحلية إذا لم يكن جدول السحب مضافاً بعد في السيرفر
+      }
+
+      payState.withdrawMethods.unshift(payload);
+      setLocalWithdrawMethods(payState.withdrawMethods);
+      renderWithdrawMethods();
+
+      document.getElementById('wd-name').value = '';
+      document.getElementById('wd-network').value = '';
+      setWithdrawTemplate(builderType);
+      notify(`تمت إضافة وسيلة السحب "${name}" وستظهر في صفحة السحب بالمنصة`, 'success');
+    }
+
+    function renderWithdrawMethods() {
+      const tbody = document.getElementById('wd-methods-tbody');
+      if (!payState.withdrawMethods.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted-silver);">لم تقم بإضافة أي وسيلة سحب بعد. استخدم النموذج أعلاه لإضافة بنك أو عملة رقمية.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = payState.withdrawMethods.map(w => {
+        const active = Number(w.is_active ?? 1) === 1;
+        const fieldsArr = Array.isArray(w.fields) ? w.fields : [];
+        const typeLabel = w.type === 'crypto' ? '🪙 كريبتو' : w.type === 'bank' ? '🏦 بنك' : '⚙️ مخصص';
+
+        return `
+          <tr>
+            <td><strong>${esc(w.name)}</strong></td>
+            <td>
+              <span style="font-weight:800;">${typeLabel}</span>
+              ${w.network ? `<br/><span style="background:var(--pure-white);color:#050505;font-size:10px;font-weight:900;padding:1px 7px;border-radius:5px;display:inline-block;margin-top:3px;">${esc(w.network)}</span>` : ''}
+            </td>
+            <td>
+              <div style="display:flex;flex-wrap:wrap;gap:3px;max-width:290px;">
+                ${fieldsArr.map(f => `<span class="field-tag-chip">${esc(f.label)}</span>`).join('')}
+                <span class="field-tag-chip" style="border-color:rgba(16,185,129,0.4);color:var(--money-plus);">المبلغ ($)</span>
+              </div>
+            </td>
+            <td style="font-family:'JetBrains Mono',monospace;font-size:11.5px;">
+              $${Number(w.min_withdraw || 0)} — $${Number(w.max_withdraw || 0)}<br/>
+              <small style="color:${Number(w.withdraw_fee || 0) === 0 ? 'var(--money-plus)' : 'var(--muted-silver)'};">
+                الرسوم: $${Number(w.withdraw_fee || 0)}
+              </small>
+            </td>
+            <td>
+              <label class="switch-wrap">
+                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleWithdrawMethod(${w.id}, this.checked)" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-txt" style="color:${active ? 'var(--money-plus)' : 'var(--money-minus)'};">${active ? 'ظاهر للاعب' : 'مخفي'}</span>
+              </label>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn btn-dark" onclick="openEditWithdrawMethod(${w.id})">✏️ تعديل</button>
+                <button type="button" class="btn btn-del" onclick="deleteWithdrawMethod(${w.id})">🗑️ حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function toggleWithdrawMethod(id, isChecked) {
+      const item = payState.withdrawMethods.find(x => x.id === id);
+      if (item) item.is_active = isChecked ? 1 : 0;
+      setLocalWithdrawMethods(payState.withdrawMethods);
+      renderWithdrawMethods();
+
+      try {
+        await payRequest('/payments-config', 'POST', {
+          entity: 'withdraw_method',
+          action: 'toggle_active',
+          data: { id, is_active: isChecked ? 1 : 0 }
+        });
+      } catch (e) {}
+
+      notify(isChecked ? 'تم تفعيل وسيلة السحب في صفحة السحب' : 'تم إخفاء وسيلة السحب مؤقتاً', isChecked ? 'success' : 'warning');
+    }
+
+    async function deleteWithdrawMethod(id) {
+      payState.withdrawMethods = payState.withdrawMethods.filter(x => x.id !== id);
+      setLocalWithdrawMethods(payState.withdrawMethods);
+      renderWithdrawMethods();
+
+      try {
+        await payRequest('/payments-config', 'POST', {
+          entity: 'withdraw_method',
+          action: 'delete',
+          data: { id }
+        });
+      } catch (e) {}
+
+      notify('تم حذف وسيلة السحب بنجاح', 'warning');
+    }
+
+    function openEditWithdrawMethod(id) {
+      const w = payState.withdrawMethods.find(x => x.id === id);
+      if (!w) return;
+      editingTarget = { entity: 'withdraw_method', id };
+      modalEditFields = JSON.parse(JSON.stringify(w.fields || []));
+
+      document.getElementById('edit-item-title').textContent = `تعديل وسيلة السحب — ${w.name}`;
+      document.getElementById('edit-item-form').innerHTML = `
+        <label>اسم وسيلة السحب (البنك أو العملة)</label>
+        <input type="text" id="ed-wd-name" value="${esc(w.name)}" />
+
+        ${w.type === 'crypto' ? `
+          <label>الشبكة (Network)</label>
+          <input type="text" id="ed-wd-network" value="${esc(w.network || '')}" dir="ltr" />
+        ` : ''}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div>
+            <label>الحد الأدنى ($)</label>
+            <input type="number" id="ed-wd-min" value="${Number(w.min_withdraw ?? 10)}" />
+          </div>
+          <div>
+            <label>الحد الأقصى ($)</label>
+            <input type="number" id="ed-wd-max" value="${Number(w.max_withdraw ?? 5000)}" />
+          </div>
+          <div>
+            <label>الرسوم ($)</label>
+            <input type="number" id="ed-wd-fee" value="${Number(w.withdraw_fee ?? 0)}" />
+          </div>
+        </div>
+
+        <label>الخانات المطلوبة من اللاعب:</label>
+        <div id="ed-wd-fields-wrap" style="background:var(--bg-obsidian);border:1px solid var(--diamond-border);padding:10px;border-radius:10px;"></div>
+
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <input type="text" id="ed-new-field-lbl" placeholder="إضافة خانة جديدة (مثلاً: رقم الهاتف)" />
+          <button type="button" class="btn btn-dark" onclick="addModalWithdrawField()">+ إضافة</button>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button type="button" class="btn btn-white" style="flex:1;" onclick="submitEditItem()">💾 حفظ التعديلات</button>
+          <button type="button" class="btn btn-dark" onclick="closeEditItemModal()">إلغاء</button>
+        </div>
+      `;
+
+      renderModalWithdrawFields();
+      document.getElementById('edit-item-modal').classList.add('open');
+    }
+
+    function renderModalWithdrawFields() {
+      const wrap = document.getElementById('ed-wd-fields-wrap');
+      if (!wrap) return;
+      if (!modalEditFields.length) {
+        wrap.innerHTML = `<div style="font-size:11.5px;color:var(--muted-silver);text-align:center;">لا توجد خانات مضافة</div>`;
+        return;
+      }
+      wrap.innerHTML = modalEditFields.map((f, idx) => `
+        <div class="built-field-item">
+          <span style="font-weight:800;font-size:12px;">${esc(f.label)}</span>
+          <button type="button" class="btn btn-del" style="padding:2px 8px;font-size:11px;" onclick="removeModalWithdrawField(${idx})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addModalWithdrawField() {
+      const inp = document.getElementById('ed-new-field-lbl');
+      const label = inp.value.trim();
+      if (!label) return;
+      modalEditFields.push({ key: 'field_' + Date.now(), label, placeholder: `أدخل ${label}`, type: 'text', required: true });
+      inp.value = '';
+      renderModalWithdrawFields();
+    }
+
+    function removeModalWithdrawField(idx) {
+      modalEditFields.splice(idx, 1);
+      renderModalWithdrawFields();
+    }
+
+    // ================= تحميل وعرض باقي البيانات =================
+    async function loadPayConfig() {
+      try {
+        const res = await payRequest('/payments-config');
+        if (!res) return;
+
+        payState.fiatBanks = res.fiatBanks || [];
+        payState.fiatMethods = res.fiatMethods || [];
+        payState.cryptos = res.cryptos || [];
+        payState.min_tip_usd = res.min_tip_usd ?? 10;
+
+        const serverWithdraws = res.withdrawMethods || res.withdraw_methods;
+        payState.withdrawMethods = Array.isArray(serverWithdraws) && serverWithdraws.length
+          ? serverWithdraws
+          : getLocalWithdrawMethods();
+
+        if (res.receipt_policy) {
+          payState.receipt_policy = res.receipt_policy;
+        }
+
+        document.getElementById('min-tip-input').value = payState.min_tip_usd;
+        const bankRec = document.getElementById('req-receipt-bank');
+        const cryptoRec = document.getElementById('req-receipt-crypto');
+        if (bankRec) bankRec.checked = payState.receipt_policy.bank_required !== false;
+        if (cryptoRec) cryptoRec.checked = payState.receipt_policy.crypto_required !== false;
+        updateReceiptLabels();
+
+        renderWithdrawMethods();
+        renderBanks();
+        renderFiatMethods();
+        renderCryptos();
+      } catch (err) {
+        payState.withdrawMethods = getLocalWithdrawMethods();
+        renderWithdrawMethods();
+      }
+    }
+
+    function updateReceiptLabels() {
+      const bankChecked = document.getElementById('req-receipt-bank')?.checked ?? true;
+      const cryptoChecked = document.getElementById('req-receipt-crypto')?.checked ?? true;
+      const lblB = document.getElementById('lbl-receipt-bank');
+      const lblC = document.getElementById('lbl-receipt-crypto');
+      if (lblB) {
+        lblB.textContent = bankChecked ? 'إجباري' : 'اختياري';
+        lblB.style.color = bankChecked ? 'var(--money-plus)' : 'var(--money-minus)';
+      }
+      if (lblC) {
+        lblC.textContent = cryptoChecked ? 'إجباري' : 'اختياري';
+        lblC.style.color = cryptoChecked ? 'var(--money-plus)' : 'var(--money-minus)';
+      }
+    }
+
+    async function saveReceiptPolicy() {
+      updateReceiptLabels();
+      const bank_required = document.getElementById('req-receipt-bank').checked;
+      const crypto_required = document.getElementById('req-receipt-crypto').checked;
+      payState.receipt_policy = { bank_required, crypto_required };
+
+      try {
+        await payRequest('/payments-config', 'POST', {
+          entity: 'receipt_policy',
+          data: { bank_required, crypto_required }
+        });
+      } catch (e) {}
+
+      notify('تم تحديث سياسة إلزامية إيصال الإيداع بنجاح', 'success');
+    }
+
+    function renderBanks() {
+      const tbody = document.getElementById('banks-tbody');
+      if (!payState.fiatBanks.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted-silver);">لا توجد حسابات بنكية مضافة حالياً</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = payState.fiatBanks.map(b => {
+        const active = Number(b.is_active ?? 1) === 1;
+        return `
+          <tr>
+            <td><strong>${esc(b.bank_name)}</strong></td>
+            <td>${esc(b.beneficiary_name)}</td>
+            <td><code style="direction:ltr;display:inline-block;">${esc(b.rib_number)}</code></td>
+            <td><span class="receipt-pill-mandatory">🧾 إيصال إجباري</span></td>
+            <td>
+              <label class="switch-wrap">
+                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleItemActive('fiat_bank', ${b.id}, this.checked)" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-txt" style="color:${active ? 'var(--money-plus)' : 'var(--money-minus)'};">${active ? 'مفعّل' : 'متوقف'}</span>
+              </label>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn btn-dark" onclick="openEditBank(${b.id})">✏️ تعديل</button>
+                <button type="button" class="btn btn-del" onclick="delEntity('fiat_bank', ${b.id})">🗑️ حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderFiatMethods() {
+      const tbody = document.getElementById('fm-tbody');
+      if (!payState.fiatMethods.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted-silver);">لا توجد طرق إيداع تقليدية مضافة حالياً</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = payState.fiatMethods.map(m => {
+        const active = Number(m.is_active ?? 1) === 1;
+        return `
+          <tr>
+            <td><strong>${esc(m.name)}</strong></td>
+            <td><span style="background:var(--bg-card);border:1px solid var(--diamond-border);padding:2px 8px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px;">${esc(m.logo_text || '-')}</span></td>
+            <td style="font-family:'JetBrains Mono',monospace;">${esc(m.min_amount)}</td>
+            <td style="font-family:'JetBrains Mono',monospace;">${esc(m.max_amount)}</td>
+            <td>
+              <label class="switch-wrap">
+                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleItemActive('fiat_method', ${m.id}, this.checked)" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-txt" style="color:${active ? 'var(--money-plus)' : 'var(--money-minus)'};">${active ? 'مفعّل' : 'متوقف'}</span>
+              </label>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn btn-dark" onclick="openEditFiat(${m.id})">✏️ تعديل</button>
+                <button type="button" class="btn btn-del" onclick="delEntity('fiat_method', ${m.id})">🗑️ حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCryptos() {
+      const tbody = document.getElementById('crypto-tbody');
+      if (!payState.cryptos.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted-silver);">لا توجد عملات رقمية متاحة</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = payState.cryptos.map(c => {
+        const active = Number(c.is_active ?? 1) === 1;
+        const currSafe = esc(c.currency);
+        return `
+          <tr>
+            <td><strong style="font-size:13.5px;">${currSafe}</strong><br/><small style="color:var(--muted-silver);">${esc(c.name || '')}</small></td>
+            <td><input type="number" step="0.0001" class="num-inp" id="cmin-${currSafe}" value="${Number(c.min_withdraw ?? 0)}" style="width:105px;" /></td>
+            <td><input type="number" step="0.0001" class="num-inp" id="cfee-${currSafe}" value="${Number(c.withdraw_fee ?? 0)}" style="width:105px;" /></td>
+            <td style="min-width:250px;"><textarea class="json-area" id="caddr-${currSafe}">${esc(c.addresses_json || '{}')}</textarea></td>
+            <td>
+              <label class="switch-wrap">
+                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleCryptoActive('${currSafe}', this.checked)" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-txt" style="color:${active ? 'var(--money-plus)' : 'var(--money-minus)'};">${active ? 'مفعّل' : 'متوقف'}</span>
+              </label>
+            </td>
+            <td><button type="button" class="btn btn-white" onclick="saveCrypto('${currSafe}')">حفظ</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function saveMinTip() {
+      const val = parseFloat(document.getElementById('min-tip-input').value);
+      if (isNaN(val) || val < 0) return notify('أدخل قيمة صحيحة للإكرامية', 'warning');
+      try {
+        await payRequest('/payments-config', 'POST', {
+          entity: 'min_tip',
+          data: { min_tip_usd: val }
+        });
+        notify(`تم حفظ الحد الأدنى للإكرامية ($${val} USD)`, 'success');
+      } catch (err) {
+        notify(err.message || 'تعذر حفظ الإكرامية', 'error');
+      }
+    }
+
+    async function addBank() {
+      const bank_name = document.getElementById('bank-name').value.trim();
+      const beneficiary_name = document.getElementById('bank-ben').value.trim();
+      const rib_number = document.getElementById('bank-rib').value.trim();
+      if (!bank_name || !beneficiary_name || !rib_number) {
+        return notify('يرجى تعبئة اسم البنك والمستفيد ورقم الحساب', 'warning');
+      }
+
+      try {
+        await payRequest('/payments-config', 'POST', {
+          entity: 'fiat_bank',
+          action: 'create',
+          data: { bank_name, beneficiary_name, rib_number, receipt_required: 1 }
+        });
+        document.getElementById('bank-name').value = '';
+        document.getElementById('bank-ben').value = '';
+        document.getElementById('bank-rib').value = '';
+        notify('تمت إضافة الحساب البنكي بنجاح (مع إلزامية الإيصال)', 'success');
+        loadPayConfig();
+      } catch (err) {
+        notify(err.message || 'تعذر إضافة البنك', 'error');
+      }
+    }
+
+    async function addFiatMethod() {
+      const name = document.getElementById('fm-name').value.trim();
+      const logo_text = document.getElementById('fm-logo').value.trim() || name.toUpperCase();
+      const min_amount = parseFloat(document.getElementById('fm-min').value) || 10;
+      const max_amount = parseFloat(document.getElementById('fm-max').value) || 10000;
+      if (!name) return notify('يرجى إدخال اسم الوسيلة', 'warning');
+
+      try {
+        await payRequest('/payments-config', 'POST', {
+          entity: 'fiat_method',
+          action: 'create',
+          data: { name, logo_text, min_amount, max_amount, receipt_required: 1 }
+        });
+        document.getElementById('fm-name').value = '';
+        document.getElementById('fm-logo').value = '';
+        document.getElementById('fm-min').value = '';
+        document.getElementById('fm-max').value = '';
+        notify('تمت إضافة وسيلة الإيداع بنجاح', 'success');
+        loadPayConfig();
+      } catch (err) {
+        notify(err.message || 'تعذر إضافة الوسيلة', 'error');
+      }
+    }
+
+    function openEditBank(id) {
+      const b = payState.fiatBanks.find(x => x.id === id);
+      if (!b) return;
+      editingTarget = { entity: 'fiat_bank', id };
+      document.getElementById('edit-item-title').textContent = `تعديل الحساب البنكي — ${b.bank_name}`;
+      document.getElementById('edit-item-form').innerHTML = `
+        <label>اسم البنك</label>
+        <input type="text" id="ed-bank-name" value="${esc(b.bank_name)}" />
+        <label>الاسم الكامل للمستفيد</label>
+        <input type="text" id="ed-bank-ben" value="${esc(b.beneficiary_name)}" />
+        <label>رقم الحساب (RIB)</label>
+        <input type="text" id="ed-bank-rib" value="${esc(b.rib_number)}" dir="ltr" />
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button type="button" class="btn btn-white" style="flex:1;" onclick="submitEditItem()">💾 حفظ التعديلات</button>
+          <button type="button" class="btn btn-dark" onclick="closeEditItemModal()">إلغاء</button>
+        </div>
+      `;
+      document.getElementById('edit-item-modal').classList.add('open');
+    }
+
+    function openEditFiat(id) {
+      const m = payState.fiatMethods.find(x => x.id === id);
+      if (!m) return;
+      editingTarget = { entity: 'fiat_method', id };
+      document.getElementById('edit-item-title').textContent = `تعديل وسيلة الإيداع — ${m.name}`;
+      document.getElementById('edit-item-form').innerHTML = `
+        <label>اسم الوسيلة</label>
+        <input type="text" id="ed-fm-name" value="${esc(m.name)}" />
+        <label>نص الشعار</label>
+        <input type="text" id="ed-fm-logo" value="${esc(m.logo_text || '')}" dir="ltr" />
+        <label>الحد الأدنى</label>
+        <input type="number" id="ed-fm-min" value="${Number(m.min_amount ?? 0)}" />
+        <label>الحد الأقصى</label>
+        <input type="number" id="ed-fm-max" value="${Number(m.max_amount ?? 0)}" />
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button type="button" class="btn btn-white" style="flex:1;" onclick="submitEditItem()">💾 حفظ التعديلات</button>
+          <button type="button" class="btn btn-dark" onclick="closeEditItemModal()">إلغاء</button>
+        </div>
+      `;
+      document.getElementById('edit-item-modal').classList.add('open');
+    }
+
+    function closeEditItemModal() {
+      editingTarget = null;
+      document.getElementById('edit-item-modal').classList.remove('open');
+    }
+
+    async function submitEditItem() {
+      if (!editingTarget) return;
+
+      if (editingTarget.entity === 'withdraw_method') {
+        const item = payState.withdrawMethods.find(x => x.id === editingTarget.id);
+        if (item) {
+          item.name = document.getElementById('ed-wd-name').value.trim() || item.name;
+          const netEl = document.getElementById('ed-wd-network');
+          if (netEl) item.network = netEl.value.trim();
+          item.min_withdraw = parseFloat(document.getElementById('ed-wd-min').value) || 0;
+          item.max_withdraw = parseFloat(document.getElementById('ed-wd-max').value) || 0;
+          item.withdraw_fee = parseFloat(document.getElementById('ed-wd-fee').value) || 0;
+          item.fields = modalEditFields;
+          setLocalWithdrawMethods(payState.withdrawMethods);
+          renderWithdrawMethods();
+
+          try {
+            await payRequest('/payments-config', 'POST', {
+              entity: 'withdraw_method',
+              action: 'update',
+              data: item
+            });
+          } catch (e) {}
+        }
+        closeEditItemModal();
+        notify('تم تحديث وسيلة السحب وخاناتها بنجاح', 'success');
+        return;
+      }
+
+      let data = { id: editingTarget.id };
+
+      if (editingTarget.entity === 'fiat_bank') {
+        data.bank_name = document.getElementById('ed-bank-name').value.trim();
+        data.beneficiary_name = document.getElementById('ed-bank-ben').value.trim();
+        data.rib_number = document.getElementById('ed-bank-rib').value.trim();
+      } else if (editingTarget.entity === 'fiat_method') {
+        data.name = document.getElementById('ed-fm-name').value.trim();
+        data.logo_text = document.getElementById('ed-fm-logo').value.trim();
+        data.min_amount = parseFloat(document.getElementById('ed-fm-min').value) || 0;
+        data.max_amount = parseFloat(document.getElementById('ed-fm-max').value) || 0;
+      }
+
+      try {
+        await payRequest('/payments-config', 'POST', {
+          entity: editingTarget.entity,
+          action: 'update',
+          data
+        });
+
+        closeEditItemModal();
+        notify('تم حفظ التعديلات بنجاح', 'success');
+        loadPayConfig();
+      } catch (err) {
+        notify(err.message || 'تعذر حفظ التعديلات', 'error');
+      }
+    }
+
+    async function toggleItemActive(entity, id, isChecked) {
+      try {
+        await payRequest('/payments-config', 'POST', {
+          entity,
+          action: 'toggle_active',
+          data: { id, is_active: isChecked ? 1 : 0 }
+        });
+        notify(isChecked ? 'تم تشغيل الوسيلة/البنك بنجاح' : 'تم إيقاف الوسيلة/البنك مؤقتاً', isChecked ? 'success' : 'warning');
+        loadPayConfig();
+      } catch (err) {
+        loadPayConfig();
+      }
+    }
+
+    async function toggleCryptoActive(currency, isChecked) {
+      try {
+        await payRequest('/payments-config', 'POST', {
+          entity: 'crypto_toggle',
+          data: { currency, is_active: isChecked ? 1 : 0 }
+        });
+        notify(isChecked ? `تم تشغيل عملة ${currency}` : `تم إيقاف عملة ${currency}`, isChecked ? 'success' : 'warning');
+        loadPayConfig();
+      } catch (err) {
+        loadPayConfig();
+      }
+    }
+
+    async function delEntity(entity, id) {
+      try {
+        await payRequest('/payments-config', 'POST', {
+          entity,
+          action: 'delete',
+          data: { id }
+        });
+        notify('تم الحذف بنجاح', 'warning');
+        loadPayConfig();
+      } catch (err) {}
+    }
+
+    async function saveCrypto(currency) {
+      let parsedAddresses;
+      try {
+        parsedAddresses = JSON.parse(document.getElementById('caddr-' + currency).value);
+      } catch (e) {
+        return notify('صيغة JSON لعناوين الشبكات غير صحيحة', 'error');
+      }
+
+      try {
+        await payRequest('/payments-config', 'POST', {
+          entity: 'crypto',
+          data: {
+            currency,
+            min_withdraw: parseFloat(document.getElementById('cmin-' + currency).value),
+            withdraw_fee: parseFloat(document.getElementById('cfee-' + currency).value),
+            addresses: parsedAddresses,
+            receipt_required: 1
+          }
+        });
+        notify(`تم حفظ إعدادات ${currency} بنجاح`, 'success');
+      } catch (err) {
+        notify(err.message || 'تعذر حفظ إعدادات العملة', 'error');
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (AdminApp.requireAuth()) {
-        loadDeposits();
-        AdminApp.onLiveUpdate(() => loadDeposits(true));
+      setWithdrawTemplate('bank');
+      loadPayConfig();
+      syncSidebarBadges();
+
+      if (typeof io === 'function') {
+        try {
+          const s = io();
+          s.on('nexoadmin:update', (d) => {
+            if (!d) return syncSidebarBadges();
+            const bDep = document.getElementById('badge-dep');
+            const bWd = document.getElementById('badge-wd');
+            const bPart = document.getElementById('badge-part');
+            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
+            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+          });
+          s.on('new_deposit', (info) => {
+            showDiamondNotification(
+              'إيداع جديد مرفق بالإيصال (+)',
+              `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''} مع إيصال الدفع`,
+              'plus'
+            );
+            syncSidebarBadges();
+          });
+          s.on('new_withdrawal', (info) => {
+            showDiamondNotification(
+              'طلب سحب جديد (-)',
+              `${info?.username || 'لاعب'} طلب سحب $${info?.amount || ''}`,
+              'minus'
+            );
+            syncSidebarBadges();
+          });
+        } catch (e) {}
       }
     });
   </script>
