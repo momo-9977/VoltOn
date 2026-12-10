@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoltOn — Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-body: #090C10;
+      --bg-surface: #0F141C;
+      --bg-card: #151C26;
+      --bg-elevated: #1C2533;
+      --bg-input: #0B0F15;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text-primary: #FFFFFF;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --accent: #00E701;
+      --accent-dark: #00B801;
+      --accent-grad: linear-gradient(135deg, #00E701 0%, #00B801 100%);
+      --accent-glow: rgba(0, 231, 1, 0.25);
+      --cyan: #06B6D4;
+      --gold: #F59E0B;
+      --danger: #EF4444;
+
+      --topbar-h: 58px;
+      --sidebar-w: 244px;
+      --sidebar-mini-w: 68px;
+      --transition: 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    html[dir="rtl"], html[dir="rtl"] body {
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; outline: none; }
+
+    /* ================= TOPBAR ================= */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--topbar-h);
+      z-index: 150;
+      background: rgba(15, 20, 28, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .hamburger-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.6px;
+      cursor: pointer;
+    }
+    .brand span b { color: var(--accent); }
+
+    /* CENTER WALLET PILL */
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .in-play-tag {
+      padding: 0 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      border-inline-end: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .wallet-trigger {
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      height: 32px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .wallet-trigger .cur-code { color: var(--accent); font-weight: 900; }
+
+    .deposit-cta {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent-grad);
+      color: #050806;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+    .deposit-cta:hover { filter: brightness(1.07); }
+
+    /* RIGHT ACTION ICONS */
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .icon-btn:hover, .icon-btn.active {
+      color: #FFFFFF;
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+    }
+
+    .svg-ico {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* DROPDOWNS */
+    .dropdown-wrap { position: relative; }
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 9px);
+      right: 0;
+      min-width: 245px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.85);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 300;
+    }
+    html[dir="rtl"] .dropdown-menu { right: auto; left: 0; }
+    .dropdown-wrap.open .dropdown-menu { display: flex; }
+
+    .wallet-row-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .wallet-row-btn:hover, .wallet-row-btn.active { background: var(--bg-elevated); }
+    .wallet-row-btn.active span:first-child { color: var(--accent); font-weight: 900; }
+
+    /* ================= PERSISTENT SIDEBAR ================= */
+    .sidebar {
+      position: fixed;
+      top: var(--topbar-h);
+      bottom: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      z-index: 140;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px 10px 24px;
+      transition: width var(--transition), transform var(--transition);
+      scrollbar-width: thin;
+      scrollbar-color: var(--bg-elevated) transparent;
+    }
+
+    html[dir="rtl"] .sidebar {
+      left: auto;
+      right: 0;
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    body.sidebar-collapsed .sidebar {
+      width: var(--sidebar-mini-w);
+      padding: 12px 8px 24px;
+    }
+
+    .sb-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sb-section:last-child { border-bottom: none; margin-bottom: 0; }
+
+    .sb-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    body.sidebar-collapsed .sb-group-head { display: none; }
+
+    .sb-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+      border: 1px solid transparent;
+      background: transparent;
+      width: 100%;
+      text-align: start;
+    }
+
+    .sb-item:hover {
+      background: var(--bg-elevated);
+      color: #FFFFFF;
+    }
+
+    .sb-item.active {
+      background: rgba(0, 231, 1, 0.12);
+      border-color: rgba(0, 231, 1, 0.3);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .sb-item.promo-highlight {
+      background: linear-gradient(90deg, rgba(0, 231, 1, 0.14), rgba(6, 182, 212, 0.1));
+      border-color: rgba(0, 231, 1, 0.25);
+      color: #FFFFFF;
+    }
+
+    body.sidebar-collapsed .sb-item {
+      justify-content: center;
+      padding: 0;
+    }
+    body.sidebar-collapsed .sb-label { display: none; }
+
+    /* ================= MAIN CONTENT AREA ================= */
+    .app-main {
+      margin-top: var(--topbar-h);
+      margin-left: var(--sidebar-w);
+      min-height: calc(100vh - var(--topbar-h));
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: margin var(--transition);
+    }
+
+    html[dir="rtl"] .app-main {
+      margin-left: 0;
+      margin-right: var(--sidebar-w);
+    }
+
+    body.sidebar-collapsed .app-main { margin-left: var(--sidebar-mini-w); }
+    html[dir="rtl"] body.sidebar-collapsed .app-main {
+      margin-left: 0;
+      margin-right: var(--sidebar-mini-w);
+    }
+
+    /* GAME STAGE CONTAINER */
+    .game-stage-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .game-stage-topbar {
+      height: 46px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .game-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      min-width: 0;
+    }
+    .game-breadcrumb span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-switch-pill {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      padding: 4px 12px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .mode-btn.active.real {
+      background: var(--accent-grad);
+      color: #050806;
+    }
+    .mode-btn.active.demo {
+      background: var(--cyan);
+      color: #050806;
+    }
+
+    .iframe-viewport {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - var(--topbar-h) - 135px);
+      min-height: 500px;
+      background: #070A0E;
+    }
+
+    .iframe-viewport iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .game-stage-footer {
+      height: 44px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .stage-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-tool-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .mini-tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ================= FOOTER WITH LANGUAGE SELECTOR ================= */
+    .site-footer {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .lang-picker {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ================= MODALS (SEARCH, ELITE CLUB, REDEEM, REFER) ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 400;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 { font-size: 16px; font-weight: 900; }
+
+    .close-modal-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: #FFFFFF;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .search-bar-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .search-bar-row select,
+    .search-bar-row input {
+      height: 40px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      color: #FFFFFF;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .search-bar-row input { flex: 1; }
+
+    .search-results-list {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .search-hit {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .search-hit:hover { border-color: var(--accent); }
+
+    /* ================= MOBILE RESPONSIVE & BOTTOM BAR ================= */
+    .mob-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: rgba(15, 20, 28, 0.98);
+      border-top: 1px solid var(--border);
+      z-index: 160;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .mob-nav-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mob-nav-btn.active { color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .in-play-tag { display: none; }
+      .sidebar {
+        transform: translateX(-100%);
+        width: 250px !important;
+      }
+      html[dir="rtl"] .sidebar { transform: translateX(100%); }
+      body.mobile-sidebar-open .sidebar { transform: translateX(0); }
+      .app-main {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding: 10px 10px 74px;
+      }
+      .mob-bottom-nav { display: flex; }
+      .iframe-viewport {
+        height: calc(100vh - var(--topbar-h) - 165px);
+        min-height: 430px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="hamburger-btn" onclick="toggleSidebar()" aria-label="Menu">
+        <svg class="svg-ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="brand" onclick="window.location.href='/index.html'">
+        <span>Volt<b>On</b></span>
+      </div>
+    </div>
+
+    <!-- CENTER WALLET & CURRENCY SWITCHER -->
+    <div class="topbar-center">
+      <span class="in-play-tag" data-i18n="in_play">En Jeu</span>
+      <div class="dropdown-wrap" id="wallet-dd">
+        <button type="button" class="wallet-trigger" onclick="toggleDropdown('wallet-dd', event)">
+          <span class="cur-code" id="hdr-cur">USDT</span>
+          <span id="hdr-bal">0.00</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="dropdown-menu" id="hdr-wallet-list"></div>
+      </div>
+      <button type="button" class="deposit-cta" onclick="window.location.href='/deposit.html'" data-i18n="deposit">Dépôt</button>
+    </div>
+
+    <!-- RIGHT ICONS: SEARCH, NOTIFICATIONS, CHAT, ELITE CLUB, MY BETS, PROFILE -->
+    <div class="topbar-right">
+      <button type="button" class="icon-btn" onclick="openModal('search-modal')" title="Rechercher">
+        <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+
+      <div class="dropdown-wrap" id="notif-dd">
+        <button type="button" class="icon-btn" onclick="toggleDropdown('notif-dd', event)" title="Notifications">
+          <svg class="svg-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-dot" id="notif-badge"></span>
+        </button>
+        <div class="dropdown-menu" style="width:270px;padding:12px;">
+          <strong style="font-size:13px;margin-bottom:6px;" data-i18n="notifications">Notifications</strong>
+          <div id="notif-list" style="font-size:12px;color:var(--text-secondary);">Aucune nouvelle notification.</div>
+        </div>
+      </div>
+
+      <div class="dropdown-wrap" id="chat-dd">
+        <button type="button" class="icon-btn" onclick="toggleDropdown('chat-dd', event)" title="Chat">
+          <svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="notif-dot" style="background:var(--accent);"></span>
+        </button>
+        <div class="dropdown-menu" style="width:260px;padding:12px;">
+          <strong style="font-size:13px;margin-bottom:6px;">Support & Chat</strong>
+          <p style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">Notre équipe est disponible 24/7.</p>
+          <button type="button" class="deposit-cta" style="width:100%;" onclick="window.location.href='/settings.html'">Ouvrir le support</button>
+        </div>
+      </div>
+
+      <button type="button" class="icon-btn" onclick="openModal('elite-modal')" title="Elite Club">
+        <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
+
+      <button type="button" class="icon-btn" onclick="window.location.href='/my-bets.html'" title="Mes Paris">
+        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </button>
+
+      <div class="dropdown-wrap" id="profile-dd">
+        <button type="button" class="icon-btn" onclick="toggleDropdown('profile-dd', event)" title="Profil">
+          <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </button>
+        <div class="dropdown-menu">
+          <div style="padding:8px 10px;border-bottom:1px solid var(--border);margin-bottom:4px;">
+            <strong id="prof-name" style="display:block;font-size:13px;">Joueur</strong>
+            <span id="prof-vip" style="font-size:11px;color:var(--accent);font-weight:800;">Bronze I</span>
+          </div>
+          <a href="/deposit.html" class="wallet-row-btn" data-i18n="deposit">Dépôt</a>
+          <a href="/withdraw.html" class="wallet-row-btn" data-i18n="withdraw">Retrait</a>
+          <a href="/vault.html" class="wallet-row-btn" data-i18n="vault">Coffre-fort</a>
+          <a href="/transactions.html" class="wallet-row-btn" data-i18n="transactions">Transactions</a>
+          <a href="/settings.html" class="wallet-row-btn" data-i18n="settings">Paramètres</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= PERSISTENT COLLAPSIBLE SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-section">
+      <a href="/promotions.html" class="sb-item promo-highlight">
+        <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        <span class="sb-label" data-i18n="promotions">Promotions</span>
+      </a>
+      <a href="/casino.html?cat=last-played" class="sb-item">
+        <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span class="sb-label" data-i18n="last_played">Last Played</span>
+      </a>
+      <a href="/rewards.html" class="sb-item">
+        <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        <span class="sb-label" data-i18n="rewards">Rewards</span>
+      </a>
+      <a href="/my-bets.html" class="sb-item">
+        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="sb-label" data-i18n="my_bets">My Bets</span>
+      </a>
+      <button type="button" class="sb-item" onclick="openModal('elite-modal')">
+        <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span class="sb-label">Elite Club</span>
+      </button>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-group-head"><span data-i18n="casino">Casino</span></div>
+      <a href="/casino.html" class="sb-item active">
+        <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/></svg>
+        <span class="sb-label" data-i18n="all_games">Tous les jeux</span>
+      </a>
+      <a href="/casino.html?cat=popular" class="sb-item">
+        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+        <span class="sb-label" data-i18n="popular">Populaires</span>
+      </a>
+      <a href="/casino.html?cat=slots" class="sb-item">
+        <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        <span class="sb-label">Slots</span>
+      </a>
+      <a href="/casino.html?cat=crash" class="sb-item">
+        <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        <span class="sb-label">Crash Games</span>
+      </a>
+      <a href="/casino.html?cat=live" class="sb-item">
+        <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span class="sb-label">Live Casino</span>
+      </a>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-group-head"><span data-i18n="sports">Sports</span></div>
+      <a href="/sports.html" class="sb-item">
+        <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
+        <span class="sb-label" data-i18n="sportsbook">Paris Sportifs</span>
+      </a>
+      <a href="/sports.html?tab=live" class="sb-item">
+        <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
+        <span class="sb-label" data-i18n="live_sports">Live Sports</span>
+      </a>
+    </div>
+
+    <div class="sb-section">
+      <button type="button" class="sb-item" onclick="openModal('redeem-modal')">
+        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <span class="sb-label" data-i18n="redeem_code">Redeem Code</span>
+      </button>
+      <a href="/referrals.html" class="sb-item">
+        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        <span class="sb-label" data-i18n="refer_friend">Refer a Friend</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN GAME AREA ================= -->
+  <main class="app-main">
+    <section class="game-stage-card" id="game-stage-card">
+      <div class="game-stage-topbar">
+        <div class="game-breadcrumb">
+          <span style="color:var(--accent);">●</span>
+          <span id="stage-game-title">Chargement du jeu...</span>
+        </div>
+
+        <div class="mode-switch-pill" id="mode-switch-wrap">
+          <button type="button" class="mode-btn real active" id="btn-mode-real" onclick="switchPlayMode('real')">Real</button>
+          <button type="button" class="mode-btn demo" id="btn-mode-demo" onclick="switchPlayMode('demo')">Demo</button>
+        </div>
+      </div>
+
+      <div class="iframe-viewport" id="iframe-viewport">
+        <iframe id="game-frame" allowfullscreen allow="autoplay; fullscreen"></iframe>
+      </div>
+
+      <div class="game-stage-footer">
+        <span id="stage-provider-lbl">VoltOn Originals • Provably Fair</span>
+        <div class="stage-tools">
+          <button type="button" class="mini-tool-btn" onclick="toggleStageFullscreen()">⛶ <span data-i18n="fullscreen">Plein écran</span></button>
+          <button type="button" class="mini-tool-btn" style="border-color:rgba(239,68,68,0.45);color:#FCA5A5;" onclick="window.location.href='/casino.html'">✕ <span data-i18n="exit_game">Quitter</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER WITH GLOBAL LANGUAGE SELECTOR -->
+    <footer class="site-footer">
+      <div>© 2026 VoltOn. <span data-i18n="rights">Tous droits réservés.</span></div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <select class="lang-picker" id="global-lang-select" onchange="changeGlobalLang(this.value)">
+          <option value="fr">Français (FR)</option>
+          <option value="en">English (EN)</option>
+          <option value="ar">العربية (AR)</option>
+        </select>
+      </div>
+    </footer>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="mob-bottom-nav">
+    <button type="button" class="mob-nav-btn" onclick="toggleSidebar()">
+      <svg class="svg-ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>Menu</span>
+    </button>
+    <button type="button" class="mob-nav-btn active" onclick="window.location.href='/casino.html'">
+      <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/></svg>
+      <span>Casino</span>
+    </button>
+    <button type="button" class="mob-nav-btn" onclick="window.location.href='/sports.html'">
+      <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
+      <span>Sports</span>
+    </button>
+    <button type="button" class="mob-nav-btn" onclick="openModal('search-modal')">
+      <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Search</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: SEARCH WITH CASINO / SPORTS FILTER -->
+  <div class="modal-overlay" id="search-modal" onclick="if(event.target===this) closeModal('search-modal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 data-i18n="search_games">Rechercher un jeu</h3>
+        <button type="button" class="close-modal-btn" onclick="closeModal('search-modal')">✕</button>
+      </div>
+      <div class="search-bar-row">
+        <select id="search-cat-filter" onchange="filterSearchGames()">
+          <option value="casino">Casino</option>
+          <option value="sports">Sports</option>
+        </select>
+        <input type="text" id="search-query-inp" placeholder="Aviator, Slots, Football..." oninput="filterSearchGames()" />
+      </div>
+      <div class="search-results-list" id="search-results-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ELITE CLUB FLOATING OVERLAY -->
+  <div class="modal-overlay" id="elite-modal" onclick="if(event.target===this) closeModal('elite-modal')">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-head">
+        <h3>VoltOn Elite Club</h3>
+        <button type="button" class="close-modal-btn" onclick="closeModal('elite-modal')">✕</button>
+      </div>
+      <div style="padding:12px 0;">
+        <div style="font-size:28px;font-weight:900;color:var(--accent);margin-bottom:6px;" id="elite-tier-name">Bronze I</div>
+        <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:16px;">Profitez du Rakeback instantané, des bonus hebdomadaires et d'un gestionnaire VIP dédié.</p>
+        <button type="button" class="deposit-cta" style="width:100%;height:42px;font-size:13px;" onclick="window.location.href='/elite-club.html'">Voir tous les avantages VIP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REDEEM CODE -->
+  <div class="modal-overlay" id="redeem-modal" onclick="if(event.target===this) closeModal('redeem-modal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 data-i18n="redeem_code">Code Promo (Redeem Code)</h3>
+        <button type="button" class="close-modal-btn" onclick="closeModal('redeem-modal')">✕</button>
+      </div>
+      <div class="search-bar-row">
+        <input type="text" id="redeem-code-inp" placeholder="VOLTON2026" style="text-transform:uppercase;" />
+      </div>
+      <button type="button" class="deposit-cta" style="width:100%;height:42px;font-size:13px;" onclick="submitRedeemCode()">Activer le code</button>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+    let activeCur = localStorage.getItem('volton_currency') || 'USDT';
+    let userWallets = [];
+    let allGamesCache = [];
+    let currentGameObj = null;
+
+    // استخراج slug ونوع اللعب (?play=real أو ?play=demo) من الرابط
+    function getRouteInfo() {
+      const url = new URL(window.location.href);
+      const parts = url.pathname.split('/').filter(Boolean);
+      let slug = url.searchParams.get('slug') || '';
+      if (!slug && parts[0] === 'game' && parts[1]) {
+        slug = decodeURIComponent(parts[1]);
+      }
+      if (!slug) slug = 'volt-aviator';
+      const playMode = url.searchParams.get('play') === 'demo' ? 'demo' : 'real';
+      return { slug, playMode };
+    }
+
+    let { slug: currentSlug, playMode: currentPlayMode } = getRouteInfo();
+
+    const I18N = {
+      fr: {
+        in_play: 'En Jeu', deposit: 'Dépôt', withdraw: 'Retrait', vault: 'Coffre-fort',
+        transactions: 'Transactions', settings: 'Paramètres', notifications: 'Notifications',
+        promotions: 'Promotions', last_played: 'Last Played', rewards: 'Rewards',
+        my_bets: 'My Bets', casino: 'Casino', all_games: 'Tous les jeux',
+        popular: 'Populaires', sports: 'Sports', sportsbook: 'Paris Sportifs',
+        live_sports: 'Live Sports', redeem_code: 'Redeem Code', refer_friend: 'Refer a Friend',
+        fullscreen: 'Plein écran', exit_game: 'Quitter', rights: 'Tous droits réservés.',
+        search_games: 'Rechercher un jeu'
+      },
+      en: {
+        in_play: 'In Play', deposit: 'Deposit', withdraw: 'Withdraw', vault: 'Vault',
+        transactions: 'Transactions', settings: 'Settings', notifications: 'Notifications',
+        promotions: 'Promotions', last_played: 'Last Played', rewards: 'Rewards',
+        my_bets: 'My Bets', casino: 'Casino', all_games: 'All Games',
+        popular: 'Popular Games', sports: 'Sports', sportsbook: 'Sportsbook',
+        live_sports: 'Live Sports', redeem_code: 'Redeem Code', refer_friend: 'Refer a Friend',
+        fullscreen: 'Fullscreen', exit_game: 'Exit', rights: 'All rights reserved.',
+        search_games: 'Search for games'
+      },
+      ar: {
+        in_play: 'قيد اللعب', deposit: 'إيداع', withdraw: 'سحب', vault: 'الخزنة',
+        transactions: 'المعاملات', settings: 'الإعدادات', notifications: 'الإشعارات',
+        promotions: 'العروض', last_played: 'آخر الألعاب', rewards: 'المكافآت',
+        my_bets: 'رهاناتي', casino: 'الكازينو', all_games: 'جميع الألعاب',
+        popular: 'الأكثر شعبية', sports: 'الرياضة', sportsbook: 'الرهانات الرياضية',
+        live_sports: 'مباشر', redeem_code: 'تفعيل كود', refer_friend: 'دعوة صديق',
+        fullscreen: 'ملء الشاشة', exit_game: 'خروج', rights: 'جميع الحقوق محفوظة.',
+        search_games: 'البحث عن لعبة'
+      }
+    };
+
+    function applyLanguage(lang) {
+      const l = I18N[lang] ? lang : 'fr';
+      localStorage.setItem('volton_lang', l);
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+      const sel = document.getElementById('global-lang-select');
+      if (sel) sel.value = l;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[l][key]) el.textContent = I18N[l][key];
+      });
+    }
+
+    function changeGlobalLang(lang) {
+      applyLanguage(lang);
+    }
+
+    function toggleSidebar() {
+      if (window.innerWidth <= 900) {
+        document.body.classList.toggle('mobile-sidebar-open');
+      } else {
+        document.body.classList.toggle('sidebar-collapsed');
+        localStorage.setItem('volton_sb_collapsed', document.body.classList.contains('sidebar-collapsed') ? '1' : '0');
+      }
+    }
+
+    function toggleDropdown(id, e) {
+      e.stopPropagation();
+      ['wallet-dd', 'notif-dd', 'chat-dd', 'profile-dd'].forEach((other) => {
+        if (other !== id) document.getElementById(other)?.classList.remove('open');
+      });
+      document.getElementById(id)?.classList.toggle('open');
+    }
+
+    document.addEventListener('click', () => {
+      ['wallet-dd', 'notif-dd', 'chat-dd', 'profile-dd'].forEach((id) => {
+        document.getElementById(id)?.classList.remove('open');
+      });
+    });
+
+    function openModal(id) {
+      document.getElementById(id)?.classList.add('open');
+      if (id === 'search-modal') filterSearchGames();
+    }
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove('open');
+    }
+
+    function selectActiveCurrency(cur) {
+      activeCur = cur;
+      localStorage.setItem('volton_currency', cur);
+      renderHeaderWallets();
+      const frame = document.getElementById('game-frame');
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({ type: 'CURRENCY_CHANGE', currency: cur }, '*');
+      }
+      document.getElementById('wallet-dd')?.classList.remove('open');
+    }
+
+    function renderHeaderWallets() {
+      if (currentPlayMode === 'demo') {
+        document.getElementById('hdr-cur').textContent = 'DEMO';
+        document.getElementById('hdr-bal').textContent = '1000.00';
+        return;
+      }
+      if (!userWallets.length) {
+        document.getElementById('hdr-cur').textContent = activeCur;
+        document.getElementById('hdr-bal').textContent = '0.00';
+        return;
+      }
+      const w = userWallets.find((x) => x.currency === activeCur) || userWallets[0];
+      activeCur = w.currency;
+      const dec = ['BTC', 'ETH', 'SOL'].includes(activeCur) ? 5 : 2;
+      document.getElementById('hdr-cur').textContent = w.currency;
+      document.getElementById('hdr-bal').textContent = Number(w.balance || 0).toFixed(dec);
+
+      document.getElementById('hdr-wallet-list').innerHTML = userWallets.map((item) => {
+        const d = ['BTC', 'ETH', 'SOL'].includes(item.currency) ? 5 : 2;
+        return `
+          <button type="button" class="wallet-row-btn ${item.currency === activeCur ? 'active' : ''}" onclick="selectActiveCurrency('${item.currency}')">
+            <span>${item.currency}</span>
+            <span>${Number(item.balance || 0).toFixed(d)}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function saveLastPlayedGame(game) {
+      if (!game || !game.slug) return;
+      try {
+        const list = JSON.parse(localStorage.getItem('volton_last_played') || '[]');
+        const filtered = list.filter((g) => g.slug !== game.slug);
+        filtered.unshift({
+          slug: game.slug,
+          name: game.name || game.slug,
+          image_url: game.image_url || game.thumbnail || '',
+          played_at: Date.now()
+        });
+        localStorage.setItem('volton_last_played', JSON.stringify(filtered.slice(0, 20)));
+      } catch (e) {}
+    }
+
+    function switchPlayMode(mode) {
+      currentPlayMode = mode === 'demo' ? 'demo' : 'real';
+      const url = new URL(window.location.href);
+      url.searchParams.set('play', currentPlayMode);
+      window.history.replaceState({}, '', url.toString());
+      updateModeButtons();
+      renderHeaderWallets();
+      mountGameIntoFrame();
+    }
+
+    function updateModeButtons() {
+      const btnReal = document.getElementById('btn-mode-real');
+      const btnDemo = document.getElementById('btn-mode-demo');
+      btnReal.classList.toggle('active', currentPlayMode === 'real');
+      btnDemo.classList.toggle('active', currentPlayMode === 'demo');
+
+      // إذا كانت اللعبة في لوحة التحكم مفعلة للـ Real فقط أو Demo فقط
+      if (currentGameObj) {
+        const allowDemo = currentGameObj.allow_demo !== 0 && currentGameObj.demo_enabled !== 0;
+        const allowReal = currentGameObj.allow_real !== 0 && currentGameObj.real_enabled !== 0;
+        btnDemo.style.display = allowDemo ? 'inline-block' : 'none';
+        btnReal.style.display = allowReal ? 'inline-block' : 'none';
+      }
+    }
+
+    function mountGameIntoFrame() {
+      const frame = document.getElementById('game-frame');
+      if (!frame) return;
+
+      frame.dataset.slug = currentSlug;
+      frame.dataset.playMode = currentPlayMode;
+
+      if (currentGameObj && currentGameObj.custom_html) {
+        frame.removeAttribute('src');
+        frame.srcdoc = currentGameObj.custom_html;
+        frame.onload = () => {
+          try {
+            frame.contentWindow.postMessage({
+              slug: currentSlug,
+              playMode: currentPlayMode,
+              currency: activeCur,
+              limits: {
+                minBet: currentGameObj.min_bet,
+                maxBet: currentGameObj.max_bet,
+                maxWin: currentGameObj.max_win,
+                rtp: currentGameObj.rtp
+              }
+            }, '*');
+          } catch (e) {}
+        };
+      } else if (currentGameObj && (currentGameObj.game_url || currentGameObj.url)) {
+        const target = new URL(currentGameObj.game_url || currentGameObj.url, window.location.origin);
+        target.searchParams.set('slug', currentSlug);
+        target.searchParams.set('play', currentPlayMode);
+        target.searchParams.set('currency', activeCur);
+        frame.src = target.toString();
+      }
+    }
+
+    function toggleStageFullscreen() {
+      const vp = document.getElementById('iframe-viewport');
+      if (!document.fullscreenElement) {
+        if (vp.requestFullscreen) vp.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function filterSearchGames() {
+      const cat = document.getElementById('search-cat-filter').value;
+      const q = (document.getElementById('search-query-inp').value || '').toLowerCase().trim();
+      const box = document.getElementById('search-results-list');
+
+      if (cat === 'sports') {
+        box.innerHTML = `
+          <div class="search-hit" onclick="window.location.href='/sports.html'">
+            <strong>Football — Live & Pre-match</strong>
+            <span style="color:var(--accent);font-weight:800;">Ouvrir →</span>
+          </div>
+          <div class="search-hit" onclick="window.location.href='/sports.html'">
+            <strong>NBA Basketball</strong>
+            <span style="color:var(--accent);font-weight:800;">Ouvrir →</span>
+          </div>`;
+        return;
+      }
+
+      const hits = allGamesCache.filter((g) =>
+        String(g.name || g.slug).toLowerCase().includes(q)
+      ).slice(0, 12);
+
+      if (!hits.length) {
+        box.innerHTML = `<div style="text-align:center;color:var(--text-secondary);padding:16px;">Aucun jeu trouvé</div>`;
+        return;
+      }
+
+      box.innerHTML = hits.map((g) => `
+        <div class="search-hit" onclick="window.location.href='/game/${encodeURIComponent(g.slug)}?play=real'">
+          <div>
+            <strong style="display:block;">${g.name || g.slug}</strong>
+            <small style="color:var(--text-secondary);">${g.category || 'Casino'}</small>
+          </div>
+          <span style="color:var(--accent);font-weight:800;">Play →</span>
+        </div>`).join('');
+    }
+
+    async function submitRedeemCode() {
+      const code = (document.getElementById('redeem-code-inp').value || '').trim();
+      if (!code) return;
+      try {
+        const res = await fetch('/api/rewards/redeem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ code })
+        });
+        const data = await res.json();
+        alert(data.message || data.error || 'Code traité');
+        if (!data.error) closeModal('redeem-modal');
+      } catch (e) {}
+    }
+
+    // الاستماع لتحديث الرصيد من داخل اللعبة
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'BALANCE_SYNC' && currentPlayMode === 'real') {
+        const w = userWallets.find((x) => x.currency === activeCur);
+        if (w) {
+          w.balance = Number(e.data.balance || 0);
+          renderHeaderWallets();
+        }
+      }
+      if (e.data && e.data.type === 'EXIT_GAME') {
+        window.location.href = '/casino.html';
+      }
+    });
+
+    async function initGamePage() {
+      applyLanguage(localStorage.getItem('volton_lang') || 'fr');
+      if (localStorage.getItem('volton_sb_collapsed') === '1' && window.innerWidth > 900) {
+        document.body.classList.add('sidebar-collapsed');
+      }
+
+      // 1. جلب بيانات الألعاب والإعدادات من السيرفر
+      try {
+        const bootRes = await fetch('/api/public/bootstrap');
+        if (bootRes.ok) {
+          const boot = await bootRes.json();
+          allGamesCache = boot.games || boot.data?.games || [];
+          currentGameObj = allGamesCache.find((g) => String(g.slug) === String(currentSlug)) || null;
+
+          // جلب تفاصيل اللعبة الكاملة (بما فيها custom_html) إن وجد مسار مخصص
+          const gRes = await fetch(`/api/public/games/${encodeURIComponent(currentSlug)}`).catch(() => null);
+          if (gRes && gRes.ok) {
+            const gData = await gRes.json();
+            currentGameObj = gData.game || gData || currentGameObj;
+          }
+
+          if (currentGameObj) {
+            document.title = `VoltOn — ${currentGameObj.name || currentSlug}`;
+            document.getElementById('stage-game-title').textContent = currentGameObj.name || currentSlug;
+            document.getElementById('stage-provider-lbl').textContent = `${currentGameObj.provider || 'VoltOn Originals'} • RTP ${currentGameObj.rtp || 96}%`;
+            saveLastPlayedGame(currentGameObj);
+          } else {
+            document.getElementById('stage-game-title').textContent = currentSlug;
+          }
+        }
+      } catch (e) {}
+
+      // 2. جلب بيانات اللاعب والرصيد
+      if (token) {
+        try {
+          const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+          if (meRes.ok) {
+            const me = await meRes.json();
+            if (me.user) {
+              document.getElementById('prof-name').textContent = me.user.username || 'Joueur';
+              document.getElementById('prof-vip').textContent = me.user.vip_tier || 'Bronze I';
+              document.getElementById('elite-tier-name').textContent = me.user.vip_tier || 'Bronze I';
+            }
+            userWallets = Array.isArray(me.wallets) ? me.wallets : [];
+          }
+        } catch (e) {}
+      }
+
+      renderHeaderWallets();
+      updateModeButtons();
+      mountGameIntoFrame();
+    }
+
+    document.addEventListener('DOMContentLoaded', initGamePage);
+  </script>
+</body>
+</html>
