@@ -572,6 +572,10 @@
       align-items: center;
       gap: 4px;
     }
+    html[dir="rtl"] .live-badge {
+      margin-left: 0;
+      margin-right: auto;
+    }
     .live-badge::before {
       content: '';
       width: 5.5px;
@@ -784,6 +788,7 @@
       gap: 8px;
       pointer-events: none;
     }
+    html[dir="rtl"] .toast-box { right: auto; left: 16px; }
     .toast-msg {
       background: var(--bg-elevated);
       border: 1px solid var(--accent);
@@ -1099,7 +1104,7 @@
         <div class="hero-inner">
           <div class="hero-copy">
             <div class="hero-badge">PROVABLY FAIR • LIVE 24/7</div>
-            <h1 data-i18n="casino_hero_title">Salon Casino <span>VoltOn</span></h1>
+            <h1 data-i18n-html="casino_hero_title">Salon Casino <span>VoltOn</span></h1>
             <p data-i18n="casino_hero_sub">Machines à sous exclusives, jeux instantanés et tables en direct avec équité prouvée.</p>
           </div>
           <div class="hero-stats">
@@ -1247,50 +1252,118 @@
       fr: {
         nav_home: 'Accueil', nav_casino: 'Casino', nav_sports: 'Sports', nav_bets: 'Mes Paris',
         nav_promos: 'Promotions', nav_vip: 'Club Élite', nav_partners: 'Partenaires',
-        btn_deposit: 'Dépôt', nav_menu: 'Menu', casino_hero_sub: 'Machines à sous exclusives, jeux instantanés et tables en direct avec équité prouvée.',
+        btn_deposit: 'Dépôt', nav_menu: 'Menu',
+        casino_hero_title: 'Salon Casino <span>VoltOn</span>',
+        casino_hero_sub: 'Machines à sous exclusives, jeux instantanés et tables en direct avec équité prouvée.',
         casino_stat_games: 'Jeux disponibles', casino_stat_players: 'Joueurs actifs',
+        casino_search_ph: 'Rechercher un jeu de casino...',
         sort_featured: 'En vedette', sort_popular: 'Plus joués', sort_az: 'A — Z',
         cat_all: 'Tous', cat_popular: 'Jeux populaires', cat_new: 'Nouveaux jeux', cat_slots: 'Machines à sous',
         cat_crash: 'Jeux de Crash', cat_live: 'Casino en direct', cat_gameshow: 'Jeu télévisé',
         cat_blackjack: 'Blackjack', cat_roulette: 'Roulette', cat_baccarat: 'Baccara', cat_bonus_buy: 'Achat de Bonus',
-        btn_play: 'Jouer', btn_fullscreen: 'Plein écran', btn_close: 'Fermer'
+        btn_play: 'Jouer', btn_fullscreen: 'Plein écran', btn_close: 'Fermer',
+        btn_spin: 'SPIN', btn_bonus_buy: 'BONUS BUY',
+        casino_no_games: 'Aucun jeu ne correspond à votre recherche.',
+        menu_title: 'Navigation VoltOn', menu_group_play: 'Jeux & Paris', menu_group_wallet: 'Portefeuille',
+        nav_withdraw: 'Retrait', nav_exchange: 'Échange', nav_currency: 'Devises',
+        nav_vault: 'Coffre-fort', nav_transactions: 'Transactions', nav_tip: 'Pourboire',
+        menu_group_rewards: 'VIP & Partenaires', nav_rewards: 'Récompenses', nav_referrals: 'Parrainage',
+        nav_partners_dash: 'Espace Partenaire', nav_stats: 'Statistiques', nav_settings: 'Paramètres',
+        login_required: 'Connexion requise',
+        login_to_play: 'Veuillez vous connecter pour jouer.',
+        msg_win: 'Gain', msg_try_again: 'Essayez encore !',
+        err_spin: 'Erreur lors du tour.', err_server: 'Erreur de connexion au serveur.',
+        err_catalog: 'Erreur de chargement du catalogue.'
       },
       ar: {
         nav_home: 'الرئيسية', nav_casino: 'الكازينو', nav_sports: 'الرياضة', nav_bets: 'رهاناتي',
         nav_promos: 'العروض', nav_vip: 'نادي النخبة', nav_partners: 'الشركاء',
-        btn_deposit: 'إيداع', nav_menu: 'القائمة', casino_hero_sub: 'ماكينات سلوتس حصرية، ألعاب فورية وطاولات مباشرة بعدالة مثبتة.',
+        btn_deposit: 'إيداع', nav_menu: 'القائمة',
+        casino_hero_title: 'صالة كازينو <span>VoltOn</span>',
+        casino_hero_sub: 'ماكينات سلوتس حصرية، ألعاب فورية وطاولات مباشرة بعدالة مثبتة.',
         casino_stat_games: 'الألعاب المتاحة', casino_stat_players: 'اللاعبون النشطون',
+        casino_search_ph: 'ابحث عن لعبة كازينو...',
         sort_featured: 'المميزة', sort_popular: 'الأكثر لعباً', sort_az: 'أ — ي',
         cat_all: 'الكل', cat_popular: 'الألعاب الشائعة', cat_new: 'ألعاب جديدة', cat_slots: 'ماكينات السلوتس',
         cat_crash: 'ألعاب الكراش', cat_live: 'كازينو مباشر', cat_gameshow: 'عروض الألعاب',
         cat_blackjack: 'بلاك جاك', cat_roulette: 'روليت', cat_baccarat: 'باكارا', cat_bonus_buy: 'شراء البونص',
-        btn_play: 'العب الآن', btn_fullscreen: 'ملء الشاشة', btn_close: 'إغلاق'
+        btn_play: 'العب الآن', btn_fullscreen: 'ملء الشاشة', btn_close: 'إغلاق',
+        btn_spin: 'تدوير', btn_bonus_buy: 'شراء البونص',
+        casino_no_games: 'لا توجد ألعاب تطابق بحثك.',
+        menu_title: 'قائمة VoltOn', menu_group_play: 'الألعاب والرهانات', menu_group_wallet: 'المحفظة',
+        nav_withdraw: 'سحب', nav_exchange: 'تحويل العملات', nav_currency: 'العملات',
+        nav_vault: 'الخزنة', nav_transactions: 'المعاملات', nav_tip: 'إكرامية',
+        menu_group_rewards: 'نادي النخبة والشركاء', nav_rewards: 'المكافآت', nav_referrals: 'الإحالات',
+        nav_partners_dash: 'لوحة الشريك', nav_stats: 'الإحصائيات', nav_settings: 'الإعدادات',
+        login_required: 'تسجيل الدخول مطلوب',
+        login_to_play: 'يرجى تسجيل الدخول للعب.',
+        msg_win: 'الربح', msg_try_again: 'حاول مرة أخرى!',
+        err_spin: 'حدث خطأ أثناء الجولة.', err_server: 'خطأ في الاتصال بالخادم.',
+        err_catalog: 'خطأ في تحميل قائمة الألعاب.'
       },
       en: {
         nav_home: 'Home', nav_casino: 'Casino', nav_sports: 'Sports', nav_bets: 'My Bets',
         nav_promos: 'Promotions', nav_vip: 'Elite Club', nav_partners: 'Partners',
-        btn_deposit: 'Deposit', nav_menu: 'Menu', casino_hero_sub: 'Exclusive slots, instant games and live dealer tables with provable fairness.',
+        btn_deposit: 'Deposit', nav_menu: 'Menu',
+        casino_hero_title: '<span>VoltOn</span> Casino Lounge',
+        casino_hero_sub: 'Exclusive slots, instant games and live dealer tables with provable fairness.',
         casino_stat_games: 'Available Games', casino_stat_players: 'Active Players',
+        casino_search_ph: 'Search a casino game...',
         sort_featured: 'Featured', sort_popular: 'Most Played', sort_az: 'A — Z',
         cat_all: 'All', cat_popular: 'Popular Games', cat_new: 'New Games', cat_slots: 'Slots',
         cat_crash: 'Crash Games', cat_live: 'Live Casino', cat_gameshow: 'Game Shows',
         cat_blackjack: 'Blackjack', cat_roulette: 'Roulette', cat_baccarat: 'Baccarat', cat_bonus_buy: 'Bonus Buy',
-        btn_play: 'Play', btn_fullscreen: 'Fullscreen', btn_close: 'Close'
+        btn_play: 'Play', btn_fullscreen: 'Fullscreen', btn_close: 'Close',
+        btn_spin: 'SPIN', btn_bonus_buy: 'BONUS BUY',
+        casino_no_games: 'No games match your search.',
+        menu_title: 'VoltOn Navigation', menu_group_play: 'Games & Betting', menu_group_wallet: 'Wallet',
+        nav_withdraw: 'Withdraw', nav_exchange: 'Exchange', nav_currency: 'Currencies',
+        nav_vault: 'Vault', nav_transactions: 'Transactions', nav_tip: 'Tip',
+        menu_group_rewards: 'VIP & Partners', nav_rewards: 'Rewards', nav_referrals: 'Referrals',
+        nav_partners_dash: 'Partner Dashboard', nav_stats: 'Statistics', nav_settings: 'Settings',
+        login_required: 'Login required',
+        login_to_play: 'Please log in to play.',
+        msg_win: 'Win', msg_try_again: 'Try again!',
+        err_spin: 'Error during spin.', err_server: 'Server connection error.',
+        err_catalog: 'Error loading game catalog.'
       }
     };
 
+    function getActiveLang() {
+      return localStorage.getItem('volton_lang') || 'fr';
+    }
+
+    function t(key) {
+      const lang = getActiveLang();
+      const dict = CASINO_I18N[lang] || CASINO_I18N.fr;
+      return dict[key] || CASINO_I18N.fr[key] || key;
+    }
+
     function applyCasinoLang() {
-      const lang = localStorage.getItem('volton_lang') || 'fr';
+      const lang = getActiveLang();
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       const dict = CASINO_I18N[lang] || CASINO_I18N.fr;
+
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.textContent = dict[key];
       });
-      const searchEl = document.getElementById('game-search');
-      if (searchEl && lang === 'ar') searchEl.placeholder = 'ابحث عن لعبة كازينو...';
-      if (searchEl && lang === 'en') searchEl.placeholder = 'Search a casino game...';
+
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-html');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.placeholder = dict[key];
+      });
+    }
+
+    function getGamePlayers(game) {
+      const count = Number(game?.players_online);
+      return count > 0 ? count : 95;
     }
 
     function esc(str) {
@@ -1342,6 +1415,22 @@
       document.getElementById('wallet-dropdown')?.classList.remove('open');
     });
 
+    // Listen for balance updates from embedded custom HTML games
+    window.addEventListener('message', (event) => {
+      const data = event?.data;
+      if (!data) return;
+      const msgType = typeof data === 'string' ? data : data.type || data.action;
+      if (
+        msgType === 'volton:balance_update' ||
+        msgType === 'balance_update' ||
+        msgType === 'game_result' ||
+        msgType === 'refresh_wallet' ||
+        data.refreshWallet === true
+      ) {
+        refreshWallet();
+      }
+    });
+
     function selectCurrency(cur) {
       activeCur = cur;
       localStorage.setItem('volton_currency', cur);
@@ -1355,7 +1444,7 @@
         document.getElementById('cur-bal').textContent = '0.00';
         document.getElementById('wallet-menu').innerHTML = `
           <div class="wallet-item" onclick="slideTo('/index.html')">
-            <span>Connexion requise</span>
+            <span>${esc(t('login_required'))}</span>
           </div>`;
         return;
       }
@@ -1445,13 +1534,13 @@
 
         allGames = Array.isArray(data.games) ? data.games : [];
         document.getElementById('stat-total-games').textContent = allGames.length;
-        const totalOnline = allGames.reduce((sum, g) => sum + Number(g.players_online || 0), 0);
+        const totalOnline = allGames.reduce((sum, g) => sum + getGamePlayers(g), 0);
         if (totalOnline > 0) {
           document.getElementById('stat-live-players').textContent = totalOnline.toLocaleString('en-US');
         }
         renderGames();
       } catch (e) {
-        showToast('Erreur de chargement du catalogue.');
+        showToast(t('err_catalog'));
       }
     }
 
@@ -1478,14 +1567,15 @@
       });
 
       if (sortBy === 'players') {
-        list = [...list].sort((a, b) => Number(b.players_online || 0) - Number(a.players_online || 0));
+        list = [...list].sort((a, b) => getGamePlayers(b) - getGamePlayers(a));
       } else if (sortBy === 'az') {
         list = [...list].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
       }
 
       const grid = document.getElementById('games-grid');
       if (!list.length) {
-        grid.innerHTML = `<div class="empty-state" data-i18n="casino_no_games">Aucun jeu ne correspond à votre recherche.</div>`;
+        grid.innerHTML = `<div class="empty-state" data-i18n="casino_no_games">${esc(t('casino_no_games'))}</div>`;
+        applyCasinoLang();
         return;
       }
 
@@ -1500,16 +1590,18 @@
             <div class="game-overlay">
               <div class="game-top-badges">
                 ${g.is_new === 1 ? `<span class="tag-new">NEW</span>` : ''}
-                <span class="live-badge">${Number(g.players_online || 95)}</span>
+                <span class="live-badge">${getGamePlayers(g)}</span>
               </div>
               <div class="game-meta">
                 <div class="game-name">${esc(g.name)}</div>
-                <div class="play-pill" data-i18n="btn_play">Jouer</div>
+                <div class="play-pill" data-i18n="btn_play">${esc(t('btn_play'))}</div>
               </div>
             </div>
           </div>
         `)
         .join('');
+
+      applyCasinoLang();
     }
 
     function openGame(slug) {
@@ -1521,6 +1613,14 @@
       if (g.custom_html) {
         box.innerHTML = `<iframe id="custom-game-frame" style="width:100%;height:78vh;border:none;background:#000;display:block;"></iframe>`;
         const frame = document.getElementById('custom-game-frame');
+        frame.onload = () => {
+          try {
+            frame.contentWindow?.postMessage(
+              { type: 'volton:init', currency: activeCur, token, game_slug: g.slug },
+              '*'
+            );
+          } catch (e) {}
+        };
         frame.srcdoc = g.custom_html;
       } else {
         box.innerHTML = `
@@ -1532,13 +1632,14 @@
                 <input type="number" id="slot-bet" value="1" min="0.1" step="0.1" />
                 <button type="button" class="bet-step" onclick="adjustBet(2)">2x</button>
               </div>
-              <button type="button" class="btn-spin" onclick="spinSlot('${esc(g.slug)}', false)" data-i18n="btn_spin">SPIN</button>
-              <button type="button" class="btn-bonus" onclick="spinSlot('${esc(g.slug)}', true)" data-i18n="btn_bonus_buy">BONUS BUY</button>
+              <button type="button" class="btn-spin" onclick="spinSlot('${esc(g.slug)}', false)" data-i18n="btn_spin">${esc(t('btn_spin'))}</button>
+              <button type="button" class="btn-bonus" onclick="spinSlot('${esc(g.slug)}', true)" data-i18n="btn_bonus_buy">${esc(t('btn_bonus_buy'))}</button>
             </div>
             <div id="slot-msg" style="font-weight:800;color:var(--accent);min-height:22px;font-size:13.5px;"></div>
           </div>`;
       }
       document.getElementById('arena-modal').classList.add('open');
+      applyCasinoLang();
     }
 
     function adjustBet(factor) {
@@ -1550,7 +1651,7 @@
 
     async function spinSlot(slug, bonusBuy) {
       if (!token) {
-        showToast('Veuillez vous connecter pour jouer.');
+        showToast(t('login_to_play'));
         return;
       }
       const bet = parseFloat(document.getElementById('slot-bet').value) || 1;
@@ -1571,7 +1672,7 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          showToast(data.error || 'Erreur lors du tour.');
+          showToast(data.error || t('err_spin'));
           return;
         }
         const gridEl = document.getElementById('slot-grid');
@@ -1583,11 +1684,11 @@
         }
         document.getElementById('slot-msg').textContent =
           data.payout > 0
-            ? `Gain : +${Number(data.payout).toFixed(2)} ${activeCur}`
-            : 'Essayez encore !';
+            ? `${t('msg_win')} : +${Number(data.payout).toFixed(2)} ${activeCur}`
+            : t('msg_try_again');
         refreshWallet();
       } catch (e) {
-        showToast('Erreur de connexion au serveur.');
+        showToast(t('err_server'));
       }
     }
 
@@ -1599,6 +1700,7 @@
       document.getElementById('arena-modal').classList.remove('open');
       document.getElementById('arena-box').classList.remove('fullscreen');
       document.getElementById('arena-content').innerHTML = '';
+      refreshWallet();
     }
 
     init();
