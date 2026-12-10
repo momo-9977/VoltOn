@@ -108,8 +108,6 @@ function verifyUserToken(token) {
   }
 }
 
-const path = require('path');
-const fs = require('fs');
 
 app.use((req, res, next) => {
   if (req.method !== 'GET') return next();
