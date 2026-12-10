@@ -2028,26 +2028,26 @@
     };
 
     const SPA_PAGE_FILES = {
-      'casino': '/casino.html',
-      'sports': '/sports.html',
-      'promotions': '/promotions.html',
-      'rewards': '/rewards.html',
-      'elite-club': '/elite-club.html',
-      'vip': '/elite-club.html',
-      'deposit': '/deposit.html',
-      'withdraw': '/withdraw.html',
-      'tip': '/tip.html',
-      'vault': '/vault.html',
-      'exchange': '/exchange.html',
-      'transactions': '/transactions.html',
-      'my-bets': '/my-bets.html',
-      'currency': '/currency.html',
-      'settings': '/settings.html',
-      'stats': '/stats.html',
-      'referrals': '/referrals.html',
-      'partners': '/partners.html',
-      'partners-dashboard': '/partners-dashboard.html',
-      'game': '/game.html'
+      'casino': '/casino',
+      'sports': '/sports',
+      'promotions': '/promotions',
+      'rewards': '/rewards',
+      'elite-club': '/elite-club',
+      'vip': '/elite-club',
+      'deposit': '/deposit',
+      'withdraw': '/withdraw',
+      'tip': '/tip',
+      'vault': '/vault',
+      'exchange': '/exchange',
+      'transactions': '/transactions',
+      'my-bets': '/my-bets',
+      'currency': '/currency',
+      'settings': '/settings',
+      'stats': '/stats',
+      'referrals': '/referrals',
+      'partners': '/partners',
+      'partners-dashboard': '/partners-dashboard',
+      'game': '/game'
     };
 
     function getAuthToken() {
@@ -2532,7 +2532,7 @@
         return;
       }
 
-      const fileUrl = SPA_PAGE_FILES[view] || ('/' + view + '.html');
+      const fileUrl = SPA_PAGE_FILES[view] || ('/' + view);
       const params = new URLSearchParams(extraQuery || '');
       if (param) {
         if (view === 'game') params.set('slug', param);
@@ -3035,9 +3035,27 @@
 
       // Check initial URL path/query if opened directly on a sub-route
       const initialParams = new URLSearchParams(window.location.search);
-      const initialView = initialParams.get('page');
+      const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
+      const pathParts = rawPath ? rawPath.split('/') : [];
+
+      let initialView = initialParams.get('page') || '';
+      let initialParam = initialParams.get('filter') || initialParams.get('slug') || '';
+
+      if (!initialView && pathParts.length > 0) {
+        if (pathParts[0] === 'game' && pathParts[1]) {
+          initialView = 'game';
+          initialParam = initialParam || decodeURIComponent(pathParts[1]);
+        } else if (SPA_PAGE_FILES[pathParts[0]]) {
+          initialView = pathParts[0];
+          if (pathParts[1]) initialParam = initialParam || decodeURIComponent(pathParts[1]);
+        }
+      }
+
       if (initialView && SPA_PAGE_FILES[initialView]) {
-        loadSubpageIntoViewport(initialView, initialParams.get('filter') || '', '', false);
+        const extraQuery = initialView === 'game' && initialParams.get('play')
+          ? 'play=' + encodeURIComponent(initialParams.get('play'))
+          : '';
+        loadSubpageIntoViewport(initialView, initialParam, extraQuery, false);
       }
 
       fetchLiveChatMessages(true);

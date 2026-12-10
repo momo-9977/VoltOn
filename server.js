@@ -108,6 +108,22 @@ function verifyUserToken(token) {
   }
 }
 
+const path = require('path');
+const fs = require('fs');
+
+app.use((req, res, next) => {
+  if (req.method !== 'GET') return next();
+  const cleanPath = req.path.replace(/\/+$/, '');
+  if (!cleanPath || cleanPath === '/' || path.extname(cleanPath)) return next();
+
+  const htmlFile = path.join(__dirname, 'public', `${cleanPath}.html`);
+  if (fs.existsSync(htmlFile)) {
+    return res.sendFile(htmlFile);
+  }
+  next();
+});
+
+
 // Block standard /admin paths for security
 app.all(['/admin', '/admin/*', '/admin.html'], (req, res) => {
   res.status(404).send('404 Not Found');
