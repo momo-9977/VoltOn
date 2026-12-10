@@ -14,13 +14,12 @@
       --bg-card: #151C26;
       --bg-elevated: #1C2533;
       --bg-input: #0B0F15;
-      --border-color: rgba(255, 255, 255, 0.07);
-      --border-strong: rgba(255, 255, 255, 0.14);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
       --text-primary: #FFFFFF;
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
 
-      /* Global Tier-1 Accent: Emerald Volt + Electric Cyan */
       --accent: #00E701;
       --accent-hover: #2BFF2C;
       --accent-dark: #00B801;
@@ -28,9 +27,7 @@
       --accent-glow: rgba(0, 231, 1, 0.25);
 
       --cyan: #06B6D4;
-      --cyan-gradient: linear-gradient(135deg, #06B6D4 0%, #0284C7 100%);
       --cyan-glow: rgba(6, 182, 212, 0.25);
-
       --amber: #F59E0B;
       --danger: #EF4444;
 
@@ -59,15 +56,8 @@
       font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    button, input, select {
-      font-family: inherit;
-      outline: none;
-    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; outline: none; }
 
     /* Top Slide Progress Bar */
     #volton-slide-bar {
@@ -93,7 +83,6 @@
       100% { width: 100%; }
     }
 
-    /* Page Slide Transition */
     .page-stage {
       min-height: 100vh;
       display: flex;
@@ -107,13 +96,13 @@
     }
 
     @keyframes pageSlideIn {
-      from { opacity: 0; transform: translateX(22px); }
+      from { opacity: 0; transform: translateX(18px); }
       to { opacity: 1; transform: translateX(0); }
     }
 
     @keyframes pageSlideOut {
       from { opacity: 1; transform: translateX(0); }
-      to { opacity: 0; transform: translateX(-22px); }
+      to { opacity: 0; transform: translateX(-18px); }
     }
 
     @keyframes dropFade {
@@ -127,7 +116,7 @@
       top: 0;
       z-index: 120;
       height: var(--topbar-h);
-      background: rgba(15, 20, 28, 0.94);
+      background: rgba(15, 20, 28, 0.95);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-color);
@@ -141,14 +130,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 900;
       letter-spacing: -0.6px;
       cursor: pointer;
@@ -169,22 +158,10 @@
       overflow: hidden;
     }
 
-    .brand-logo-wrap.has-img {
-      display: flex;
-    }
+    .brand-logo-wrap.has-img { display: flex; }
+    .brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .brand span b { color: var(--accent); font-weight: 900; }
 
-    .brand-logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .brand span b {
-      color: var(--accent);
-      font-weight: 900;
-    }
-
-    /* Desktop Top Navigation */
     .desktop-nav {
       display: flex;
       align-items: center;
@@ -195,7 +172,7 @@
       color: var(--text-secondary);
       font-size: 13px;
       font-weight: 700;
-      padding: 8px 13px;
+      padding: 8px 12px;
       border-radius: 9px;
       transition: var(--transition);
       white-space: nowrap;
@@ -238,9 +215,9 @@
 
     .btn-block {
       width: 100%;
-      height: 44px;
+      height: 46px;
       font-size: 13.5px;
-      border-radius: 11px;
+      border-radius: 12px;
     }
 
     .btn-dark {
@@ -267,9 +244,10 @@
     }
 
     .btn-accent:disabled {
-      opacity: 0.55;
+      opacity: 0.45;
       cursor: not-allowed;
       transform: none;
+      box-shadow: none;
     }
 
     .btn-danger {
@@ -296,12 +274,12 @@
       justify-content: center;
       cursor: pointer;
       transition: var(--transition);
+      flex-shrink: 0;
     }
 
     .icon-pill:hover {
       background: var(--bg-elevated);
       border-color: var(--accent);
-      box-shadow: 0 0 12px var(--accent-glow);
     }
 
     .svg-ico {
@@ -315,17 +293,14 @@
       flex-shrink: 0;
     }
 
-    /* Click-to-Open Dropdowns */
-    .dropdown-box {
-      position: relative;
-    }
+    .dropdown-box { position: relative; }
 
     .wallet-trigger {
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
       color: #FFFFFF;
       height: 36px;
-      padding: 0 12px;
+      padding: 0 11px;
       border-radius: 10px;
       font-size: 12.5px;
       font-weight: 800;
@@ -336,49 +311,29 @@
       transition: border-color 0.2s;
     }
 
-    .wallet-trigger:hover, .dropdown-box.open .wallet-trigger {
-      border-color: var(--accent);
-    }
-
-    .wallet-trigger .cur-tag {
-      color: var(--accent);
-      font-weight: 900;
-    }
-
-    .wallet-trigger .caret {
-      color: var(--text-secondary);
-      transition: transform 0.2s;
-    }
-
-    .dropdown-box.open .caret {
-      transform: rotate(180deg);
-    }
+    .wallet-trigger:hover, .dropdown-box.open .wallet-trigger { border-color: var(--accent); }
+    .wallet-trigger .cur-tag { color: var(--accent); font-weight: 900; }
+    .wallet-trigger .caret { color: var(--text-secondary); transition: transform 0.2s; }
+    .dropdown-box.open .caret { transform: rotate(180deg); }
 
     .dropdown-panel {
       position: absolute;
       top: calc(100% + 9px);
       right: 0;
-      min-width: 220px;
+      min-width: 225px;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: 13px;
       padding: 7px;
-      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.85);
       display: none;
       flex-direction: column;
       gap: 2px;
       z-index: 250;
     }
 
-    html[dir="rtl"] .dropdown-panel {
-      right: auto;
-      left: 0;
-    }
-
-    .dropdown-box.open .dropdown-panel {
-      display: flex;
-      animation: dropFade 0.18s ease;
-    }
+    html[dir="rtl"] .dropdown-panel { right: auto; left: 0; }
+    .dropdown-box.open .dropdown-panel { display: flex; animation: dropFade 0.18s ease; }
 
     .wallet-item {
       background: transparent;
@@ -395,19 +350,10 @@
       text-align: inherit;
     }
 
-    .wallet-item:hover, .wallet-item.active {
-      background: var(--bg-elevated);
-    }
+    .wallet-item:hover, .wallet-item.active { background: var(--bg-elevated); }
+    .wallet-item.active span:first-child { color: var(--accent); font-weight: 900; }
 
-    .wallet-item.active span:first-child {
-      color: var(--accent);
-      font-weight: 900;
-    }
-
-    .profile-panel {
-      width: 255px;
-      padding: 10px;
-    }
+    .profile-panel { width: 255px; padding: 10px; }
 
     .vip-mini-card {
       background: linear-gradient(135deg, rgba(0, 231, 1, 0.12), rgba(6, 182, 212, 0.12));
@@ -419,17 +365,18 @@
 
     .progress-bar {
       width: 100%;
-      height: 5px;
+      height: 6px;
       background: rgba(255, 255, 255, 0.1);
       border-radius: 99px;
       overflow: hidden;
-      margin-top: 6px;
+      margin-top: 7px;
     }
 
     .progress-fill {
       height: 100%;
       background: var(--accent-gradient);
       border-radius: 99px;
+      transition: width 0.35s ease;
     }
 
     .menu-link {
@@ -445,45 +392,31 @@
       transition: all 0.18s;
     }
 
-    .menu-link:hover, .menu-link.active {
-      background: var(--bg-elevated);
-      color: #FFFFFF;
-    }
-
-    .menu-link.danger {
-      color: #F87171;
-    }
-
-    .menu-link.danger:hover {
-      background: rgba(239, 68, 68, 0.15);
-      color: #FCA5A5;
-    }
+    .menu-link:hover, .menu-link.active { background: var(--bg-elevated); color: #FFFFFF; }
+    .menu-link.danger { color: #F87171; }
+    .menu-link.danger:hover { background: rgba(239, 68, 68, 0.15); color: #FCA5A5; }
 
     /* ================= MAIN CONTAINER ================= */
     .main-container {
       width: 100%;
-      max-width: 1060px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 22px 16px 50px;
+      padding: 22px 16px 60px;
       flex: 1;
     }
 
-    /* Wallet Sub-Navigation Pills */
     .nav-pills {
       display: flex;
-      gap: 7px;
+      gap: 8px;
       overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 18px;
+      padding-bottom: 6px;
+      margin-bottom: 20px;
       scrollbar-width: none;
     }
-
-    .nav-pills::-webkit-scrollbar {
-      display: none;
-    }
+    .nav-pills::-webkit-scrollbar { display: none; }
 
     .nav-pill {
-      padding: 8px 14px;
+      padding: 8px 15px;
       border-radius: 10px;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
@@ -491,14 +424,11 @@
       font-size: 12.5px;
       font-weight: 800;
       white-space: nowrap;
+      flex-shrink: 0;
       transition: all 0.18s ease;
     }
 
-    .nav-pill:hover {
-      color: #FFFFFF;
-      border-color: var(--accent);
-    }
-
+    .nav-pill:hover { color: #FFFFFF; border-color: var(--accent); }
     .nav-pill.active {
       background: var(--accent-gradient);
       color: #050806;
@@ -507,22 +437,25 @@
       box-shadow: 0 4px 14px var(--accent-glow);
     }
 
-    /* Grid & Cards */
+    /* Anti-Overlap Grid & Cards */
     .grid-2 {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 18px;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 20px;
       align-items: start;
     }
 
     .card {
-      background: radial-gradient(circle at 90% 10%, rgba(0, 231, 1, 0.06), transparent 45%),
-                  radial-gradient(circle at 10% 90%, rgba(6, 182, 212, 0.06), transparent 45%),
+      min-width: 0;
+      width: 100%;
+      background: radial-gradient(circle at 90% 10%, rgba(0, 231, 1, 0.05), transparent 45%),
+                  radial-gradient(circle at 10% 90%, rgba(6, 182, 212, 0.05), transparent 45%),
                   var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: 18px;
       padding: 22px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
     }
 
     .card-badge {
@@ -539,83 +472,195 @@
       letter-spacing: 0.6px;
     }
 
-    .card h1, .card h2, .card h3 {
+    .card h1, .card h3 {
       font-size: 18px;
       font-weight: 900;
       color: #FFFFFF;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      line-height: 1.35;
     }
 
-    .wager-banner {
+    /* WAGER LOCK BANNER */
+    .wager-status-card {
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
+      border-radius: 13px;
+      padding: 13px 15px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wager-status-card.locked {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.42);
+    }
+
+    .wager-status-card.unlocked {
+      background: rgba(0, 231, 1, 0.06);
+      border-color: rgba(0, 231, 1, 0.3);
+    }
+
+    .wager-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .wager-banner span {
+    .wager-top span {
       font-size: 12px;
       color: var(--text-secondary);
       font-weight: 700;
     }
 
-    .wager-banner strong {
+    .wager-top strong {
       font-family: 'JetBrains Mono', monospace;
       font-size: 12.5px;
       font-weight: 800;
     }
 
-    .field-group {
+    /* LOCKED OVERLAY BOX */
+    .wager-lock-box {
+      display: none;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.1) 0%, rgba(15, 20, 28, 0.95) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 14px;
+      padding: 22px 18px;
+      text-align: center;
       margin-bottom: 14px;
+    }
+
+    .wager-lock-box.show { display: block; }
+
+    .lock-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #FBBF24;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .wager-lock-box h4 {
+      font-size: 15.5px;
+      font-weight: 900;
+      color: #FBBF24;
+      margin-bottom: 8px;
+    }
+
+    .wager-lock-box p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .wager-remaining-pill {
+      display: inline-block;
+      background: var(--bg-input);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 16px;
+    }
+
+    /* CHANNEL TABS: CRYPTO VS BANK (FIAT) */
+    .channel-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .channel-tab {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 12px 10px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      transition: var(--transition);
+      min-width: 0;
+    }
+
+    .channel-tab:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #FFFFFF;
+    }
+
+    .channel-tab.active {
+      background: rgba(0, 231, 1, 0.1);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 6px 20px rgba(0, 231, 1, 0.14);
+    }
+
+    .channel-tab.active svg { color: var(--accent); }
+
+    /* FORM FIELDS */
+    .field-group {
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     label.field-label {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: 12px;
       color: var(--text-secondary);
       font-weight: 700;
-      margin-bottom: 6px;
     }
 
     .max-link {
-      background: none;
-      border: none;
+      background: rgba(0, 231, 1, 0.12);
+      border: 1px solid rgba(0, 231, 1, 0.3);
       color: var(--accent);
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
       cursor: pointer;
       text-transform: uppercase;
     }
 
-    .max-link:hover {
-      color: var(--accent-hover);
-      text-decoration: underline;
-    }
+    .max-link:hover { background: var(--accent); color: #050806; }
 
     .form-control {
       width: 100%;
-      height: 42px;
+      height: 44px;
       background: var(--bg-input);
       border: 1px solid var(--border-strong);
       color: #FFFFFF;
       padding: 0 13px;
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 13.5px;
       font-weight: 700;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .form-control.mono {
-      font-family: 'JetBrains Mono', monospace;
-    }
+    .form-control.mono { font-family: 'JetBrains Mono', monospace; }
 
     .form-control:focus {
       border-color: var(--accent);
@@ -625,24 +670,21 @@
     .method-meta-hint {
       font-size: 11.5px;
       color: var(--text-secondary);
-      margin-top: 6px;
-      display: none;
+      margin-top: 2px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .method-meta-hint.show {
-      display: flex;
-    }
-
+    /* SUMMARY BOX */
     .summary-box {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 13px 15px;
-      margin-bottom: 16px;
+      border-radius: 13px;
+      padding: 14px 16px;
+      margin: 16px 0;
       font-size: 12.5px;
     }
 
@@ -650,42 +692,37 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 7px;
+      gap: 10px;
+      margin-bottom: 8px;
     }
 
     .summary-row:last-child {
       margin-bottom: 0;
-      padding-top: 7px;
+      padding-top: 8px;
       border-top: 1px solid var(--border-color);
     }
 
-    .summary-row span {
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
+    .summary-row span { color: var(--text-secondary); font-weight: 600; }
+    .summary-row strong { font-family: 'JetBrains Mono', monospace; font-weight: 800; }
 
-    .summary-row strong {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 800;
-    }
-
-    /* History Table */
+    /* HISTORY TABLE */
     .table-scroller {
+      width: 100%;
       overflow-x: auto;
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: 13px;
       background: var(--bg-card);
     }
 
     table {
       width: 100%;
-      min-width: 420px;
+      min-width: 440px;
       border-collapse: collapse;
       font-size: 12.5px;
     }
 
     th, td {
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-bottom: 1px solid var(--border-color);
       text-align: start;
       white-space: nowrap;
@@ -699,13 +736,11 @@
       font-weight: 800;
     }
 
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
+    tbody tr:last-child td { border-bottom: none; }
 
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 3px 9px;
       border-radius: 99px;
       font-size: 11px;
       font-weight: 800;
@@ -730,11 +765,11 @@
       border: 1px solid rgba(239, 68, 68, 0.3);
     }
 
-    /* ================= MODALS & TOAST ================= */
+    /* MODALS & TOAST */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(9, 12, 16, 0.8);
+      background: rgba(9, 12, 16, 0.82);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
@@ -742,10 +777,7 @@
       padding: 14px;
       z-index: 400;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-box {
       width: 100%;
@@ -755,7 +787,6 @@
       border-radius: 18px;
       padding: 22px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
-      animation: pageSlideIn 0.24s ease;
     }
 
     .toast-box {
@@ -768,11 +799,7 @@
       gap: 8px;
       pointer-events: none;
     }
-
-    html[dir="rtl"] .toast-box {
-      right: auto;
-      left: 18px;
-    }
+    html[dir="rtl"] .toast-box { right: auto; left: 18px; }
 
     .toast-msg {
       background: var(--bg-card);
@@ -783,15 +810,10 @@
       font-size: 12.5px;
       font-weight: 700;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
-      animation: pageSlideIn 0.22s ease;
     }
+    .toast-msg.error { border-color: var(--danger); color: #FCA5A5; }
 
-    .toast-msg.error {
-      border-color: var(--danger);
-      color: #FCA5A5;
-    }
-
-    /* ================= FOOTER ================= */
+    /* FOOTER */
     .global-footer {
       background: var(--bg-surface);
       border-top: 1px solid var(--border-color);
@@ -800,7 +822,7 @@
     }
 
     .footer-bottom {
-      max-width: 1060px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -820,7 +842,7 @@
       font-size: 11px;
     }
 
-    /* ================= MOBILE BAR (SVG ICONS + LABELS) ================= */
+    /* MOBILE BAR */
     .mob-bar {
       display: none;
       position: fixed;
@@ -830,7 +852,6 @@
       height: 60px;
       background: rgba(15, 20, 28, 0.97);
       backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border-color);
       justify-content: space-around;
       align-items: center;
@@ -851,9 +872,7 @@
       font-size: 10.5px;
       font-weight: 700;
       padding: 6px 4px;
-      border-radius: 10px;
       cursor: pointer;
-      transition: color 0.2s, background 0.2s;
     }
 
     .mob-bar button svg {
@@ -866,15 +885,9 @@
       stroke-linejoin: round;
     }
 
-    .mob-bar button.active {
-      color: var(--accent);
-    }
+    .mob-bar button.active { color: var(--accent); }
 
-    .mob-bar button.active svg {
-      filter: drop-shadow(0 0 6px var(--accent-glow));
-    }
-
-    /* ================= MOBILE SLIDE-UP MENU SHEET ================= */
+    /* MOBILE SHEET */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -884,10 +897,7 @@
       display: none;
       align-items: flex-end;
     }
-
-    .sheet-backdrop.open {
-      display: flex;
-    }
+    .sheet-backdrop.open { display: flex; }
 
     .slide-sheet {
       width: 100%;
@@ -897,12 +907,6 @@
       border-radius: 22px 22px 0 0;
       padding: 14px 16px 28px;
       overflow-y: auto;
-      animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes sheetSlideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
     }
 
     .sheet-handle {
@@ -922,10 +926,7 @@
       border-bottom: 1px solid var(--border-color);
     }
 
-    .sheet-head span {
-      font-size: 14.5px;
-      font-weight: 900;
-    }
+    .sheet-head span { font-size: 14.5px; font-weight: 900; }
 
     .sheet-close {
       background: var(--bg-card);
@@ -942,7 +943,6 @@
       font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
       color: var(--text-muted);
       margin: 12px 0 8px;
     }
@@ -961,7 +961,6 @@
       border-radius: 10px;
       font-size: 12.5px;
       font-weight: 700;
-      transition: var(--transition);
     }
 
     .sheet-links a.active {
@@ -971,44 +970,27 @@
     }
 
     @media (max-width: 960px) {
-      .desktop-nav {
-        display: none;
-      }
-      .mob-bar {
-        display: flex;
-      }
-      .global-footer {
-        padding-bottom: 78px;
-      }
+      .desktop-nav { display: none; }
+      .mob-bar { display: flex; }
+      .global-footer { padding-bottom: 78px; }
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 820px) {
       .grid-2 {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
       }
     }
 
-    @media (max-width: 680px) {
-      :root {
-        --topbar-h: 54px;
-      }
-      body {
-        font-size: 12.5px;
-      }
-      .topbar-inner {
-        padding: 0 11px;
-        gap: 7px;
-      }
-      .brand {
-        font-size: 19px;
-      }
-      .main-container {
-        padding: 14px 10px 34px;
-      }
-      .card {
-        padding: 18px 15px;
-        border-radius: 15px;
-      }
+    @media (max-width: 520px) {
+      :root { --topbar-h: 54px; }
+      .topbar-inner { padding: 0 10px; gap: 6px; }
+      .brand { font-size: 18px; }
+      .wallet-trigger { padding: 0 8px; font-size: 11.5px; }
+      .topbar-right .btn-accent { padding: 0 10px; font-size: 11.5px; }
+      .main-container { padding: 14px 12px 36px; }
+      .card { padding: 16px 14px; border-radius: 15px; }
+      .channel-tab { font-size: 12px; padding: 10px 8px; }
     }
   </style>
 </head>
@@ -1017,7 +999,7 @@
   <div class="toast-box" id="toast-box"></div>
 
   <div class="page-stage" id="page-stage">
-    <!-- TOPBAR (No Language Toggle Here — Controlled Globally from Homepage/Settings) -->
+    <!-- TOPBAR -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand" onclick="slideTo('/index.html')">
@@ -1027,7 +1009,6 @@
           <span>Volt<b>On</b></span>
         </div>
 
-        <!-- Desktop Top Navigation -->
         <nav class="desktop-nav">
           <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
           <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
@@ -1038,7 +1019,6 @@
           <a href="/partners.html" onclick="slideTo('/partners.html', event)" data-i18n="partners">Partenaires</a>
         </nav>
 
-        <!-- Authenticated Controls -->
         <div class="topbar-right">
           <div class="dropdown-box" id="wallet-dropdown">
             <button type="button" class="wallet-trigger" onclick="toggleDropdown('wallet-dropdown', event)">
@@ -1051,7 +1031,6 @@
 
           <button type="button" class="btn btn-accent" onclick="slideTo('/deposit.html')" data-i18n="deposit">Dépôt</button>
 
-          <!-- User Profile Dropdown -->
           <div class="dropdown-box" id="profile-dropdown">
             <button type="button" class="icon-pill" onclick="toggleDropdown('profile-dropdown', event)" aria-label="Profil">
               <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -1091,7 +1070,6 @@
 
     <!-- MAIN CONTENT -->
     <main class="main-container">
-      <!-- Wallet Sub-Pills -->
       <nav class="nav-pills">
         <a href="/deposit.html" onclick="slideTo('/deposit.html', event)" class="nav-pill" data-i18n="deposit">Dépôt</a>
         <a href="/withdraw.html" onclick="closeMobileMenu()" class="nav-pill active" data-i18n="withdraw">Retirer</a>
@@ -1102,55 +1080,119 @@
       </nav>
 
       <div class="grid-2">
-        <!-- Withdraw Form Card -->
+        <!-- WITHDRAW CARD -->
         <section class="card">
           <div class="card-badge" data-i18n="badge_wdr">RETRAIT RAPIDE</div>
           <h1 data-i18n="title">Retirer mes gains</h1>
 
-          <div class="wager-banner">
-            <span data-i18n="wager_lbl">Condition de mise (Wager) :</span>
-            <strong id="wager-status" style="color:var(--accent);">$0.0 / $0.0</strong>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="wdr-method" data-i18n="method">1. Méthode de retrait / Réseau</label>
-            <select class="form-control" id="wdr-method" onchange="onMethodChange()">
-              <option value="">Chargement des méthodes...</option>
-            </select>
-            <div class="method-meta-hint" id="wdr-method-hint">
-              <span id="wdr-min-txt"></span>
-              <span id="wdr-delay-txt" style="color:var(--cyan);font-weight:700;"></span>
+          <!-- WAGER REQUIREMENT STATUS BAR -->
+          <div class="wager-status-card" id="wager-card">
+            <div class="wager-top">
+              <span data-i18n="wager_lbl">Condition de mise (Wager) :</span>
+              <strong id="wager-status" style="color:var(--accent);">$0.00 / $0.00</strong>
+            </div>
+            <div class="progress-bar" style="margin-top:0;">
+              <div class="progress-fill" id="wager-progress-fill" style="width:100%;"></div>
             </div>
           </div>
 
-          <div class="field-group">
-            <label class="field-label" for="wdr-dest" id="wdr-dest-label" data-i18n="dest">2. Adresse du portefeuille ou IBAN / RIB</label>
-            <input type="text" class="form-control mono" id="wdr-dest" placeholder="Ex: TQn9Y2khEsL... ou IBAN" />
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="wdr-amount">
-              <span id="wdr-amt-label" data-i18n="amount">3. Montant à retirer ($ / USDT)</span>
-              <button type="button" class="max-link" onclick="fillMaxWithdraw()">MAX</button>
-            </label>
-            <input type="number" class="form-control mono" id="wdr-amount" min="5" step="0.1" value="20" oninput="calcNetWdr()" />
-          </div>
-
-          <div class="summary-box">
-            <div class="summary-row">
-              <span data-i18n="fee_lbl">Frais de réseau :</span>
-              <strong id="wdr-fee">$1.00</strong>
+          <!-- LOCKED MESSAGE WHEN WAGER IS NOT COMPLETED -->
+          <div class="wager-lock-box" id="wager-lock-box">
+            <div class="lock-icon-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
             </div>
-            <div class="summary-row">
-              <span data-i18n="net_lbl">Montant net reçu :</span>
-              <strong id="wdr-net" style="color:var(--accent);">$19.00</strong>
-            </div>
+            <h4 data-i18n="lock_title">Retrait verrouillé — Condition de mise requise</h4>
+            <p id="wager-lock-desc" data-i18n="lock_desc">Vous devez miser le montant requis avant de pouvoir effectuer un retrait.</p>
+            <div class="wager-remaining-pill" id="wager-remaining-pill">Reste à miser : $0.00</div>
+            <button type="button" class="btn btn-accent btn-block" onclick="slideTo('/casino.html')" data-i18n="play_now_btn">Jouer maintenant pour débloquer</button>
           </div>
 
-          <button type="button" class="btn btn-accent btn-block" id="submit-wdr-btn" onclick="submitWithdraw()" data-i18n="submit">Demander le retrait</button>
+          <!-- UNLOCKED WITHDRAW FORM -->
+          <div id="withdraw-form-area">
+            <!-- 2 SEPARATE TABS: CRYPTO vs FIAT / BANK -->
+            <div class="channel-switch">
+              <button type="button" class="channel-tab active" id="tab-crypto" onclick="switchWithdrawChannel('crypto')">
+                <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4h4.5a2 2 0 0 1 0 4h-4.5"/><line x1="11" y1="6.5" x2="11" y2="17.5"/></svg>
+                <span data-i18n="ch_crypto">Crypto</span>
+              </button>
+              <button type="button" class="channel-tab" id="tab-bank" onclick="switchWithdrawChannel('bank')">
+                <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 22 7 12 2"/><line x1="4" y1="10" x2="4" y2="18"/><line x1="9" y1="10" x2="9" y2="18"/><line x1="15" y1="10" x2="15" y2="18"/><line x1="20" y1="10" x2="20" y2="18"/><line x1="2" y1="21" x2="22" y2="21"/></svg>
+                <span data-i18n="ch_bank">Fiat / Banque</span>
+              </button>
+            </div>
+
+            <!-- CRYPTO PANEL -->
+            <div id="crypto-fields">
+              <div class="field-group">
+                <label class="field-label" for="wdr-crypto-select" data-i18n="lbl_crypto_coin">1. Devise & Réseau Crypto</label>
+                <select class="form-control" id="wdr-crypto-select" onchange="onSelectionChange()">
+                  <option value="">Chargement...</option>
+                </select>
+                <div class="method-meta-hint">
+                  <span id="crypto-min-txt"></span>
+                  <span id="crypto-delay-txt" style="color:var(--cyan);font-weight:700;"></span>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="wdr-wallet-addr" data-i18n="lbl_wallet_addr">2. Adresse du portefeuille (Wallet Address)</label>
+                <input type="text" class="form-control mono" id="wdr-wallet-addr" placeholder="Ex: TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE" />
+              </div>
+            </div>
+
+            <!-- FIAT / BANK PANEL -->
+            <div id="bank-fields" style="display:none;">
+              <div class="field-group">
+                <label class="field-label" for="wdr-bank-select" data-i18n="lbl_bank_name">1. Sélectionner votre Banque</label>
+                <select class="form-control" id="wdr-bank-select" onchange="onSelectionChange()">
+                  <option value="">Chargement des banques...</option>
+                </select>
+                <div class="method-meta-hint">
+                  <span id="bank-min-txt"></span>
+                  <span id="bank-delay-txt" style="color:var(--cyan);font-weight:700;"></span>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="wdr-bank-holder" data-i18n="lbl_bank_holder">2. Nom complet du titulaire du compte</label>
+                <input type="text" class="form-control" id="wdr-bank-holder" placeholder="Nom et Prénom" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="wdr-bank-iban" data-i18n="lbl_bank_iban">3. Numéro de compte (RIB / IBAN)</label>
+                <input type="text" class="form-control mono" id="wdr-bank-iban" placeholder="Ex: 230 780 0000000000000000 00" />
+              </div>
+            </div>
+
+            <!-- AMOUNT INPUT (SHARED) -->
+            <div class="field-group">
+              <label class="field-label" for="wdr-amount">
+                <span id="wdr-amt-label" data-i18n="amount">Montant à retirer</span>
+                <button type="button" class="max-link" onclick="fillMaxWithdraw()">MAX</button>
+              </label>
+              <input type="number" class="form-control mono" id="wdr-amount" min="5" step="0.1" value="20" oninput="calcNetWdr()" />
+            </div>
+
+            <!-- NETWORK / WITHDRAWAL FEES SUMMARY -->
+            <div class="summary-box">
+              <div class="summary-row">
+                <span id="fee-title-lbl" data-i18n="fee_lbl">Frais de réseau :</span>
+                <strong id="wdr-fee">$1.00</strong>
+              </div>
+              <div class="summary-row">
+                <span data-i18n="net_lbl">Montant net reçu :</span>
+                <strong id="wdr-net" style="color:var(--accent);">$19.00</strong>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-accent btn-block" id="submit-wdr-btn" onclick="submitWithdraw()" data-i18n="submit">Demander le retrait</button>
+          </div>
         </section>
 
-        <!-- Withdraw History Card -->
+        <!-- WITHDRAW HISTORY CARD -->
         <section class="card">
           <h3 data-i18n="history">Historique des retraits</h3>
           <div class="table-scroller">
@@ -1186,7 +1228,7 @@
     </footer>
   </div>
 
-  <!-- MOBILE BOTTOM BAR (SVG ICONS + Translated Labels) -->
+  <!-- MOBILE BOTTOM BAR -->
   <nav class="mob-bar">
     <button type="button" onclick="slideTo('/index.html')">
       <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -1271,191 +1313,148 @@
     }
 
     let activeCur = localStorage.getItem('volton_currency') || 'USDT';
+    let activeChannel = 'crypto'; // 'crypto' | 'bank'
     let userWallets = [];
     let cachedWithdrawals = [];
-    let withdrawMethods = [];
+    let cryptoMethods = [];
+    let bankMethods = [];
+    let isWagerLocked = false;
 
-    const FALLBACK_METHODS = [
-      { id: 'usdt-trc20', name: 'USDT', method_name: 'USDT', network: 'TRC20', currency: 'USDT', fee: 1, fee_type: 'fixed', min_amount: 10 },
-      { id: 'usdt-bep20', name: 'USDT', method_name: 'USDT', network: 'BEP20', currency: 'USDT', fee: 0.5, fee_type: 'fixed', min_amount: 10 },
-      { id: 'btc-main', name: 'Bitcoin (BTC)', method_name: 'BTC', network: 'Bitcoin', currency: 'BTC', fee: 1, fee_type: 'fixed', min_amount: 10 },
-      { id: 'sol-main', name: 'Solana (SOL)', method_name: 'SOL', network: 'Solana', currency: 'SOL', fee: 0.5, fee_type: 'fixed', min_amount: 10 },
-      { id: 'bank-iban', name: 'Virement Bancaire (IBAN / RIB)', method_name: 'BANK', network: 'IBAN / RIB', currency: 'USDT', fee: 1, fee_type: 'fixed', min_amount: 10 }
+    const FALLBACK_CRYPTO = [
+      { id: 'usdt-trc20', category: 'crypto', label: 'USDT (TRC20)', method_name: 'USDT', network: 'TRC20', currency: 'USDT', fee: 1, fee_type: 'fixed', min_amount: 10, delay: '~5 min' },
+      { id: 'usdt-bep20', category: 'crypto', label: 'USDT (BEP20)', method_name: 'USDT', network: 'BEP20', currency: 'USDT', fee: 0.5, fee_type: 'fixed', min_amount: 10, delay: '~3 min' },
+      { id: 'btc-main', category: 'crypto', label: 'Bitcoin (BTC)', method_name: 'BTC', network: 'Bitcoin', currency: 'BTC', fee: 1.5, fee_type: 'fixed', min_amount: 15, delay: '~15 min' },
+      { id: 'sol-main', category: 'crypto', label: 'Solana (SOL)', method_name: 'SOL', network: 'Solana', currency: 'SOL', fee: 0.5, fee_type: 'fixed', min_amount: 10, delay: '~2 min' }
+    ];
+
+    const FALLBACK_BANKS = [
+      { id: 'cih-bank', category: 'bank', label: 'CIH Bank', method_name: 'CIH Bank', network: 'Virement Bancaire', currency: 'USDT', fee: 1, fee_type: 'fixed', min_amount: 10, delay: '1h - 24h' },
+      { id: 'attijari-bank', category: 'bank', label: 'Attijariwafa Bank', method_name: 'Attijariwafa Bank', network: 'Virement Bancaire', currency: 'USDT', fee: 1, fee_type: 'fixed', min_amount: 10, delay: '1h - 24h' },
+      { id: 'bmce-bank', category: 'bank', label: 'Bank of Africa (BMCE)', method_name: 'Bank of Africa', network: 'Virement Bancaire', currency: 'USDT', fee: 1, fee_type: 'fixed', min_amount: 10, delay: '1h - 24h' }
     ];
 
     const I18N = {
       fr: {
         doc_title: 'VoltOn — Retirer',
-        home: 'Accueil',
-        casino: 'Casino',
-        sports: 'Sports',
-        my_bets: 'Mes Paris',
-        promotions: 'Promotions',
-        elite_club: 'Club Élite',
-        partners: 'Partenaires',
-        partners_dash: 'Espace Partenaire',
-        nav_menu: 'Menu',
-        btn_close: 'Fermer',
-        menu_title: 'Navigation VoltOn',
-        menu_group_play: 'Jeux et Paris',
-        menu_group_wallet: 'Portefeuille',
-        menu_group_rewards: 'VIP et Partenaires',
-        deposit: 'Dépôt',
-        withdraw: 'Retirer',
-        exchange: 'Échanger',
-        currency: 'Devises',
-        vault: 'Coffre-fort',
-        tips: 'Pourboires',
-        transactions: 'Transactions',
-        rewards: 'Récompenses',
-        refer_friend: 'Parrainage',
-        my_stats: 'Statistiques',
-        settings: 'Paramètres',
-        logout: 'Se déconnecter',
-        total_balance: 'Solde total',
-        vip_active: 'Progression VIP active',
-        badge_wdr: 'RETRAIT RAPIDE',
-        title: 'Retirer mes gains',
-        wager_lbl: 'Condition de mise (Wager) :',
-        method: '1. Méthode de retrait / Réseau',
-        dest: '2. Adresse du portefeuille ou IBAN / RIB',
-        dest_placeholder: 'Ex: TQn9Y2khEsL... ou IBAN',
-        amount: '3. Montant à retirer',
-        fee_lbl: 'Frais de réseau :',
+        home: 'Accueil', casino: 'Casino', sports: 'Sports', my_bets: 'Mes Paris',
+        promotions: 'Promotions', elite_club: 'Club Élite', partners: 'Partenaires',
+        partners_dash: 'Espace Partenaire', nav_menu: 'Menu', btn_close: 'Fermer',
+        menu_title: 'Navigation VoltOn', menu_group_play: 'Jeux et Paris',
+        menu_group_wallet: 'Portefeuille', menu_group_rewards: 'VIP et Partenaires',
+        deposit: 'Dépôt', withdraw: 'Retirer', exchange: 'Échanger', currency: 'Devises',
+        vault: 'Coffre-fort', tips: 'Pourboires', transactions: 'Transactions',
+        rewards: 'Récompenses', refer_friend: 'Parrainage', my_stats: 'Statistiques',
+        settings: 'Paramètres', logout: 'Se déconnecter', total_balance: 'Solde total',
+        vip_active: 'Progression VIP active', badge_wdr: 'RETRAIT RAPIDE',
+        title: 'Retirer mes gains', wager_lbl: 'Condition de mise (Wager) :',
+        lock_title: 'Retrait verrouillé — Wager non complété',
+        lock_desc: 'Vous devez miser le montant requis avant de pouvoir débloquer les retraits.',
+        rem_prefix: 'Reste à miser :', play_now_btn: 'Jouer maintenant pour débloquer',
+        ch_crypto: 'Crypto', ch_bank: 'Fiat / Banque',
+        lbl_crypto_coin: '1. Devise & Réseau Crypto',
+        lbl_wallet_addr: '2. Adresse du portefeuille (Wallet Address)',
+        lbl_bank_name: '1. Choisir votre Banque',
+        lbl_bank_holder: '2. Nom complet du titulaire',
+        lbl_bank_iban: '3. Numéro de compte (RIB / IBAN)',
+        amount: 'Montant à retirer',
+        fee_lbl_crypto: 'Frais de réseau :',
+        fee_lbl_bank: 'Frais de retrait :',
         net_lbl: 'Montant net reçu :',
         submit: 'Demander le retrait',
         history: 'Historique des retraits',
-        col_method: 'Méthode',
-        col_amount: 'Montant',
-        col_status: 'Statut',
-        col_date: 'Date',
-        loading_txt: 'Chargement...',
-        empty_wdr: 'Aucun retrait',
-        min_prefix: 'Min :',
-        enter_dest: 'Entrez votre adresse / IBAN',
+        col_method: 'Méthode', col_amount: 'Montant', col_status: 'Statut', col_date: 'Date',
+        loading_txt: 'Chargement...', empty_wdr: 'Aucun retrait', min_prefix: 'Min :',
+        enter_wallet: 'Veuillez saisir l’adresse de votre portefeuille',
+        enter_bank_holder: 'Veuillez saisir le nom complet du titulaire',
+        enter_bank_iban: 'Veuillez saisir votre numéro RIB / IBAN',
         min_amt_err: 'Montant minimum :',
         wdr_success: 'Demande de retrait soumise !',
         net_error: 'Erreur réseau',
         logout_confirm_title: 'Confirmation de déconnexion',
         logout_confirm_msg: 'Êtes-vous sûr de vouloir vous déconnecter ?',
-        cancel: 'Annuler',
-        yes_confirm: 'Oui, confirmer',
+        cancel: 'Annuler', yes_confirm: 'Oui, confirmer',
         footer_copy: '© 2026 VoltOn. Tous droits réservés.'
       },
       en: {
         doc_title: 'VoltOn — Withdraw',
-        home: 'Home',
-        casino: 'Casino',
-        sports: 'Sports',
-        my_bets: 'My Bets',
-        promotions: 'Promotions',
-        elite_club: 'Elite Club',
-        partners: 'Partners',
-        partners_dash: 'Partner Portal',
-        nav_menu: 'Menu',
-        btn_close: 'Close',
-        menu_title: 'VoltOn Navigation',
-        menu_group_play: 'Games & Sports',
-        menu_group_wallet: 'Wallet',
-        menu_group_rewards: 'VIP & Partners',
-        deposit: 'Deposit',
-        withdraw: 'Withdraw',
-        exchange: 'Exchange',
-        currency: 'Currency',
-        vault: 'Vault',
-        tips: 'Tip',
-        transactions: 'Transactions',
-        rewards: 'Rewards',
-        refer_friend: 'Referrals',
-        my_stats: 'Statistics',
-        settings: 'Settings',
-        logout: 'Log Out',
-        total_balance: 'Total Balance',
-        vip_active: 'VIP progress active',
-        badge_wdr: 'FAST WITHDRAWAL',
-        title: 'Withdraw My Winnings',
-        wager_lbl: 'Wagering Requirement:',
-        method: '1. Withdrawal Method / Network',
-        dest: '2. Wallet Address or IBAN / RIB',
-        dest_placeholder: 'e.g. TQn9Y2khEsL... or IBAN',
-        amount: '3. Amount to Withdraw',
-        fee_lbl: 'Network Fee:',
+        home: 'Home', casino: 'Casino', sports: 'Sports', my_bets: 'My Bets',
+        promotions: 'Promotions', elite_club: 'Elite Club', partners: 'Partners',
+        partners_dash: 'Partner Portal', nav_menu: 'Menu', btn_close: 'Close',
+        menu_title: 'VoltOn Navigation', menu_group_play: 'Games & Sports',
+        menu_group_wallet: 'Wallet', menu_group_rewards: 'VIP & Partners',
+        deposit: 'Deposit', withdraw: 'Withdraw', exchange: 'Exchange', currency: 'Currency',
+        vault: 'Vault', tips: 'Tip', transactions: 'Transactions',
+        rewards: 'Rewards', refer_friend: 'Referrals', my_stats: 'Statistics',
+        settings: 'Settings', logout: 'Log Out', total_balance: 'Total Balance',
+        vip_active: 'VIP progress active', badge_wdr: 'FAST WITHDRAWAL',
+        title: 'Withdraw My Winnings', wager_lbl: 'Wagering Requirement:',
+        lock_title: 'Withdrawal Locked — Wagering Incomplete',
+        lock_desc: 'You must complete the required wager volume before withdrawing funds.',
+        rem_prefix: 'Remaining to wager:', play_now_btn: 'Play Now to Unlock',
+        ch_crypto: 'Crypto', ch_bank: 'Fiat / Bank',
+        lbl_crypto_coin: '1. Crypto Currency & Network',
+        lbl_wallet_addr: '2. Wallet Address',
+        lbl_bank_name: '1. Select Your Bank',
+        lbl_bank_holder: '2. Account Holder Full Name',
+        lbl_bank_iban: '3. Bank Account Number (RIB / IBAN)',
+        amount: 'Amount to Withdraw',
+        fee_lbl_crypto: 'Network Fee:',
+        fee_lbl_bank: 'Withdrawal Fee:',
         net_lbl: 'Net Amount Received:',
         submit: 'Request Withdrawal',
         history: 'Withdrawal History',
-        col_method: 'Method',
-        col_amount: 'Amount',
-        col_status: 'Status',
-        col_date: 'Date',
-        loading_txt: 'Loading...',
-        empty_wdr: 'No withdrawals yet',
-        min_prefix: 'Min:',
-        enter_dest: 'Enter your wallet address or IBAN',
+        col_method: 'Method', col_amount: 'Amount', col_status: 'Status', col_date: 'Date',
+        loading_txt: 'Loading...', empty_wdr: 'No withdrawals yet', min_prefix: 'Min:',
+        enter_wallet: 'Please enter your wallet address',
+        enter_bank_holder: 'Please enter account holder full name',
+        enter_bank_iban: 'Please enter your RIB / IBAN number',
         min_amt_err: 'Minimum withdrawal:',
         wdr_success: 'Withdrawal request submitted!',
         net_error: 'Network error',
         logout_confirm_title: 'Confirm Log Out',
         logout_confirm_msg: 'Are you sure you want to log out?',
-        cancel: 'Cancel',
-        yes_confirm: 'Yes, confirm',
+        cancel: 'Cancel', yes_confirm: 'Yes, confirm',
         footer_copy: '© 2026 VoltOn. All rights reserved.'
       },
       ar: {
         doc_title: 'VoltOn — السحب',
-        home: 'الرئيسية',
-        casino: 'الكازينو',
-        sports: 'الرياضة',
-        my_bets: 'رهاناتي',
-        promotions: 'العروض',
-        elite_club: 'نادي النخبة',
-        partners: 'الشركاء',
-        partners_dash: 'لوحة الشريك',
-        nav_menu: 'القائمة',
-        btn_close: 'إغلاق',
-        menu_title: 'قائمة VoltOn',
-        menu_group_play: 'الألعاب والرهانات',
-        menu_group_wallet: 'المحفظة',
-        menu_group_rewards: 'النخبة والشركاء',
-        deposit: 'إيداع',
-        withdraw: 'سحب',
-        exchange: 'تحويل',
-        currency: 'العملات',
-        vault: 'الخزنة',
-        tips: 'الإكراميات',
-        transactions: 'المعاملات',
-        rewards: 'المكافآت',
-        refer_friend: 'الإحالات',
-        my_stats: 'الإحصائيات',
-        settings: 'الإعدادات',
-        logout: 'تسجيل الخروج',
-        total_balance: 'الرصيد الإجمالي',
-        vip_active: 'تقدم VIP نشط',
-        badge_wdr: 'سحب سريع ومباشر',
-        title: 'سحب الأرباح من حسابك',
-        wager_lbl: 'شرط التدوير (Wager) :',
-        method: '1. وسيلة السحب / الشبكة',
-        dest: '2. عنوان المحفظة أو الحساب البنكي IBAN',
-        dest_placeholder: 'مثال: TQn9Y2khEsL... أو IBAN',
-        amount: '3. المبلغ المطلوب سحبه',
-        fee_lbl: 'رسوم الشبكة :',
+        home: 'الرئيسية', casino: 'الكازينو', sports: 'الرياضة', my_bets: 'رهاناتي',
+        promotions: 'العروض', elite_club: 'نادي النخبة', partners: 'الشركاء',
+        partners_dash: 'لوحة الشريك', nav_menu: 'القائمة', btn_close: 'إغلاق',
+        menu_title: 'قائمة VoltOn', menu_group_play: 'الألعاب والرهانات',
+        menu_group_wallet: 'المحفظة', menu_group_rewards: 'النخبة والشركاء',
+        deposit: 'إيداع', withdraw: 'سحب', exchange: 'تحويل', currency: 'العملات',
+        vault: 'الخزنة', tips: 'الإكراميات', transactions: 'المعاملات',
+        rewards: 'المكافآت', refer_friend: 'الإحالات', my_stats: 'الإحصائيات',
+        settings: 'الإعدادات', logout: 'تسجيل الخروج', total_balance: 'الرصيد الإجمالي',
+        vip_active: 'تقدم VIP نشط', badge_wdr: 'سحب سريع ومباشر',
+        title: 'سحب الأرباح من حسابك', wager_lbl: 'شرط التدوير (Wager) :',
+        lock_title: 'السحب مقفل حالياً — يجب إكمال شرط التدوير',
+        lock_desc: 'لقد قمت بإيداع رصيد ولم تكمل شرط اللعب (Wager) المطلوب لفتح السحب.',
+        rem_prefix: 'المبلغ المتبقي للتدوير :', play_now_btn: 'العب الآن لفتح السحب',
+        ch_crypto: 'كريبتو (Crypto)', ch_bank: 'تحويل بنكي (Fiat / Bank)',
+        lbl_crypto_coin: '1. اختر العملة والشبكة',
+        lbl_wallet_addr: '2. عنوان المحفظة (Wallet Address)',
+        lbl_bank_name: '1. اختر البنك',
+        lbl_bank_holder: '2. الاسم الكامل لصاحب الحساب البنكي',
+        lbl_bank_iban: '3. رقم الحساب البنكي (RIB / IBAN)',
+        amount: 'المبلغ المطلوب سحبه',
+        fee_lbl_crypto: 'رسوم الشبكة :',
+        fee_lbl_bank: 'رسوم السحب :',
         net_lbl: 'المبلغ الصافي المستلم :',
         submit: 'إرسال طلب السحب',
         history: 'سجل طلبات السحب',
-        col_method: 'الوسيلة',
-        col_amount: 'المبلغ',
-        col_status: 'الحالة',
-        col_date: 'التاريخ',
-        loading_txt: 'جاري التحميل...',
-        empty_wdr: 'لا توجد طلبات سحب',
-        min_prefix: 'الحد الأدنى :',
-        enter_dest: 'أدخل عنوان المحفظة أو الحساب البنكي',
+        col_method: 'الوسيلة', col_amount: 'المبلغ', col_status: 'الحالة', col_date: 'التاريخ',
+        loading_txt: 'جاري التحميل...', empty_wdr: 'لا توجد طلبات سحب', min_prefix: 'الحد الأدنى :',
+        enter_wallet: 'يرجى إدخال عنوان المحفظة الرقمية',
+        enter_bank_holder: 'يرجى إدخال الاسم الكامل لصاحب الحساب',
+        enter_bank_iban: 'يرجى إدخال رقم الحساب البنكي RIB / IBAN',
         min_amt_err: 'الحد الأدنى للسحب :',
         wdr_success: 'تم إرسال طلب السحب بنجاح',
         net_error: 'خطأ في الاتصال بالشبكة',
         logout_confirm_title: 'تأكيد تسجيل الخروج',
         logout_confirm_msg: 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
-        cancel: 'إلغاء',
-        yes_confirm: 'نعم، تأكيد',
+        cancel: 'إلغاء', yes_confirm: 'نعم، تأكيد',
         footer_copy: '© 2026 VoltOn. جميع الحقوق محفوظة.'
       }
     };
@@ -1499,18 +1498,11 @@
       }
       const stage = document.getElementById('page-stage');
       stage.classList.add('slide-leave');
-      setTimeout(() => {
-        window.location.href = url;
-      }, 240);
+      setTimeout(() => { window.location.href = url; }, 240);
     }
 
-    function openMobileMenu() {
-      document.getElementById('mobile-sheet').classList.add('open');
-    }
-
-    function closeMobileMenu() {
-      document.getElementById('mobile-sheet').classList.remove('open');
-    }
+    function openMobileMenu() { document.getElementById('mobile-sheet').classList.add('open'); }
+    function closeMobileMenu() { document.getElementById('mobile-sheet').classList.remove('open'); }
 
     function toggleDropdown(id, e) {
       e.stopPropagation();
@@ -1526,9 +1518,7 @@
       });
     });
 
-    function closeModal(id) {
-      document.getElementById(id)?.classList.remove('open');
-    }
+    function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
 
     function openLogoutConfirmModal() {
       document.getElementById('profile-dropdown')?.classList.remove('open');
@@ -1575,116 +1565,135 @@
         .join('');
     }
 
-    function normalizeWithdrawMethod(m, idx) {
-      const rawName = m.name || m.method_name || m.title || m.label || `Method ${idx + 1}`;
-      const network = m.network || m.chain || m.sub_label || '';
+    /* =========================================================================
+       1. CLASSIFY METHODS INTO CRYPTO vs BANK (FROM ADMIN PANEL)
+       ========================================================================= */
+    function classifyAndNormalizeMethod(m, idx) {
+      const rawName = String(m.name || m.method_name || m.bank_name || m.title || m.label || `Method ${idx + 1}`).trim();
+      const network = String(m.network || m.chain || m.sub_label || '').trim();
+      const rawType = String(m.type || m.category || m.method_type || m.channel || '').toLowerCase();
+      const combined = `${rawName} ${network} ${rawType}`.toLowerCase();
+
+      const isBank = rawType === 'bank' || rawType === 'fiat' || rawType === 'wire'
+        || /bank|banque|virement|iban|rib|cih|attijari|bmce|barid|sgmb|cdm|cash|wafacash|fiat|mad|eur|usd/.test(combined);
+
       const currency = String(m.currency || m.symbol || 'USDT').toUpperCase();
       const feeVal = Number(m.fee ?? m.withdrawal_fee ?? m.fixed_fee ?? 1);
       const feePct = Number(m.fee_percent ?? m.percentage_fee ?? 0);
       const feeType = (String(m.fee_type || '').toLowerCase() === 'percent' || feePct > 0) ? 'percent' : 'fixed';
       const minAmt = Number(m.min_amount ?? m.min_withdraw ?? m.min ?? 5);
-      const delayTxt = m.processing_time || m.delay || m.eta || '';
-      const placeholder = m.placeholder || m.address_placeholder || m.instructions || t('dest_placeholder');
-      const fieldLabel = m.field_label || m.address_label || t('dest');
+      const delayTxt = String(m.processing_time || m.delay || m.eta || '');
 
-      const displayLabel = network && !String(rawName).includes(network)
+      const label = (!isBank && network && !rawName.toLowerCase().includes(network.toLowerCase()))
         ? `${rawName} (${network})`
-        : String(rawName);
+        : rawName;
 
       return {
-        id: String(m.id ?? idx),
-        label: displayLabel,
-        method_name: String(m.method_name || rawName),
-        network: String(network || rawName),
+        id: String(m.id ?? `${isBank ? 'bank' : 'crypto'}-${idx}`),
+        category: isBank ? 'bank' : 'crypto',
+        label,
+        method_name: rawName,
+        network: network || (isBank ? 'Bank Transfer' : rawName),
         currency,
         fee: feeType === 'percent' ? (feePct || feeVal) : (Number.isFinite(feeVal) ? feeVal : 1),
         fee_type: feeType,
         min_amount: Number.isFinite(minAmt) && minAmt > 0 ? minAmt : 5,
-        delay: String(delayTxt),
-        placeholder: String(placeholder),
-        fieldLabel: String(fieldLabel)
+        delay: delayTxt
       };
     }
 
-    function extractWithdrawMethodsFromPayload(payload) {
+    function extractAllMethods(payload) {
       if (!payload || typeof payload !== 'object') return [];
-      const candidates = [
+      const lists = [
         payload.withdraw_methods,
         payload.withdrawMethods,
         payload.withdrawal_methods,
-        payload.withdrawalMethods,
         payload.methods,
         payload.payment_methods,
+        payload.banks,
         payload.data?.withdraw_methods,
-        payload.data?.withdrawMethods,
-        payload.data?.methods
+        payload.data?.methods,
+        payload.data?.banks
       ];
-      for (const list of candidates) {
+      const results = [];
+      for (const list of lists) {
         if (Array.isArray(list) && list.length) {
-          return list
-            .filter((item) => item && item.active !== false && item.enabled !== false && item.status !== 'disabled')
-            .map(normalizeWithdrawMethod);
+          list.forEach((item, idx) => {
+            if (item && item.active !== false && item.enabled !== false && item.status !== 'disabled') {
+              results.push(classifyAndNormalizeMethod(item, idx));
+            }
+          });
         }
       }
-      return [];
+      return results;
     }
 
-    function renderWithdrawMethodsSelect() {
-      const sel = document.getElementById('wdr-method');
-      if (!sel) return;
-      const prevVal = sel.value;
-      const list = withdrawMethods.length ? withdrawMethods : FALLBACK_METHODS.map(normalizeWithdrawMethod);
+    function renderMethodDropdowns() {
+      const cryptoList = cryptoMethods.length ? cryptoMethods : FALLBACK_CRYPTO;
+      const bankList = bankMethods.length ? bankMethods : FALLBACK_BANKS;
 
-      sel.innerHTML = list
-        .map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`)
-        .join('');
+      const cSel = document.getElementById('wdr-crypto-select');
+      const bSel = document.getElementById('wdr-bank-select');
 
-      if (prevVal && list.some((m) => m.id === prevVal)) {
-        sel.value = prevVal;
-      } else if (list.length) {
-        sel.value = list[0].id;
+      if (cSel) {
+        const prev = cSel.value;
+        cSel.innerHTML = cryptoList.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
+        if (prev && cryptoList.some((m) => m.id === prev)) cSel.value = prev;
       }
 
-      onMethodChange();
+      if (bSel) {
+        const prev = bSel.value;
+        bSel.innerHTML = bankList.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
+        if (prev && bankList.some((m) => m.id === prev)) bSel.value = prev;
+      }
+
+      onSelectionChange();
+    }
+
+    function switchWithdrawChannel(channel) {
+      activeChannel = channel === 'bank' ? 'bank' : 'crypto';
+      document.getElementById('tab-crypto').classList.toggle('active', activeChannel === 'crypto');
+      document.getElementById('tab-bank').classList.toggle('active', activeChannel === 'bank');
+
+      document.getElementById('crypto-fields').style.display = activeChannel === 'crypto' ? 'block' : 'none';
+      document.getElementById('bank-fields').style.display = activeChannel === 'bank' ? 'block' : 'none';
+
+      const feeTitle = document.getElementById('fee-title-lbl');
+      if (feeTitle) {
+        feeTitle.textContent = activeChannel === 'bank' ? t('fee_lbl_bank') : t('fee_lbl_crypto');
+      }
+
+      onSelectionChange();
     }
 
     function getSelectedMethodObj() {
-      const list = withdrawMethods.length ? withdrawMethods : FALLBACK_METHODS.map(normalizeWithdrawMethod);
-      const id = document.getElementById('wdr-method')?.value;
-      return list.find((m) => m.id === id) || list[0] || null;
+      if (activeChannel === 'bank') {
+        const list = bankMethods.length ? bankMethods : FALLBACK_BANKS;
+        const id = document.getElementById('wdr-bank-select')?.value;
+        return list.find((m) => m.id === id) || list[0];
+      }
+      const list = cryptoMethods.length ? cryptoMethods : FALLBACK_CRYPTO;
+      const id = document.getElementById('wdr-crypto-select')?.value;
+      return list.find((m) => m.id === id) || list[0];
     }
 
-    function onMethodChange() {
+    function onSelectionChange() {
       const m = getSelectedMethodObj();
       if (!m) return;
 
       const amtLabel = document.getElementById('wdr-amt-label');
-      if (amtLabel) {
-        amtLabel.textContent = `${t('amount')} (${m.currency})`;
-      }
-
-      const destLabel = document.getElementById('wdr-dest-label');
-      if (destLabel) {
-        destLabel.textContent = m.fieldLabel || t('dest');
-      }
-
-      const destInp = document.getElementById('wdr-dest');
-      if (destInp) {
-        destInp.placeholder = m.placeholder || t('dest_placeholder');
-      }
+      if (amtLabel) amtLabel.textContent = `${t('amount')} (${m.currency})`;
 
       const amtInp = document.getElementById('wdr-amount');
-      if (amtInp) {
-        amtInp.min = String(m.min_amount || 5);
+      if (amtInp) amtInp.min = String(m.min_amount || 5);
+
+      if (activeChannel === 'crypto') {
+        document.getElementById('crypto-min-txt').textContent = `${t('min_prefix')} ${Number(m.min_amount).toFixed(2)} ${m.currency}`;
+        document.getElementById('crypto-delay-txt').textContent = m.delay || '';
+      } else {
+        document.getElementById('bank-min-txt').textContent = `${t('min_prefix')} ${Number(m.min_amount).toFixed(2)} ${m.currency}`;
+        document.getElementById('bank-delay-txt').textContent = m.delay || '';
       }
-
-      const hintBox = document.getElementById('wdr-method-hint');
-      const minTxt = document.getElementById('wdr-min-txt');
-      const delayTxt = document.getElementById('wdr-delay-txt');
-
-      if (minTxt) minTxt.textContent = `${t('min_prefix')} ${Number(m.min_amount || 5).toFixed(2)} ${m.currency}`;
-      if (delayTxt) delayTxt.textContent = m.delay || '';
-      if (hintBox) hintBox.classList.add('show');
 
       calcNetWdr();
     }
@@ -1702,7 +1711,6 @@
       const targetCur = m?.currency || activeCur || 'USDT';
       const w = userWallets.find((x) => x.currency === targetCur)
         || userWallets.find((x) => x.currency === 'USDT')
-        || userWallets.find((x) => x.currency === activeCur)
         || userWallets[0];
       const maxBal = w ? Math.max(0, Number(w.balance || 0)) : 0;
       const inp = document.getElementById('wdr-amount');
@@ -1723,6 +1731,44 @@
       document.getElementById('wdr-net').textContent = `${net.toFixed(2)} ${cur}`;
     }
 
+    /* =========================================================================
+       2. WAGER REQUIREMENT LOCK LOGIC
+       ========================================================================= */
+    function updateWagerLockState(wagered, required) {
+      const wag = Math.max(0, Number(wagered || 0));
+      const req = Math.max(0, Number(required || 0));
+      const remaining = Math.max(0, req - wag);
+      isWagerLocked = req > 0 && wag < req;
+
+      const card = document.getElementById('wager-card');
+      const statusEl = document.getElementById('wager-status');
+      const fillEl = document.getElementById('wager-progress-fill');
+      const lockBox = document.getElementById('wager-lock-box');
+      const formArea = document.getElementById('withdraw-form-area');
+      const remPill = document.getElementById('wager-remaining-pill');
+
+      statusEl.textContent = `$${wag.toFixed(2)} / $${req.toFixed(2)}`;
+      const pct = req > 0 ? Math.min(100, (wag / req) * 100) : 100;
+      fillEl.style.width = `${pct}%`;
+
+      if (isWagerLocked) {
+        card.classList.add('locked');
+        card.classList.remove('unlocked');
+        statusEl.style.color = '#FBBF24';
+        fillEl.style.background = 'linear-gradient(90deg, #F59E0B, #FBBF24)';
+        remPill.textContent = `${t('rem_prefix')} $${remaining.toFixed(2)}`;
+        lockBox.classList.add('show');
+        formArea.style.display = 'none';
+      } else {
+        card.classList.remove('locked');
+        card.classList.add('unlocked');
+        statusEl.style.color = 'var(--accent)';
+        fillEl.style.background = 'var(--accent-gradient)';
+        lockBox.classList.remove('show');
+        formArea.style.display = 'block';
+      }
+    }
+
     function renderWithdrawalsTable() {
       const l = getLang();
       const body = document.getElementById('withdrawals-history-body');
@@ -1734,7 +1780,6 @@
       }
 
       const locale = l === 'ar' ? 'ar-MA' : l === 'en' ? 'en-US' : 'fr-FR';
-
       body.innerHTML = cachedWithdrawals
         .map((w) => {
           const st = String(w.status || 'pending').toLowerCase();
@@ -1760,14 +1805,12 @@
         const val = t(el.dataset.i18n);
         if (val) el.textContent = val;
       });
-      renderWithdrawMethodsSelect();
+      switchWithdrawChannel(activeChannel);
       renderWithdrawalsTable();
     }
 
     window.addEventListener('storage', (e) => {
-      if (e.key === 'volton_lang') {
-        applyGlobalLang();
-      }
+      if (e.key === 'volton_lang') applyGlobalLang();
       if (e.key === 'volton_currency' && e.newValue) {
         activeCur = e.newValue;
         renderTopWallets();
@@ -1775,8 +1818,8 @@
       }
     });
 
-    async function fetchDynamicWithdrawMethods() {
-      const found = [];
+    async function fetchAdminWithdrawConfig() {
+      let all = [];
       try {
         const bootRes = await fetch('/api/public/bootstrap');
         if (bootRes && bootRes.ok) {
@@ -1788,14 +1831,12 @@
               document.getElementById('brand-logo-wrap')?.classList.add('has-img');
             }
           }
-          found.push(...extractWithdrawMethodsFromPayload(boot));
-          if (boot.settings) {
-            found.push(...extractWithdrawMethodsFromPayload(boot.settings));
-          }
+          all.push(...extractAllMethods(boot));
+          if (boot.settings) all.push(...extractAllMethods(boot.settings));
         }
       } catch (e) {}
 
-      if (!found.length) {
+      if (!all.length) {
         const endpoints = ['/api/withdraw/methods', '/api/wallet/withdraw-methods', '/api/wallet/methods'];
         for (const ep of endpoints) {
           try {
@@ -1803,10 +1844,10 @@
             if (r && r.ok) {
               const json = await r.json();
               const parsed = Array.isArray(json)
-                ? json.map(normalizeWithdrawMethod)
-                : extractWithdrawMethodsFromPayload(json);
+                ? json.map(classifyAndNormalizeMethod)
+                : extractAllMethods(json);
               if (parsed.length) {
-                found.push(...parsed);
+                all.push(...parsed);
                 break;
               }
             }
@@ -1814,15 +1855,16 @@
         }
       }
 
-      if (found.length) {
-        withdrawMethods = found;
+      if (all.length) {
+        cryptoMethods = all.filter((m) => m.category === 'crypto');
+        bankMethods = all.filter((m) => m.category === 'bank');
       }
-      renderWithdrawMethodsSelect();
+      renderMethodDropdowns();
     }
 
     async function initWithdraw() {
       applyGlobalLang();
-      await fetchDynamicWithdrawMethods();
+      await fetchAdminWithdrawConfig();
 
       try {
         const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
@@ -1833,9 +1875,7 @@
             document.getElementById('menu-vip-tier').textContent = me.user.vip_tier || 'Bronze I';
             const wag = Number(me.user.deposit_wagered || 0);
             const req = Number(me.user.deposit_wager_required || 0) + Number(me.user.bonus_wager_required || 0);
-            const el = document.getElementById('wager-status');
-            el.textContent = `$${wag.toFixed(1)} / $${req.toFixed(1)}`;
-            el.style.color = wag >= req ? 'var(--accent)' : 'var(--amber)';
+            updateWagerLockState(wag, req);
           }
           userWallets = Array.isArray(me.wallets) ? me.wallets : [];
           renderTopWallets();
@@ -1859,16 +1899,28 @@
     }
 
     async function submitWithdraw() {
+      if (isWagerLocked) {
+        return showToast(t('lock_title'), true);
+      }
+
       const m = getSelectedMethodObj();
-      const destination = document.getElementById('wdr-dest').value.trim();
       const amount = parseFloat(document.getElementById('wdr-amount').value) || 0;
       const minAmt = Number(m?.min_amount || 5);
       const currency = m?.currency || activeCur || 'USDT';
       const fee = computeFee(amount, m);
 
-      if (!destination) {
-        return showToast(t('enter_dest'), true);
+      let destination = '';
+      if (activeChannel === 'crypto') {
+        destination = document.getElementById('wdr-wallet-addr').value.trim();
+        if (!destination) return showToast(t('enter_wallet'), true);
+      } else {
+        const holder = document.getElementById('wdr-bank-holder').value.trim();
+        const iban = document.getElementById('wdr-bank-iban').value.trim();
+        if (!holder) return showToast(t('enter_bank_holder'), true);
+        if (!iban) return showToast(t('enter_bank_iban'), true);
+        destination = `${m?.method_name || 'Bank'} | ${holder} | ${iban}`;
       }
+
       if (amount < minAmt) {
         return showToast(`${t('min_amt_err')} ${minAmt.toFixed(2)} ${currency}`, true);
       }
@@ -1883,6 +1935,7 @@
             Authorization: 'Bearer ' + token
           },
           body: JSON.stringify({
+            channel: activeChannel,
             method_id: m?.id,
             method_name: m?.method_name || m?.label || currency,
             network: m?.network || '',
@@ -1897,7 +1950,8 @@
           showToast(data.error, true);
         } else {
           showToast(t('wdr_success'));
-          document.getElementById('wdr-dest').value = '';
+          document.getElementById('wdr-wallet-addr').value = '';
+          document.getElementById('wdr-bank-iban').value = '';
           await initWithdraw();
         }
       } catch (e) {
