@@ -3035,27 +3035,9 @@
 
       // Check initial URL path/query if opened directly on a sub-route
       const initialParams = new URLSearchParams(window.location.search);
-      const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
-      const pathParts = rawPath ? rawPath.split('/') : [];
-
-      let initialView = initialParams.get('page') || '';
-      let initialParam = initialParams.get('filter') || initialParams.get('slug') || '';
-
-      if (!initialView && pathParts.length > 0) {
-        if (pathParts[0] === 'game' && pathParts[1]) {
-          initialView = 'game';
-          initialParam = initialParam || decodeURIComponent(pathParts[1]);
-        } else if (SPA_PAGE_FILES[pathParts[0]]) {
-          initialView = pathParts[0];
-          if (pathParts[1]) initialParam = initialParam || decodeURIComponent(pathParts[1]);
-        }
-      }
-
+      const initialView = initialParams.get('page');
       if (initialView && SPA_PAGE_FILES[initialView]) {
-        const extraQuery = initialView === 'game' && initialParams.get('play')
-          ? 'play=' + encodeURIComponent(initialParams.get('play'))
-          : '';
-        loadSubpageIntoViewport(initialView, initialParam, extraQuery, false);
+        loadSubpageIntoViewport(initialView, initialParams.get('filter') || '', '', false);
       }
 
       fetchLiveChatMessages(true);
