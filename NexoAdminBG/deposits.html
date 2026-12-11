@@ -25,7 +25,6 @@
       --nexo-gold-hover: #FBBF24;
       --nexo-gold-grad: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
       --nexo-blue: #3B82F6;
-      --nexo-blue-grad: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
       --nexo-green: #10B981;
       --nexo-red: #EF4444;
 
@@ -89,6 +88,7 @@
       font-size: 18px;
       font-weight: 900;
       color: var(--text-main);
+      text-decoration: none;
     }
 
     .nexo-brand-badge {
@@ -137,7 +137,7 @@
       right: 0;
       bottom: 0;
       overflow-y: auto;
-      padding: 14px 10px;
+      padding: 14px 10px 28px;
       z-index: 950;
       transition: transform var(--transition);
     }
@@ -146,7 +146,7 @@
       font-size: 11px;
       font-weight: 800;
       color: var(--text-dim);
-      padding: 6px 10px;
+      padding: 8px 10px 5px;
     }
 
     .side-nav-item {
@@ -324,6 +324,11 @@
       text-decoration: none;
     }
 
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     .btn-sm {
       padding: 5px 10px;
       font-size: 11.5px;
@@ -351,7 +356,7 @@
       color: #34D399;
     }
 
-    .btn-ok:hover {
+    .btn-ok:hover:not(:disabled) {
       background: var(--nexo-green);
       color: #07090F;
     }
@@ -362,7 +367,7 @@
       color: #FCA5A5;
     }
 
-    .btn-no:hover {
+    .btn-no:hover:not(:disabled) {
       background: var(--nexo-red);
       color: #FFFFFF;
     }
@@ -613,32 +618,50 @@
 
   <header class="nexo-topbar">
     <div class="topbar-group">
-      <button class="icon-btn" onclick="toggleSidebar()" title="القائمة">☰</button>
-      <div class="nexo-brand">
+      <button type="button" class="icon-btn" onclick="toggleSidebar()" title="القائمة">☰</button>
+      <a href="/admin.html" class="nexo-brand">
         <span>NexoAdmin<span style="color:var(--nexo-gold)">BG</span></span>
         <span class="nexo-brand-badge">DEPOSITS</span>
-      </div>
+      </a>
     </div>
     <div class="topbar-group">
-      <button class="btn btn-dark btn-sm" onclick="fetchDeposits()">↻ تحديث</button>
+      <button type="button" class="btn btn-dark btn-sm" onclick="fetchDeposits()">↻ تحديث</button>
       <a href="/admin.html" class="btn btn-gold btn-sm">لوحة الإدارة</a>
     </div>
   </header>
 
   <div class="nexo-shell">
     <aside class="nexo-sidebar" id="nexo-sidebar">
+      <div class="side-label">الرئيسية والإدارة</div>
+      <a class="side-nav-item" href="/admin.html">
+        <span>نظرة عامة</span>
+      </a>
+      <a class="side-nav-item" href="/admin-users.html">
+        <span>المستخدمون</span>
+      </a>
+      <a class="side-nav-item" href="/admin-games.html">
+        <span>الألعاب</span>
+      </a>
+
       <div class="side-label">العمليات المالية</div>
-      <a class="side-nav-item active" href="#deposits">
+      <a class="side-nav-item active" href="/admin-deposits.html">
         <span>طلبات الإيداع</span>
         <span class="side-count" id="side-pending-badge">0</span>
-      </a>
-      <a class="side-nav-item" href="/admin-payment-methods.html">
-        <span>طرق الدفع</span>
       </a>
       <a class="side-nav-item" href="/admin-withdrawals.html">
         <span>طلبات السحب</span>
       </a>
-      <div class="side-label" style="margin-top:10px;">النظام</div>
+      <a class="side-nav-item" href="/admin-payment-methods.html">
+        <span>طرق الدفع</span>
+      </a>
+
+      <div class="side-label">الدعم والنظام</div>
+      <a class="side-nav-item" href="/admin-support.html">
+        <span>الدعم الفني</span>
+      </a>
+      <a class="side-nav-item" href="/admin-settings.html">
+        <span>إعدادات المنصة</span>
+      </a>
       <a class="side-nav-item" href="/">الرجوع للموقع</a>
     </aside>
 
@@ -676,10 +699,10 @@
       <section class="nexo-panel">
         <div class="toolbar">
           <div class="filter-pills" id="status-pills">
-            <button class="filter-pill active" data-st="all" onclick="filterStatus('all')">الكل</button>
-            <button class="filter-pill" data-st="pending" onclick="filterStatus('pending')">قيد المراجعة</button>
-            <button class="filter-pill" data-st="approved" onclick="filterStatus('approved')">مقبول</button>
-            <button class="filter-pill" data-st="rejected" onclick="filterStatus('rejected')">مرفوض</button>
+            <button type="button" class="filter-pill active" data-st="all" onclick="filterStatus('all')">الكل</button>
+            <button type="button" class="filter-pill" data-st="pending" onclick="filterStatus('pending')">قيد المراجعة</button>
+            <button type="button" class="filter-pill" data-st="approved" onclick="filterStatus('approved')">مقبول</button>
+            <button type="button" class="filter-pill" data-st="rejected" onclick="filterStatus('rejected')">مرفوض</button>
           </div>
 
           <div class="search-box">
@@ -721,7 +744,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <h3 id="details-title">تفاصيل طلب الإيداع</h3>
-        <button class="modal-x" onclick="closeModal('details-modal')">✕</button>
+        <button type="button" class="modal-x" onclick="closeModal('details-modal')">✕</button>
       </div>
       <div class="meta-grid" id="details-meta"></div>
       <div class="receipt-box" id="details-receipt"></div>
@@ -734,14 +757,14 @@
     <div class="modal-card" style="max-width:420px;">
       <div class="modal-head">
         <h3>رفض طلب الإيداع</h3>
-        <button class="modal-x" onclick="closeModal('reject-modal')">✕</button>
+        <button type="button" class="modal-x" onclick="closeModal('reject-modal')">✕</button>
       </div>
       <p style="font-size:12px;color:var(--text-sub);margin-bottom:10px;" id="reject-summary"></p>
-      <label style="display:block;font-size:12px;font-weight:700;color:var(--text-sub);margin-bottom:6px;">سبب الرفض (اختياري)</label>
+      <label for="reject-reason" style="display:block;font-size:12px;font-weight:700;color:var(--text-sub);margin-bottom:6px;">سبب الرفض (اختياري)</label>
       <textarea id="reject-reason" rows="3" placeholder="اكتب سبب الرفض إن وجد..." style="width:100%;margin-bottom:14px;"></textarea>
       <div style="display:flex;gap:8px;">
-        <button class="btn btn-dark" style="flex:1;" onclick="closeModal('reject-modal')">إلغاء</button>
-        <button class="btn btn-no" style="flex:1;" id="confirm-reject-action">تأكيد الرفض</button>
+        <button type="button" class="btn btn-dark" style="flex:1;" onclick="closeModal('reject-modal')">إلغاء</button>
+        <button type="button" class="btn btn-no" style="flex:1;" id="confirm-reject-action">تأكيد الرفض</button>
       </div>
     </div>
   </div>
@@ -751,12 +774,33 @@
   <script>
     let depositsList = [];
     let selectedStatus = 'all';
+    let isMutatingRequest = false;
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeUrl(url) {
+      const clean = String(url || '').trim();
+      if (!clean) return '';
+      if (clean.startsWith('/') && !clean.startsWith('//')) return clean;
+      if (/^https?:\/\//i.test(clean)) return clean;
+      if (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(clean)) return clean;
+      return '';
+    }
 
     function notify(msg) {
       const el = document.getElementById('toast-msg');
+      if (!el) return;
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2800);
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
     function toggleSidebar() {
@@ -765,11 +809,11 @@
     }
 
     function openModal(id) {
-      document.getElementById(id).classList.add('open');
+      document.getElementById(id)?.classList.add('open');
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
+      document.getElementById(id)?.classList.remove('open');
     }
 
     function getAuthToken() {
@@ -833,35 +877,40 @@
       }
 
       tbody.innerHTML = items.map(d => {
-        const dKind = (d.method_type || d.type || 'fiat').toUpperCase();
-        const methodName = d.method_name || d.method || 'وسيلة إيداع';
-        const refVal = d.reference || d.txid || d.tx_hash || '—';
-        const receiptSrc = d.receipt_url || d.proof_url || d.receipt || '';
-        const dateVal = d.created_at || d.date || '—';
+        const safeId = Number(d.id);
+        const dKind = escapeHtml((d.method_type || d.type || 'fiat').toUpperCase());
+        const methodName = escapeHtml(d.method_name || d.method || 'وسيلة إيداع');
+        const username = escapeHtml(d.username || 'مستخدم');
+        const email = escapeHtml(d.email || '');
+        const currency = escapeHtml(d.currency || 'USDT');
+        const refRaw = d.reference || d.txid || d.tx_hash || '—';
+        const refVal = escapeHtml(refRaw);
+        const receiptSrc = sanitizeUrl(d.receipt_url || d.proof_url || d.receipt || '');
+        const dateVal = escapeHtml(d.created_at || d.date || '—');
 
         const receiptBtn = receiptSrc
-          ? `<button class="btn btn-dark btn-sm" onclick="openDetails(${d.id})">🖼️ الإيصال</button>`
-          : `<button class="btn btn-dark btn-sm" onclick="openDetails(${d.id})">📄 تفاصيل</button>`;
+          ? `<button type="button" class="btn btn-dark btn-sm" onclick="openDetails(${safeId})">🖼️ الإيصال</button>`
+          : `<button type="button" class="btn btn-dark btn-sm" onclick="openDetails(${safeId})">📄 تفاصيل</button>`;
 
         const actions = d.status === 'pending'
           ? `
-            <button class="btn btn-ok btn-sm" onclick="approveRequest(${d.id})">✓ قبول</button>
-            <button class="btn btn-no btn-sm" onclick="openReject(${d.id})">✕ رفض</button>
+            <button type="button" class="btn btn-ok btn-sm" ${isMutatingRequest ? 'disabled' : ''} onclick="approveRequest(${safeId})">✓ قبول</button>
+            <button type="button" class="btn btn-no btn-sm" ${isMutatingRequest ? 'disabled' : ''} onclick="openReject(${safeId})">✕ رفض</button>
           `
           : `<span style="font-size:11px;color:var(--text-dim);">مغلق</span>`;
 
         return `
           <tr>
-            <td><strong>#${d.id}</strong></td>
+            <td><strong>#${safeId}</strong></td>
             <td>
-              <div style="font-weight:800;">${d.username || 'مستخدم'}</div>
-              <div style="font-size:11px;color:var(--text-dim);">${d.email || ''}</div>
+              <div style="font-weight:800;">${username}</div>
+              <div style="font-size:11px;color:var(--text-dim);">${email}</div>
             </td>
             <td>
               <span class="kind-tag">${dKind}</span>
               <div style="font-weight:700;margin-top:3px;">${methodName}</div>
             </td>
-            <td><span class="amt-val">${Number(d.amount || 0).toFixed(2)} ${d.currency || 'USDT'}</span></td>
+            <td><span class="amt-val">${Number(d.amount || 0).toFixed(2)} ${currency}</span></td>
             <td><span class="ref-code" title="${refVal}">${refVal}</span></td>
             <td>${receiptBtn}</td>
             <td style="color:var(--text-sub);white-space:nowrap;">${dateVal}</td>
@@ -876,24 +925,28 @@
       const d = depositsList.find(x => Number(x.id) === Number(id));
       if (!d) return;
 
-      const methodName = d.method_name || d.method || '—';
-      const refVal = d.reference || d.txid || d.tx_hash || '—';
-      const receiptSrc = d.receipt_url || d.proof_url || d.receipt || '';
+      const safeId = Number(d.id);
+      const methodName = escapeHtml(d.method_name || d.method || '—');
+      const username = escapeHtml(d.username || '—');
+      const currency = escapeHtml(d.currency || 'USDT');
+      const refVal = escapeHtml(d.reference || d.txid || d.tx_hash || '—');
+      const receiptSrc = sanitizeUrl(d.receipt_url || d.proof_url || d.receipt || '');
 
-      document.getElementById('details-title').textContent = `طلب إيداع #${d.id}`;
+      document.getElementById('details-title').textContent = `طلب إيداع #${safeId}`;
       document.getElementById('details-meta').innerHTML = `
-        <div><span>المستخدم:</span> <strong>${d.username || '—'}</strong></div>
-        <div><span>المبلغ:</span> <strong style="color:var(--nexo-gold-hover);">${Number(d.amount || 0).toFixed(2)} ${d.currency || 'USDT'}</strong></div>
+        <div><span>المستخدم:</span> <strong>${username}</strong></div>
+        <div><span>المبلغ:</span> <strong style="color:var(--nexo-gold-hover);">${Number(d.amount || 0).toFixed(2)} ${currency}</strong></div>
         <div><span>الوسيلة:</span> <strong>${methodName}</strong></div>
         <div><span>المرجع / TxID:</span> <strong style="word-break:break-all;">${refVal}</strong></div>
       `;
 
       const box = document.getElementById('details-receipt');
       if (receiptSrc) {
+        const safeHref = escapeHtml(receiptSrc);
         box.innerHTML = `
-          <img src="${receiptSrc}" alt="إيصال #${d.id}" />
+          <img src="${safeHref}" alt="إيصال #${safeId}" />
           <div style="margin-top:8px;">
-            <a href="${receiptSrc}" target="_blank" rel="noopener" class="btn btn-dark btn-sm">فتح الإيصال في نافذة جديدة ↗</a>
+            <a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-sm">فتح الإيصال في نافذة جديدة ↗</a>
           </div>
         `;
       } else {
@@ -903,11 +956,11 @@
       const act = document.getElementById('details-actions');
       if (d.status === 'pending') {
         act.innerHTML = `
-          <button class="btn btn-no" onclick="closeModal('details-modal'); openReject(${d.id});">✕ رفض</button>
-          <button class="btn btn-ok" onclick="closeModal('details-modal'); approveRequest(${d.id});">✓ قبول</button>
+          <button type="button" class="btn btn-no" onclick="closeModal('details-modal'); openReject(${safeId});">✕ رفض</button>
+          <button type="button" class="btn btn-ok" onclick="closeModal('details-modal'); approveRequest(${safeId});">✓ قبول</button>
         `;
       } else {
-        act.innerHTML = `<button class="btn btn-dark" onclick="closeModal('details-modal')">إغلاق</button>`;
+        act.innerHTML = `<button type="button" class="btn btn-dark" onclick="closeModal('details-modal')">إغلاق</button>`;
       }
 
       openModal('details-modal');
@@ -916,14 +969,19 @@
     function openReject(id) {
       const d = depositsList.find(x => Number(x.id) === Number(id));
       if (!d) return;
+      const safeId = Number(d.id);
       document.getElementById('reject-summary').textContent =
-        `طلب #${d.id} — ${d.username || 'مستخدم'} (${Number(d.amount || 0).toFixed(2)} ${d.currency || 'USDT'})`;
+        `طلب #${safeId} — ${d.username || 'مستخدم'} (${Number(d.amount || 0).toFixed(2)} ${d.currency || 'USDT'})`;
       document.getElementById('reject-reason').value = '';
-      document.getElementById('confirm-reject-action').onclick = () => rejectRequest(d.id);
+      document.getElementById('confirm-reject-action').onclick = () => rejectRequest(safeId);
       openModal('reject-modal');
     }
 
     async function approveRequest(id) {
+      if (isMutatingRequest) return;
+      isMutatingRequest = true;
+      renderTable();
+
       const tok = getAuthToken();
       try {
         const res = await fetch(`/api/admin/deposits/${id}/approve`, {
@@ -939,17 +997,23 @@
           return;
         }
         notify(`تم قبول طلب الإيداع #${id}`);
-        fetchDeposits();
+        await fetchDeposits();
       } catch (e) {
         notify('خطأ في الاتصال بالسيرفر');
+      } finally {
+        isMutatingRequest = false;
+        renderTable();
       }
     }
 
     async function rejectRequest(id) {
+      if (isMutatingRequest) return;
       const reason = document.getElementById('reject-reason').value.trim();
       const tok = getAuthToken();
       closeModal('reject-modal');
 
+      isMutatingRequest = true;
+      renderTable();
       try {
         const res = await fetch(`/api/admin/deposits/${id}/reject`, {
           method: 'POST',
@@ -965,9 +1029,12 @@
           return;
         }
         notify(`تم رفض طلب الإيداع #${id}`);
-        fetchDeposits();
+        await fetchDeposits();
       } catch (e) {
         notify('خطأ في الاتصال بالسيرفر');
+      } finally {
+        isMutatingRequest = false;
+        renderTable();
       }
     }
 
@@ -979,8 +1046,9 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
+          const errMsg = escapeHtml(data.error || data.message || 'تعذر جلب طلبات الإيداع من السيرفر');
           document.getElementById('deposits-rows').innerHTML =
-            `<tr><td colspan="9" style="text-align:center;color:var(--nexo-red);padding:24px;">${data.error || data.message || 'تعذر جلب طلبات الإيداع من السيرفر'}</td></tr>`;
+            `<tr><td colspan="9" style="text-align:center;color:var(--nexo-red);padding:24px;">${errMsg}</td></tr>`;
           return;
         }
         depositsList = Array.isArray(data) ? data : (data.deposits || data.data || []);
