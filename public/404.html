@@ -3,51 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoltOn — 404 Page introuvable</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <title>404 — Page introuvable | VoltOn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-body: #090C10;
       --bg-surface: #0F141C;
       --bg-card: #151C26;
       --bg-elevated: #1C2533;
-      --bg-input: #0B0F15;
       --border-color: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
+      --border-strong: rgba(255, 255, 255, 0.16);
       --text-primary: #FFFFFF;
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
-
       --accent: #00E701;
-      --accent-hover: #2BFF2C;
       --accent-dark: #00B801;
       --accent-gradient: linear-gradient(135deg, #00E701 0%, #00B801 100%);
       --accent-glow: rgba(0, 231, 1, 0.25);
-
       --cyan: #06B6D4;
       --cyan-gradient: linear-gradient(135deg, #06B6D4 0%, #0284C7 100%);
-      --cyan-glow: rgba(6, 182, 212, 0.25);
-
       --danger: #EF4444;
-      --transition: 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       background-color: var(--bg-body);
       color: var(--text-primary);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 13.5px;
-      line-height: 1.5;
-      min-height: 100%;
+      min-height: 100vh;
       overflow-x: hidden;
     }
 
@@ -55,60 +44,40 @@
       font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
     }
 
-    button {
-      font-family: inherit;
-      outline: none;
-    }
-
-    @keyframes errFadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes floatGlow {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
-    }
-
-    .main-container {
-      width: 100%;
-      max-width: 820px;
-      min-height: calc(100vh - 130px);
-      margin: 0 auto;
-      padding: 28px 16px 76px;
+    .not-found-shell {
+      min-height: calc(100vh - 80px);
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: errFadeUp 0.28s ease;
+      padding: 24px 14px;
+      position: relative;
     }
 
-    .error-card {
+    .not-found-card {
       width: 100%;
-      background: radial-gradient(circle at 85% 15%, rgba(0, 231, 1, 0.14), transparent 48%),
-                  radial-gradient(circle at 15% 85%, rgba(6, 182, 212, 0.14), transparent 48%),
-                  linear-gradient(145deg, #101722 0%, #0B0F16 100%);
+      max-width: 540px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(0, 231, 1, 0.13), transparent 55%),
+        radial-gradient(circle at 85% 90%, rgba(6, 182, 212, 0.12), transparent 50%),
+        linear-gradient(160deg, var(--bg-surface) 0%, #0B0F15 100%);
       border: 1px solid var(--border-strong);
-      border-radius: 24px;
-      padding: 40px 28px;
+      border-radius: var(--radius-lg);
+      padding: 34px 24px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      position: relative;
-      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      background: rgba(239, 68, 68, 0.13);
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      background: rgba(239, 68, 68, 0.12);
       border: 1px solid rgba(239, 68, 68, 0.35);
       color: #FCA5A5;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
-      padding: 4px 13px;
-      border-radius: 99px;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
       margin-bottom: 14px;
     }
 
@@ -128,11 +97,18 @@
       letter-spacing: -4px;
       background: linear-gradient(135deg, #FFFFFF 15%, var(--accent) 55%, var(--cyan) 95%);
       -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
+      color: transparent;
       filter: drop-shadow(0 12px 28px rgba(0, 231, 1, 0.22));
       margin-bottom: 14px;
       animation: floatGlow 3.6s ease-in-out infinite;
       user-select: none;
+    }
+
+    @keyframes floatGlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
     }
 
     .err-title {
@@ -144,320 +120,191 @@
     }
 
     .err-desc {
-      max-width: 500px;
-      margin: 0 auto 18px;
       font-size: 13.5px;
       color: var(--text-secondary);
+      max-width: 420px;
+      margin: 0 auto 22px;
+      line-height: 1.6;
     }
 
-    .path-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      max-width: 100%;
-      background: var(--bg-input);
+    .err-path-box {
+      display: inline-block;
+      background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 7px 14px;
-      margin-bottom: 24px;
+      border-radius: 9px;
+      padding: 6px 12px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      color: #67E8F9;
-      direction: ltr;
-    }
-
-    .path-box span {
+      font-size: 11.5px;
+      color: var(--cyan);
+      margin-bottom: 22px;
+      max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      max-width: 340px;
     }
 
-    .actions-row {
+    .err-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 28px;
     }
 
-    .btn {
+    .nf-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      height: 42px;
-      padding: 0 20px;
-      border-radius: 11px;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
       font-size: 13px;
       font-weight: 800;
       border: 1px solid transparent;
       cursor: pointer;
       transition: var(--transition);
-      white-space: nowrap;
+      text-decoration: none;
     }
 
-    .btn-accent {
+    .nf-btn-primary {
       background: var(--accent-gradient);
       color: #050806;
-      font-weight: 900;
+      box-shadow: 0 6px 20px var(--accent-glow);
     }
 
-    .btn-accent:hover {
+    .nf-btn-primary:hover {
       filter: brightness(1.06);
       transform: translateY(-1px);
-      box-shadow: 0 8px 22px var(--accent-glow);
     }
 
-    .btn-dark {
+    .nf-btn-secondary {
       background: var(--bg-card);
       border-color: var(--border-strong);
       color: #FFFFFF;
     }
 
-    .btn-dark:hover {
+    .nf-btn-secondary:hover {
       background: var(--bg-elevated);
-      border-color: var(--accent);
+      border-color: var(--cyan);
     }
 
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding-top: 22px;
-      border-top: 1px solid var(--border-color);
-      text-align: inherit;
-    }
-
-    .quick-card {
-      background: rgba(21, 28, 38, 0.85);
-      border: 1px solid var(--border-color);
-      border-radius: 13px;
-      padding: 13px 14px;
-      cursor: pointer;
-      transition: var(--transition);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+    .nf-btn-cyan {
+      background: var(--cyan-gradient);
       color: #FFFFFF;
     }
 
-    .quick-card:hover {
-      background: var(--bg-elevated);
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-
-    .quick-title {
-      font-size: 13px;
-      font-weight: 800;
-      margin-bottom: 2px;
-    }
-
-    .quick-sub {
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-
-    .quick-arrow {
-      color: var(--accent);
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 800;
-      font-size: 14px;
-      flex-shrink: 0;
-    }
-
-    html[dir="rtl"] .quick-arrow {
-      transform: scaleX(-1);
-    }
-
-    @media (max-width: 680px) {
-      .main-container {
-        padding: 18px 12px 86px;
-        min-height: calc(100vh - 115px);
-      }
-      .error-card {
-        padding: 30px 16px;
-        border-radius: 18px;
-      }
-      .err-title {
-        font-size: 19px;
-      }
-      .quick-grid {
-        grid-template-columns: 1fr;
-      }
-      .actions-row .btn {
-        width: 100%;
-      }
+    .nf-btn-cyan:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
     }
   </style>
 </head>
 <body>
-  <main class="main-container">
-    <section class="error-card">
+  <div class="not-found-shell">
+    <div class="not-found-card">
       <div class="status-pill">
         <span class="status-dot"></span>
-        <span data-i18n="err_badge">ERREUR 404</span>
+        <span id="nf-badge-text">ERREUR 404</span>
       </div>
 
       <div class="code-404">404</div>
 
-      <h1 class="err-title" data-i18n="err_title">Oups ! Cette page est introuvable</h1>
-      <p class="err-desc" data-i18n="err_desc">
-        Le lien que vous avez suivi n'existe pas, a été déplacé ou n'est plus disponible sur VoltOn.
+      <h1 class="err-title" id="nf-title">Page introuvable</h1>
+      <p class="err-desc" id="nf-desc">
+        La page ou la ressource que vous recherchez n'existe pas ou a été déplacée.
       </p>
 
-      <div class="path-box">
-        <span id="invalid-path">/404</span>
-      </div>
+      <div class="err-path-box" id="nf-current-path">/404</div>
 
-      <div class="actions-row">
-        <button type="button" class="btn btn-accent" onclick="goToPage('home')" data-i18n="btn_home">
-          Retour à l'accueil
+      <div class="err-actions">
+        <button type="button" class="nf-btn nf-btn-primary" onclick="goVoltOnHomeSafe()">
+          <span id="nf-home-btn">Retour à l'accueil</span>
         </button>
-        <button type="button" class="btn btn-dark" onclick="goBackSafe()" data-i18n="btn_back">
-          Page précédente
+        <button type="button" class="nf-btn nf-btn-cyan" onclick="goVoltOnCasinoSafe()">
+          <span id="nf-casino-btn">Casino</span>
         </button>
-      </div>
-
-      <div class="quick-grid">
-        <button type="button" class="quick-card" onclick="goToPage('casino')">
-          <div>
-            <div class="quick-title" data-i18n="nav_casino">Casino</div>
-            <div class="quick-sub" data-i18n="sub_casino">Slots & Jeux Originals</div>
-          </div>
-          <span class="quick-arrow">→</span>
-        </button>
-
-        <button type="button" class="quick-card" onclick="goToPage('sports')">
-          <div>
-            <div class="quick-title" data-i18n="nav_sports">Sports</div>
-            <div class="quick-sub" data-i18n="sub_sports">Paris en direct</div>
-          </div>
-          <span class="quick-arrow">→</span>
-        </button>
-
-        <button type="button" class="quick-card" onclick="goToPage('promotions')">
-          <div>
-            <div class="quick-title" data-i18n="nav_promo">Promotions</div>
-            <div class="quick-sub" data-i18n="sub_promo">Bonus & Récompenses</div>
-          </div>
-          <span class="quick-arrow">→</span>
+        <button type="button" class="nf-btn nf-btn-secondary" onclick="goVoltOnBackSafe()">
+          <span id="nf-back-btn">Page précédente</span>
         </button>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
 
   <script>
-    (function () {
-      function goToPage(view, param, extraQuery) {
-        const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '') || 'home';
-        if (typeof window.navigate === 'function') {
-          window.navigate(cleanView, param || '', extraQuery || '');
-        } else {
-          window.location.href = cleanView === 'home' ? '/' : '/' + cleanView;
-        }
-      }
-      window.goToPage = goToPage;
+    (function init404Page() {
+      const lang = localStorage.getItem('volton_lang') || document.documentElement.lang || 'fr';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 
-      window.goBackSafe = function () {
-        if (window.history.length > 1) {
-          window.history.back();
-        } else {
-          goToPage('home');
-        }
-      };
-
-      const I18N = {
+      const copy = {
         fr: {
-          doc_title: 'VoltOn — 404 Page introuvable',
-          err_badge: 'ERREUR 404',
-          err_title: 'Oups ! Cette page est introuvable',
-          err_desc: "Le lien que vous avez suivi n'existe pas, a été déplacé ou n'est plus disponible sur VoltOn.",
-          btn_home: "Retour à l'accueil",
-          btn_back: 'Page précédente',
-          nav_casino: 'Casino',
-          sub_casino: 'Slots & Jeux Originals',
-          nav_sports: 'Sports',
-          sub_sports: 'Paris en direct',
-          nav_promo: 'Promotions',
-          sub_promo: 'Bonus & Récompenses'
-        },
-        en: {
-          doc_title: 'VoltOn — 404 Page Not Found',
-          err_badge: 'ERROR 404',
-          err_title: 'Oops! This page could not be found',
-          err_desc: 'The link you followed does not exist, has been moved, or is no longer available on VoltOn.',
-          btn_home: 'Back to Home',
-          btn_back: 'Previous Page',
-          nav_casino: 'Casino',
-          sub_casino: 'Slots & Originals Games',
-          nav_sports: 'Sports',
-          sub_sports: 'Live & Pre-match Odds',
-          nav_promo: 'Promotions',
-          sub_promo: 'Bonuses & Rewards'
+          badge: 'ERREUR 404',
+          title: 'Page introuvable',
+          desc: "La page ou la ressource que vous recherchez n'existe pas ou a été déplacée.",
+          home: "Retour à l'accueil",
+          casino: 'Casino',
+          back: 'Page précédente'
         },
         ar: {
-          doc_title: 'VoltOn — 404 الصفحة غير موجودة',
-          err_badge: 'خطأ 404',
-          err_title: 'عذراً! هذه الصفحة غير موجودة',
-          err_desc: 'الرابط الذي حاولت الدخول إليه غير صحيح أو تم نقله أو لم يعد متوفراً على منصة VoltOn.',
-          btn_home: 'العودة إلى الرئيسية',
-          btn_back: 'الصفحة السابقة',
-          nav_casino: 'الكازينو',
-          sub_casino: 'ألعاب السلوتس والألعاب الحصرية',
-          nav_sports: 'الرياضة',
-          sub_sports: 'المراهنات المباشرة',
-          nav_promo: 'العروض',
-          sub_promo: 'المكافآت والجوائز'
+          badge: 'خطأ 404',
+          title: 'الصفحة غير موجودة',
+          desc: 'الصفحة أو الرابط الذي تبحث عنه غير متوفر أو تم نقله.',
+          home: 'العودة إلى الرئيسية',
+          casino: 'الكازينو',
+          back: 'الصفحة السابقة'
+        },
+        en: {
+          badge: 'ERROR 404',
+          title: 'Page Not Found',
+          desc: 'The page or resource you are looking for does not exist or has been moved.',
+          home: 'Back to Home',
+          casino: 'Casino',
+          back: 'Go Back'
         }
+      }[lang] || {};
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val) el.textContent = val;
       };
 
-      function getLang() {
-        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'fr';
-        return I18N[saved] ? saved : 'fr';
+      setTxt('nf-badge-text', copy.badge);
+      setTxt('nf-title', copy.title);
+      setTxt('nf-desc', copy.desc);
+      setTxt('nf-home-btn', copy.home);
+      setTxt('nf-casino-btn', copy.casino);
+      setTxt('nf-back-btn', copy.back);
+
+      const pathEl = document.getElementById('nf-current-path');
+      if (pathEl) {
+        const rawPath = window.location.pathname || '/404';
+        pathEl.textContent = rawPath === '/404.html' ? '/404' : rawPath;
       }
-
-      function t(key) {
-        const l = getLang();
-        return I18N[l][key] || I18N.fr[key] || key;
-      }
-
-      function applyGlobalLang() {
-        const l = getLang();
-        document.documentElement.lang = l;
-        document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-        document.title = t('doc_title');
-        document.querySelectorAll('[data-i18n]').forEach((el) => {
-          const val = t(el.dataset.i18n);
-          if (val) el.textContent = val;
-        });
-      }
-
-      function onStorageChange(e) {
-        if (e.key === 'volton_lang') {
-          applyGlobalLang();
-        }
-      }
-
-      window.addEventListener('storage', onStorageChange);
-
-      window.__voltonCleanupSubpage = function () {
-        window.removeEventListener('storage', onStorageChange);
-      };
-
-      function init404Page() {
-        applyGlobalLang();
-        const pathEl = document.getElementById('invalid-path');
-        if (pathEl) {
-          pathEl.textContent = window.location.pathname || '/404';
-        }
-      }
-
-      init404Page();
     })();
+
+    function goVoltOnHomeSafe() {
+      if (typeof window.navigateWithGlass === 'function') {
+        window.navigateWithGlass('home');
+      } else {
+        window.location.href = '/';
+      }
+    }
+
+    function goVoltOnCasinoSafe() {
+      if (typeof window.navigateWithGlass === 'function') {
+        window.navigateWithGlass('casino');
+      } else {
+        window.location.href = '/casino';
+      }
+    }
+
+    function goVoltOnBackSafe() {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        goVoltOnHomeSafe();
+      }
+    }
   </script>
 </body>
 </html>
