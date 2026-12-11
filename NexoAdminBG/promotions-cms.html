@@ -968,6 +968,8 @@
     let editingPromoCmsId = null;
     let activePromoFilter = 'all';
     let pendingDeleteTarget = null;
+    let isSavingSponsor = false;
+    let isSavingPromoCms = false;
 
     function esc(s) {
       return window.AdminApp && typeof AdminApp.escapeHtml === 'function'
@@ -977,6 +979,25 @@
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+    }
+
+    function getAdminToken() {
+      return (
+        localStorage.getItem('nexo_admin_token') ||
+        localStorage.getItem('admin_token') ||
+        localStorage.getItem('volton_admin_token') ||
+        localStorage.getItem('volton_token') ||
+        localStorage.getItem('token') ||
+        ''
+      );
+    }
+
+    function normalizeSafeUrl(raw) {
+      const val = String(raw || '').trim();
+      if (!val) return '';
+      if (/^(javascript|data|vbscript):/i.test(val)) return '';
+      if (/^https?:\/\//i.test(val) || val.startsWith('/')) return val;
+      return 'https://' + val;
     }
 
     // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
@@ -1118,13 +1139,14 @@
         } catch (primaryErr) {}
       }
 
-      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const token = getAdminToken();
       const actualMethod = typeof method === 'string' ? method : 'GET';
       const opts = {
         method: actualMethod,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
         },
       };
       if (body && actualMethod !== 'GET') opts.body = JSON.stringify(body);
@@ -1132,7 +1154,7 @@
       const res = await fetch('/api/admin' + subPath, opts);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || 'تعذر إتمام الطلب');
+        throw new Error(data.error || data.message || 'تعذر إتمام الطلب');
       }
       return data;
     }
@@ -1144,9 +1166,9 @@
         const bDep = document.getElementById('badge-dep');
         const bWd = document.getElementById('badge-wd');
         const bPart = document.getElementById('badge-part');
-        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+        if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+        if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
       } catch (e) {}
     }
 
@@ -1158,9 +1180,11 @@
     };
 
     function previewLink(inputId) {
-      const url = document.getElementById(inputId).value.trim();
-      if (!url) return notify('أدخل الرابط أولاً للمعاينة', 'warning');
-      window.open(url, '_blank', 'noopener,noreferrer');
+      const rawUrl = document.getElementById(inputId).value.trim();
+      if (!rawUrl) return notify('أدخل الرابط أولاً للمعاينة', 'warning');
+      const safeUrl = normalizeSafeUrl(rawUrl);
+      if (!safeUrl) return notify('صيغة الرابط غير صالحة', 'error');
+      window.open(safeUrl, '_blank', 'noopener,noreferrer');
     }
 
     async function loadCms() {
@@ -1169,13 +1193,25 @@
         const res = await cmsRequest('/cms');
         if (!res) return;
 
-        cmsState.links = res.links || {};
+        let normalizedLinks = {};
+        if (Array.isArray(res.links)) {
+          res.links.forEach((item) => {
+            if (item && item.key) normalizedLinks[item.key] = item.value ?? '';
+          });
+        } else if (res.links && typeof res.links === 'object') {
+          normalizedLinks = res.links;
+        }
+
+        cmsState.links = normalizedLinks;
         cmsState.sponsors = Array.isArray(res.sponsors) ? res.sponsors : [];
         cmsState.promotions = Array.isArray(res.promotions) ? res.promotions : [];
 
-        document.getElementById('lnk-tg').value = cmsState.links.telegram_url || '';
-        document.getElementById('lnk-wa').value = cmsState.links.whatsapp_url || '';
-        document.getElementById('lnk-app').value = cmsState.links.app_download_url || '';
+        document.getElementById('lnk-tg').value =
+          cmsState.links.telegram_url ?? cmsState.links.telegramUrl ?? '';
+        document.getElementById('lnk-wa').value =
+          cmsState.links.whatsapp_url ?? cmsState.links.whatsappUrl ?? '';
+        document.getElementById('lnk-app').value =
+          cmsState.links.app_download_url ?? cmsState.links.appDownloadUrl ?? '';
 
         updateKpis();
         renderSponsors();
@@ -1189,9 +1225,9 @@
       const spCount = cmsState.sponsors.length;
       const prCount = cmsState.promotions.length;
       const activeLinks = [
-        cmsState.links.telegram_url,
-        cmsState.links.whatsapp_url,
-        cmsState.links.app_download_url,
+        cmsState.links.telegram_url ?? cmsState.links.telegramUrl,
+        cmsState.links.whatsapp_url ?? cmsState.links.whatsappUrl,
+        cmsState.links.app_download_url ?? cmsState.links.appDownloadUrl,
       ].filter((v) => String(v || '').trim().length > 0).length;
 
       document.getElementById('kpi-sponsors').textContent = spCount;
@@ -1225,9 +1261,11 @@
       container.innerHTML = cmsState.sponsors
         .map((s) => {
           const initial = (String(s.name || 'S').trim()[0] || 'S').toUpperCase();
-          const avatarHtml = s.logo_url
-            ? `<img src="${esc(s.logo_url)}" alt="${esc(s.name)}" data-initial="${esc(initial)}" onerror="this.parentElement.textContent=this.dataset.initial">`
+          const safeLogo = normalizeSafeUrl(s.logo_url);
+          const avatarHtml = safeLogo
+            ? `<img src="${esc(safeLogo)}" alt="${esc(s.name)}" data-initial="${esc(initial)}" onerror="this.parentElement.textContent=this.dataset.initial">`
             : esc(initial);
+          const safeId = Number(s.id);
 
           return `
             <div class="sponsor-item">
@@ -1239,8 +1277,8 @@
                 </div>
               </div>
               <div class="actions-cell">
-                <button type="button" class="btn btn-dark btn-sm" onclick="startEditSponsor(${Number(s.id)})">✏️ تعديل</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="openDeleteCmsModal('sponsor', ${Number(s.id)})">🗑️ حذف</button>
+                <button type="button" class="btn btn-dark btn-sm" onclick="startEditSponsor(${safeId})">✏️ تعديل</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="openDeleteCmsModal('sponsor', ${safeId})">🗑️ حذف</button>
               </div>
             </div>
           `;
@@ -1269,6 +1307,7 @@
       tbody.innerHTML = list
         .map((p) => {
           const catLabel = CAT_LABELS[p.category] || esc(p.category);
+          const safeId = Number(p.id);
           return `
             <tr>
               <td><span class="cat-badge cat-${esc(p.category)}">${catLabel}</span></td>
@@ -1277,8 +1316,8 @@
               <td style="color:var(--muted-silver);max-width:340px;">${esc(p.description || '—')}</td>
               <td>
                 <div class="actions-cell">
-                  <button type="button" class="btn btn-dark btn-sm" onclick="startEditPromoCms(${Number(p.id)})">✏️ تعديل</button>
-                  <button type="button" class="btn btn-danger btn-sm" onclick="openDeleteCmsModal('promotion', ${Number(p.id)})">🗑️ حذف</button>
+                  <button type="button" class="btn btn-dark btn-sm" onclick="startEditPromoCms(${safeId})">✏️ تعديل</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="openDeleteCmsModal('promotion', ${safeId})">🗑️ حذف</button>
                 </div>
               </td>
             </tr>
@@ -1290,6 +1329,7 @@
     async function saveLinks() {
       const btn1 = document.getElementById('save-links-btn');
       const btn2 = document.getElementById('save-links-top');
+      if (btn1.disabled) return;
       btn1.disabled = btn2.disabled = true;
 
       try {
@@ -1345,6 +1385,8 @@
     }
 
     async function saveSponsor() {
+      if (isSavingSponsor) return;
+
       const name = document.getElementById('sp-name').value.trim();
       const subtitle = document.getElementById('sp-sub').value.trim();
       const logo_url = document.getElementById('sp-logo').value.trim();
@@ -1353,6 +1395,10 @@
 
       const data = { name, subtitle, logo_url };
       if (editingSponsorId !== null) data.id = editingSponsorId;
+
+      const btn = document.getElementById('save-sponsor-btn');
+      isSavingSponsor = true;
+      if (btn) btn.disabled = true;
 
       try {
         await cmsRequest('/cms', 'POST', {
@@ -1369,6 +1415,9 @@
         loadCms();
       } catch (err) {
         notify(err.message || 'تعذر حفظ بيانات الراعي', 'error');
+      } finally {
+        isSavingSponsor = false;
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -1411,6 +1460,8 @@
     }
 
     async function savePromoCms() {
+      if (isSavingPromoCms) return;
+
       const category = document.getElementById('cms-cat').value;
       const title = document.getElementById('cms-title').value.trim();
       const prize_pool = document.getElementById('cms-prize').value.trim();
@@ -1421,6 +1472,10 @@
 
       const data = { category, title, prize_pool, description, image_url };
       if (editingPromoCmsId !== null) data.id = editingPromoCmsId;
+
+      const btn = document.getElementById('save-promo-cms-btn');
+      isSavingPromoCms = true;
+      if (btn) btn.disabled = true;
 
       try {
         await cmsRequest('/cms', 'POST', {
@@ -1437,6 +1492,9 @@
         loadCms();
       } catch (err) {
         notify(err.message || 'تعذر حفظ العرض الترويجي', 'error');
+      } finally {
+        isSavingPromoCms = false;
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -1491,9 +1549,9 @@
             const bDep = document.getElementById('badge-dep');
             const bWd = document.getElementById('badge-wd');
             const bPart = document.getElementById('badge-part');
-            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+            if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+            if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
           });
           s.on('new_deposit', (info) => {
             showDiamondNotification('إيداع جديد (+)', `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''}`, 'plus');

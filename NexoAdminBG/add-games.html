@@ -738,6 +738,26 @@
             .replace(/"/g, '&quot;');
     }
 
+    function sanitizeUrl(url) {
+      const clean = String(url || '').trim();
+      if (!clean) return '';
+      if (clean.startsWith('/') && !clean.startsWith('//')) return clean;
+      if (/^https?:\/\//i.test(clean)) return clean;
+      if (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(clean)) return clean;
+      return '';
+    }
+
+    function getAdminToken() {
+      return (
+        localStorage.getItem('nexo_admin_token') ||
+        localStorage.getItem('admin_token') ||
+        localStorage.getItem('volton_admin_token') ||
+        localStorage.getItem('volton_token') ||
+        localStorage.getItem('token') ||
+        ''
+      );
+    }
+
     // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
     const ALL_ADMIN_PAGES = [
       { href: 'dashboard.html', label: 'لوحة القيادة', icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>' },
@@ -868,12 +888,13 @@
         } catch (primaryErr) {}
       }
 
-      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const token = getAdminToken();
       const opts = {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
         },
       };
       if (body) opts.body = JSON.stringify(body);
@@ -881,7 +902,7 @@
       const res = await fetch('/api/admin' + subPath, opts);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || 'تعذر إتمام الطلب');
+        throw new Error(data.error || data.message || 'تعذر إتمام الطلب');
       }
       return data;
     }
@@ -893,9 +914,9 @@
         const bDep = document.getElementById('badge-dep');
         const bWd = document.getElementById('badge-wd');
         const bPart = document.getElementById('badge-part');
-        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+        if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+        if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
       } catch (e) {}
     }
 
@@ -914,7 +935,7 @@
         }
         hint.innerHTML = 'سيقوم السيرفر تلقائياً بفتح غرفة جولات حية لهذه اللعبة على المسار <code dir="ltr">/api/game/[slug]</code> وربطها بالمحفظة الرئيسية للاعبين، مع تطبيق نسبة <strong>RTP</strong> المحددة أعلاه في كل جولة.';
       } else if (eng === 'instant') {
-        hint.innerHTML = 'تستخدم اللعبة مسار الرهان الموحّد <code dir="ltr">/api/game/[slug]/play</code> لخصم الرهان وإضافة الأرباح مباشرة من المحفظة الرئيسية وفق نسبة <strong>RTP</strong> المحددة.';
+        hint.innerHTML = 'تستخدم اللعبة مسار الرهان الموحّد <code dir="ltr">/api/game/[slug]/spin</code> لخصم الرهان وإضافة الأرباح مباشرة من المحفظة الرئيسية وفق نسبة <strong>RTP</strong> وحدود الرهان والربح المحددة.';
       } else {
         hint.innerHTML = 'لعبة واجهة مستقلة تُعرض مباشرة داخل نافذة اللعب بالمنصة.';
       }
@@ -927,7 +948,7 @@
 
     function updatePreview() {
       const name = document.getElementById('g-name').value.trim();
-      const imgUrl = document.getElementById('g-image').value.trim();
+      const safeImgUrl = sanitizeUrl(document.getElementById('g-image').value);
       const players = document.getElementById('g-players').value || 185;
       const rtp = parseFloat(document.getElementById('g-rtp').value) || 96.0;
 
@@ -943,8 +964,8 @@
 
       const img = document.getElementById('prev-img');
       const fb = document.getElementById('prev-fallback');
-      if (imgUrl) {
-        img.src = imgUrl;
+      if (safeImgUrl) {
+        img.src = safeImgUrl;
         img.style.display = 'block';
         fb.style.display = 'none';
       } else {
@@ -1027,7 +1048,7 @@
     </div>
     <div class="controls">
       <div class="row">
-        <div class="f"><label>مبلغ الرهان</label><input id="stake" type="number" min="1" step="10" value="10"></div>
+        <div class="f"><label>مبلغ الرهان</label><input id="stake" type="number" min="0.1" step="1" value="10"></div>
         <div class="f"><label>سحب تلقائي عند ×</label><input id="auto" type="number" min="1.01" step="0.1" placeholder="2.00"></div>
         <button type="button" class="mini" id="half">½</button>
         <button type="button" class="mini" id="dbl">×2</button>
@@ -1038,12 +1059,14 @@
   </div>
   <script>
     const $=id=>document.getElementById(id),K=.12;
-    const SLUG=window.GAME_SLUG||new URLSearchParams(location.search).get('slug')||${JSON.stringify(slug)};
-    const API=window.CRASH_API||('/api/game/'+SLUG);
-    const TOKEN=window.CRASH_TOKEN||window.GAME_TOKEN||localStorage.getItem('token')||new URLSearchParams(location.search).get('token')||'';
+    const SLUG=window.GAME_SLUG||new URLSearchParams(location.search).get('slug')||(window.frameElement&&window.frameElement.dataset&&window.frameElement.dataset.slug)||${JSON.stringify(slug)};
+    const API=window.CRASH_API||('/api/game/'+encodeURIComponent(SLUG));
+    const TOKEN=window.CRASH_TOKEN||window.GAME_TOKEN||localStorage.getItem('volton_token')||localStorage.getItem('token')||new URLSearchParams(location.search).get('token')||'';
     const cv=$('cv'),cx=cv.getContext('2d');
+    let LIMITS={minBet:0.1,maxBet:10000,maxWin:50000,rtp:96};
     let S={phase:'wait',balance:0,bet:null,history:[],waitLeft:0,elapsed:0,crashAt:null,commit:''},recv=performance.now(),waitEnd=0,phase='wait',t=0,m=1,W=0,H=0,last='wait',busy=false;
     const fmt=n=>(Math.round((Number(n)||0)*100)/100).toLocaleString('en');
+    function applyLimits(l){if(!l)return;if(Number(l.minBet)>0)LIMITS.minBet=Number(l.minBet);if(Number(l.maxBet)>0)LIMITS.maxBet=Number(l.maxBet);if(Number(l.maxWin)>0)LIMITS.maxWin=Number(l.maxWin);if(Number(l.rtp)>0)LIMITS.rtp=Number(l.rtp);$('stake').min=String(LIMITS.minBet);$('stake').max=String(LIMITS.maxBet)}
     function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=Math.max(240,r.width);H=Math.max(200,r.height);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
     addEventListener('resize',resize);resize();
     function msg(s,c){const e=$('msg');e.textContent=s;e.style.color=c||'var(--ink)'}
@@ -1060,6 +1083,8 @@
       if(s.error){msg(s.error,'var(--bad)')}
       else{
         S=s;recv=performance.now();waitEnd=recv+(Number(s.waitLeft)||0)*1000;
+        if(s.limits)applyLimits(s.limits);
+        if(window.parent&&window.parent!==window){window.parent.postMessage({source:'VOLTON_GAME_IFRAME',type:'BALANCE_SYNC',balance:Number(s.balance||0)},'*')}
         if(s.phase==='crash'&&last!=='crash'){
           if(s.bet&&s.bet.done)msg(\`ربحت \${fmt(s.bet.win)}\`,'var(--good)');
           else if(s.bet)msg(\`تحطمت عند ×\${Number(s.crashAt||1).toFixed(2)} · خسرت \${fmt(s.bet.amount)}\`,'var(--bad)');
@@ -1069,12 +1094,14 @@
         $('hist').innerHTML=(s.history||[]).map(x=>{const v=Number(x)||1;return \`<span class="\${v>=10?'mega':v>=2?'hi':''}">×\${v.toFixed(2)}</span>\`}).join('');
         if(s.commit)$('cpill').textContent='#'+String(s.commit).slice(0,10);
       }
-      setTimeout(poll,130);
+      setTimeout(poll,250);
     }
     async function act(){
       if(busy)return;busy=true;
       if(S.phase==='wait'&&!S.bet){
-        const r=await api('/bet',{amount:+$('stake').value,auto:+$('auto').value||0});
+        const amt=+$('stake').value;
+        if(!(amt>=LIMITS.minBet&&amt<=LIMITS.maxBet)){busy=false;return msg(\`الرهان المسموح ما بين \${LIMITS.minBet} و \${LIMITS.maxBet}\`,'var(--bad)')}
+        const r=await api('/bet',{amount:amt,auto:+$('auto').value||0});
         msg(r.error||'تم تثبيت رهانك',r.error?'var(--bad)':'var(--good)');
       }else if(S.phase==='fly'&&S.bet&&!S.bet.done){
         const r=await api('/cashout',{});
@@ -1112,11 +1139,11 @@
       const b=$('go'),bt=S.bet;b.classList.remove('out');
       $('stake').disabled=$('auto').disabled=$('half').disabled=$('dbl').disabled=S.phase!=='wait'||!!bt;
       if(S.phase==='wait'){b.disabled=!!bt;b.textContent=bt?\`الرهان مسجل (\${fmt(bt.amount)})\`:'راهن الآن'}
-      else if(S.phase==='fly'&&bt&&!bt.done){b.disabled=false;b.classList.add('out');b.textContent=\`اسحب الآن \${fmt(bt.amount*m)}\`}
+      else if(S.phase==='fly'&&bt&&!bt.done){const liveWin=Math.min(LIMITS.maxWin,bt.amount*m);b.disabled=false;b.classList.add('out');b.textContent=\`اسحب الآن \${fmt(liveWin)}\`}
       else{b.disabled=true;b.textContent=S.phase==='fly'?(bt&&bt.done?\`تم السحب (\${fmt(bt.win)})\`:'الجولة جارية'):'انتظر الجولة القادمة...'}
     }
     function frame(){phase=S.phase;const dt=(performance.now()-recv)/1000;t=phase==='fly'?(Number(S.elapsed)||0)+dt:phase==='crash'?Number(S.elapsed)||0:0;m=phase==='crash'?Number(S.crashAt)||1:Math.exp(K*t);draw();ui();requestAnimationFrame(frame)}
-    $('go').onclick=act;$('half').onclick=()=>{$('stake').value=Math.max(1,Math.floor((+$('stake').value||1)/2))};$('dbl').onclick=()=>{$('stake').value=Math.max(1,Math.floor((+$('stake').value||1)*2))};
+    $('go').onclick=act;$('half').onclick=()=>{$('stake').value=Math.max(LIMITS.minBet,Math.floor((+$('stake').value||1)/2))};$('dbl').onclick=()=>{$('stake').value=Math.min(LIMITS.maxBet,Math.max(LIMITS.minBet,Math.floor((+$('stake').value||1)*2)))};
     poll();requestAnimationFrame(frame);
   <\/script>
 </body>
@@ -1131,9 +1158,10 @@
         const res = await fetch('/api/public/bootstrap');
         if (!res.ok) return;
         const data = await res.json();
-        if (Array.isArray(data.custom_categories)) {
+        const cats = data.custom_categories || data.data?.custom_categories || [];
+        if (Array.isArray(cats)) {
           const grid = document.getElementById('categories-checkboxes');
-          data.custom_categories.forEach((c) => {
+          cats.forEach((c) => {
             if (c.slug && !grid.querySelector(`input[value="${CSS.escape(c.slug)}"]`)) {
               grid.insertAdjacentHTML(
                 'beforeend',
@@ -1151,18 +1179,21 @@
       const name = inp.value.trim();
       if (!name) return showDiamondNotification('تنبيه', 'أدخل اسم التصنيف أولاً.', 'bw');
 
-      const slug =
+      const fallbackSlug =
         name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') ||
         'cat-' + Date.now().toString().slice(-4);
 
       btn.disabled = true;
       try {
-        await gamesRequest('/categories', 'POST', { name, slug });
+        const created = await gamesRequest('/categories', 'POST', { name, slug: fallbackSlug });
+        const finalSlug = created?.slug || created?.category?.slug || fallbackSlug;
         const grid = document.getElementById('categories-checkboxes');
-        grid.insertAdjacentHTML(
-          'beforeend',
-          `<label class="cat-check checked"><input type="checkbox" value="${esc(slug)}" checked onchange="toggleCheckStyle(this)"> ${esc(name)}</label>`
-        );
+        if (!grid.querySelector(`input[value="${CSS.escape(finalSlug)}"]`)) {
+          grid.insertAdjacentHTML(
+            'beforeend',
+            `<label class="cat-check checked"><input type="checkbox" value="${esc(finalSlug)}" checked onchange="toggleCheckStyle(this)"> ${esc(name)}</label>`
+          );
+        }
         inp.value = '';
         showDiamondNotification('تمت إضافة التصنيف (+)', `تم إنشاء تصنيف "${name}" بنجاح.`, 'plus');
       } catch (err) {
@@ -1225,6 +1256,9 @@
         has_bonus_buy: selectedCats.includes('bonus_buy') ? 1 : 0,
         players_online,
         rtp,
+        min_bet: 0.1,
+        max_bet: 10000,
+        max_win: 50000,
         is_active,
         engine_type,
         custom_html
@@ -1256,9 +1290,9 @@
             const bDep = document.getElementById('badge-dep');
             const bWd = document.getElementById('badge-wd');
             const bPart = document.getElementById('badge-part');
-            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+            if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+            if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
           });
           socket.on('new_deposit', (info) => {
             showDiamondNotification('إيداع جديد (+)', `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''}`, 'plus');

@@ -880,10 +880,10 @@
             </div>
             <div id="wrap-spins">
               <label>عدد الفري سبين (Free Spins)</label>
-              <input type="number" id="p-spins" class="mono field-highlight" value="10" min="1" oninput="updateLivePreview()" />
+              <input type="number" id="p-spins" class="mono field-highlight" value="10" min="0" oninput="updateLivePreview()" />
             </div>
             <div id="wrap-amt">
-              <label id="lbl-amt">قيمة الرصيد ($) أو نسبة الإيداع %</label>
+              <label id="lbl-amt">قيمة اللفة أو الرصيد الأساسي ($)</label>
               <input type="number" id="p-amt" class="mono" value="10" min="0" step="0.5" oninput="updateLivePreview()" />
             </div>
           </div>
@@ -891,11 +891,11 @@
           <div class="row-2">
             <div>
               <label>شرط التدوير (Wager Multiplier — مثلاً x50)</label>
-              <input type="number" id="p-wager" class="mono" value="50" min="1" step="1" oninput="updateLivePreview()" />
+              <input type="number" id="p-wager" class="mono" value="50" min="0" step="1" oninput="updateLivePreview()" />
             </div>
             <div>
               <label>الحد الأقصى للربح القابل للسحب ($ Max Win)</label>
-              <input type="number" id="p-cap" class="mono" value="10" min="1" step="1" oninput="updateLivePreview()" />
+              <input type="number" id="p-cap" class="mono" value="10" min="0" step="1" oninput="updateLivePreview()" />
             </div>
           </div>
 
@@ -1021,6 +1021,7 @@
     let allPromos = [];
     let editingId = null;
     let pendingDeleteId = null;
+    let isSavingPromo = false;
 
     function esc(s) {
       return window.AdminApp && typeof AdminApp.escapeHtml === 'function'
@@ -1030,6 +1031,17 @@
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+    }
+
+    function getAdminToken() {
+      return (
+        localStorage.getItem('nexo_admin_token') ||
+        localStorage.getItem('admin_token') ||
+        localStorage.getItem('volton_admin_token') ||
+        localStorage.getItem('volton_token') ||
+        localStorage.getItem('token') ||
+        ''
+      );
     }
 
     // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
@@ -1171,13 +1183,14 @@
         } catch (primaryErr) {}
       }
 
-      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const token = getAdminToken();
       const actualMethod = typeof method === 'string' ? method : 'GET';
       const opts = {
         method: actualMethod,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
         },
       };
       if (body && actualMethod !== 'GET') opts.body = JSON.stringify(body);
@@ -1185,7 +1198,7 @@
       const res = await fetch('/api/admin' + subPath, opts);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || 'تعذر إتمام الطلب');
+        throw new Error(data.error || data.message || 'تعذر إتمام الطلب');
       }
       return data;
     }
@@ -1197,9 +1210,9 @@
         const bDep = document.getElementById('badge-dep');
         const bWd = document.getElementById('badge-wd');
         const bPart = document.getElementById('badge-part');
-        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+        if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+        if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
       } catch (e) {}
     }
 
@@ -1259,12 +1272,22 @@
       const type = document.getElementById('p-type').value;
       const gameSelect = document.getElementById('p-game');
       const gameName = gameSelect.options[gameSelect.selectedIndex]?.text || gameSelect.value;
-      const spins = parseInt(document.getElementById('p-spins').value, 10) || 0;
-      const amt = parseFloat(document.getElementById('p-amt').value) || 0;
-      const wager = parseFloat(document.getElementById('p-wager').value) || 50;
-      const cap = parseFloat(document.getElementById('p-cap').value) || 10;
+
+      const parsedSpins = parseInt(document.getElementById('p-spins').value, 10);
+      const spins = Number.isNaN(parsedSpins) ? 0 : parsedSpins;
+
+      const parsedAmt = parseFloat(document.getElementById('p-amt').value);
+      const amt = Number.isNaN(parsedAmt) ? 0 : parsedAmt;
+
+      const parsedWager = parseFloat(document.getElementById('p-wager').value);
+      const wager = Number.isNaN(parsedWager) ? 50 : parsedWager;
+
+      const parsedCap = parseFloat(document.getElementById('p-cap').value);
+      const cap = Number.isNaN(parsedCap) ? 10 : parsedCap;
+
       const aud = document.getElementById('p-aud').value;
-      const hours = parseInt(document.getElementById('p-hours').value, 10) || 72;
+      const parsedHours = parseInt(document.getElementById('p-hours').value, 10);
+      const hours = Number.isNaN(parsedHours) ? 72 : parsedHours;
 
       document.getElementById('prev-code').textContent = code;
       document.getElementById('prev-title').textContent = title;
@@ -1292,8 +1315,11 @@
         let games = [];
         try {
           const adminRes = await promoRequest('/games', { silentError: true });
-          if (adminRes && Array.isArray(adminRes.games)) {
-            games = adminRes.games;
+          const extracted = Array.isArray(adminRes)
+            ? adminRes
+            : (adminRes?.games || adminRes?.items || adminRes?.data || []);
+          if (Array.isArray(extracted)) {
+            games = extracted;
           }
         } catch (e) {}
 
@@ -1325,7 +1351,10 @@
       const tbody = document.getElementById('promos-tbody');
       try {
         const res = await promoRequest('/promos');
-        allPromos = Array.isArray(res?.promos) ? res.promos : [];
+        const extracted = Array.isArray(res)
+          ? res
+          : (res?.promos || res?.items || res?.data || []);
+        allPromos = Array.isArray(extracted) ? extracted : [];
 
         document.getElementById('kpi-total').textContent = allPromos.length;
         document.getElementById('kpi-used').textContent = allPromos.reduce((acc, p) => acc + (Number(p.used_count) || 0), 0);
@@ -1363,13 +1392,14 @@
           const tInfo = TYPE_LABELS[p.reward_type] || { text: p.reward_type, cls: 'badge-aud' };
           const rewardDetail =
             p.reward_type === 'free_spins'
-              ? `<strong>${esc(p.free_spins_count)} Spins</strong> <span style="color:var(--muted-silver);font-size:11px;">(${esc(p.game_slug)})</span>`
+              ? `<strong>${esc(p.free_spins_count ?? 0)} Spins</strong> <span style="color:var(--muted-silver);font-size:11px;">(${esc(p.game_slug || '-')})</span>`
               : p.reward_type === 'deposit_bonus'
-              ? `<strong style="color:var(--gold);">+${esc(p.bonus_percent)}%</strong>`
-              : `<strong style="color:var(--money-plus);">$${esc(p.bonus_amount)}</strong>`;
+              ? `<strong style="color:var(--gold);">+${esc(p.bonus_percent ?? 0)}%</strong>`
+              : `<strong style="color:var(--money-plus);">$${esc(p.bonus_amount ?? 0)}</strong>`;
 
           const audText = AUD_LABELS[p.target_audience] || esc(p.target_audience || 'all');
           const durationText = p.duration_hours ? `${esc(p.duration_hours)} ساعة` : 'مفتوحة';
+          const safeId = Number(p.id);
 
           return `
             <tr>
@@ -1381,8 +1411,8 @@
               <td style="font-weight:700;">${esc(p.title)}</td>
               <td><span class="badge ${tInfo.cls}">${esc(tInfo.text)}</span></td>
               <td>${rewardDetail}</td>
-              <td style="font-family:'JetBrains Mono',monospace;font-weight:800;">x${esc(p.wagering_multiplier)}</td>
-              <td style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--money-plus);">$${esc(p.max_win_cap)}</td>
+              <td style="font-family:'JetBrains Mono',monospace;font-weight:800;">x${esc(p.wagering_multiplier ?? 0)}</td>
+              <td style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--money-plus);">$${esc(p.max_win_cap ?? 0)}</td>
               <td><span class="badge badge-aud">${audText}</span></td>
               <td>
                 <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;">${esc(p.used_count ?? 0)} / ${esc(p.max_uses ?? '∞')}</div>
@@ -1390,8 +1420,8 @@
               </td>
               <td>
                 <div class="actions-cell">
-                  <button type="button" class="btn btn-dark btn-sm" onclick="startEditPromo(${Number(p.id)})">✏️ تعديل</button>
-                  <button type="button" class="btn btn-danger btn-sm" onclick="openDeletePromoModal(${Number(p.id)})">🗑️ حذف</button>
+                  <button type="button" class="btn btn-dark btn-sm" onclick="startEditPromo(${safeId})">✏️ تعديل</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="openDeletePromoModal(${safeId})">🗑️ حذف</button>
                 </div>
               </td>
             </tr>
@@ -1401,10 +1431,26 @@
     }
 
     function copyCode(code) {
-      if (navigator.clipboard && code) {
-        navigator.clipboard.writeText(code).catch(() => {});
+      if (!code) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(code).catch(() => fallbackCopyText(code));
+      } else {
+        fallbackCopyText(code);
       }
       notify(`تم نسخ الكود: ${code}`, 'success');
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(ta);
     }
 
     function startEditPromo(id) {
@@ -1438,14 +1484,14 @@
         sel.value = p.game_slug;
       }
 
-      document.getElementById('p-spins').value = p.free_spins_count || 5;
+      document.getElementById('p-spins').value = p.free_spins_count ?? 0;
       document.getElementById('p-amt').value =
-        p.reward_type === 'deposit_bonus' ? p.bonus_percent || 0 : p.bonus_amount || 0;
-      document.getElementById('p-wager').value = p.wagering_multiplier || 50;
-      document.getElementById('p-cap').value = p.max_win_cap || 10;
+        p.reward_type === 'deposit_bonus' ? (p.bonus_percent ?? 0) : (p.bonus_amount ?? 0);
+      document.getElementById('p-wager').value = p.wagering_multiplier ?? 50;
+      document.getElementById('p-cap').value = p.max_win_cap ?? 10;
       document.getElementById('p-aud').value = p.target_audience || 'all';
-      document.getElementById('p-hours').value = p.duration_hours || 72;
-      document.getElementById('p-max-uses').value = p.max_uses || 100;
+      document.getElementById('p-hours').value = p.duration_hours ?? 72;
+      document.getElementById('p-max-uses').value = p.max_uses ?? 100;
 
       updateLivePreview();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1481,10 +1527,29 @@
     }
 
     async function savePromo() {
+      if (isSavingPromo) return;
+
       const code = document.getElementById('p-code').value.trim().toUpperCase();
       const title = document.getElementById('p-title').value.trim();
       const type = document.getElementById('p-type').value;
-      const val = parseFloat(document.getElementById('p-amt').value) || 0;
+
+      const parsedVal = parseFloat(document.getElementById('p-amt').value);
+      const val = Number.isNaN(parsedVal) ? 0 : parsedVal;
+
+      const parsedSpins = parseInt(document.getElementById('p-spins').value, 10);
+      const spins = Number.isNaN(parsedSpins) ? 0 : parsedSpins;
+
+      const parsedWager = parseFloat(document.getElementById('p-wager').value);
+      const wager = Number.isNaN(parsedWager) ? 50 : parsedWager;
+
+      const parsedCap = parseFloat(document.getElementById('p-cap').value);
+      const cap = Number.isNaN(parsedCap) ? 10 : parsedCap;
+
+      const parsedHours = parseInt(document.getElementById('p-hours').value, 10);
+      const hours = Number.isNaN(parsedHours) ? 72 : parsedHours;
+
+      const parsedMaxUses = parseInt(document.getElementById('p-max-uses').value, 10);
+      const maxUses = Number.isNaN(parsedMaxUses) ? 100 : parsedMaxUses;
 
       if (!code) return notify('أدخل كود البرومو أولاً', 'warning');
       if (!title) return notify('أدخل عنوان العرض أولاً', 'warning');
@@ -1494,14 +1559,14 @@
         title,
         reward_type: type,
         game_slug: document.getElementById('p-game').value,
-        free_spins_count: parseInt(document.getElementById('p-spins').value, 10) || 0,
+        free_spins_count: spins,
         bonus_amount: type === 'bonus_cash' ? val : 0,
         bonus_percent: type === 'deposit_bonus' ? val : 0,
-        wagering_multiplier: parseFloat(document.getElementById('p-wager').value) || 50,
-        max_win_cap: parseFloat(document.getElementById('p-cap').value) || 10,
+        wagering_multiplier: wager,
+        max_win_cap: cap,
         target_audience: document.getElementById('p-aud').value,
-        duration_hours: parseInt(document.getElementById('p-hours').value, 10) || 72,
-        max_uses: parseInt(document.getElementById('p-max-uses').value, 10) || 100,
+        duration_hours: hours,
+        max_uses: maxUses,
       };
 
       if (editingId !== null) {
@@ -1509,6 +1574,7 @@
         payload.id = editingId;
       }
 
+      isSavingPromo = true;
       try {
         await promoRequest('/promos', 'POST', payload);
         notify(
@@ -1519,6 +1585,8 @@
         loadPromos();
       } catch (err) {
         notify(err.message || 'تعذر حفظ كود البرومو', 'error');
+      } finally {
+        isSavingPromo = false;
       }
     }
 
@@ -1565,9 +1633,9 @@
             const bDep = document.getElementById('badge-dep');
             const bWd = document.getElementById('badge-wd');
             const bPart = document.getElementById('badge-part');
-            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+            if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+            if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
           });
           s.on('new_deposit', (info) => {
             showDiamondNotification('إيداع جديد (+)', `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''}`, 'plus');

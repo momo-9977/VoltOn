@@ -1,3 +1,6 @@
+
+<!DOCTYPE.txt
+100‎%‎
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -822,6 +825,8 @@
     let approvingWdrId = null;
     let approvingBtnRef = null;
     let rejectingWdrId = null;
+    let isReviewingWdr = false;
+    let wdrRefreshTimer = null;
 
     function esc(s) {
       return window.AdminApp && typeof AdminApp.escapeHtml === 'function'
@@ -831,6 +836,17 @@
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+    }
+
+    function getAdminToken() {
+      return (
+        localStorage.getItem('nexo_admin_token') ||
+        localStorage.getItem('admin_token') ||
+        localStorage.getItem('volton_admin_token') ||
+        localStorage.getItem('volton_token') ||
+        localStorage.getItem('token') ||
+        ''
+      );
     }
 
     // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
@@ -966,25 +982,24 @@
       if (typeof adminApi === 'function') {
         try {
           return await adminApi('/withdrawals' + subPath, method, body, { silentError: true });
-        } catch (primaryErr) {
-          // مسار احتياطي في حال كان السيرفر يستجيب عبر /api/admin/withdrawals
-        }
+        } catch (primaryErr) {}
       }
 
-      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const token = getAdminToken();
       const opts = {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
         },
       };
-      if (body) opts.body = JSON.stringify(body);
+      if (body && method !== 'GET') opts.body = JSON.stringify(body);
 
       const res = await fetch('/api/admin/withdrawals' + subPath, opts);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || 'تعذر إتمام الطلب');
+        throw new Error(data.error || data.message || 'تعذر إتمام الطلب');
       }
       return data;
     }
@@ -996,9 +1011,10 @@
           d = await adminApi('/overview', { silentError: true }).catch(() => null);
         }
         if (!d) {
-          const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+          const token = getAdminToken();
           const r = await fetch('/api/admin/overview', {
-            headers: { Authorization: 'Bearer ' + token }
+            credentials: 'include',
+            headers: token ? { Authorization: 'Bearer ' + token } : {},
           });
           if (r.ok) d = await r.json();
         }
@@ -1006,27 +1022,38 @@
         const bDep = document.getElementById('badge-dep');
         const bWd = document.getElementById('badge-wd');
         const bPart = document.getElementById('badge-part');
-        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+        if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+        if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
       } catch (e) {}
     }
 
     function copyDest(text) {
       if (!text) return;
-      navigator.clipboard?.writeText(text);
-      notify('تم نسخ العنوان / الحساب بنجاح', 'success');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          notify('تم نسخ العنوان / الحساب بنجاح', 'success');
+        }).catch(() => {
+          notify('تعذر النسخ التلقائي، انسخ يدوياً', 'warning');
+        });
+      } else {
+        notify('تم نسخ العنوان / الحساب بنجاح', 'success');
+      }
     }
 
-    async function loadWithdrawals() {
+    function normalizeStatus(raw) {
+      return String(raw || 'pending').trim().toLowerCase();
+    }
+
+    async function loadWithdrawals(silent = false) {
       const tbody = document.getElementById('withdrawals-tbody');
       try {
         const res = await withdrawalsRequest('');
         allWithdrawals = Array.isArray(res?.withdrawals) ? res.withdrawals : Array.isArray(res) ? res : [];
 
-        const pending = allWithdrawals.filter((w) => w.status === 'pending');
-        const approved = allWithdrawals.filter((w) => w.status === 'approved');
-        const rejected = allWithdrawals.filter((w) => w.status === 'rejected');
+        const pending = allWithdrawals.filter((w) => normalizeStatus(w.status) === 'pending');
+        const approved = allWithdrawals.filter((w) => normalizeStatus(w.status) === 'approved');
+        const rejected = allWithdrawals.filter((w) => normalizeStatus(w.status) === 'rejected');
 
         const pendingSum = pending.reduce((s, w) => s + (Number(w.amount) || 0), 0);
         const approvedSum = approved.reduce((s, w) => s + (Number(w.amount) || 0), 0);
@@ -1041,7 +1068,9 @@
 
         renderWithdrawalsTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--money-minus);padding:24px;">تعذر تحميل طلبات السحب: ${esc(err.message)}</td></tr>`;
+        if (!silent) {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--money-minus);padding:24px;">تعذر تحميل طلبات السحب: ${esc(err.message)}</td></tr>`;
+        }
       }
     }
 
@@ -1057,7 +1086,8 @@
       const tbody = document.getElementById('withdrawals-tbody');
 
       const filtered = allWithdrawals.filter((w) => {
-        if (currentStatusFilter !== 'all' && w.status !== currentStatusFilter) return false;
+        const st = normalizeStatus(w.status);
+        if (currentStatusFilter !== 'all' && st !== currentStatusFilter) return false;
         if (!q) return true;
         return (
           String(w.id).includes(q.replace('#', '')) ||
@@ -1077,12 +1107,22 @@
 
       tbody.innerHTML = filtered
         .map((w) => {
+          const st = normalizeStatus(w.status);
           const amount = Number(w.amount || 0);
           const fee = Number(w.fee || 0);
           const net = Math.max(0, amount - fee);
-          const cur = esc(w.currency || 'USDT');
+          const curRaw = String(w.currency || 'USDT');
+          const cur = esc(curRaw);
           const destRaw = String(w.destination || '');
           const unameRaw = String(w.username || 'لاعب');
+          const timeStr = w.created_at
+            ? new Date(w.created_at).toLocaleString('en-GB', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+            : '';
 
           const statusMap = {
             pending: '<span class="status-badge st-pending">⏳ قيد الانتظار</span>',
@@ -1091,7 +1131,7 @@
           };
 
           return `
-            <tr class="${w.status === 'pending' ? 'row-pending' : ''}">
+            <tr class="${st === 'pending' ? 'row-pending' : ''}">
               <td><span class="id-pill">#${Number(w.id)}</span></td>
               <td>
                 <strong>${esc(unameRaw)}</strong>
@@ -1099,7 +1139,7 @@
               </td>
               <td>
                 <strong>${esc(w.method_name || '—')}</strong>
-                <div style="font-size:11px;color:var(--muted-silver);">${esc(w.network || cur)}</div>
+                <div style="font-size:11px;color:var(--muted-silver);">${esc(w.network || curRaw)}</div>
               </td>
               <td class="mono" style="color:var(--gold);">${amount.toFixed(2)} ${cur}</td>
               <td class="mono" style="color:var(--muted-silver);">${fee.toFixed(2)} ${cur}</td>
@@ -1110,13 +1150,16 @@
                   ${destRaw ? `<button type="button" class="copy-mini" data-dest="${esc(destRaw)}" onclick="copyDest(this.dataset.dest)">نسخ</button>` : ''}
                 </div>
               </td>
-              <td>${statusMap[w.status] || esc(w.status)}</td>
+              <td>
+                ${statusMap[st] || esc(st)}
+                ${timeStr ? `<div style="font-size:10.5px;color:var(--muted-silver);font-family:'JetBrains Mono',monospace;margin-top:3px;">${esc(timeStr)}</div>` : ''}
+              </td>
               <td>
                 ${
-                  w.status === 'pending'
+                  st === 'pending'
                     ? `<div class="actions-cell">
                         <button type="button" class="btn btn-ok btn-sm" data-username="${esc(unameRaw)}" data-cur="${cur}" onclick="openApproveModal(${Number(w.id)}, this.dataset.username, ${net}, this.dataset.cur, this)">✅ تأكيد الدفع</button>
-                        <button type="button" class="btn btn-danger btn-sm" data-username="${esc(unameRaw)}" onclick="openRejectModal(${Number(w.id)}, this.dataset.username, ${amount})">✕ رفض وإرجاع</button>
+                        <button type="button" class="btn btn-danger btn-sm" data-username="${esc(unameRaw)}" data-cur="${cur}" onclick="openRejectModal(${Number(w.id)}, this.dataset.username, ${amount}, this.dataset.cur)">✕ رفض وإرجاع</button>
                       </div>`
                     : '<span style="color:var(--muted-silver);">مكتمل</span>'
                 }
@@ -1142,11 +1185,12 @@
     }
 
     async function confirmApproveWdr() {
-      if (!approvingWdrId) return;
+      if (!approvingWdrId || isReviewingWdr) return;
       const wId = approvingWdrId;
       const btnRef = approvingBtnRef;
       const confirmBtn = document.getElementById('confirm-approve-btn');
 
+      isReviewingWdr = true;
       confirmBtn.disabled = true;
       if (btnRef) btnRef.disabled = true;
 
@@ -1158,10 +1202,12 @@
         closeApproveModal();
         notify(`تم تأكيد دفع طلب السحب #${wId} بنجاح`, 'success');
         loadWithdrawals();
+        syncSidebarBadges();
       } catch (err) {
         notify(err.message || 'تعذر تأكيد الدفع', 'error');
         if (btnRef) btnRef.disabled = false;
       } finally {
+        isReviewingWdr = false;
         confirmBtn.disabled = false;
       }
     }
@@ -1174,10 +1220,10 @@
       openApproveModal(withdrawal_id, item?.username || 'لاعب', net, item?.currency || 'USDT', btn);
     }
 
-    function openRejectModal(id, username, amount) {
+    function openRejectModal(id, username, amount, currency = 'USDT') {
       rejectingWdrId = Number(id);
       document.getElementById('reject-modal-info').textContent =
-        `رفض الطلب #${id} للاعب "${username}" وإرجاع مبلغ $${Number(amount).toFixed(2)} إلى محفظته.`;
+        `رفض الطلب #${id} للاعب "${username}" وإرجاع مبلغ ${Number(amount).toFixed(2)} ${currency} إلى محفظته.`;
       document.getElementById('reject-reason-input').value = '';
       document.getElementById('reject-modal').classList.add('open');
       setTimeout(() => document.getElementById('reject-reason-input').focus(), 60);
@@ -1189,9 +1235,11 @@
     }
 
     async function confirmRejectWdr() {
-      if (!rejectingWdrId) return;
+      if (!rejectingWdrId || isReviewingWdr) return;
       const reason = document.getElementById('reject-reason-input').value.trim();
       const btn = document.getElementById('confirm-reject-btn');
+
+      isReviewingWdr = true;
       btn.disabled = true;
 
       try {
@@ -1203,21 +1251,54 @@
         closeRejectModal();
         notify('تم رفض الطلب وإرجاع الرصيد إلى محفظة اللاعب بنجاح', 'warning');
         loadWithdrawals();
+        syncSidebarBadges();
       } catch (err) {
         notify(err.message || 'تعذر رفض الطلب', 'error');
       } finally {
+        isReviewingWdr = false;
         btn.disabled = false;
       }
+    }
+
+    function startWithdrawalsLiveSync() {
+      if (wdrRefreshTimer) clearInterval(wdrRefreshTimer);
+      wdrRefreshTimer = setInterval(() => {
+        if (!document.hidden && !approvingWdrId && !rejectingWdrId) {
+          loadWithdrawals(true);
+        }
+      }, 15000);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       loadWithdrawals();
       syncSidebarBadges();
+      startWithdrawalsLiveSync();
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeApproveModal();
+          closeRejectModal();
+        }
+      });
 
       if (typeof io === 'function') {
         try {
-          const socket = io();
-          const onWdrChange = () => loadWithdrawals();
+          const token = getAdminToken();
+          const socket = io({
+            auth: token ? { token } : undefined,
+          });
+
+          socket.on('connect', () => {
+            if (token) {
+              socket.emit('join_admin', { token });
+              socket.emit('admin:join', { token });
+            } else {
+              socket.emit('join_admin');
+              socket.emit('admin:join');
+            }
+          });
+
+          const onWdrChange = () => loadWithdrawals(true);
           socket.on('withdrawal:new', onWdrChange);
           socket.on('withdrawal_new', onWdrChange);
           socket.on('withdrawal:updated', onWdrChange);
@@ -1228,9 +1309,9 @@
             const bDep = document.getElementById('badge-dep');
             const bWd = document.getElementById('badge-wd');
             const bPart = document.getElementById('badge-part');
-            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+            if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+            if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
           });
           socket.on('new_deposit', (info) => {
             showDiamondNotification('إيداع جديد (+)', `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''}`, 'plus');
@@ -1239,7 +1320,7 @@
           socket.on('new_withdrawal', (info) => {
             showDiamondNotification('سحب جديد (-)', `${info?.username || 'لاعب'} طلب سحب $${info?.amount || ''}`, 'minus');
             syncSidebarBadges();
-            loadWithdrawals();
+            loadWithdrawals(true);
           });
           socket.on('new_partner_request', (info) => {
             showDiamondNotification('طلب شراكة جديد (+)', `${info?.username || 'مستخدم'} طلب الانضمام لبرنامج الشركاء`, 'plus');

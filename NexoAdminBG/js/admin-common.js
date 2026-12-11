@@ -5,9 +5,9 @@
   'use strict';
 
   const API_BASE = '/api/nexoadmin';
-  const TOKEN_KEYS = ['nexoadmin_token', 'admin_token'];
+  const TOKEN_KEYS = ['nexoadmin_token', 'nexo_admin_token', 'admin_token', 'volton_admin_token'];
   const LOGIN_PAGE = '/NexoAdminBG/login.html';
-  const DASHBOARD_PAGE = '/NexoAdminBG/index.html';
+  const DASHBOARD_PAGE = '/NexoAdminBG/dashboard.html';
 
   const liveListeners = new Set();
   let socketInstance = null;
@@ -34,7 +34,8 @@
   }
 
   function isLoginPage() {
-    return window.location.pathname.toLowerCase().endsWith('/login.html');
+    const path = window.location.pathname.toLowerCase();
+    return path.endsWith('/login.html') || path.endsWith('/login');
   }
 
   function requireAuth() {
@@ -52,8 +53,13 @@
   }
 
   // ================= 2. UNIFIED API CLIENT =================
-  // يدعم: api('/users') أو api('/users', 'POST', body) أو api('/users', { method: 'POST', body })
-  async function api(endpoint, methodOrOptions = 'GET', maybeBody = null) {
+  // يدعم:
+  // api('/users')
+  // api('/overview', { silentError: true })
+  // api('/users', 'POST', body)
+  // api('/users', 'POST', body, { silentError: true })
+  // api('/users', { method: 'POST', body, params, silentError: true })
+  async function api(endpoint, methodOrOptions = 'GET', maybeBody = null, extraOptions = {}) {
     let url = String(endpoint || '');
     if (url.startsWith('/api/admin/')) {
       url = url.replace('/api/admin/', '/api/nexoadmin/');
@@ -64,14 +70,27 @@
     let method = 'GET';
     let body = null;
     let customHeaders = {};
+    let options = Object.assign({}, extraOptions);
 
     if (typeof methodOrOptions === 'string') {
       method = methodOrOptions.toUpperCase();
       body = maybeBody;
     } else if (methodOrOptions && typeof methodOrOptions === 'object') {
-      method = (methodOrOptions.method || 'GET').toUpperCase();
-      body = methodOrOptions.body ?? maybeBody;
-      customHeaders = methodOrOptions.headers || {};
+      options = Object.assign({}, methodOrOptions, extraOptions);
+      method = (options.method || 'GET').toUpperCase();
+      body = options.body ?? maybeBody;
+      customHeaders = options.headers || {};
+    }
+
+    if (options.params && typeof options.params === 'object') {
+      const qs = new URLSearchParams();
+      Object.entries(options.params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') qs.append(k, String(v));
+      });
+      const queryStr = qs.toString();
+      if (queryStr) {
+        url += (url.includes('?') ? '&' : '?') + queryStr;
+      }
     }
 
     const token = getToken();
@@ -80,7 +99,6 @@
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    // التحسين 2: عدم إرسال Content-Type أو body في طلبات GET و HEAD
     const hasBody = method !== 'GET' && method !== 'HEAD' && body !== null && body !== undefined;
     if (hasBody && typeof body === 'object' && !(body instanceof FormData)) {
       headers['Content-Type'] = 'application/json';
@@ -89,6 +107,7 @@
 
     const response = await fetch(url, {
       method,
+      credentials: 'include',
       headers,
       body: hasBody ? body : undefined
     });
@@ -111,7 +130,9 @@
 
     if (!response.ok) {
       const msg = data.error || data.message || `خطأ HTTP ${response.status}`;
-      toast(msg, 'error');
+      if (!options.silentError) {
+        toast(msg, 'error');
+      }
       throw new Error(msg);
     }
 
@@ -221,18 +242,71 @@
     const map = {
       approved: { label: 'مقبول', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
       completed: { label: 'مكتمل', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      paid: { label: 'مدفوع', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      verified: { label: 'موثق', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      resolved: { label: 'تم الحل', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
       won: { label: 'رابح', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      settled: { label: 'مسوّى', bg: 'rgba(56,189,248,0.16)', color: '#38bdf8' },
       active: { label: 'نشط', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      enabled: { label: 'مفعّل', bg: 'rgba(16,185,129,0.16)', color: '#34d399' },
+      open: { label: 'مفتوح', bg: 'rgba(56,189,248,0.16)', color: '#38bdf8' },
       pending: { label: 'قيد المراجعة', bg: 'rgba(245,158,11,0.16)', color: '#fbbf24' },
+      processing: { label: 'قيد المعالجة', bg: 'rgba(245,158,11,0.16)', color: '#fbbf24' },
+      flagged: { label: 'مشبوه', bg: 'rgba(245,158,11,0.16)', color: '#fbbf24' },
       rejected: { label: 'مرفوض', bg: 'rgba(239,68,68,0.16)', color: '#f87171' },
+      cancelled: { label: 'ملغى', bg: 'rgba(239,68,68,0.16)', color: '#f87171' },
+      canceled: { label: 'ملغى', bg: 'rgba(239,68,68,0.16)', color: '#f87171' },
+      expired: { label: 'منتهي', bg: 'rgba(148,163,184,0.16)', color: '#94a3b8' },
+      disabled: { label: 'معطّل', bg: 'rgba(148,163,184,0.16)', color: '#94a3b8' },
+      closed: { label: 'مغلق', bg: 'rgba(148,163,184,0.16)', color: '#94a3b8' },
       lost: { label: 'خاسر', bg: 'rgba(239,68,68,0.16)', color: '#f87171' },
-      banned: { label: 'محظور', bg: 'rgba(239,68,68,0.16)', color: '#f87171' }
+      banned: { label: 'محظور', bg: 'rgba(239,68,68,0.16)', color: '#f87171' },
+      suspended: { label: 'موقوف', bg: 'rgba(239,68,68,0.16)', color: '#f87171' }
     };
     const cfg = map[s] || { label: status || '-', bg: 'rgba(148,163,184,0.16)', color: '#cbd5e1' };
     return `<span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:${cfg.bg};color:${cfg.color};">${escapeHtml(cfg.label)}</span>`;
   }
 
-  // التحسين 3: استبعاد الأعمدة ذات السمة data-no-export وتحرير رابط Blob من الذاكرة
+  async function copyText(text, successMsg = 'تم النسخ إلى الحافظة') {
+    const val = String(text ?? '').trim();
+    if (!val) return false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(val);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      toast(successMsg, 'success', 2500);
+      return true;
+    } catch (e) {
+      toast('تعذر النسخ التلقائي', 'error');
+      return false;
+    }
+  }
+
+  function debounce(fn, wait = 250) {
+    let t = null;
+    return function (...args) {
+      clearTimeout(t);
+      t = setTimeout(() => fn.apply(this, args), wait);
+    };
+  }
+
+  function getQueryParam(name) {
+    try {
+      return new URLSearchParams(window.location.search).get(name);
+    } catch (e) {
+      return null;
+    }
+  }
+
   function exportTableToCSV(tableSelector, filename = 'volton_export.csv') {
     const table = typeof tableSelector === 'string' ? document.querySelector(tableSelector) : tableSelector;
     if (!table) return toast('الجدول غير موجود للتصدير', 'error');
@@ -261,18 +335,22 @@
   async function syncLiveCounters() {
     if (!getToken() || isLoginPage()) return;
     try {
-      const data = await api('/overview');
-      const setBadge = (id, count) => {
-        const el = document.getElementById(id);
-        if (!el) return;
+      const data = await api('/overview', { silentError: true });
+      const setBadge = (ids, count) => {
         const n = Number(count || 0);
-        el.textContent = n;
-        el.style.display = n > 0 ? 'inline-flex' : 'none';
+        ids.forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = n;
+          if (id.startsWith('badge-') && id.length > 10) {
+            el.style.display = n > 0 ? 'inline-flex' : 'none';
+          }
+        });
       };
 
-      setBadge('badge-deposits', data.pending_deposits_count);
-      setBadge('badge-withdrawals', data.pending_withdrawals_count);
-      setBadge('badge-partners', data.partner_requests_count);
+      setBadge(['badge-deposits', 'badge-dep'], data.pending_deposits_count ?? data.pendingDeposits);
+      setBadge(['badge-withdrawals', 'badge-wd'], data.pending_withdrawals_count ?? data.pendingWithdrawals);
+      setBadge(['badge-partners', 'badge-part'], data.partner_requests_count ?? data.partnerRequests);
 
       liveListeners.forEach((fn) => {
         try { fn(data); } catch (e) {}
@@ -286,17 +364,27 @@
     }
   }
 
+  function getSocket() {
+    return socketInstance;
+  }
+
   function initRealtime() {
     const token = getToken();
     if (!token || isLoginPage()) return;
 
-    // التحسين 1: تمرير التوكن عند الاتصال عبر Socket.IO
     if (typeof window.io === 'function' && !socketInstance) {
       try {
         socketInstance = window.io({
           auth: { token }
         });
+
+        socketInstance.on('connect', () => {
+          socketInstance.emit('join_admin', { token });
+          socketInstance.emit('admin:join', { token });
+        });
+
         socketInstance.on('nexoadmin:update', () => syncLiveCounters());
+        socketInstance.on('users_updated', () => syncLiveCounters());
         socketInstance.on('new_deposit', (d) => {
           toast(`إيداع جديد: ${d?.username || 'لاعب'} (${d?.amount || ''} ${d?.currency || ''})`, 'info');
           syncLiveCounters();
@@ -316,6 +404,9 @@
         socketInstance.on('support:new_message', (m) => {
           toast(`رسالة دعم جديدة من ${m?.username || 'مستخدم'}`, 'info');
         });
+        socketInstance.on('security:alert', (a) => {
+          toast(`تنبيه أمني: ${a?.message || a?.reason || 'نشاط مشبوه'}`, 'warning');
+        });
       } catch (e) {}
     }
 
@@ -330,22 +421,23 @@
     const mount = document.getElementById('nexo-sidebar-mount');
     if (!mount) return;
 
-    // التحسين 4: دعم تحديد الصفحة النشطة تلقائياً أو عبر data-active
     const resolvedSlug = String(activeSlug || mount.dataset.active || '').toLowerCase();
 
     const navItems = [
-      { slug: 'dashboard', href: '/NexoAdminBG/index.html', icon: '📊', label: 'لوحة التحكم' },
+      { slug: 'dashboard', href: '/NexoAdminBG/dashboard.html', icon: '📊', label: 'لوحة القيادة' },
+      { slug: 'users', href: '/NexoAdminBG/users.html', icon: '👥', label: 'المستخدمون' },
+      { slug: 'add-games', href: '/NexoAdminBG/add-games.html', icon: '➕', label: 'إضافة لعبة جديدة' },
+      { slug: 'games', href: '/NexoAdminBG/games.html', icon: '🎰', label: 'إدارة الألعاب' },
+      { slug: 'sports', href: '/NexoAdminBG/sports.html', icon: '⚽', label: 'الرهانات الرياضية' },
       { slug: 'deposits', href: '/NexoAdminBG/deposits.html', icon: '💰', label: 'الإيداعات', badgeId: 'badge-deposits' },
       { slug: 'withdrawals', href: '/NexoAdminBG/withdrawals.html', icon: '🏧', label: 'السحوبات', badgeId: 'badge-withdrawals' },
-      { slug: 'users', href: '/NexoAdminBG/users.html', icon: '👥', label: 'المستخدمون' },
-      { slug: 'partners', href: '/NexoAdminBG/partners.html', icon: '🤝', label: 'الشركاء', badgeId: 'badge-partners' },
-      { slug: 'promos', href: '/NexoAdminBG/promos.html', icon: '🎁', label: 'المكافآت والبرومو' },
-      { slug: 'games', href: '/NexoAdminBG/games.html', icon: '🎰', label: 'الألعاب' },
-      { slug: 'sports', href: '/NexoAdminBG/sports.html', icon: '⚽', label: 'الرياضة' },
-      { slug: 'support', href: '/NexoAdminBG/support.html', icon: '💬', label: 'الدعم والشات' },
-      { slug: 'security', href: '/NexoAdminBG/security.html', icon: '🛡️', label: 'الحماية والأمان' },
-      { slug: 'payments', href: '/NexoAdminBG/payments.html', icon: '🏦', label: 'طرق الدفع' },
-      { slug: 'settings', href: '/NexoAdminBG/settings.html', icon: '⚙️', label: 'الإعدادات' }
+      { slug: 'payments', href: '/NexoAdminBG/payment-methods.html', icon: '🏦', label: 'طرق الدفع' },
+      { slug: 'promotions-cms', href: '/NexoAdminBG/promotions-cms.html', icon: '⭐', label: 'إدارة العروض CMS' },
+      { slug: 'promos', href: '/NexoAdminBG/promos.html', icon: '🎁', label: 'أكواد البرومو' },
+      { slug: 'partners', href: '/NexoAdminBG/partners-requests.html', icon: '🤝', label: 'طلبات الشركاء', badgeId: 'badge-partners' },
+      { slug: 'support', href: '/NexoAdminBG/support-chat.html', icon: '💬', label: 'الدعم والشات المباشر' },
+      { slug: 'security', href: '/NexoAdminBG/security-antifraud.html', icon: '🛡️', label: 'الحماية ومكافحة الاحتيال' },
+      { slug: 'settings', href: '/NexoAdminBG/settings.html', icon: '⚙️', label: 'الإعدادات العامة' }
     ];
 
     const currentPath = window.location.pathname.toLowerCase();
@@ -361,7 +453,10 @@
           </div>
           <nav style="padding:10px 8px;display:flex;flex-direction:column;gap:4px;">
             ${navItems.map((item) => {
-              const isActive = resolvedSlug === item.slug || currentPath.endsWith(item.href.toLowerCase());
+              const isActive =
+                resolvedSlug === item.slug ||
+                currentPath.endsWith(item.href.toLowerCase()) ||
+                (item.slug === 'dashboard' && currentPath.endsWith('/nexoadminbg/index.html'));
               return `
                 <a href="${item.href}" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;text-decoration:none;font-size:13.5px;font-weight:${isActive ? '700' : '500'};color:${isActive ? '#fff' : '#94a3b8'};background:${isActive ? 'rgba(56,189,248,0.16)' : 'transparent'};">
                   <span>${item.icon} &nbsp;${item.label}</span>
@@ -396,9 +491,13 @@
     fmtMoney,
     fmtDate,
     statusBadge,
+    copyText,
+    debounce,
+    getQueryParam,
     exportTableToCSV,
     syncLiveCounters,
     onLiveUpdate,
+    getSocket,
     renderSidebar
   };
 
@@ -410,6 +509,7 @@
   window.logoutAdmin = logout;
   window.formatMoney = fmtMoney;
   window.formatDate = fmtDate;
+  window.copyText = copyText;
 
   document.addEventListener('DOMContentLoaded', () => {
     if (!isLoginPage() && requireAuth()) {

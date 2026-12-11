@@ -367,6 +367,28 @@
       flex-wrap: wrap;
     }
 
+    .live-sync-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--money-plus);
+      background: var(--money-plus-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 9px;
+      border-radius: 99px;
+    }
+
+    .live-sync-dot::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--money-plus);
+      box-shadow: 0 0 8px var(--money-plus);
+    }
+
     .tickets-scroll {
       overflow-y: auto;
       flex: 1;
@@ -396,12 +418,18 @@
       box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 8px 20px rgba(0, 0, 0, 0.45);
     }
 
+    .ticket-item.has-new {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25);
+    }
+
     .ticket-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 800;
       font-size: 13px;
+      gap: 6px;
     }
 
     .ticket-preview {
@@ -429,6 +457,12 @@
       font-size: 13px;
       line-height: 1.55;
       word-break: break-word;
+      animation: msgAppear 0.18s ease-out;
+    }
+
+    @keyframes msgAppear {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .msg-user {
@@ -580,6 +614,12 @@
       background: rgba(245, 158, 11, 0.16);
       color: #FCD34D;
       border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-new {
+      background: var(--money-plus);
+      color: var(--bg-obsidian);
+      font-weight: 900;
     }
 
     /* ================= PUBLIC CHAT & LIVE BETS ================= */
@@ -739,7 +779,7 @@
       <div class="page-header">
         <div>
           <h2>مركز الدعم المباشر، إدارة الشات والرهانات الحية — VoltOn</h2>
-          <p>تواصل مباشرة مع اللاعبين، راقب غرف الشات العام، وتابع أحدث الرهانات والأرباح لحظة بلحظة.</p>
+          <p>تواصل مباشرة ولحظياً مع اللاعبين، راقب غرف الشات العام، وتابع أحدث الرهانات والأرباح.</p>
         </div>
         <button type="button" class="btn btn-dark" onclick="refreshActiveView()">↻ تحديث البيانات</button>
       </div>
@@ -771,7 +811,10 @@
 
         <div class="panel">
           <div class="panel-head">
-            <span id="active-ticket-title">اختر محادثة من القائمة الجانبية</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="active-ticket-title">اختر محادثة من القائمة الجانبية</span>
+              <span class="live-sync-dot">مباشر لحظي</span>
+            </div>
             <div style="display:flex;align-items:center;gap:8px;">
               <button type="button" class="btn btn-ok btn-sm" id="close-ticket-btn" style="display:none;" onclick="closeActiveTicket()">✓ إغلاق التذكرة</button>
               <span class="badge badge-gold">الدعم الرسمي</span>
@@ -783,7 +826,7 @@
           </div>
 
           <form class="reply-form" onsubmit="sendSupportReply(event)">
-            <input type="text" id="support-reply-input" style="flex:1;" placeholder="اكتب ردك الرسمي للاعب..." />
+            <input type="text" id="support-reply-input" style="flex:1;" placeholder="اكتب ردك الرسمي للاعب..." autocomplete="off" />
             <button type="submit" class="btn btn-white" id="send-reply-btn">إرسال الرد</button>
           </form>
         </div>
@@ -866,6 +909,14 @@
     let allTickets = [];
     let activeUserId = null;
     let activeUsername = '';
+    let activeMessages = [];
+    let lastRenderedThreadSig = '';
+    let lastRenderedTicketsSig = '';
+    let unreadUserIds = new Set();
+    let threadRequestSeq = 0;
+    let isSendingReply = false;
+    let liveSyncTimer = null;
+
     let chatEnabledState = true;
     let allLiveBets = [];
     let pendingDeleteChatId = null;
@@ -878,6 +929,17 @@
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+    }
+
+    function getAdminToken() {
+      return (
+        localStorage.getItem('nexo_admin_token') ||
+        localStorage.getItem('admin_token') ||
+        localStorage.getItem('volton_admin_token') ||
+        localStorage.getItem('volton_token') ||
+        localStorage.getItem('token') ||
+        ''
+      );
     }
 
     // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
@@ -1013,25 +1075,24 @@
       if (typeof adminApi === 'function') {
         try {
           return await adminApi(subPath, method, body, { silentError: true });
-        } catch (primaryErr) {
-          // مسار احتياطي في حال كان السيرفر يستجيب عبر /api/admin
-        }
+        } catch (primaryErr) {}
       }
 
-      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const token = getAdminToken();
       const opts = {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
         },
       };
-      if (body) opts.body = JSON.stringify(body);
+      if (body && method !== 'GET') opts.body = JSON.stringify(body);
 
       const res = await fetch('/api/admin' + subPath, opts);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || 'تعذر إتمام الطلب');
+        throw new Error(data.error || data.message || 'تعذر إتمام الطلب');
       }
       return data;
     }
@@ -1043,9 +1104,10 @@
           d = await adminApi('/overview', { silentError: true }).catch(() => null);
         }
         if (!d) {
-          const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+          const token = getAdminToken();
           const r = await fetch('/api/admin/overview', {
-            headers: { Authorization: 'Bearer ' + token }
+            credentials: 'include',
+            headers: token ? { Authorization: 'Bearer ' + token } : {},
           });
           if (r.ok) d = await r.json();
         }
@@ -1053,9 +1115,9 @@
         const bDep = document.getElementById('badge-dep');
         const bWd = document.getElementById('badge-wd');
         const bPart = document.getElementById('badge-part');
-        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+        if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+        if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
       } catch (e) {}
     }
 
@@ -1072,10 +1134,10 @@
       refreshActiveView();
     }
 
-    function refreshActiveView() {
+    function refreshActiveView(silent = false) {
       if (currentTab === 'support') {
-        loadTickets();
-        if (activeUserId) openThread(activeUserId, activeUsername, false);
+        loadTickets(silent);
+        if (activeUserId) openThread(activeUserId, activeUsername, false, silent);
       } else if (currentTab === 'public_chat') {
         loadPublicChat();
       } else if (currentTab === 'live_bets') {
@@ -1083,16 +1145,111 @@
       }
     }
 
-    /* ================= 1. الدعم المباشر ================= */
-    async function loadTickets() {
+    /* ================= 1. الدعم المباشر اللحظي ================= */
+    function isAdminSender(m) {
+      const s = String(m?.sender || m?.role || '').toLowerCase();
+      return s === 'admin' || s === 'support' || s === 'staff' || Number(m?.is_admin) === 1;
+    }
+
+    function buildThreadSignature(userId, msgs) {
+      if (!Array.isArray(msgs) || !msgs.length) return `${userId}:empty`;
+      const last = msgs[msgs.length - 1];
+      return `${userId}:${msgs.length}:${last.id ?? ''}:${last.message ?? ''}:${last.created_at ?? ''}`;
+    }
+
+    function buildTicketsSignature(list) {
+      if (!Array.isArray(list) || !list.length) return 'empty';
+      return list
+        .map((t) => `${t.user_id}:${t.status}:${t.last_message ?? ''}:${unreadUserIds.has(Number(t.user_id)) ? 1 : 0}`)
+        .join('|');
+    }
+
+    function renderThreadMessages(msgs, username, forceScrollBottom = false) {
+      const thread = document.getElementById('support-thread');
+      if (!thread) return;
+
+      const sig = buildThreadSignature(activeUserId, msgs);
+      if (sig === lastRenderedThreadSig && !forceScrollBottom) return;
+
+      const wasNearBottom =
+        thread.scrollHeight - thread.scrollTop - thread.clientHeight < 90;
+
+      lastRenderedThreadSig = sig;
+      activeMessages = msgs.slice();
+
+      if (!msgs.length) {
+        thread.innerHTML = '<div style="text-align:center;color:var(--muted-silver);margin:auto;">لا توجد رسائل في هذه المحادثة بعد.</div>';
+        return;
+      }
+
+      thread.innerHTML = msgs
+        .map((m) => {
+          const isAdmin = isAdminSender(m);
+          const timeStr = m.created_at
+            ? new Date(m.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+            : '';
+          return `
+            <div class="msg-bubble ${isAdmin ? 'msg-admin' : 'msg-user'}">
+              <div class="msg-meta" style="color:${isAdmin ? 'var(--gold)' : 'var(--info)'};">
+                <span>${isAdmin ? '🛡️ فريق الدعم' : '👤 ' + esc(username)}</span>
+                <span style="color:var(--muted-silver);font-family:'JetBrains Mono',monospace;">${esc(timeStr)}</span>
+              </div>
+              <div>${esc(m.message || m.text || '')}</div>
+            </div>
+          `;
+        })
+        .join('');
+
+      if (forceScrollBottom || wasNearBottom) {
+        thread.scrollTop = thread.scrollHeight;
+      }
+    }
+
+    async function loadTickets(silent = false) {
       const box = document.getElementById('tickets-list');
       try {
+        const prevMap = new Map(
+          allTickets.map((t) => [Number(t.user_id), String(t.last_message || '')])
+        );
+
         const data = await supportRequest('/support/tickets');
-        allTickets = Array.isArray(data?.tickets) ? data.tickets : Array.isArray(data) ? data : [];
+        const incoming = Array.isArray(data?.tickets) ? data.tickets : Array.isArray(data) ? data : [];
+
+        // اكتشاف أي رسالة جديدة وصلت في القائمة حتى لو لم يعمل Socket
+        let newlyUpdatedTicket = null;
+        if (prevMap.size > 0) {
+          for (const t of incoming) {
+            const uid = Number(t.user_id);
+            const prevMsg = prevMap.get(uid);
+            const currMsg = String(t.last_message || '');
+            if (prevMsg !== undefined && currMsg && currMsg !== prevMsg && uid !== Number(activeUserId)) {
+              unreadUserIds.add(uid);
+              newlyUpdatedTicket = t;
+            } else if (prevMsg === undefined && currMsg && uid !== Number(activeUserId)) {
+              unreadUserIds.add(uid);
+              newlyUpdatedTicket = t;
+            }
+          }
+        }
+
+        allTickets = incoming;
         document.getElementById('tickets-count').textContent = allTickets.length;
-        renderTicketsList();
+
+        // إذا لم تكن هناك محادثة مفتوحة حالياً ووصلت رسالة جديدة، افتحها تلقائياً
+        if (!activeUserId && newlyUpdatedTicket) {
+          const uname = newlyUpdatedTicket.username || 'لاعب #' + newlyUpdatedTicket.user_id;
+          openThread(Number(newlyUpdatedTicket.user_id), uname, true, false);
+          return;
+        }
+
+        const newSig = buildTicketsSignature(allTickets);
+        if (!silent || newSig !== lastRenderedTicketsSig) {
+          renderTicketsList();
+        }
       } catch (err) {
-        box.innerHTML = `<div style="text-align:center;color:var(--money-minus);padding:18px;">تعذر تحميل المحادثات: ${esc(err.message)}</div>`;
+        if (!silent) {
+          box.innerHTML = `<div style="text-align:center;color:var(--money-minus);padding:18px;">تعذر تحميل المحادثات: ${esc(err.message)}</div>`;
+        }
       }
     }
 
@@ -1109,6 +1266,8 @@
         );
       });
 
+      lastRenderedTicketsSig = buildTicketsSignature(allTickets);
+
       if (!filtered.length) {
         box.innerHTML = '<div style="text-align:center;color:var(--muted-silver);padding:18px;">لا توجد محادثات دعم حالياً.</div>';
         return;
@@ -1116,13 +1275,20 @@
 
       box.innerHTML = filtered
         .map((t) => {
-          const uname = t.username || 'لاعب #' + t.user_id;
+          const uid = Number(t.user_id);
+          const uname = t.username || 'لاعب #' + uid;
           const isClosed = String(t.status || '').toLowerCase() === 'closed';
+          const isActive = Number(activeUserId) === uid;
+          const hasUnread = !isActive && unreadUserIds.has(uid);
+
           return `
-            <div class="ticket-item ${Number(activeUserId) === Number(t.user_id) ? 'active' : ''}" data-username="${esc(uname)}" onclick="openThread(${Number(t.user_id)}, this.dataset.username)">
+            <div class="ticket-item ${isActive ? 'active' : ''} ${hasUnread ? 'has-new' : ''}" data-username="${esc(uname)}" onclick="openThread(${uid}, this.dataset.username)">
               <div class="ticket-top">
                 <span>${esc(uname)}</span>
-                <span class="badge ${isClosed ? 'badge-closed' : 'badge-open'}">${isClosed ? 'مغلقة' : 'مفتوحة'}</span>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  ${hasUnread ? '<span class="badge badge-new">جديد</span>' : ''}
+                  <span class="badge ${isClosed ? 'badge-closed' : 'badge-open'}">${isClosed ? 'مغلقة' : 'مفتوحة'}</span>
+                </div>
               </div>
               <div class="ticket-preview">${esc(t.last_message || 'بدون رسائل بعد')}</div>
             </div>
@@ -1131,63 +1297,125 @@
         .join('');
     }
 
-    async function openThread(userId, username, reloadList = true) {
-      activeUserId = Number(userId);
+    async function openThread(userId, username, reloadList = true, silent = false) {
+      const targetId = Number(userId);
+      const switchedUser = Number(activeUserId) !== targetId;
+
+      activeUserId = targetId;
       activeUsername = username;
+      unreadUserIds.delete(targetId);
+
       document.getElementById('active-ticket-title').textContent = `محادثة مع: ${username}`;
       document.getElementById('close-ticket-btn').style.display = 'inline-flex';
       if (reloadList) renderTicketsList();
 
+      const reqSeq = ++threadRequestSeq;
       const thread = document.getElementById('support-thread');
+
       try {
-        const data = await supportRequest('/support/tickets/' + activeUserId);
+        const data = await supportRequest('/support/tickets/' + targetId);
+        if (reqSeq !== threadRequestSeq || Number(activeUserId) !== targetId) return;
+
         const msgs = Array.isArray(data?.messages) ? data.messages : Array.isArray(data) ? data : [];
-
-        if (!msgs.length) {
-          thread.innerHTML = '<div style="text-align:center;color:var(--muted-silver);margin:auto;">لا توجد رسائل في هذه المحادثة بعد.</div>';
-          return;
-        }
-
-        thread.innerHTML = msgs
-          .map((m) => {
-            const isAdmin = m.sender === 'admin';
-            const timeStr = m.created_at
-              ? new Date(m.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
-              : '';
-            return `
-              <div class="msg-bubble ${isAdmin ? 'msg-admin' : 'msg-user'}">
-                <div class="msg-meta" style="color:${isAdmin ? 'var(--gold)' : 'var(--info)'};">
-                  <span>${isAdmin ? '🛡️ فريق الدعم' : '👤 ' + esc(username)}</span>
-                  <span style="color:var(--muted-silver);font-family:'JetBrains Mono',monospace;">${esc(timeStr)}</span>
-                </div>
-                <div>${esc(m.message)}</div>
-              </div>
-            `;
-          })
-          .join('');
-        thread.scrollTop = thread.scrollHeight;
+        renderThreadMessages(msgs, username, switchedUser || !silent);
       } catch (err) {
-        thread.innerHTML = `<div style="text-align:center;color:var(--money-minus);margin:auto;">تعذر جلب الرسائل: ${esc(err.message)}</div>`;
+        if (!silent && reqSeq === threadRequestSeq) {
+          thread.innerHTML = `<div style="text-align:center;color:var(--money-minus);margin:auto;">تعذر جلب الرسائل: ${esc(err.message)}</div>`;
+        }
+      }
+    }
+
+    function handleIncomingSupportSocket(payload) {
+      const msgObj = payload?.message && typeof payload.message === 'object' ? payload.message : payload;
+      const incomingUid = Number(
+        msgObj?.user_id ?? msgObj?.userId ?? payload?.user_id ?? payload?.userId ?? 0
+      );
+      const text = String(msgObj?.message ?? msgObj?.text ?? payload?.text ?? '').trim();
+      const sender = String(msgObj?.sender ?? payload?.sender ?? 'user').toLowerCase();
+      const incomingUsername =
+        msgObj?.username || payload?.username || (incomingUid ? `لاعب #${incomingUid}` : 'لاعب');
+
+      // 1) إذا كانت الرسالة تخص المحادثة المفتوحة حالياً: أضفها فوراً في الشاشة لحظياً
+      if (incomingUid && Number(activeUserId) === incomingUid && text) {
+        const duplicate = activeMessages.some(
+          (m) =>
+            (msgObj?.id && Number(m.id) === Number(msgObj.id)) ||
+            (String(m.message || '') === text &&
+              isAdminSender(m) === (sender === 'admin' || sender === 'support'))
+        );
+
+        if (!duplicate) {
+          const updated = activeMessages.concat([
+            {
+              id: msgObj?.id || Date.now(),
+              user_id: incomingUid,
+              sender,
+              message: text,
+              created_at: msgObj?.created_at || new Date().toISOString(),
+            },
+          ]);
+          renderThreadMessages(updated, activeUsername || incomingUsername, true);
+        }
+      } else if (incomingUid && sender !== 'admin' && sender !== 'support') {
+        // 2) إذا لم تكن هناك محادثة مفتوحة بعد، افتح محادثة هذا اللاعب تلقائياً
+        if (!activeUserId && currentTab === 'support') {
+          openThread(incomingUid, incomingUsername, true, false);
+        } else {
+          unreadUserIds.add(incomingUid);
+          renderTicketsList();
+        }
+      }
+
+      if (sender !== 'admin' && sender !== 'support') {
+        showDiamondNotification(
+          'رسالة دعم جديدة (+)',
+          `${incomingUsername}: ${text ? text.slice(0, 55) : 'أرسل رسالة جديدة'}`,
+          'plus'
+        );
+      }
+
+      // مزامنة القائمة مع السيرفر بالخلفية
+      loadTickets(true);
+      if (incomingUid && Number(activeUserId) === incomingUid) {
+        openThread(incomingUid, activeUsername || incomingUsername, false, true);
       }
     }
 
     async function sendSupportReply(e) {
       e.preventDefault();
+      if (isSendingReply) return;
       if (!activeUserId) return notify('اختر محادثة لاعب أولاً من القائمة', 'warning');
+
       const inp = document.getElementById('support-reply-input');
       const btn = document.getElementById('send-reply-btn');
       const message = inp.value.trim();
       if (!message) return;
 
+      isSendingReply = true;
       btn.disabled = true;
+
       try {
         await supportRequest('/support/reply', 'POST', { user_id: activeUserId, message });
         inp.value = '';
-        openThread(activeUserId, activeUsername);
+
+        // إظهار الرد فوراً في المحادثة وتحديثها
+        const optimistic = activeMessages.concat([
+          {
+            id: Date.now(),
+            user_id: activeUserId,
+            sender: 'admin',
+            message,
+            created_at: new Date().toISOString(),
+          },
+        ]);
+        renderThreadMessages(optimistic, activeUsername, true);
+        openThread(activeUserId, activeUsername, true, true);
       } catch (err) {
         notify(err.message || 'تعذر إرسال الرد', 'error');
       } finally {
+        isSendingReply = false;
         btn.disabled = false;
+        inp.focus();
       }
     }
 
@@ -1204,6 +1432,19 @@
       } finally {
         btn.disabled = false;
       }
+    }
+
+    function startLiveSupportSync() {
+      if (liveSyncTimer) clearInterval(liveSyncTimer);
+      liveSyncTimer = setInterval(() => {
+        if (document.hidden) return;
+        if (currentTab === 'support') {
+          loadTickets(true);
+          if (activeUserId) {
+            openThread(activeUserId, activeUsername, false, true);
+          }
+        }
+      }, 2500);
     }
 
     /* ================= 2. الشات العام ================= */
@@ -1368,22 +1609,39 @@
     document.addEventListener('DOMContentLoaded', () => {
       loadTickets();
       syncSidebarBadges();
+      startLiveSupportSync();
 
       if (typeof io === 'function') {
         try {
-          const socket = io();
-          const onSupportMsg = () => {
-            if (currentTab === 'support') refreshActiveView();
-            showDiamondNotification('رسالة دعم جديدة (+)', 'وصلت رسالة جديدة من أحد اللاعبين في مركز الدعم', 'plus');
-          };
+          const token = getAdminToken();
+          const socket = io({
+            auth: token ? { token } : undefined,
+          });
+
+          socket.on('connect', () => {
+            if (token) {
+              socket.emit('join_admin', { token });
+              socket.emit('admin:join', { token });
+            } else {
+              socket.emit('join_admin');
+              socket.emit('admin:join');
+            }
+          });
+
+          const onSupportMsg = (payload) => handleIncomingSupportSocket(payload);
           const onChatMsg = () => {
             if (currentTab === 'public_chat') loadPublicChat();
           };
           const onNewBet = () => {
             if (currentTab === 'live_bets') loadLiveBets();
           };
+
           socket.on('support:message', onSupportMsg);
           socket.on('support_message', onSupportMsg);
+          socket.on('new_support_message', onSupportMsg);
+          socket.on('support:new_message', onSupportMsg);
+          socket.on('ticket:message', onSupportMsg);
+
           socket.on('chat:message', onChatMsg);
           socket.on('chat_message', onChatMsg);
           socket.on('bet:new', onNewBet);
@@ -1394,9 +1652,9 @@
             const bDep = document.getElementById('badge-dep');
             const bWd = document.getElementById('badge-wd');
             const bPart = document.getElementById('badge-part');
-            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+            if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+            if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
           });
           socket.on('new_deposit', (info) => {
             showDiamondNotification('إيداع جديد (+)', `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''}`, 'plus');

@@ -250,7 +250,7 @@
       view-transition-name: main-stage;
       flex: 1;
       padding: 24px 28px !important;
-      max-width: 1480px;
+      max-width: 1560px;
       min-width: 0;
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
     }
@@ -291,7 +291,7 @@
     /* ================= KPI CARDS ================= */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 14px;
       margin-bottom: 20px;
     }
@@ -506,7 +506,7 @@
       position: relative;
       flex: 1;
       min-width: 270px;
-      max-width: 440px;
+      max-width: 460px;
     }
 
     .search-box-wrap input {
@@ -565,7 +565,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 1120px;
+      min-width: 1340px;
     }
 
     th {
@@ -618,11 +618,18 @@
 
     .phone-sub {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--info);
       margin-top: 3px;
       direction: ltr;
       display: inline-block;
+    }
+
+    .meta-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--muted-silver);
+      margin-top: 3px;
     }
 
     .banned-tag {
@@ -633,6 +640,27 @@
       font-weight: 800;
       padding: 1px 7px;
       border-radius: 99px;
+    }
+
+    .partner-tag {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7DD3FC;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .cur-tag {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-elevated);
+      border: 1px solid var(--diamond-border);
+      color: #D4D4D8;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
     }
 
     .badge-verified {
@@ -661,6 +689,45 @@
       font-weight: 800;
     }
 
+    .badge-wd-on {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--money-plus-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--money-plus);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .badge-wd-off {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--money-minus-bg);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .ref-code-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--diamond-border);
+      color: var(--pure-white);
+      padding: 2px 7px;
+      border-radius: 6px;
+      display: inline-block;
+      direction: ltr;
+    }
+
     /* ================= INLINE BALANCE CONTROLS ================= */
     .balance-control-wrap {
       display: flex;
@@ -679,6 +746,13 @@
       font-weight: 800;
       font-size: 13.5px;
       color: var(--money-plus);
+      direction: ltr;
+    }
+
+    .extra-bals {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--muted-silver);
       direction: ltr;
     }
 
@@ -835,7 +909,7 @@
       direction: ltr;
     }
 
-    @media (max-width: 1120px) {
+    @media (max-width: 1200px) {
       .bonus-grid { grid-template-columns: repeat(2, 1fr); }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
@@ -870,7 +944,7 @@
       <div class="page-header">
         <div>
           <h2>إدارة المستخدمين، الأرصدة وإرسال البونص — VoltOn</h2>
-          <p>تحكم في أرصدة اللاعبين (+ / -)، تصفير شروط الويجر، الحظر وفك الحظر، وإدارة كلمات المرور.</p>
+          <p>تحكم في أرصدة اللاعبين (+ / -)، صلاحية السحب للستريمرز، الإحالات، تصفير شروط الويجر والحظر.</p>
         </div>
         <button type="button" class="btn btn-dark" onclick="loadUsers()">↻ تحديث القائمة</button>
       </div>
@@ -889,12 +963,16 @@
           <span class="kpi-val" style="color:var(--gold);" id="kpi-users-bonus">$0.00</span>
         </div>
         <div class="kpi-card">
+          <span class="kpi-label">سحب موقوف (ستريمرز)</span>
+          <span class="kpi-val" style="color:var(--info);" id="kpi-users-nowd">0</span>
+        </div>
+        <div class="kpi-card">
           <span class="kpi-label">الحسابات المحظورة</span>
           <span class="kpi-val" style="color:var(--money-minus);" id="kpi-users-banned">0</span>
         </div>
       </div>
 
-      <div class="panel bonus-panel">
+      <div class="panel bonus-panel" id="bonus-form-panel">
         <h3>
           <span>🎁 إرسال بونص لجميع الحسابات بنقرة واحدة أو لحساب محدد</span>
           <span style="font-size:11.5px;color:var(--gold);" id="bonus-target-hint">الهدف: جميع الحسابات المسجلة</span>
@@ -940,7 +1018,7 @@
             <input
               type="text"
               id="user-search-input"
-              placeholder="ابحث عن حساب محدد بـ ID، الاسم، البريد الإلكتروني أو رقم الهاتف..."
+              placeholder="ابحث بـ ID، الاسم، البريد، الهاتف، كود الإحالة أو IP..."
               oninput="renderUsersTable()"
             />
           </div>
@@ -950,6 +1028,8 @@
             <button type="button" class="tab-btn" data-filter="balance" onclick="setUsersFilter('balance', this)">لديهم رصيد</button>
             <button type="button" class="tab-btn" data-filter="verified" onclick="setUsersFilter('verified', this)">موثق</button>
             <button type="button" class="tab-btn" data-filter="unverified" onclick="setUsersFilter('unverified', this)">غير موثق</button>
+            <button type="button" class="tab-btn" data-filter="no_withdraw" onclick="setUsersFilter('no_withdraw', this)">سحب موقوف</button>
+            <button type="button" class="tab-btn" data-filter="partners" onclick="setUsersFilter('partners', this)">الشركاء</button>
             <button type="button" class="tab-btn" data-filter="banned" onclick="setUsersFilter('banned', this)">محظور</button>
           </div>
         </div>
@@ -959,16 +1039,18 @@
             <thead>
               <tr>
                 <th>ID</th>
-                <th>الاسم ورقم الهاتف</th>
+                <th>الاسم، الهاتف والأمان</th>
                 <th>البريد الإلكتروني والتوثيق</th>
-                <th>الرصيد (± إضافة / خصم)</th>
+                <th>الإحالة والشراكة</th>
+                <th>الرصيد والعملة (±)</th>
                 <th>بونص USDT</th>
+                <th>صلاحية السحب</th>
                 <th>شرط الويجر (Wager)</th>
                 <th>إجراءات التحكم</th>
               </tr>
             </thead>
             <tbody id="users-tbody">
-              <tr><td colspan="7" style="text-align:center;color:var(--muted-silver);padding:24px;">جاري تحميل قائمة المستخدمين...</td></tr>
+              <tr><td colspan="9" style="text-align:center;color:var(--muted-silver);padding:24px;">جاري تحميل قائمة المستخدمين...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1025,6 +1107,7 @@
     let allUsers = [];
     let currentFilter = 'all';
     let targetPassUserId = null;
+    let isRunningAction = false;
 
     function esc(s) {
       return window.AdminApp && typeof AdminApp.escapeHtml === 'function'
@@ -1034,6 +1117,17 @@
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+    }
+
+    function getAdminToken() {
+      return (
+        localStorage.getItem('nexo_admin_token') ||
+        localStorage.getItem('admin_token') ||
+        localStorage.getItem('volton_admin_token') ||
+        localStorage.getItem('volton_token') ||
+        localStorage.getItem('token') ||
+        ''
+      );
     }
 
     // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
@@ -1169,25 +1263,24 @@
       if (typeof adminApi === 'function') {
         try {
           return await adminApi('/users' + subPath, method, body, { silentError: true });
-        } catch (primaryErr) {
-          // مسار احتياطي في حال كان السيرفر يستجيب عبر /api/admin/users
-        }
+        } catch (primaryErr) {}
       }
 
-      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const token = getAdminToken();
       const opts = {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
         },
       };
-      if (body) opts.body = JSON.stringify(body);
+      if (body && method !== 'GET') opts.body = JSON.stringify(body);
 
       const res = await fetch('/api/admin/users' + subPath, opts);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || 'تعذر إتمام الطلب');
+        throw new Error(data.error || data.message || 'تعذر إتمام الطلب');
       }
       return data;
     }
@@ -1199,9 +1292,10 @@
           d = await adminApi('/overview', { silentError: true }).catch(() => null);
         }
         if (!d) {
-          const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+          const token = getAdminToken();
           const r = await fetch('/api/admin/overview', {
-            headers: { Authorization: 'Bearer ' + token }
+            credentials: 'include',
+            headers: token ? { Authorization: 'Bearer ' + token } : {},
           });
           if (r.ok) d = await r.json();
         }
@@ -1209,9 +1303,9 @@
         const bDep = document.getElementById('badge-dep');
         const bWd = document.getElementById('badge-wd');
         const bPart = document.getElementById('badge-part');
-        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+        if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+        if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
       } catch (e) {}
     }
 
@@ -1227,24 +1321,46 @@
       }
     }
 
+    function targetBonusForUser(uid) {
+      const inp = document.getElementById('b-uid');
+      const panel = document.getElementById('bonus-form-panel');
+      if (!inp) return;
+      inp.value = Number(uid);
+      updateBonusTargetHint();
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const amtInp = document.getElementById('b-amt');
+      if (amtInp) setTimeout(() => amtInp.focus(), 250);
+    }
+
+    function isUserWithdrawAllowed(u) {
+      if (u.withdraw_enabled === undefined || u.withdraw_enabled === null) return true;
+      return Number(u.withdraw_enabled) === 1 || u.withdraw_enabled === true;
+    }
+
+    function isUserPartner(u) {
+      return Number(u.is_partner || 0) === 1 || u.role === 'partner' || u.partner_status === 'approved';
+    }
+
     async function loadUsers() {
       const tbody = document.getElementById('users-tbody');
       try {
         const res = await usersRequest('');
         allUsers = Array.isArray(res?.users) ? res.users : Array.isArray(res) ? res : [];
 
-        const totalBal = allUsers.reduce((sum, u) => sum + (Number(u.usdt_balance) || 0), 0);
-        const totalBonus = allUsers.reduce((sum, u) => sum + (Number(u.usdt_bonus) || 0), 0);
+        const totalBal = allUsers.reduce((sum, u) => sum + (Number(u.usdt_balance ?? u.balance) || 0), 0);
+        const totalBonus = allUsers.reduce((sum, u) => sum + (Number(u.usdt_bonus ?? u.bonus_balance) || 0), 0);
+        const noWdCount = allUsers.filter((u) => !isUserWithdrawAllowed(u)).length;
         const bannedCount = allUsers.filter((u) => Number(u.is_banned) === 1).length;
 
         document.getElementById('kpi-users-total').textContent = allUsers.length;
         document.getElementById('kpi-users-bal').textContent = `$${totalBal.toFixed(2)}`;
         document.getElementById('kpi-users-bonus').textContent = `$${totalBonus.toFixed(2)}`;
+        document.getElementById('kpi-users-nowd').textContent = noWdCount;
         document.getElementById('kpi-users-banned').textContent = bannedCount;
 
         renderUsersTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--money-minus);padding:24px;">تعذر تحميل قائمة المستخدمين: ${esc(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--money-minus);padding:24px;">تعذر تحميل قائمة المستخدمين: ${esc(err.message)}</td></tr>`;
       }
     }
 
@@ -1262,20 +1378,28 @@
       const filtered = allUsers.filter((u) => {
         const isBanned = Number(u.is_banned) === 1;
         const isVerified = Number(u.email_verified) === 1;
-        const bal = Number(u.usdt_balance) || 0;
+        const canWd = isUserWithdrawAllowed(u);
+        const partner = isUserPartner(u);
+        const bal = Number(u.usdt_balance ?? u.balance) || 0;
 
         if (currentFilter === 'balance' && bal <= 0) return false;
         if (currentFilter === 'verified' && !isVerified) return false;
         if (currentFilter === 'unverified' && isVerified) return false;
+        if (currentFilter === 'no_withdraw' && canWd) return false;
+        if (currentFilter === 'partners' && !partner) return false;
         if (currentFilter === 'banned' && !isBanned) return false;
 
         if (!q) return true;
         const phoneStr = String(u.phone || u.phone_number || '').toLowerCase();
+        const refStr = String(u.referral_code || u.ref_code || '').toLowerCase();
+        const ipStr = String(u.last_ip || u.ip_address || u.register_ip || '').toLowerCase();
         return (
           String(u.id).includes(q.replace('#', '')) ||
           String(u.username || '').toLowerCase().includes(q) ||
           String(u.email || '').toLowerCase().includes(q) ||
-          phoneStr.includes(q)
+          phoneStr.includes(q) ||
+          refStr.includes(q) ||
+          ipStr.includes(q)
         );
       });
 
@@ -1283,7 +1407,7 @@
 
       if (!filtered.length) {
         tbody.innerHTML =
-          '<tr><td colspan="7" style="text-align:center;color:var(--muted-silver);padding:24px;">لا يوجد أي مستخدم مطابق لبحثك الحالي.</td></tr>';
+          '<tr><td colspan="9" style="text-align:center;color:var(--muted-silver);padding:24px;">لا يوجد أي مستخدم مطابق لبحثك الحالي.</td></tr>';
         return;
       }
 
@@ -1292,9 +1416,24 @@
           const uid = Number(u.id);
           const isBanned = Number(u.is_banned) === 1;
           const isVerified = Number(u.email_verified) === 1;
+          const canWd = isUserWithdrawAllowed(u);
+          const partner = isUserPartner(u);
           const phone = String(u.phone || u.phone_number || '').trim();
-          const bal = Number(u.usdt_balance || 0).toFixed(2);
-          const bonus = Number(u.usdt_bonus || 0).toFixed(2);
+          const lastIp = String(u.last_ip || u.ip_address || u.register_ip || '').trim();
+          const joinedDate = u.created_at ? new Date(u.created_at).toLocaleDateString('en-GB') : '';
+
+          const mainCur = String(u.currency || 'USDT').toUpperCase();
+          const bal = Number(u.usdt_balance ?? u.balance ?? 0).toFixed(2);
+          const bonus = Number(u.usdt_bonus ?? u.bonus_balance ?? 0).toFixed(2);
+
+          const secondaryBals = [];
+          if (Number(u.mad_balance) > 0) secondaryBals.push(`${Number(u.mad_balance).toFixed(2)} MAD`);
+          if (Number(u.eur_balance) > 0) secondaryBals.push(`${Number(u.eur_balance).toFixed(2)} EUR`);
+          if (Number(u.btc_balance) > 0) secondaryBals.push(`${Number(u.btc_balance).toFixed(6)} BTC`);
+
+          const refCode = String(u.referral_code || u.ref_code || '').trim();
+          const referredBy = u.referred_by ? `#${esc(u.referred_by)}` : '';
+          const refEarn = Number(u.referral_earnings || u.commission_balance || 0);
 
           const wagered = Number(u.deposit_wagered || 0);
           const required = Number(u.deposit_wager_required || 0);
@@ -1308,9 +1447,11 @@
               <td>
                 <div class="user-name-cell">
                   <span>${esc(u.username)}</span>
+                  ${partner ? '<span class="partner-tag">شريك</span>' : ''}
                   ${isBanned ? '<span class="banned-tag">محظور</span>' : ''}
                 </div>
                 ${phone ? `<div class="phone-sub">📱 ${esc(phone)}</div>` : ''}
+                ${(lastIp || joinedDate) ? `<div class="meta-sub">${lastIp ? `IP: ${esc(lastIp)}` : ''}${lastIp && joinedDate ? ' • ' : ''}${joinedDate ? esc(joinedDate) : ''}</div>` : ''}
               </td>
 
               <td>
@@ -1326,13 +1467,21 @@
               </td>
 
               <td>
+                ${refCode ? `<div class="ref-code-pill" title="كود الإحالة">${esc(refCode)}</div>` : '<span style="color:var(--muted-silver);font-size:11px;">—</span>'}
+                ${referredBy ? `<div class="meta-sub">بواسطة: ${referredBy}</div>` : ''}
+                ${refEarn > 0 ? `<div class="meta-sub" style="color:var(--money-plus);">أرباح الإحالة: $${refEarn.toFixed(2)}</div>` : ''}
+              </td>
+
+              <td>
                 <div class="balance-control-wrap">
                   <div class="balance-top-line">
                     <span class="balance-val">$${bal}</span>
+                    <span class="cur-tag">${esc(mainCur)}</span>
                     <button type="button" class="pm-btn pm-plus" onclick="openInlineAdjust(${uid}, 'plus')" title="إضافة رصيد">+</button>
                     <button type="button" class="pm-btn pm-minus" onclick="openInlineAdjust(${uid}, 'minus')" title="خصم رصيد">-</button>
                   </div>
-                  <div class="inline-adjust-box" id="adj-box-${uid}">
+                  ${secondaryBals.length ? `<div class="extra-bals">${esc(secondaryBals.join(' | '))}</div>` : ''}
+                  <div class="inline-adjust-box" id="adj-box-${uid}" data-currency="${esc(mainCur)}">
                     <input type="number" id="adj-input-${uid}" class="mono" placeholder="المبلغ" min="0.01" step="0.01" onkeydown="if(event.key==='Enter') confirmInlineAdjust(${uid})" />
                     <button type="button" class="btn btn-sm" id="adj-confirm-${uid}" onclick="confirmInlineAdjust(${uid})">✓</button>
                     <button type="button" class="btn btn-dark btn-sm" style="padding:4px 7px;" onclick="closeInlineAdjust(${uid})">✕</button>
@@ -1340,21 +1489,53 @@
                 </div>
               </td>
 
-              <td style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--gold);direction:ltr;">
-                $${bonus}
+              <td>
+                <div style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--gold);direction:ltr;">
+                  $${bonus}
+                </div>
+                ${bonusReq > 0 ? `<div class="meta-sub" style="color:var(--gold);">تدوير بونص: $${bonusReq.toFixed(1)}</div>` : ''}
+              </td>
+
+              <td>
+                <div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px;">
+                  ${
+                    canWd
+                      ? '<span class="badge-wd-on">✓ مسموح</span>'
+                      : '<span class="badge-wd-off">✕ موقوف</span>'
+                  }
+                  <button
+                    type="button"
+                    class="btn ${canWd ? 'btn-dark' : 'btn-ok'} btn-sm"
+                    style="padding:2px 8px;font-size:10px;"
+                    onclick="userAction('toggle_withdraw', ${uid}, 0, { withdraw_enabled: ${canWd ? 0 : 1} })"
+                  >
+                    ${canWd ? 'إيقاف السحب' : 'تفعيل السحب'}
+                  </button>
+                </div>
               </td>
 
               <td>
                 <span class="wager-pill ${totalReq > 0 ? 'has-req' : ''}">
                   $${wagered.toFixed(1)} / $${totalReq.toFixed(1)}
                 </span>
+                ${required > 0 && bonusReq > 0 ? `<div class="meta-sub">إيداع $${required.toFixed(0)} + بونص $${bonusReq.toFixed(0)}</div>` : ''}
               </td>
 
               <td>
                 <div class="actions-grid">
+                  <button type="button" class="btn btn-gold btn-sm" onclick="targetBonusForUser(${uid})" title="إرسال بونص لهذا الحساب">
+                    🎁 بونص
+                  </button>
+
                   <button type="button" class="btn btn-dark btn-sm" onclick="userAction('reset_wager', ${uid})" title="إزالة شرط التدوير">
                     تصفير الويجر
                   </button>
+
+                  ${
+                    Number(bonus) > 0 || bonusReq > 0
+                      ? `<button type="button" class="btn btn-dark btn-sm" onclick="userAction('reset_bonus', ${uid})" title="تصفير رصيد وشروط البونص">تصفير البونص</button>`
+                      : ''
+                  }
 
                   <button type="button" class="btn ${isBanned ? 'btn-ok' : 'btn-danger'} btn-sm" onclick="userAction('ban_toggle', ${uid})">
                     ${isBanned ? 'فك الحظر' : 'حظر'}
@@ -1411,16 +1592,17 @@
       const inp = document.getElementById(`adj-input-${uid}`);
       const btn = document.getElementById(`adj-confirm-${uid}`);
       const rawVal = parseFloat(inp.value);
-      if (!rawVal || rawVal <= 0) {
+      if (!Number.isFinite(rawVal) || rawVal <= 0) {
         return notify('أدخل مبلغاً صحيحاً أكبر من 0', 'warning');
       }
 
       const mode = box.dataset.mode || 'plus';
+      const currency = box.dataset.currency || 'USDT';
       const signedAmount = mode === 'plus' ? Math.abs(rawVal) : -Math.abs(rawVal);
 
       btn.disabled = true;
       try {
-        const ok = await userAction('adjust_balance', uid, signedAmount, { operation: mode });
+        const ok = await userAction('adjust_balance', uid, signedAmount, { operation: mode, currency });
         if (ok) closeInlineAdjust(uid);
       } finally {
         btn.disabled = false;
@@ -1428,6 +1610,8 @@
     }
 
     async function userAction(action, user_id, amount = 0, extra = {}) {
+      if (isRunningAction) return false;
+      isRunningAction = true;
       try {
         await usersRequest('/action', 'POST', {
           action,
@@ -1438,15 +1622,20 @@
         const messages = {
           adjust_balance: amount >= 0 ? `تمت إضافة $${Math.abs(amount)} للرصيد بنجاح` : `تم خصم $${Math.abs(amount)} من الرصيد بنجاح`,
           reset_wager: 'تم تصفير شرط الويجر عن الحساب بنجاح',
+          reset_bonus: 'تم تصفير البونص عن الحساب بنجاح',
           ban_toggle: 'تم تحديث حالة الحظر للحساب بنجاح',
           verify_email: 'تم توثيق البريد الإلكتروني للحساب',
+          toggle_withdraw: extra.withdraw_enabled ? 'تم تفعيل السحب للحساب بنجاح' : 'تم إيقاف السحب عن الحساب بنجاح',
         };
-        notify(messages[action] || 'تم تنفيذ الإجراء بنجاح', amount < 0 ? 'warning' : 'success');
+        const isWarn = amount < 0 || (action === 'toggle_withdraw' && !extra.withdraw_enabled);
+        notify(messages[action] || 'تم تنفيذ الإجراء بنجاح', isWarn ? 'warning' : 'success');
         loadUsers();
         return true;
       } catch (err) {
         notify(err.message || 'تعذر تنفيذ الإجراء', 'error');
         return false;
+      } finally {
+        isRunningAction = false;
       }
     }
 
@@ -1466,7 +1655,9 @@
       }
 
       const btn = document.getElementById('cp-submit-btn');
+      if (btn.disabled) return;
       btn.disabled = true;
+
       try {
         await usersRequest('/action', 'POST', {
           action: 'change_password',
@@ -1494,9 +1685,7 @@
             user_id: Number(uid),
           });
           if (res && res.password) passVal = res.password;
-        } catch (err) {
-          // في حال لم تكن كلمة السر النصية متوفرة في السيرفر
-        }
+        } catch (err) {}
       }
 
       document.getElementById('sp-user-label').textContent = `الحساب: ${username} (#${uid})`;
@@ -1523,11 +1712,12 @@
       const wagering_mult = parseFloat(document.getElementById('b-mult').value) || 0;
       const max_win = parseFloat(document.getElementById('b-cap').value) || 0;
 
-      if (amount <= 0) {
+      if (!Number.isFinite(amount) || amount <= 0) {
         return notify('أدخل قيمة بونص صحيحة أكبر من 0', 'warning');
       }
 
       const btn = document.getElementById('send-bonus-btn');
+      if (btn.disabled) return;
       btn.disabled = true;
 
       try {
@@ -1556,9 +1746,31 @@
       loadUsers();
       syncSidebarBadges();
 
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal('change-pass-modal');
+          closeModal('show-pass-modal');
+          document.querySelectorAll('.inline-adjust-box.open').forEach((el) => el.classList.remove('open'));
+        }
+      });
+
       if (typeof io === 'function') {
         try {
-          const socket = io();
+          const token = getAdminToken();
+          const socket = io({
+            auth: token ? { token } : undefined,
+          });
+
+          socket.on('connect', () => {
+            if (token) {
+              socket.emit('join_admin', { token });
+              socket.emit('admin:join', { token });
+            } else {
+              socket.emit('join_admin');
+              socket.emit('admin:join');
+            }
+          });
+
           socket.on('users_updated', () => loadUsers());
           socket.on('balance_updated', () => loadUsers());
 
@@ -1567,9 +1779,9 @@
             const bDep = document.getElementById('badge-dep');
             const bWd = document.getElementById('badge-wd');
             const bPart = document.getElementById('badge-part');
-            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+            if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+            if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
           });
           socket.on('new_deposit', (info) => {
             showDiamondNotification('إيداع جديد (+)', `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''}`, 'plus');
@@ -1584,6 +1796,7 @@
           socket.on('new_partner_request', (info) => {
             showDiamondNotification('طلب شراكة جديد (+)', `${info?.username || 'مستخدم'} طلب الانضمام لبرنامج الشركاء`, 'plus');
             syncSidebarBadges();
+            loadUsers();
           });
         } catch (e) {}
       }

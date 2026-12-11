@@ -419,6 +419,7 @@
     }
 
     tr:hover td { background: rgba(255, 255, 255, 0.025); }
+    tr.row-pending td { background: rgba(255, 255, 255, 0.02); }
 
     .uid-badge {
       display: inline-block;
@@ -431,6 +432,19 @@
       font-family: 'JetBrains Mono', monospace;
       font-weight: 700;
       margin-bottom: 4px;
+    }
+
+    .ref-tag {
+      display: inline-block;
+      background: var(--money-plus-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--money-plus);
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      margin-right: 4px;
     }
 
     .status-badge {
@@ -503,6 +517,75 @@
 
     .btn-revoke { background: var(--money-minus-bg); color: var(--money-minus); border: 1px solid rgba(239, 68, 68, 0.4); }
     .btn-revoke:hover { background: var(--money-minus); color: var(--pure-white); }
+
+    .btn-dark { background: var(--bg-card); color: var(--pure-white); border: 1px solid var(--diamond-border); }
+    .btn-dark:hover { background: var(--bg-elevated); border-color: var(--diamond-glow); }
+
+    .btn-act:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ================= DIAMOND MODAL ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(5, 5, 5, 0.88);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-glow);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--diamond-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .modal-body {
+      padding: 18px;
+    }
+
+    .modal-box input {
+      width: 100%;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--diamond-border);
+      color: var(--pure-white);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: 'Cairo', sans-serif;
+      margin-top: 10px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .modal-box input:focus {
+      border-color: var(--pure-white);
+      background: var(--bg-elevated);
+    }
 
     @media (max-width: 900px) {
       .app-shell { flex-direction: column; }
@@ -597,11 +680,34 @@
     </main>
   </div>
 
+  <!-- نافذة تأكيد سحب صلاحية الشريك بالتصميم الماسي -->
+  <div class="modal-bg" id="revoke-modal" onclick="if(event.target===this) closeRevokeModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span style="color:var(--money-minus);">🚫 تأكيد سحب صلاحية الشريك</span>
+        <button type="button" class="btn-act btn-revoke" style="padding:4px 10px;" onclick="closeRevokeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px;color:#E4E4E7;line-height:1.6;" id="revoke-modal-info">
+          هل أنت متأكد من سحب صلاحية الدخول إلى بوابة الشركاء لهذا المستخدم؟
+        </p>
+        <input type="text" id="revoke-reason-input" placeholder="سبب سحب الصلاحية (اختياري)" onkeydown="if(event.key==='Enter') confirmRevokePartner()" />
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+          <button type="button" class="btn-act btn-dark" onclick="closeRevokeModal()">تراجع</button>
+          <button type="button" class="btn-act btn-revoke" style="background:var(--money-minus);color:#FFF;" id="confirm-revoke-btn" onclick="confirmRevokePartner()">تأكيد سحب الصلاحية</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="/socket.io/socket.io.js"></script>
   <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
     let allPartners = [];
     let currentFilter = 'all';
+    let revokingUserId = null;
+    let isUpdatingPartner = false;
+    let partnersRefreshTimer = null;
 
     function esc(str) {
       return window.AdminApp && typeof AdminApp.escapeHtml === 'function'
@@ -611,6 +717,21 @@
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+    }
+
+    function getAdminToken() {
+      return (
+        localStorage.getItem('nexo_admin_token') ||
+        localStorage.getItem('admin_token') ||
+        localStorage.getItem('volton_admin_token') ||
+        localStorage.getItem('volton_token') ||
+        localStorage.getItem('token') ||
+        ''
+      );
+    }
+
+    function normalizePartnerStatus(raw) {
+      return String(raw || 'pending').trim().toLowerCase();
     }
 
     // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
@@ -749,34 +870,46 @@
         } catch (primaryErr) {}
       }
 
-      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const token = getAdminToken();
       const opts = {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
         },
       };
-      if (body) opts.body = JSON.stringify(body);
+      if (body && method !== 'GET') opts.body = JSON.stringify(body);
 
       const res = await fetch('/api/admin' + subPath, opts);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || 'تعذر إتمام الطلب');
+        throw new Error(data.error || data.message || 'تعذر إتمام الطلب');
       }
       return data;
     }
 
     async function syncSidebarBadges() {
       try {
-        const d = await partnersRequest('/overview');
+        let d = null;
+        if (typeof adminApi === 'function') {
+          d = await adminApi('/overview', { silentError: true }).catch(() => null);
+        }
+        if (!d) {
+          const token = getAdminToken();
+          const r = await fetch('/api/admin/overview', {
+            credentials: 'include',
+            headers: token ? { Authorization: 'Bearer ' + token } : {},
+          });
+          if (r.ok) d = await r.json();
+        }
         if (!d) return;
         const bDep = document.getElementById('badge-dep');
         const bWd = document.getElementById('badge-wd');
         const bPart = document.getElementById('badge-part');
-        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+        if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+        if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
       } catch (e) {}
     }
 
@@ -789,33 +922,39 @@
 
     function updatePartnerKpis() {
       const total = allPartners.length;
-      const pending = allPartners.filter(p => p.partner_status === 'pending').length;
-      const approved = allPartners.filter(p => p.partner_status === 'approved').length;
+      const pending = allPartners.filter(p => normalizePartnerStatus(p.partner_status) === 'pending').length;
+      const approved = allPartners.filter(p => normalizePartnerStatus(p.partner_status) === 'approved').length;
       const earned = allPartners.reduce((sum, p) => sum + (parseFloat(p.partner_total_earned) || 0), 0);
 
       document.getElementById('kpi-total').textContent = total;
       document.getElementById('kpi-pending').textContent = pending;
       document.getElementById('kpi-approved').textContent = approved;
       document.getElementById('kpi-earned').textContent = `$${earned.toFixed(2)}`;
+
+      const bPart = document.getElementById('badge-part');
+      if (bPart) bPart.textContent = pending;
     }
 
-    async function loadPartners() {
+    async function loadPartners(silent = false) {
       const tbody = document.getElementById('partners-tbody');
       try {
         const res = await partnersRequest('/partners');
-        allPartners = res?.partners || [];
+        allPartners = Array.isArray(res?.partners) ? res.partners : Array.isArray(res) ? res : [];
         updatePartnerKpis();
         renderPartnersTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--money-minus);">تعذر تحميل طلبات الشركاء: ${esc(err.message)}</td></tr>`;
+        if (!silent) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--money-minus);">تعذر تحميل طلبات الشركاء: ${esc(err.message)}</td></tr>`;
+        }
       }
     }
 
     function renderStatusBadge(status) {
-      if (status === 'approved') {
+      const st = normalizePartnerStatus(status);
+      if (st === 'approved') {
         return `<span class="status-badge st-approved">● معتمد (ACTIVE)</span>`;
       }
-      if (status === 'revoked') {
+      if (st === 'revoked') {
         return `<span class="status-badge st-revoked">● مسحوب (REVOKED)</span>`;
       }
       return `<span class="status-badge st-pending">● قيد الانتظار (PENDING)</span>`;
@@ -824,12 +963,14 @@
     function renderPartnersTable() {
       const q = document.getElementById('partner-search').value.trim().toLowerCase();
       const filtered = allPartners.filter(p => {
-        if (currentFilter !== 'all' && p.partner_status !== currentFilter) return false;
+        const st = normalizePartnerStatus(p.partner_status);
+        if (currentFilter !== 'all' && st !== currentFilter) return false;
         if (!q) return true;
         return (
-          String(p.id).includes(q) ||
-          (p.username || '').toLowerCase().includes(q) ||
-          (p.email || '').toLowerCase().includes(q)
+          String(p.id).includes(q.replace('#', '')) ||
+          String(p.username || '').toLowerCase().includes(q) ||
+          String(p.email || '').toLowerCase().includes(q) ||
+          String(p.referral_code || p.affiliate_code || '').toLowerCase().includes(q)
         );
       });
 
@@ -840,22 +981,28 @@
       }
 
       tbody.innerHTML = filtered.map(p => {
+        const idNum = Number(p.id);
+        const st = normalizePartnerStatus(p.partner_status);
         const commVal = p.partner_commission ?? 20;
         const availBal = Number(p.partner_balance || 0).toFixed(2);
         const totalEarn = Number(p.partner_total_earned || 0).toFixed(2);
+        const refCode = p.referral_code || p.affiliate_code || '';
+        const unameRaw = String(p.username || 'شريك');
 
         return `
-          <tr>
+          <tr class="${st === 'pending' ? 'row-pending' : ''}">
             <td>
-              <span class="uid-badge">ID: #${esc(p.id)}</span><br/>
-              <strong style="font-size:13.5px;">${esc(p.username)}</strong><br/>
+              <span class="uid-badge">ID: #${idNum}</span>
+              ${refCode ? `<span class="ref-tag">${esc(refCode)}</span>` : ''}
+              <br/>
+              <strong style="font-size:13.5px;">${esc(unameRaw)}</strong><br/>
               <small style="color:var(--muted-silver);font-size:10.5px;">${p.created_at ? new Date(p.created_at).toLocaleDateString('ar-MA') : ''}</small>
             </td>
             <td style="color:#E4E4E7;">${esc(p.email || '-')}</td>
-            <td>${renderStatusBadge(p.partner_status)}</td>
+            <td>${renderStatusBadge(st)}</td>
             <td>
               <div class="comm-wrap">
-                <input type="number" id="comm-${esc(p.id)}" value="${esc(commVal)}" min="1" max="100" step="0.5" />
+                <input type="number" id="comm-${idNum}" value="${esc(commVal)}" min="0" max="100" step="0.5" onkeydown="if(event.key==='Enter') setPartnerStatus(${idNum}, 'approved')" />
                 <span style="color:var(--muted-silver);font-weight:800;">%</span>
               </div>
             </td>
@@ -863,12 +1010,12 @@
             <td style="font-family:'JetBrains Mono',monospace;font-weight:900;color:var(--money-plus);">+$${totalEarn}</td>
             <td>
               <div class="actions-cell">
-                ${p.partner_status !== 'approved'
-                  ? `<button type="button" class="btn-act btn-approve" onclick="setPartnerStatus(${Number(p.id)}, 'approved')">✅ منح صلاحية الدخول</button>`
-                  : `<button type="button" class="btn-act btn-save" onclick="setPartnerStatus(${Number(p.id)}, 'approved')">💾 حفظ العمولة</button>`
+                ${st !== 'approved'
+                  ? `<button type="button" class="btn-act btn-approve" onclick="setPartnerStatus(${idNum}, 'approved', this)">✅ منح صلاحية الدخول</button>`
+                  : `<button type="button" class="btn-act btn-save" onclick="setPartnerStatus(${idNum}, 'approved', this)">💾 حفظ العمولة</button>`
                 }
-                ${p.partner_status !== 'revoked'
-                  ? `<button type="button" class="btn-act btn-revoke" onclick="setPartnerStatus(${Number(p.id)}, 'revoked')">🚫 سحب الصلاحية</button>`
+                ${st !== 'revoked'
+                  ? `<button type="button" class="btn-act btn-revoke" data-username="${esc(unameRaw)}" onclick="openRevokeModal(${idNum}, this.dataset.username)">🚫 سحب الصلاحية</button>`
                   : ''
                 }
               </div>
@@ -878,53 +1025,142 @@
       }).join('');
     }
 
-    async function setPartnerStatus(user_id, status) {
-      const commissionInput = document.getElementById('comm-' + user_id);
-      const commission = commissionInput ? parseFloat(commissionInput.value) : null;
+    function openRevokeModal(user_id, username) {
+      revokingUserId = Number(user_id);
+      document.getElementById('revoke-modal-info').textContent =
+        `هل تؤكد سحب صلاحية الدخول إلى بوابة الشركاء عن المستخدم "${username}" (#${user_id})؟`;
+      document.getElementById('revoke-reason-input').value = '';
+      document.getElementById('revoke-modal').classList.add('open');
+      setTimeout(() => document.getElementById('revoke-reason-input').focus(), 60);
+    }
 
-      if (commission !== null && (isNaN(commission) || commission < 0 || commission > 100)) {
-        return notify('أدخل نسبة عمولة صحيحة بين 0% و 100%', 'warning');
-      }
+    function closeRevokeModal() {
+      revokingUserId = null;
+      document.getElementById('revoke-modal').classList.remove('open');
+    }
+
+    async function confirmRevokePartner() {
+      if (!revokingUserId || isUpdatingPartner) return;
+      const targetId = revokingUserId;
+      const reason = document.getElementById('revoke-reason-input').value.trim();
+      const btn = document.getElementById('confirm-revoke-btn');
+      const partner = allPartners.find(p => Number(p.id) === targetId);
+      const existingComm = Number(partner?.partner_commission ?? 20);
+
+      isUpdatingPartner = true;
+      btn.disabled = true;
 
       try {
         await partnersRequest('/partners/status', 'POST', {
-          user_id,
+          user_id: targetId,
+          status: 'revoked',
+          commission: existingComm,
+          reason
+        });
+
+        closeRevokeModal();
+        notify('تم سحب صلاحية الدخول إلى بوابة الشركاء بنجاح', 'warning');
+        loadPartners();
+        syncSidebarBadges();
+      } catch (err) {
+        notify(err.message || 'تعذر سحب الصلاحية', 'error');
+      } finally {
+        isUpdatingPartner = false;
+        btn.disabled = false;
+      }
+    }
+
+    async function setPartnerStatus(user_id, status, btn = null) {
+      if (status === 'revoked') {
+        const partner = allPartners.find(p => Number(p.id) === Number(user_id));
+        return openRevokeModal(user_id, partner?.username || 'الشريك');
+      }
+
+      if (isUpdatingPartner) return;
+      const commissionInput = document.getElementById('comm-' + user_id);
+      const commission = commissionInput ? parseFloat(commissionInput.value) : 20;
+
+      if (!Number.isFinite(commission) || commission < 0 || commission > 100) {
+        return notify('أدخل نسبة عمولة صحيحة بين 0% و 100%', 'warning');
+      }
+
+      isUpdatingPartner = true;
+      if (btn) btn.disabled = true;
+
+      try {
+        await partnersRequest('/partners/status', 'POST', {
+          user_id: Number(user_id),
           status,
           commission
         });
 
-        if (status === 'approved') {
-          notify(`تم اعتماد الشريك وتحديث عمولته إلى ${commission}% بنجاح`, 'success');
-        } else {
-          notify('تم سحب صلاحية الدخول إلى بوابة الشركاء', 'warning');
-        }
-
+        notify(`تم اعتماد الشريك وتحديث عمولته إلى ${commission}% بنجاح`, 'success');
         loadPartners();
         syncSidebarBadges();
       } catch (err) {
         notify(err.message || 'تعذر تحديث حالة الشريك', 'error');
+      } finally {
+        isUpdatingPartner = false;
+        if (btn) btn.disabled = false;
       }
+    }
+
+    function startPartnersLiveSync() {
+      if (partnersRefreshTimer) clearInterval(partnersRefreshTimer);
+      partnersRefreshTimer = setInterval(() => {
+        const isTyping = document.activeElement && document.activeElement.tagName === 'INPUT';
+        if (!document.hidden && !revokingUserId && !isTyping) {
+          loadPartners(true);
+        }
+      }, 15000);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       loadPartners();
       syncSidebarBadges();
+      startPartnersLiveSync();
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeRevokeModal();
+        }
+      });
 
       if (typeof io === 'function') {
         try {
-          const s = io();
+          const token = getAdminToken();
+          const s = io({
+            auth: token ? { token } : undefined,
+          });
+
+          s.on('connect', () => {
+            if (token) {
+              s.emit('join_admin', { token });
+              s.emit('admin:join', { token });
+            } else {
+              s.emit('join_admin');
+              s.emit('admin:join');
+            }
+          });
+
+          const onPartnerChange = () => loadPartners(true);
+          s.on('partner:new', onPartnerChange);
+          s.on('partner_new', onPartnerChange);
+          s.on('partner:updated', onPartnerChange);
+          s.on('partner_updated', onPartnerChange);
+
           s.on('nexoadmin:update', (d) => {
             if (!d) return syncSidebarBadges();
             const bDep = document.getElementById('badge-dep');
             const bWd = document.getElementById('badge-wd');
             const bPart = document.getElementById('badge-part');
-            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+            if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+            if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
           });
           s.on('new_partner_request', (info) => {
             showDiamondNotification('طلب شراكة جديد (+)', `${info?.username || 'مستخدم'} طلب الانضمام لبرنامج الشركاء`, 'plus');
-            loadPartners();
+            loadPartners(true);
             syncSidebarBadges();
           });
           s.on('new_deposit', (info) => {

@@ -1,3 +1,6 @@
+
+<!DOCTYPE.txt
+100‎%‎
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -830,6 +833,17 @@
       background: rgba(255, 255, 255, 0.025);
     }
 
+    .uid-mini {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--diamond-border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--muted-silver);
+      margin-left: 5px;
+    }
+
     /* ================= DIAMOND CONFIRM MODAL ================= */
     .modal-bg {
       position: fixed;
@@ -958,7 +972,7 @@
             </div>
             <div>
               <label>نسبة عمولة الإحالة (Referral %)</label>
-              <input type="number" id="set-ref-pct" class="mono" value="10" min="0" max="80" />
+              <input type="number" id="set-ref-pct" class="mono" value="10" min="0" max="80" step="0.5" />
             </div>
           </div>
 
@@ -1009,11 +1023,11 @@
               </div>
               <div>
                 <label style="margin-top:2px;">عدد المستفيدين</label>
-                <input type="number" id="drop-users" class="mono" value="10" min="1" max="100" />
+                <input type="number" id="drop-users" class="mono" value="10" min="1" max="200" />
               </div>
             </div>
             <div style="display:flex;gap:8px;margin-top:8px;">
-              <input type="text" id="drop-note" placeholder="رسالة إسقاط العمولات (مثال: عمولات مجانية للاعبين النشطين!)" />
+              <input type="text" id="drop-note" placeholder="رسالة إسقاط العمولات (مثال: عمولات مجانية للاعبين النشطين!)" onkeydown="if(event.key==='Enter') sendCommissionDrop()" />
               <button type="button" class="btn btn-gold" id="drop-send-btn" onclick="sendCommissionDrop()">🌧️ إسقاط الآن</button>
             </div>
           </div>
@@ -1028,7 +1042,7 @@
                 <option value="Sport">Sport</option>
               </select>
               <input type="text" id="admin-chat-msg" placeholder="اكتب رسالتك الرسمية للاعبين في الشات..." onkeydown="if(event.key==='Enter') sendAdminBroadcast()" />
-              <button type="button" class="btn btn-white" onclick="sendAdminBroadcast()">إرسال</button>
+              <button type="button" class="btn btn-white" id="admin-chat-send-btn" onclick="sendAdminBroadcast()">إرسال</button>
             </div>
           </div>
 
@@ -1054,7 +1068,7 @@
 
             <div class="drawer-footer">
               <input type="text" id="drawer-reply-input" placeholder="رد سريع كأدمن داخل الشات..." onkeydown="if(event.key==='Enter') sendDrawerQuickReply()" />
-              <button type="button" class="btn btn-white btn-sm" onclick="sendDrawerQuickReply()">نشر</button>
+              <button type="button" class="btn btn-white btn-sm" id="drawer-reply-btn" onclick="sendDrawerQuickReply()">نشر</button>
             </div>
           </div>
 
@@ -1153,7 +1167,7 @@
               <span style="font-size:11px;color:var(--money-plus);">تحديث فوري</span>
             </div>
             <div style="display:flex;gap:8px;">
-              <input type="password" id="new-admin-pass" class="ltr" placeholder="أدخل كلمة المرور الجديدة مباشرة..." />
+              <input type="password" id="new-admin-pass" class="ltr" placeholder="أدخل كلمة المرور الجديدة مباشرة..." onkeydown="if(event.key==='Enter') changeAdminPassword()" />
               <button type="button" class="btn btn-gold" id="change-pass-btn" onclick="changeAdminPassword()">✓ تحديث كلمة المرور</button>
             </div>
           </div>
@@ -1219,7 +1233,7 @@
           هل أنت متأكد من حذف حساب المدير <strong id="del-admin-label" style="background:var(--bg-elevated);padding:2px 8px;border-radius:6px;border:1px solid var(--diamond-border);"></strong> نهائياً؟ سيتم سحب جميع صلاحيات الدخول فوراً.
         </p>
         <div style="display:flex;gap:10px;margin-top:18px;">
-          <button type="button" class="btn btn-danger" style="flex:1;" onclick="confirmDeleteAdmin()">🗑️ نعم، احذف المدير</button>
+          <button type="button" class="btn btn-danger" id="confirm-del-admin-btn" style="flex:1;" onclick="confirmDeleteAdmin()">🗑️ نعم، احذف المدير</button>
           <button type="button" class="btn btn-dark" onclick="closeDeleteAdminModal()">إلغاء</button>
         </div>
       </div>
@@ -1231,6 +1245,9 @@
   <script>
     let chatPollTimer = null;
     let pendingDeleteAdmin = null;
+    let isSavingSettings = false;
+    let isSendingChat = false;
+    let isDeletingAdmin = false;
 
     function esc(s) {
       return window.AdminApp && typeof AdminApp.escapeHtml === 'function'
@@ -1240,6 +1257,17 @@
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+    }
+
+    function getAdminToken() {
+      return (
+        localStorage.getItem('nexo_admin_token') ||
+        localStorage.getItem('admin_token') ||
+        localStorage.getItem('volton_admin_token') ||
+        localStorage.getItem('volton_token') ||
+        localStorage.getItem('token') ||
+        ''
+      );
     }
 
     // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
@@ -1378,20 +1406,21 @@
         } catch (primaryErr) {}
       }
 
-      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const token = getAdminToken();
       const opts = {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
         },
       };
-      if (body) opts.body = JSON.stringify(body);
+      if (body && method !== 'GET') opts.body = JSON.stringify(body);
 
       const res = await fetch('/api/admin' + subPath, opts);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || 'تعذر إتمام الطلب');
+        throw new Error(data.error || data.message || 'تعذر إتمام الطلب');
       }
       return data;
     }
@@ -1403,9 +1432,9 @@
         const bDep = document.getElementById('badge-dep');
         const bWd = document.getElementById('badge-wd');
         const bPart = document.getElementById('badge-part');
-        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+        if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+        if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
       } catch (e) {}
     }
 
@@ -1439,6 +1468,7 @@
     }
 
     async function toggleChatLockInstant(isEnabled) {
+      const checkbox = document.getElementById('set-chat-enabled');
       updateChatLockLabel(isEnabled);
       const val = isEnabled ? '1' : '0';
       try {
@@ -1452,6 +1482,8 @@
           isEnabled ? 'success' : 'warning'
         );
       } catch (err) {
+        if (checkbox) checkbox.checked = !isEnabled;
+        updateChatLockLabel(!isEnabled);
         notify(err.message || 'تعذر تحديث حالة الشات', 'error');
       }
     }
@@ -1493,7 +1525,7 @@
         try {
           data = await settingsRequest(`/chat/messages?room=${encodeURIComponent(room)}`);
         } catch (e) {
-          const pubRes = await fetch(`/api/chat/messages?room=${encodeURIComponent(room)}`);
+          const pubRes = await fetch(`/api/chat/messages?room=${encodeURIComponent(room)}`, { credentials: 'include' });
           if (pubRes.ok) data = await pubRes.json();
         }
 
@@ -1507,7 +1539,7 @@
           .slice(-40)
           .map((m) => {
             const isDrop = m.type === 'commission_drop' || m.is_drop || Number(m.drop_amount) > 0;
-            const isAdmin = m.is_admin || m.role === 'admin' || m.username === 'ADMIN';
+            const isAdmin = m.is_admin || m.role === 'admin' || m.role === 'superadmin' || m.username === 'ADMIN';
             const sender = esc(m.username || m.sender || 'لاعب');
             const text = esc(m.message || m.text || '');
             const timeStr = m.created_at
@@ -1525,7 +1557,7 @@
                   <span class="chat-time">${esc(timeStr)}</span>
                 </div>
                 <div class="chat-body">${text}</div>
-                ${isDrop && dropAmount > 0 ? `<div><span class="drop-amount-pill">💰 عمولة: $${dropAmount}</span></div>` : ''}
+                ${isDrop && dropAmount > 0 ? `<div><span class="drop-amount-pill">💰 عمولة: $${dropAmount.toFixed(2)}</span></div>` : ''}
               </div>
             `;
           })
@@ -1538,16 +1570,24 @@
 
     async function sendCommissionDrop() {
       const room = document.getElementById('drop-room').value;
-      const amount = parseFloat(document.getElementById('drop-amount').value) || 0;
-      const max_users = parseInt(document.getElementById('drop-users').value, 10) || 10;
+      const amount = parseFloat(document.getElementById('drop-amount').value);
+      const max_users = parseInt(document.getElementById('drop-users').value, 10);
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        return notify('أدخل قيمة عمولة صحيحة أكبر من 0', 'warning');
+      }
+      if (!Number.isFinite(max_users) || max_users < 1 || max_users > 500) {
+        return notify('أدخل عدد مستفيدين صحيح بين 1 و 500', 'warning');
+      }
+
       const note =
         document.getElementById('drop-note').value.trim() ||
         `🌧️ إسقاط عمولات رسمي بقيمة $${amount} لـ ${max_users} لاعبين نشطين!`;
 
-      if (amount <= 0) return notify('أدخل قيمة العمولة أولاً', 'warning');
-
       const btn = document.getElementById('drop-send-btn');
+      if (btn.disabled) return;
       btn.disabled = true;
+
       try {
         try {
           await settingsRequest('/chat/drop', 'POST', { room, amount, max_users, message: note });
@@ -1564,6 +1604,7 @@
         document.getElementById('drop-note').value = '';
         notify(`تم إسقاط عمولات بقيمة $${amount} في غرفة ${room}`, 'success');
 
+        document.getElementById('drawer-room-filter').value = room;
         const drawer = document.getElementById('live-chat-drawer');
         if (!drawer.classList.contains('open')) {
           toggleChatDrawer();
@@ -1578,34 +1619,49 @@
     }
 
     async function sendAdminBroadcast() {
+      if (isSendingChat) return;
       const room = document.getElementById('admin-chat-room').value;
-      const message = document.getElementById('admin-chat-msg').value.trim();
+      const inp = document.getElementById('admin-chat-msg');
+      const btn = document.getElementById('admin-chat-send-btn');
+      const message = inp.value.trim();
       if (!message) return;
 
+      isSendingChat = true;
+      if (btn) btn.disabled = true;
       try {
         await settingsRequest('/chat/send', 'POST', { room, message });
-        document.getElementById('admin-chat-msg').value = '';
+        inp.value = '';
         notify(`تم إرسال الرسالة الرسمية في غرفة ${room}`, 'success');
         if (document.getElementById('live-chat-drawer').classList.contains('open')) {
           fetchLiveChatMessages();
         }
       } catch (err) {
         notify(err.message || 'تعذر إرسال الرسالة', 'error');
+      } finally {
+        isSendingChat = false;
+        if (btn) btn.disabled = false;
       }
     }
 
     async function sendDrawerQuickReply() {
+      if (isSendingChat) return;
       const room = document.getElementById('drawer-room-filter').value || 'Global';
       const inp = document.getElementById('drawer-reply-input');
+      const btn = document.getElementById('drawer-reply-btn');
       const message = inp.value.trim();
       if (!message) return;
 
+      isSendingChat = true;
+      if (btn) btn.disabled = true;
       try {
         await settingsRequest('/chat/send', 'POST', { room, message });
         inp.value = '';
         fetchLiveChatMessages();
       } catch (err) {
         notify(err.message || 'تعذر إرسال الرد', 'error');
+      } finally {
+        isSendingChat = false;
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -1613,15 +1669,15 @@
       try {
         const data = await settingsRequest('/settings');
         const s = data?.settings || data || {};
-        if (s.site_name) document.getElementById('set-site-name').value = s.site_name;
-        if (s.logo_url) document.getElementById('set-logo-url').value = s.logo_url;
-        if (s.banner_url) document.getElementById('set-banner-url').value = s.banner_url;
-        if (s.banner_link) document.getElementById('set-banner-link').value = s.banner_link;
+        if (s.site_name !== undefined) document.getElementById('set-site-name').value = s.site_name || 'VoltOn';
+        if (s.logo_url !== undefined) document.getElementById('set-logo-url').value = s.logo_url || '';
+        if (s.banner_url !== undefined) document.getElementById('set-banner-url').value = s.banner_url || '';
+        if (s.banner_link !== undefined) document.getElementById('set-banner-link').value = s.banner_link || '';
         if (s.referral_commission_pct !== undefined) document.getElementById('set-ref-pct').value = s.referral_commission_pct;
-        if (s.telegram_url) document.getElementById('set-telegram').value = s.telegram_url;
-        if (s.whatsapp_url) document.getElementById('set-whatsapp').value = s.whatsapp_url;
-        if (s.instagram_url) document.getElementById('set-instagram').value = s.instagram_url;
-        if (s.twitter_url) document.getElementById('set-twitter').value = s.twitter_url;
+        if (s.telegram_url !== undefined) document.getElementById('set-telegram').value = s.telegram_url || '';
+        if (s.whatsapp_url !== undefined) document.getElementById('set-whatsapp').value = s.whatsapp_url || '';
+        if (s.instagram_url !== undefined) document.getElementById('set-instagram').value = s.instagram_url || '';
+        if (s.twitter_url !== undefined) document.getElementById('set-twitter').value = s.twitter_url || '';
 
         const chatOn = String(s.chat_enabled ?? '1') !== '0';
         document.getElementById('set-chat-enabled').checked = chatOn;
@@ -1632,23 +1688,30 @@
 
       try {
         const adminsRes = await settingsRequest('/admins');
-        const list = Array.isArray(adminsRes?.admins) ? adminsRes.admins : [];
+        const list = Array.isArray(adminsRes?.admins) ? adminsRes.admins : Array.isArray(adminsRes) ? adminsRes : [];
         document.getElementById('admins-table-body').innerHTML = list.length
           ? list
-              .map(
-                (a) => `
-              <tr>
-                <td>
-                  <strong>${esc(a.username)}</strong>
-                  <div style="font-size:11px;color:var(--muted-silver);">${esc(a.email || '')}</div>
-                </td>
-                <td><span class="badge badge-gold">${esc(a.role || 'admin')}</span></td>
-                <td>
-                  <button type="button" class="btn btn-danger btn-sm" data-name="${esc(a.username)}" onclick="openDeleteAdminModal(${Number(a.id)}, this.dataset.name)">🗑️ حذف</button>
-                </td>
-              </tr>
-            `
-              )
+              .map((a) => {
+                const idNum = Number(a.id);
+                const roleLabel = a.role === 'superadmin' ? 'Super Admin' : a.role === 'moderator' ? 'Moderator' : (a.role || 'Admin');
+                return `
+                  <tr>
+                    <td>
+                      <span class="uid-mini">#${idNum}</span>
+                      <strong>${esc(a.username)}</strong>
+                      <div style="font-size:11px;color:var(--muted-silver);">${esc(a.email || '')}</div>
+                    </td>
+                    <td><span class="badge badge-gold">${esc(roleLabel)}</span></td>
+                    <td>
+                      ${
+                        a.is_primary
+                          ? '<span style="font-size:11px;color:var(--muted-silver);">المدير الأساسي</span>'
+                          : `<button type="button" class="btn btn-danger btn-sm" data-name="${esc(a.username)}" onclick="openDeleteAdminModal(${idNum}, this.dataset.name)">🗑️ حذف</button>`
+                      }
+                    </td>
+                  </tr>
+                `;
+              })
               .join('')
           : '<tr><td colspan="3" style="text-align:center;color:var(--muted-silver);">لا يوجد مديرون ثانويون حالياً.</td></tr>';
       } catch (e) {
@@ -1658,16 +1721,28 @@
     }
 
     async function saveGlobalSettings() {
+      if (isSavingSettings) return;
+      const site_name = document.getElementById('set-site-name').value.trim();
+      const refPct = parseFloat(document.getElementById('set-ref-pct').value);
+
+      if (!site_name) {
+        return notify('يرجى إدخال اسم المنصة', 'warning');
+      }
+      if (!Number.isFinite(refPct) || refPct < 0 || refPct > 100) {
+        return notify('يرجى إدخال نسبة عمولة إحالة صحيحة بين 0 و 100', 'warning');
+      }
+
       const btn1 = document.getElementById('save-all-btn');
       const btn2 = document.getElementById('save-identity-btn');
+      isSavingSettings = true;
       btn1.disabled = btn2.disabled = true;
 
       const payload = {
-        site_name: document.getElementById('set-site-name').value.trim(),
+        site_name,
         logo_url: document.getElementById('set-logo-url').value.trim(),
         banner_url: document.getElementById('set-banner-url').value.trim(),
         banner_link: document.getElementById('set-banner-link').value.trim(),
-        referral_commission_pct: document.getElementById('set-ref-pct').value,
+        referral_commission_pct: refPct,
         chat_enabled: document.getElementById('set-chat-enabled').checked ? '1' : '0',
         telegram_url: document.getElementById('set-telegram').value.trim(),
         whatsapp_url: document.getElementById('set-whatsapp').value.trim(),
@@ -1681,29 +1756,47 @@
       } catch (err) {
         notify(err.message || 'تعذر حفظ الإعدادات', 'error');
       } finally {
+        isSavingSettings = false;
         btn1.disabled = btn2.disabled = false;
       }
     }
 
     async function createCustomPlayer() {
-      const payload = {
-        username: document.getElementById('new-user-name').value.trim(),
-        email: document.getElementById('new-user-email').value.trim(),
-        password: document.getElementById('new-user-pass').value,
-        currency: document.getElementById('new-user-cur').value,
-        balance: parseFloat(document.getElementById('new-user-bal').value) || 0,
-        withdraw_enabled: document.getElementById('new-user-withdraw').checked ? 1 : 0,
-      };
-      if (!payload.username || !payload.email || !payload.password) {
+      const username = document.getElementById('new-user-name').value.trim();
+      const email = document.getElementById('new-user-email').value.trim();
+      const password = document.getElementById('new-user-pass').value;
+      const currency = document.getElementById('new-user-cur').value;
+      const balance = parseFloat(document.getElementById('new-user-bal').value);
+      const withdraw_enabled = document.getElementById('new-user-withdraw').checked ? 1 : 0;
+
+      if (!username || !email || !password) {
         return notify('يرجى ملء جميع بيانات الحساب المطلوبة', 'warning');
+      }
+      if (!email.includes('@')) {
+        return notify('يرجى إدخال بريد إلكتروني صحيح', 'warning');
+      }
+      if (password.length < 4) {
+        return notify('كلمة المرور يجب أن تكون 4 أحرف على الأقل', 'warning');
+      }
+      if (!Number.isFinite(balance) || balance < 0) {
+        return notify('يرجى إدخال رصيد افتتاحي صحيح (0 أو أكثر)', 'warning');
       }
 
       const btn = document.getElementById('create-player-btn');
+      if (btn.disabled) return;
       btn.disabled = true;
+
       try {
-        await settingsRequest('/users/create-custom', 'POST', payload);
+        await settingsRequest('/users/create-custom', 'POST', {
+          username,
+          email,
+          password,
+          currency,
+          balance,
+          withdraw_enabled,
+        });
         notify(
-          `تم إنشاء حساب ${payload.username} (${payload.withdraw_enabled ? 'السحب مفعّل' : 'السحب موقوف'})`,
+          `تم إنشاء حساب ${username} برصيد ${balance} ${currency} (${withdraw_enabled ? 'السحب مفعّل' : 'السحب موقوف'})`,
           'success'
         );
         document.getElementById('new-user-name').value = '';
@@ -1723,7 +1816,9 @@
       }
 
       const btn = document.getElementById('change-pass-btn');
+      if (btn.disabled) return;
       btn.disabled = true;
+
       try {
         await settingsRequest('/change-password', 'POST', { new_password, direct_reset: true });
         document.getElementById('new-admin-pass').value = '';
@@ -1736,24 +1831,28 @@
     }
 
     async function addNewAdmin() {
-      const payload = {
-        username: document.getElementById('add-admin-user').value.trim(),
-        email: document.getElementById('add-admin-email').value.trim(),
-        password: document.getElementById('add-admin-pass').value,
-        role: document.getElementById('add-admin-role').value,
-      };
-      if (!payload.username || !payload.password) {
+      const username = document.getElementById('add-admin-user').value.trim();
+      const email = document.getElementById('add-admin-email').value.trim();
+      const password = document.getElementById('add-admin-pass').value;
+      const role = document.getElementById('add-admin-role').value;
+
+      if (!username || !password) {
         return notify('اسم المدير وكلمة المرور حقول إجبارية', 'warning');
+      }
+      if (password.length < 4) {
+        return notify('كلمة مرور المدير يجب أن تكون 4 أحرف على الأقل', 'warning');
       }
 
       const btn = document.getElementById('add-admin-btn');
+      if (btn.disabled) return;
       btn.disabled = true;
+
       try {
-        await settingsRequest('/admins', 'POST', payload);
+        await settingsRequest('/admins', 'POST', { username, email, password, role });
         document.getElementById('add-admin-user').value = '';
         document.getElementById('add-admin-email').value = '';
         document.getElementById('add-admin-pass').value = '';
-        notify(`تمت إضافة المدير ${payload.username} بنجاح`, 'success');
+        notify(`تمت إضافة المدير ${username} بنجاح`, 'success');
         loadSettingsPage();
       } catch (err) {
         notify(err.message || 'تعذر إضافة المدير', 'error');
@@ -1765,6 +1864,8 @@
     function openDeleteAdminModal(id, name) {
       pendingDeleteAdmin = { id: Number(id), name };
       document.getElementById('del-admin-label').textContent = name || `#${id}`;
+      const btn = document.getElementById('confirm-del-admin-btn');
+      if (btn) btn.disabled = false;
       document.getElementById('delete-admin-modal').classList.add('open');
     }
 
@@ -1774,16 +1875,23 @@
     }
 
     async function confirmDeleteAdmin() {
-      if (!pendingDeleteAdmin) return;
+      if (!pendingDeleteAdmin || isDeletingAdmin) return;
       const { id, name } = pendingDeleteAdmin;
-      closeDeleteAdminModal();
+      const btn = document.getElementById('confirm-del-admin-btn');
+
+      isDeletingAdmin = true;
+      if (btn) btn.disabled = true;
 
       try {
         await settingsRequest('/admins/' + Number(id), 'DELETE');
+        closeDeleteAdminModal();
         notify(`تم حذف المدير ${name || ''} بنجاح`, 'warning');
         loadSettingsPage();
       } catch (err) {
         notify(err.message || 'تعذر حذف المدير', 'error');
+      } finally {
+        isDeletingAdmin = false;
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -1791,22 +1899,50 @@
       loadSettingsPage();
       syncSidebarBadges();
 
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (pendingDeleteAdmin) {
+            closeDeleteAdminModal();
+          } else if (document.getElementById('live-chat-drawer').classList.contains('open')) {
+            closeChatDrawer();
+          }
+        }
+      });
+
       if (typeof io === 'function') {
         try {
-          const s = io();
-          s.on('chat_message', () => {
+          const token = getAdminToken();
+          const s = io({
+            auth: token ? { token } : undefined,
+          });
+
+          s.on('connect', () => {
+            if (token) {
+              s.emit('join_admin', { token });
+              s.emit('admin:join', { token });
+            } else {
+              s.emit('join_admin');
+              s.emit('admin:join');
+            }
+          });
+
+          const onChatRefresh = () => {
             if (document.getElementById('live-chat-drawer').classList.contains('open')) {
               fetchLiveChatMessages();
             }
-          });
+          };
+          s.on('chat_message', onChatRefresh);
+          s.on('chat:message', onChatRefresh);
+          s.on('new_chat_message', onChatRefresh);
+
           s.on('nexoadmin:update', (d) => {
             if (!d) return syncSidebarBadges();
             const bDep = document.getElementById('badge-dep');
             const bWd = document.getElementById('badge-wd');
             const bPart = document.getElementById('badge-part');
-            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+            if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+            if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
           });
           s.on('new_deposit', (info) => {
             showDiamondNotification('إيداع جديد (+)', `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''}`, 'plus');

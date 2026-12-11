@@ -769,7 +769,7 @@
         <textarea id="edit-html" placeholder="<!DOCTYPE html>..."></textarea>
 
         <div style="display:flex;gap:10px;margin-top:16px;">
-          <button type="button" class="btn-diamond btn-diamond-white" style="flex:1;padding:11px;" onclick="saveAdvancedGame()">◆ حفظ التعديلات المتقدمة</button>
+          <button type="button" class="btn-diamond btn-diamond-white" id="save-adv-btn" style="flex:1;padding:11px;" onclick="saveAdvancedGame()">◆ حفظ التعديلات المتقدمة</button>
           <button type="button" class="btn-diamond btn-diamond-dark" style="padding:11px 16px;" onclick="closeEditModal()">إلغاء</button>
         </div>
       </div>
@@ -801,6 +801,8 @@
     let allGames = [];
     let currentFilter = 'all';
     let gameToDeleteId = null;
+    let isSavingAdvanced = false;
+    let isDeletingGame = false;
 
     function esc(str) {
       return window.AdminApp && typeof AdminApp.escapeHtml === 'function'
@@ -810,6 +812,21 @@
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+    }
+
+    function getAdminToken() {
+      return (
+        localStorage.getItem('nexo_admin_token') ||
+        localStorage.getItem('admin_token') ||
+        localStorage.getItem('volton_admin_token') ||
+        localStorage.getItem('volton_token') ||
+        localStorage.getItem('token') ||
+        ''
+      );
+    }
+
+    function isTruthyFlag(val) {
+      return val === true || val === 1 || val === '1' || String(val).toLowerCase() === 'true';
     }
 
     // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
@@ -948,34 +965,46 @@
         } catch (primaryErr) {}
       }
 
-      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const token = getAdminToken();
       const opts = {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
         },
       };
-      if (body) opts.body = JSON.stringify(body);
+      if (body && method !== 'GET') opts.body = JSON.stringify(body);
 
       const res = await fetch('/api/admin' + subPath, opts);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || 'تعذر إتمام الطلب');
+        throw new Error(data.error || data.message || 'تعذر إتمام الطلب');
       }
       return data;
     }
 
     async function syncSidebarBadges() {
       try {
-        const d = await gamesRequest('/overview');
+        let d = null;
+        if (typeof adminApi === 'function') {
+          d = await adminApi('/overview', { silentError: true }).catch(() => null);
+        }
+        if (!d) {
+          const token = getAdminToken();
+          const r = await fetch('/api/admin/overview', {
+            credentials: 'include',
+            headers: token ? { Authorization: 'Bearer ' + token } : {},
+          });
+          if (r.ok) d = await r.json();
+        }
         if (!d) return;
         const bDep = document.getElementById('badge-dep');
         const bWd = document.getElementById('badge-wd');
         const bPart = document.getElementById('badge-part');
-        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+        if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+        if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
       } catch (e) {}
     }
 
@@ -987,17 +1016,30 @@
     }
 
     function syncEdgeFromRtp(id) {
-      const rtpVal = parseFloat(document.getElementById('rtp-' + id).value);
-      if (!isNaN(rtpVal) && rtpVal >= 0 && rtpVal <= 100) {
-        document.getElementById('edge-' + id).value = (100 - rtpVal).toFixed(2);
+      const rtpEl = document.getElementById('rtp-' + id);
+      const edgeEl = document.getElementById('edge-' + id);
+      if (!rtpEl || !edgeEl) return;
+      const rtpVal = parseFloat(rtpEl.value);
+      if (Number.isFinite(rtpVal) && rtpVal >= 0 && rtpVal <= 100) {
+        edgeEl.value = (100 - rtpVal).toFixed(2);
+      }
+    }
+
+    function syncRtpFromEdge(id) {
+      const rtpEl = document.getElementById('rtp-' + id);
+      const edgeEl = document.getElementById('edge-' + id);
+      if (!rtpEl || !edgeEl) return;
+      const edgeVal = parseFloat(edgeEl.value);
+      if (Number.isFinite(edgeVal) && edgeVal >= 0 && edgeVal <= 100) {
+        rtpEl.value = (100 - edgeVal).toFixed(2);
       }
     }
 
     function updateKpis() {
       const total = allGames.length;
-      const active = allGames.filter(g => Number(g.is_active) === 1).length;
+      const active = allGames.filter(g => isTruthyFlag(g.is_active)).length;
       const inactive = total - active;
-      const popular = allGames.filter(g => Number(g.is_popular) === 1).length;
+      const popular = allGames.filter(g => isTruthyFlag(g.is_popular)).length;
 
       document.getElementById('kpi-total').textContent = total;
       document.getElementById('kpi-active').textContent = active;
@@ -1005,32 +1047,37 @@
       document.getElementById('kpi-popular').textContent = popular;
     }
 
-    async function loadGames() {
+    async function loadGames(silent = false) {
       const tbody = document.getElementById('games-tbody');
       try {
         const res = await gamesRequest('/games');
-        allGames = res?.games || [];
+        allGames = Array.isArray(res?.games) ? res.games : Array.isArray(res) ? res : [];
         updateKpis();
         renderGamesTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--money-minus);">تعذر تحميل الألعاب: ${esc(err.message)}</td></tr>`;
+        if (!silent) {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--money-minus);">تعذر تحميل الألعاب: ${esc(err.message)}</td></tr>`;
+        }
       }
     }
 
     function renderGamesTable() {
       const q = document.getElementById('game-search').value.trim().toLowerCase();
       const filtered = allGames.filter(g => {
-        if (currentFilter === 'active' && Number(g.is_active) !== 1) return false;
-        if (currentFilter === 'inactive' && Number(g.is_active) === 1) return false;
-        if (currentFilter === 'popular' && Number(g.is_popular) !== 1) return false;
-        if (currentFilter === 'custom' && !(g.custom_html && g.custom_html.trim().length > 0)) return false;
+        const isAct = isTruthyFlag(g.is_active);
+        const isPop = isTruthyFlag(g.is_popular);
+
+        if (currentFilter === 'active' && !isAct) return false;
+        if (currentFilter === 'inactive' && isAct) return false;
+        if (currentFilter === 'popular' && !isPop) return false;
+        if (currentFilter === 'custom' && !(g.custom_html && String(g.custom_html).trim().length > 0)) return false;
 
         if (!q) return true;
         return (
-          (g.name || '').toLowerCase().includes(q) ||
-          (g.slug || '').toLowerCase().includes(q) ||
-          (g.category || '').toLowerCase().includes(q) ||
-          (g.categories || '').toLowerCase().includes(q)
+          String(g.name || '').toLowerCase().includes(q) ||
+          String(g.slug || '').toLowerCase().includes(q) ||
+          String(g.category || '').toLowerCase().includes(q) ||
+          String(g.categories || '').toLowerCase().includes(q)
         );
       });
 
@@ -1041,26 +1088,28 @@
       }
 
       tbody.innerHTML = filtered.map(g => {
-        const isAct = Number(g.is_active) === 1;
-        const catsList = (g.categories || g.category || 'slots')
+        const idNum = Number(g.id);
+        const isAct = isTruthyFlag(g.is_active);
+        const isPop = isTruthyFlag(g.is_popular);
+        const catsList = String(g.categories || g.category || 'slots')
           .split(',')
           .map(c => c.trim())
           .filter(Boolean);
 
         const safeIcon = esc(g.icon || '🎰');
         const thumbHtml = g.image_url
-          ? `<img src="${esc(g.image_url)}" class="game-thumb" onerror="this.outerHTML='<div class=\\'game-thumb\\'>${safeIcon}</div>'" />`
+          ? `<img src="${esc(g.image_url)}" class="game-thumb" alt="${esc(g.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="game-thumb" style="display:none;">${safeIcon}</div>`
           : `<div class="game-thumb">${safeIcon}</div>`;
 
         return `
-          <tr id="row-game-${g.id}">
+          <tr id="row-game-${idNum}">
             <td>
               <div class="game-info">
                 ${thumbHtml}
                 <div>
                   <strong style="font-size:13.5px;display:block;">
                     ${esc(g.name)}
-                    ${g.custom_html && g.custom_html.trim() ? '<span class="html-tag">HTML</span>' : ''}
+                    ${g.custom_html && String(g.custom_html).trim() ? '<span class="html-tag">HTML</span>' : ''}
                   </strong>
                   <small style="color:var(--muted-silver);font-family:'JetBrains Mono',monospace;font-size:11px;">${esc(g.slug || '')}</small>
                 </div>
@@ -1071,29 +1120,29 @@
                 ${catsList.map(c => `<span class="cat-tag">${esc(c)}</span>`).join('')}
               </div>
             </td>
-            <td><input type="number" step="0.1" class="num-inp" id="rtp-${g.id}" value="${Number(g.rtp ?? 96.5)}" style="width:74px;" oninput="syncEdgeFromRtp(${g.id})" /></td>
-            <td><input type="number" step="0.1" class="num-inp" id="edge-${g.id}" value="${Number(g.house_edge ?? 3.5)}" style="width:74px;" /></td>
-            <td><input type="number" step="0.1" class="num-inp" id="mbet-${g.id}" value="${Number(g.max_bet ?? 500)}" style="width:84px;" /></td>
-            <td><input type="number" step="0.1" class="num-inp" id="mpay-${g.id}" value="${Number(g.max_payout ?? 10000)}" style="width:94px;" /></td>
+            <td><input type="number" step="0.1" min="0" max="100" class="num-inp" id="rtp-${idNum}" value="${Number(g.rtp ?? 96.5)}" style="width:74px;" oninput="syncEdgeFromRtp(${idNum})" /></td>
+            <td><input type="number" step="0.1" min="0" max="100" class="num-inp" id="edge-${idNum}" value="${Number(g.house_edge ?? 3.5)}" style="width:74px;" oninput="syncRtpFromEdge(${idNum})" /></td>
+            <td><input type="number" step="0.1" min="0" class="num-inp" id="mbet-${idNum}" value="${Number(g.max_bet ?? 500)}" style="width:84px;" /></td>
+            <td><input type="number" step="0.1" min="0" class="num-inp" id="mpay-${idNum}" value="${Number(g.max_payout ?? 10000)}" style="width:94px;" /></td>
             <td style="text-align:center;">
               <label class="pop-toggle" title="تحديد كلعبة شائعة">
-                <input type="checkbox" id="pop-${g.id}" ${Number(g.is_popular) === 1 ? 'checked' : ''} />
+                <input type="checkbox" id="pop-${idNum}" ${isPop ? 'checked' : ''} />
               </label>
             </td>
             <td>
               <label class="switch-wrap" title="تبديل فوري بين مفعل وغير مفعل">
-                <input type="checkbox" class="switch-input" id="act-${g.id}" ${isAct ? 'checked' : ''} onchange="instantToggleActive(${g.id}, this)" />
+                <input type="checkbox" class="switch-input" id="act-${idNum}" ${isAct ? 'checked' : ''} onchange="instantToggleActive(${idNum}, this)" />
                 <span class="switch-track"><span class="switch-thumb"></span></span>
-                <span class="switch-label" id="act-lbl-${g.id}" style="color:${isAct ? 'var(--money-plus)' : 'var(--money-minus)'};">
+                <span class="switch-label" id="act-lbl-${idNum}" style="color:${isAct ? 'var(--money-plus)' : 'var(--money-minus)'};">
                   ${isAct ? 'مفعّل' : 'غير مفعّل'}
                 </span>
               </label>
             </td>
             <td>
               <div class="actions-row">
-                <button type="button" class="btn-diamond btn-diamond-white" style="padding:7px 12px;" onclick="saveGame(${g.id})">حفظ</button>
-                <button type="button" class="btn-diamond btn-diamond-dark" style="padding:7px 11px;" title="تعديل الصورة والفئات وكود HTML" onclick="openEditModal(${g.id})">✏️</button>
-                <button type="button" class="btn-diamond btn-diamond-del" style="padding:7px 11px;" title="حذف اللعبة نهائياً" onclick="openDeleteModal(${g.id})">🗑️</button>
+                <button type="button" class="btn-diamond btn-diamond-white" style="padding:7px 12px;" onclick="saveGame(${idNum}, this)">حفظ</button>
+                <button type="button" class="btn-diamond btn-diamond-dark" style="padding:7px 11px;" title="تعديل الصورة والفئات وكود HTML" onclick="openEditModal(${idNum})">✏️</button>
+                <button type="button" class="btn-diamond btn-diamond-del" style="padding:7px 11px;" title="حذف اللعبة نهائياً" onclick="openDeleteModal(${idNum})">🗑️</button>
               </div>
             </td>
           </tr>
@@ -1107,19 +1156,25 @@
       lbl.textContent = isChecked ? 'مفعّل' : 'غير مفعّل';
       lbl.style.color = isChecked ? 'var(--money-plus)' : 'var(--money-minus)';
 
-      const game = allGames.find(g => g.id === id);
+      const game = allGames.find(g => Number(g.id) === Number(id));
+      const prevActive = game ? game.is_active : (isChecked ? 0 : 1);
       if (game) game.is_active = isChecked ? 1 : 0;
       updateKpis();
 
+      const rtp = parseFloat(document.getElementById('rtp-' + id)?.value);
+      const house_edge = parseFloat(document.getElementById('edge-' + id)?.value);
+      const max_bet = parseFloat(document.getElementById('mbet-' + id)?.value);
+      const max_payout = parseFloat(document.getElementById('mpay-' + id)?.value);
+
       try {
         await gamesRequest('/games/update', 'POST', {
-          id,
-          rtp: parseFloat(document.getElementById('rtp-' + id).value),
-          house_edge: parseFloat(document.getElementById('edge-' + id).value),
-          max_bet: parseFloat(document.getElementById('mbet-' + id).value),
-          max_payout: parseFloat(document.getElementById('mpay-' + id).value),
-          is_popular: document.getElementById('pop-' + id).checked,
-          is_new: game ? Boolean(game.is_new) : false,
+          id: Number(id),
+          rtp: Number.isFinite(rtp) ? rtp : Number(game?.rtp ?? 96.5),
+          house_edge: Number.isFinite(house_edge) ? house_edge : Number(game?.house_edge ?? 3.5),
+          max_bet: Number.isFinite(max_bet) ? max_bet : Number(game?.max_bet ?? 500),
+          max_payout: Number.isFinite(max_payout) ? max_payout : Number(game?.max_payout ?? 10000),
+          is_popular: Boolean(document.getElementById('pop-' + id)?.checked),
+          is_new: game ? isTruthyFlag(game.is_new) : false,
           is_active: isChecked
         });
 
@@ -1131,7 +1186,7 @@
         );
       } catch (err) {
         checkbox.checked = !isChecked;
-        if (game) game.is_active = !isChecked ? 1 : 0;
+        if (game) game.is_active = prevActive;
         lbl.textContent = !isChecked ? 'مفعّل' : 'غير مفعّل';
         lbl.style.color = !isChecked ? 'var(--money-plus)' : 'var(--money-minus)';
         updateKpis();
@@ -1139,8 +1194,8 @@
       }
     }
 
-    async function saveGame(id) {
-      const game = allGames.find(g => g.id === id);
+    async function saveGame(id, btn) {
+      const game = allGames.find(g => Number(g.id) === Number(id));
       const rtp = parseFloat(document.getElementById('rtp-' + id).value);
       const house_edge = parseFloat(document.getElementById('edge-' + id).value);
       const max_bet = parseFloat(document.getElementById('mbet-' + id).value);
@@ -1148,15 +1203,27 @@
       const is_popular = document.getElementById('pop-' + id).checked;
       const is_active = document.getElementById('act-' + id).checked;
 
+      if (!Number.isFinite(rtp) || rtp < 0 || rtp > 100) {
+        return notify('يرجى إدخال نسبة RTP صحيحة بين 0 و 100', 'warning');
+      }
+      if (!Number.isFinite(house_edge) || house_edge < 0 || house_edge > 100) {
+        return notify('يرجى إدخال نسبة House Edge صحيحة بين 0 و 100', 'warning');
+      }
+      if (!Number.isFinite(max_bet) || max_bet <= 0 || !Number.isFinite(max_payout) || max_payout <= 0) {
+        return notify('يرجى إدخال قيم صحيحة لأقصى رهان وأقصى ربح', 'warning');
+      }
+
+      if (btn) btn.disabled = true;
+
       try {
         await gamesRequest('/games/update', 'POST', {
-          id,
+          id: Number(id),
           rtp,
           house_edge,
           max_bet,
           max_payout,
           is_popular,
-          is_new: game ? Boolean(game.is_new) : false,
+          is_new: game ? isTruthyFlag(game.is_new) : false,
           is_active
         });
 
@@ -1174,18 +1241,20 @@
         notify(`تم حفظ إعدادات "${game?.name || 'اللعبة'}" بنجاح`, 'success');
       } catch (err) {
         notify(err.message || 'حدث خطأ أثناء حفظ الإعدادات', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
     function openEditModal(id) {
-      const g = allGames.find(x => x.id === id);
+      const g = allGames.find(x => Number(x.id) === Number(id));
       if (!g) return;
-      document.getElementById('edit-id').value = g.id;
+      document.getElementById('edit-id').value = Number(g.id);
       document.getElementById('edit-modal-title').textContent = `تعديل متقدم — ${g.name}`;
       document.getElementById('edit-name').value = g.name || '';
       document.getElementById('edit-image').value = g.image_url || '';
       document.getElementById('edit-cats').value = g.categories || g.category || 'slots';
-      document.getElementById('edit-players').value = g.players_online || 120;
+      document.getElementById('edit-players').value = g.players_online ?? 120;
       document.getElementById('edit-html').value = g.custom_html || '';
       document.getElementById('edit-game-modal').classList.add('open');
     }
@@ -1195,27 +1264,40 @@
     }
 
     async function saveAdvancedGame() {
+      if (isSavingAdvanced) return;
       const id = parseInt(document.getElementById('edit-id').value, 10);
-      const g = allGames.find(x => x.id === id);
+      const g = allGames.find(x => Number(x.id) === Number(id));
       if (!g) return;
 
       const name = document.getElementById('edit-name').value.trim();
+      if (!name) {
+        return notify('يرجى إدخال اسم اللعبة أولاً', 'warning');
+      }
+
       const image_url = document.getElementById('edit-image').value.trim();
-      const categories = document.getElementById('edit-cats').value.trim();
-      const players_online = parseInt(document.getElementById('edit-players').value, 10) || 120;
+      const categories = document.getElementById('edit-cats').value.trim() || 'slots';
+      const players_online = Math.max(0, parseInt(document.getElementById('edit-players').value, 10) || 120);
       const custom_html = document.getElementById('edit-html').value;
+
+      const saveBtn = document.getElementById('save-adv-btn');
+      isSavingAdvanced = true;
+      if (saveBtn) saveBtn.disabled = true;
 
       try {
         await gamesRequest('/games/update', 'POST', {
-          id,
+          id: Number(id),
           name,
           image_url,
           categories,
           players_online,
           custom_html,
-          is_popular: Number(g.is_popular) === 1,
-          is_new: Number(g.is_new) === 1,
-          is_active: Number(g.is_active) === 1
+          rtp: Number(g.rtp ?? 96.5),
+          house_edge: Number(g.house_edge ?? 3.5),
+          max_bet: Number(g.max_bet ?? 500),
+          max_payout: Number(g.max_payout ?? 10000),
+          is_popular: isTruthyFlag(g.is_popular),
+          is_new: isTruthyFlag(g.is_new),
+          is_active: isTruthyFlag(g.is_active)
         });
 
         closeEditModal();
@@ -1223,13 +1305,16 @@
         loadGames();
       } catch (err) {
         notify(err.message || 'تعذر حفظ التعديلات المتقدمة', 'error');
+      } finally {
+        isSavingAdvanced = false;
+        if (saveBtn) saveBtn.disabled = false;
       }
     }
 
     function openDeleteModal(id) {
-      const g = allGames.find(x => x.id === id);
+      const g = allGames.find(x => Number(x.id) === Number(id));
       if (!g) return;
-      gameToDeleteId = id;
+      gameToDeleteId = Number(id);
       document.getElementById('del-game-name').textContent = g.name;
       document.getElementById('delete-game-modal').classList.add('open');
     }
@@ -1240,14 +1325,17 @@
     }
 
     async function confirmDeleteGame() {
-      if (!gameToDeleteId) return;
+      if (!gameToDeleteId || isDeletingGame) return;
+      const targetId = Number(gameToDeleteId);
       const btn = document.getElementById('confirm-del-btn');
+
+      isDeletingGame = true;
       btn.disabled = true;
       btn.textContent = 'جاري الحذف...';
 
       try {
-        await gamesRequest(`/games/${gameToDeleteId}`, 'DELETE');
-        allGames = allGames.filter(x => x.id !== gameToDeleteId);
+        await gamesRequest(`/games/${targetId}`, 'DELETE');
+        allGames = allGames.filter(x => Number(x.id) !== targetId);
         closeDeleteModal();
         updateKpis();
         renderGamesTable();
@@ -1255,6 +1343,7 @@
       } catch (err) {
         notify(err.message || 'تعذر حذف اللعبة', 'error');
       } finally {
+        isDeletingGame = false;
         btn.disabled = false;
         btn.textContent = 'نعم، احذف اللعبة نهائياً';
       }
@@ -1264,17 +1353,41 @@
       loadGames();
       syncSidebarBadges();
 
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeEditModal();
+          closeDeleteModal();
+        }
+      });
+
       if (typeof io === 'function') {
         try {
-          const socket = io();
+          const token = getAdminToken();
+          const socket = io({
+            auth: token ? { token } : undefined,
+          });
+
+          socket.on('connect', () => {
+            if (token) {
+              socket.emit('join_admin', { token });
+              socket.emit('admin:join', { token });
+            } else {
+              socket.emit('join_admin');
+              socket.emit('admin:join');
+            }
+          });
+
+          socket.on('games:updated', () => loadGames(true));
+          socket.on('game:updated', () => loadGames(true));
+
           socket.on('nexoadmin:update', (d) => {
             if (!d) return syncSidebarBadges();
             const bDep = document.getElementById('badge-dep');
             const bWd = document.getElementById('badge-wd');
             const bPart = document.getElementById('badge-part');
-            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+            if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+            if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
           });
           socket.on('new_deposit', (info) => {
             showDiamondNotification('إيداع جديد (+)', `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''}`, 'plus');
@@ -1282,6 +1395,10 @@
           });
           socket.on('new_withdrawal', (info) => {
             showDiamondNotification('سحب جديد (-)', `${info?.username || 'لاعب'} طلب سحب $${info?.amount || ''}`, 'minus');
+            syncSidebarBadges();
+          });
+          socket.on('new_partner_request', (info) => {
+            showDiamondNotification('طلب شراكة جديد (+)', `${info?.username || 'مستخدم'} طلب الانضمام لبرنامج الشركاء`, 'plus');
             syncSidebarBadges();
           });
         } catch (e) {}

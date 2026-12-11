@@ -586,6 +586,12 @@
       background: rgba(255, 255, 255, 0.025);
     }
 
+    .ip-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
     .ip-badge {
       font-family: 'JetBrains Mono', monospace;
       font-weight: 800;
@@ -595,10 +601,28 @@
       display: inline-block;
     }
 
+    .copy-mini {
+      background: var(--bg-elevated);
+      border: 1px solid var(--diamond-border);
+      color: var(--pure-white);
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .copy-mini:hover {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+    }
+
     .device-sub {
       font-size: 11px;
       color: var(--muted-silver);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .user-chip {
@@ -806,7 +830,7 @@
           <div class="filter-tabs" id="risk-filter-tabs">
             <button type="button" class="tab-btn active" data-risk="all" onclick="setRiskFilter('all', this)">الكل</button>
             <button type="button" class="tab-btn" data-risk="high" onclick="setRiskFilter('high', this)">خطر مرتفع (3+ حسابات)</button>
-            <button type="button" class="tab-btn" data-risk="med" onclick="setRiskFilter('med', this)">مشبوه (حسابان)</button>
+            <button type="button" class="tab-btn" data-risk="med" onclick="setRiskFilter('med', this)">مشبوه (حسابان أو بصمة)</button>
           </div>
 
           <input type="text" id="search-fraud" placeholder="بحث بـ IP، اسم المستخدم أو الجهاز..." style="width:245px;" oninput="renderClustersTable()" />
@@ -855,6 +879,9 @@
     let allClusters = [];
     let currentRiskFilter = 'all';
     let pendingFraudAction = null;
+    let isSavingRules = false;
+    let isExecutingFraudAction = false;
+    let securityRefreshTimer = null;
 
     function esc(s) {
       return window.AdminApp && typeof AdminApp.escapeHtml === 'function'
@@ -864,6 +891,17 @@
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+    }
+
+    function getAdminToken() {
+      return (
+        localStorage.getItem('nexo_admin_token') ||
+        localStorage.getItem('admin_token') ||
+        localStorage.getItem('volton_admin_token') ||
+        localStorage.getItem('volton_token') ||
+        localStorage.getItem('token') ||
+        ''
+      );
     }
 
     // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
@@ -995,6 +1033,19 @@
       showDiamondNotification(title, msg, mapped);
     }
 
+    function copyIpText(text) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          notify(`تم نسخ عنوان IP (${text}) بنجاح`, 'success');
+        }).catch(() => {
+          notify('تعذر النسخ التلقائي، انسخ يدوياً', 'warning');
+        });
+      } else {
+        notify(`تم نسخ عنوان IP (${text}) بنجاح`, 'success');
+      }
+    }
+
     async function securityRequest(pathSuffix, method = 'GET', body = null) {
       if (typeof adminApi === 'function') {
         try {
@@ -1002,22 +1053,23 @@
         } catch (primaryErr) {}
       }
 
-      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const token = getAdminToken();
       const opts = {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
         },
       };
-      if (body) opts.body = JSON.stringify(body);
+      if (body && method !== 'GET') opts.body = JSON.stringify(body);
 
       let r = await fetch('/api/admin/security' + pathSuffix, opts);
-      if (!r.ok) {
+      if (!r.ok && r.status === 404) {
         r = await fetch('/api/nexoadmin/security' + pathSuffix, opts);
       }
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(data.error || 'فشل الطلب الأمني');
+      if (!r.ok) throw new Error(data.error || data.message || 'فشل الطلب الأمني');
       return data;
     }
 
@@ -1028,9 +1080,10 @@
           d = await adminApi('/overview', { silentError: true }).catch(() => null);
         }
         if (!d) {
-          const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+          const token = getAdminToken();
           const r = await fetch('/api/admin/overview', {
-            headers: { Authorization: 'Bearer ' + token }
+            credentials: 'include',
+            headers: token ? { Authorization: 'Bearer ' + token } : {},
           });
           if (r.ok) d = await r.json();
         }
@@ -1038,13 +1091,13 @@
         const bDep = document.getElementById('badge-dep');
         const bWd = document.getElementById('badge-wd');
         const bPart = document.getElementById('badge-part');
-        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+        if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+        if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
       } catch (e) {}
     }
 
-    async function loadSecurityData() {
+    async function loadSecurityData(silent = false) {
       const body = document.getElementById('fraud-clusters-body');
       try {
         const data = await securityRequest('/overview');
@@ -1053,27 +1106,29 @@
         allClusters = Array.isArray(data.clusters) ? data.clusters : [];
         document.getElementById('kpi-clusters').textContent = allClusters.length;
         document.getElementById('kpi-flagged').textContent =
-          data.flagged_users_count ?? allClusters.reduce((s, c) => s + (c.users?.length || 0), 0);
-        document.getElementById('kpi-blocked-wd').textContent = data.blocked_withdrawals_count || 0;
+          data.flagged_users_count ?? allClusters.reduce((s, c) => s + (Array.isArray(c.users) ? c.users.length : 0), 0);
+        document.getElementById('kpi-blocked-wd').textContent = data.blocked_withdrawals_count ?? 0;
 
         if (data.rules) {
           if (data.rules.max_accounts_per_ip != null) {
             document.getElementById('rule-max-ip').value = data.rules.max_accounts_per_ip;
           }
           if (data.rules.auto_freeze_multi !== undefined) {
-            document.getElementById('rule-auto-freeze').value = String(data.rules.auto_freeze_multi);
+            document.getElementById('rule-auto-freeze').value = String(Number(Boolean(Number(data.rules.auto_freeze_multi))));
           }
           if (data.rules.wd_review_threshold != null) {
             document.getElementById('rule-wd-threshold').value = data.rules.wd_review_threshold;
           }
           if (data.rules.promo_ip_guard !== undefined) {
-            document.getElementById('rule-promo-guard').value = String(data.rules.promo_ip_guard);
+            document.getElementById('rule-promo-guard').value = String(Number(Boolean(Number(data.rules.promo_ip_guard))));
           }
         }
 
         renderClustersTable();
       } catch (e) {
-        body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--money-minus);padding:24px;">تعذر تحميل بيانات الحماية: ${esc(e.message)}</td></tr>`;
+        if (!silent) {
+          body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--money-minus);padding:24px;">تعذر تحميل بيانات الحماية: ${esc(e.message)}</td></tr>`;
+        }
       }
     }
 
@@ -1089,18 +1144,18 @@
       const body = document.getElementById('fraud-clusters-body');
 
       const filtered = allClusters.filter((c) => {
-        const count = (c.users || []).length;
-        const isHigh = count >= 3;
+        const users = Array.isArray(c.users) ? c.users : [];
+        const isHigh = users.length >= 3;
         if (currentRiskFilter === 'high' && !isHigh) return false;
         if (currentRiskFilter === 'med' && isHigh) return false;
 
         if (!q) return true;
         const ipMatch = String(c.ip_address || '').toLowerCase().includes(q);
         const devMatch = String(c.device_info || '').toLowerCase().includes(q);
-        const userMatch = (c.users || []).some(
+        const userMatch = users.some(
           (u) =>
             String(u.username || '').toLowerCase().includes(q) ||
-            String(u.id || '').includes(q)
+            String(u.id || '').includes(q.replace('#', ''))
         );
         return ipMatch || devMatch || userMatch;
       });
@@ -1115,34 +1170,47 @@
 
       body.innerHTML = filtered
         .map((c) => {
-          const users = c.users || [];
+          const users = Array.isArray(c.users) ? c.users : [];
           const usersHtml = users
-            .map((u) => `<span class="user-chip">${esc(u.username)} <b>#${esc(u.id)}</b></span>`)
+            .map((u) => `<span class="user-chip">${esc(u.username)} <b>#${Number(u.id)}</b></span>`)
             .join('');
           const high = users.length >= 3;
-          const ipSafe = esc(c.ip_address || '');
+          const ipRaw = String(c.ip_address || '').trim();
+          const ipSafe = esc(ipRaw);
+          const riskLabel = high
+            ? `حرج (${users.length} حسابات)`
+            : users.length === 2
+              ? 'مشبوه (حسابان)'
+              : `مراقبة (${users.length} حساب)`;
 
           return `
             <tr>
               <td>
-                <span class="ip-badge">${ipSafe || 'IP مخفي'}</span>
+                <div class="ip-row">
+                  <span class="ip-badge">${ipSafe || 'IP مخفي'}</span>
+                  ${ipRaw ? `<button type="button" class="copy-mini" data-ip="${ipSafe}" onclick="copyIpText(this.dataset.ip)">نسخ</button>` : ''}
+                </div>
                 <div class="device-sub">${esc(c.device_info || 'بصمة جهاز مشتركة')}</div>
               </td>
-              <td>${usersHtml}</td>
+              <td>${usersHtml || '<span style="color:var(--muted-silver);">—</span>'}</td>
               <td>
                 <span class="${high ? 'risk-high' : 'risk-med'}">
-                  ${high ? 'حرج (' + users.length + ' حسابات)' : 'مشبوه (' + users.length + ' حسابات)'}
+                  ${esc(riskLabel)}
                 </span>
               </td>
               <td style="color:var(--muted-silver);font-family:'JetBrains Mono',monospace;font-size:11.5px;">
                 ${c.last_seen ? esc(new Date(c.last_seen).toLocaleString('en-GB')) : 'حديث'}
               </td>
               <td>
-                <div class="actions-cell">
-                  <button type="button" class="btn btn-warn btn-sm" data-ip="${ipSafe}" onclick="openFraudActionModal('freeze_withdrawals', this.dataset.ip)">تجميد السحوبات</button>
-                  <button type="button" class="btn btn-danger btn-sm" data-ip="${ipSafe}" onclick="openFraudActionModal('ban_cluster', this.dataset.ip)">حظر الكل</button>
-                  <button type="button" class="btn btn-ok btn-sm" data-ip="${ipSafe}" onclick="openFraudActionModal('whitelist_ip', this.dataset.ip)">تجاهل / موثوق</button>
-                </div>
+                ${
+                  ipRaw
+                    ? `<div class="actions-cell">
+                        <button type="button" class="btn btn-warn btn-sm" data-ip="${ipSafe}" onclick="openFraudActionModal('freeze_withdrawals', this.dataset.ip)">تجميد السحوبات</button>
+                        <button type="button" class="btn btn-danger btn-sm" data-ip="${ipSafe}" onclick="openFraudActionModal('ban_cluster', this.dataset.ip)">حظر الكل</button>
+                        <button type="button" class="btn btn-ok btn-sm" data-ip="${ipSafe}" onclick="openFraudActionModal('whitelist_ip', this.dataset.ip)">تجاهل / موثوق</button>
+                      </div>`
+                    : '<span style="color:var(--muted-silver);font-size:11px;">لا يتوفر IP للإجراء</span>'
+                }
               </td>
             </tr>
           `;
@@ -1151,15 +1219,27 @@
     }
 
     async function saveSecurityRules() {
+      if (isSavingRules) return;
+      const maxIp = Number(document.getElementById('rule-max-ip').value);
+      const wdThreshold = Number(document.getElementById('rule-wd-threshold').value);
+
+      if (!Number.isFinite(maxIp) || maxIp < 1 || maxIp > 50) {
+        return notify('يرجى إدخال حد أقصى صحيح للحسابات لكل IP (من 1 إلى 50)', 'warning');
+      }
+      if (!Number.isFinite(wdThreshold) || wdThreshold < 0) {
+        return notify('يرجى إدخال سقف مراجعة سحوبات صحيح ($)', 'warning');
+      }
+
       const btn1 = document.getElementById('save-rules-btn');
       const btn2 = document.getElementById('save-rules-top');
+      isSavingRules = true;
       btn1.disabled = btn2.disabled = true;
 
       const payload = {
-        max_accounts_per_ip: Number(document.getElementById('rule-max-ip').value) || 1,
-        auto_freeze_multi: Number(document.getElementById('rule-auto-freeze').value),
-        wd_review_threshold: Number(document.getElementById('rule-wd-threshold').value) || 200,
-        promo_ip_guard: Number(document.getElementById('rule-promo-guard').value),
+        max_accounts_per_ip: Math.floor(maxIp),
+        auto_freeze_multi: Number(document.getElementById('rule-auto-freeze').value) === 1 ? 1 : 0,
+        wd_review_threshold: wdThreshold,
+        promo_ip_guard: Number(document.getElementById('rule-promo-guard').value) === 1 ? 1 : 0,
       };
 
       try {
@@ -1168,27 +1248,29 @@
       } catch (e) {
         notify(e.message || 'تعذر حفظ قواعد الحماية', 'error');
       } finally {
+        isSavingRules = false;
         btn1.disabled = btn2.disabled = false;
       }
     }
 
     function openFraudActionModal(action, ip_address) {
+      if (!ip_address) return;
       const meta = {
         freeze_withdrawals: {
           title: '🔒 تجميد السحوبات للمجموعة',
-          desc: `هل تؤكد تجميد جميع طلبات السحب للحسابات المرتبطة بعنوان IP`,
+          desc: 'هل تؤكد تجميد جميع طلبات السحب للحسابات المرتبطة بعنوان IP',
           btnText: '🔒 تأكيد تجميد السحوبات',
           btnClass: 'btn btn-warn'
         },
         ban_cluster: {
           title: '⛔ حظر جميع الحسابات المرتبطة',
-          desc: `هل تؤكد الحظر الشامل لجميع الحسابات المرتبطة بعنوان IP`,
+          desc: 'هل تؤكد الحظر الشامل لجميع الحسابات المرتبطة بعنوان IP',
           btnText: '⛔ تأكيد الحظر النهائي',
           btnClass: 'btn btn-danger'
         },
         whitelist_ip: {
           title: '✓ اعتماد العنوان كموثوق',
-          desc: `هل تؤكد اعتبار عنوان IP موثوقاً وإزالة تنبيه تعدد الحسابات لـ`,
+          desc: 'هل تؤكد اعتبار عنوان IP موثوقاً وإزالة تنبيه تعدد الحسابات لـ',
           btnText: '✓ اعتماد كموثوق',
           btnClass: 'btn btn-ok'
         }
@@ -1207,6 +1289,7 @@
       const confirmBtn = document.getElementById('fraud-modal-confirm-btn');
       confirmBtn.className = meta.btnClass;
       confirmBtn.textContent = meta.btnText;
+      confirmBtn.disabled = false;
 
       document.getElementById('fraud-action-modal').classList.add('open');
     }
@@ -1217,34 +1300,82 @@
     }
 
     async function confirmFraudAction() {
-      if (!pendingFraudAction) return;
+      if (!pendingFraudAction || isExecutingFraudAction) return;
       const { action, ip_address } = pendingFraudAction;
-      closeFraudActionModal();
+      const confirmBtn = document.getElementById('fraud-modal-confirm-btn');
+
+      isExecutingFraudAction = true;
+      confirmBtn.disabled = true;
 
       try {
         await securityRequest('/action', 'POST', { action, ip_address });
+        closeFraudActionModal();
         notify('تم تنفيذ الإجراء الأمني بنجاح', 'success');
         loadSecurityData();
       } catch (e) {
         notify(e.message || 'تعذر تنفيذ الإجراء الأمني', 'error');
+      } finally {
+        isExecutingFraudAction = false;
+        confirmBtn.disabled = false;
       }
+    }
+
+    function startSecurityLiveSync() {
+      if (securityRefreshTimer) clearInterval(securityRefreshTimer);
+      securityRefreshTimer = setInterval(() => {
+        const isTyping = document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName);
+        if (!document.hidden && !pendingFraudAction && !isTyping) {
+          loadSecurityData(true);
+        }
+      }, 20000);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       loadSecurityData();
       syncSidebarBadges();
+      startSecurityLiveSync();
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeFraudActionModal();
+        }
+      });
 
       if (typeof io === 'function') {
         try {
-          const s = io();
+          const token = getAdminToken();
+          const s = io({
+            auth: token ? { token } : undefined,
+          });
+
+          s.on('connect', () => {
+            if (token) {
+              s.emit('join_admin', { token });
+              s.emit('admin:join', { token });
+            } else {
+              s.emit('join_admin');
+              s.emit('admin:join');
+            }
+          });
+
+          const onSecurityAlert = (info) => {
+            if (info?.ip_address) {
+              showDiamondNotification('تنبيه أمني (-)', `تم رصد نشاط مشبوه من IP: ${info.ip_address}`, 'minus');
+            }
+            loadSecurityData(true);
+          };
+          s.on('security:alert', onSecurityAlert);
+          s.on('fraud:detected', onSecurityAlert);
+          s.on('security:updated', () => loadSecurityData(true));
+
           s.on('nexoadmin:update', (d) => {
             if (!d) return syncSidebarBadges();
             const bDep = document.getElementById('badge-dep');
             const bWd = document.getElementById('badge-wd');
             const bPart = document.getElementById('badge-part');
-            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+            if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+            if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
           });
           s.on('new_deposit', (info) => {
             showDiamondNotification('إيداع جديد (+)', `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''}`, 'plus');

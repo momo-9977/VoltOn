@@ -1,3 +1,6 @@
+
+<!DOCTYPE.txt
+100‎%‎
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1118,6 +1121,43 @@
             .replace(/"/g, '&quot;');
     }
 
+    function getAdminToken() {
+      return (
+        localStorage.getItem('nexo_admin_token') ||
+        localStorage.getItem('admin_token') ||
+        localStorage.getItem('volton_admin_token') ||
+        localStorage.getItem('volton_token') ||
+        localStorage.getItem('token') ||
+        ''
+      );
+    }
+
+    function parseWithdrawFields(rawFields) {
+      if (Array.isArray(rawFields)) return rawFields;
+      if (typeof rawFields === 'string' && rawFields.trim()) {
+        try {
+          const parsed = JSON.parse(rawFields);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (e) {}
+      }
+      return [];
+    }
+
+    function formatAddressesJson(c) {
+      const raw = c?.addresses_json ?? c?.addresses;
+      if (raw && typeof raw === 'object') {
+        try {
+          return JSON.stringify(raw, null, 2);
+        } catch (e) {
+          return '{}';
+        }
+      }
+      if (typeof raw === 'string' && raw.trim()) {
+        return raw;
+      }
+      return '{}';
+    }
+
     // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
     const ALL_ADMIN_PAGES = [
       { href: 'dashboard.html', label: 'لوحة القيادة', icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>' },
@@ -1254,12 +1294,13 @@
         } catch (primaryErr) {}
       }
 
-      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const token = getAdminToken();
       const opts = {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
         },
       };
       if (body) opts.body = JSON.stringify(body);
@@ -1267,7 +1308,7 @@
       const res = await fetch('/api/admin' + subPath, opts);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || 'تعذر إتمام الطلب');
+        throw new Error(data.error || data.message || 'تعذر إتمام الطلب');
       }
       return data;
     }
@@ -1279,9 +1320,9 @@
         const bDep = document.getElementById('badge-dep');
         const bWd = document.getElementById('badge-wd');
         const bPart = document.getElementById('badge-part');
-        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+        if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+        if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
       } catch (e) {}
     }
 
@@ -1437,7 +1478,10 @@
 
     function getLocalWithdrawMethods() {
       try {
-        return JSON.parse(localStorage.getItem('nexo_withdraw_methods_cache') || '[]');
+        const parsed = JSON.parse(localStorage.getItem('nexo_withdraw_methods_cache') || '[]');
+        return Array.isArray(parsed)
+          ? parsed.map(w => ({ ...w, fields: parseWithdrawFields(w.fields ?? w.fields_json) }))
+          : [];
       } catch (e) {
         return [];
       }
@@ -1487,11 +1531,14 @@
       };
 
       try {
-        await payRequest('/payments-config', 'POST', {
+        const res = await payRequest('/payments-config', 'POST', {
           entity: 'withdraw_method',
           action: 'create',
           data: payload
         });
+        if (res && res.id) {
+          payload.id = res.id;
+        }
       } catch (err) {
         // احتفاظ فوري في القائمة المحلية إذا لم يكن جدول السحب مضافاً بعد في السيرفر
       }
@@ -1515,8 +1562,9 @@
 
       tbody.innerHTML = payState.withdrawMethods.map(w => {
         const active = Number(w.is_active ?? 1) === 1;
-        const fieldsArr = Array.isArray(w.fields) ? w.fields : [];
+        const fieldsArr = parseWithdrawFields(w.fields ?? w.fields_json);
         const typeLabel = w.type === 'crypto' ? '🪙 كريبتو' : w.type === 'bank' ? '🏦 بنك' : '⚙️ مخصص';
+        const safeId = Number(w.id);
 
         return `
           <tr>
@@ -1539,15 +1587,15 @@
             </td>
             <td>
               <label class="switch-wrap">
-                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleWithdrawMethod(${w.id}, this.checked)" />
+                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleWithdrawMethod(${safeId}, this.checked)" />
                 <span class="switch-track"><span class="switch-thumb"></span></span>
                 <span class="switch-txt" style="color:${active ? 'var(--money-plus)' : 'var(--money-minus)'};">${active ? 'ظاهر للاعب' : 'مخفي'}</span>
               </label>
             </td>
             <td>
               <div class="row-actions">
-                <button type="button" class="btn btn-dark" onclick="openEditWithdrawMethod(${w.id})">✏️ تعديل</button>
-                <button type="button" class="btn btn-del" onclick="deleteWithdrawMethod(${w.id})">🗑️ حذف</button>
+                <button type="button" class="btn btn-dark" onclick="openEditWithdrawMethod(${safeId})">✏️ تعديل</button>
+                <button type="button" class="btn btn-del" onclick="deleteWithdrawMethod(${safeId})">🗑️ حذف</button>
               </div>
             </td>
           </tr>
@@ -1556,7 +1604,7 @@
     }
 
     async function toggleWithdrawMethod(id, isChecked) {
-      const item = payState.withdrawMethods.find(x => x.id === id);
+      const item = payState.withdrawMethods.find(x => Number(x.id) === Number(id));
       if (item) item.is_active = isChecked ? 1 : 0;
       setLocalWithdrawMethods(payState.withdrawMethods);
       renderWithdrawMethods();
@@ -1573,7 +1621,7 @@
     }
 
     async function deleteWithdrawMethod(id) {
-      payState.withdrawMethods = payState.withdrawMethods.filter(x => x.id !== id);
+      payState.withdrawMethods = payState.withdrawMethods.filter(x => Number(x.id) !== Number(id));
       setLocalWithdrawMethods(payState.withdrawMethods);
       renderWithdrawMethods();
 
@@ -1589,10 +1637,10 @@
     }
 
     function openEditWithdrawMethod(id) {
-      const w = payState.withdrawMethods.find(x => x.id === id);
+      const w = payState.withdrawMethods.find(x => Number(x.id) === Number(id));
       if (!w) return;
-      editingTarget = { entity: 'withdraw_method', id };
-      modalEditFields = JSON.parse(JSON.stringify(w.fields || []));
+      editingTarget = { entity: 'withdraw_method', id: Number(w.id) };
+      modalEditFields = JSON.parse(JSON.stringify(parseWithdrawFields(w.fields ?? w.fields_json)));
 
       document.getElementById('edit-item-title').textContent = `تعديل وسيلة السحب — ${w.name}`;
       document.getElementById('edit-item-form').innerHTML = `
@@ -1672,15 +1720,21 @@
         const res = await payRequest('/payments-config');
         if (!res) return;
 
-        payState.fiatBanks = res.fiatBanks || [];
-        payState.fiatMethods = res.fiatMethods || [];
-        payState.cryptos = res.cryptos || [];
-        payState.min_tip_usd = res.min_tip_usd ?? 10;
+        payState.fiatBanks = res.fiatBanks || res.fiat_banks || [];
+        payState.fiatMethods = res.fiatMethods || res.fiat_methods || [];
+        payState.cryptos = res.cryptos || res.crypto_methods || [];
+        payState.min_tip_usd = res.min_tip_usd ?? res.minTipUsd ?? 10;
 
         const serverWithdraws = res.withdrawMethods || res.withdraw_methods;
-        payState.withdrawMethods = Array.isArray(serverWithdraws) && serverWithdraws.length
-          ? serverWithdraws
-          : getLocalWithdrawMethods();
+        if (Array.isArray(serverWithdraws) && serverWithdraws.length) {
+          payState.withdrawMethods = serverWithdraws.map(w => ({
+            ...w,
+            fields: parseWithdrawFields(w.fields ?? w.fields_json)
+          }));
+          setLocalWithdrawMethods(payState.withdrawMethods);
+        } else {
+          payState.withdrawMethods = getLocalWithdrawMethods();
+        }
 
         if (res.receipt_policy) {
           payState.receipt_policy = res.receipt_policy;
@@ -1743,6 +1797,7 @@
 
       tbody.innerHTML = payState.fiatBanks.map(b => {
         const active = Number(b.is_active ?? 1) === 1;
+        const safeId = Number(b.id);
         return `
           <tr>
             <td><strong>${esc(b.bank_name)}</strong></td>
@@ -1751,15 +1806,15 @@
             <td><span class="receipt-pill-mandatory">🧾 إيصال إجباري</span></td>
             <td>
               <label class="switch-wrap">
-                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleItemActive('fiat_bank', ${b.id}, this.checked)" />
+                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleItemActive('fiat_bank', ${safeId}, this.checked)" />
                 <span class="switch-track"><span class="switch-thumb"></span></span>
                 <span class="switch-txt" style="color:${active ? 'var(--money-plus)' : 'var(--money-minus)'};">${active ? 'مفعّل' : 'متوقف'}</span>
               </label>
             </td>
             <td>
               <div class="row-actions">
-                <button type="button" class="btn btn-dark" onclick="openEditBank(${b.id})">✏️ تعديل</button>
-                <button type="button" class="btn btn-del" onclick="delEntity('fiat_bank', ${b.id})">🗑️ حذف</button>
+                <button type="button" class="btn btn-dark" onclick="openEditBank(${safeId})">✏️ تعديل</button>
+                <button type="button" class="btn btn-del" onclick="delEntity('fiat_bank', ${safeId})">🗑️ حذف</button>
               </div>
             </td>
           </tr>
@@ -1776,6 +1831,7 @@
 
       tbody.innerHTML = payState.fiatMethods.map(m => {
         const active = Number(m.is_active ?? 1) === 1;
+        const safeId = Number(m.id);
         return `
           <tr>
             <td><strong>${esc(m.name)}</strong></td>
@@ -1784,15 +1840,15 @@
             <td style="font-family:'JetBrains Mono',monospace;">${esc(m.max_amount)}</td>
             <td>
               <label class="switch-wrap">
-                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleItemActive('fiat_method', ${m.id}, this.checked)" />
+                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleItemActive('fiat_method', ${safeId}, this.checked)" />
                 <span class="switch-track"><span class="switch-thumb"></span></span>
                 <span class="switch-txt" style="color:${active ? 'var(--money-plus)' : 'var(--money-minus)'};">${active ? 'مفعّل' : 'متوقف'}</span>
               </label>
             </td>
             <td>
               <div class="row-actions">
-                <button type="button" class="btn btn-dark" onclick="openEditFiat(${m.id})">✏️ تعديل</button>
-                <button type="button" class="btn btn-del" onclick="delEntity('fiat_method', ${m.id})">🗑️ حذف</button>
+                <button type="button" class="btn btn-dark" onclick="openEditFiat(${safeId})">✏️ تعديل</button>
+                <button type="button" class="btn btn-del" onclick="delEntity('fiat_method', ${safeId})">🗑️ حذف</button>
               </div>
             </td>
           </tr>
@@ -1807,23 +1863,24 @@
         return;
       }
 
-      tbody.innerHTML = payState.cryptos.map(c => {
+      tbody.innerHTML = payState.cryptos.map((c, idx) => {
         const active = Number(c.is_active ?? 1) === 1;
         const currSafe = esc(c.currency);
+        const formattedJson = formatAddressesJson(c);
         return `
           <tr>
             <td><strong style="font-size:13.5px;">${currSafe}</strong><br/><small style="color:var(--muted-silver);">${esc(c.name || '')}</small></td>
-            <td><input type="number" step="0.0001" class="num-inp" id="cmin-${currSafe}" value="${Number(c.min_withdraw ?? 0)}" style="width:105px;" /></td>
-            <td><input type="number" step="0.0001" class="num-inp" id="cfee-${currSafe}" value="${Number(c.withdraw_fee ?? 0)}" style="width:105px;" /></td>
-            <td style="min-width:250px;"><textarea class="json-area" id="caddr-${currSafe}">${esc(c.addresses_json || '{}')}</textarea></td>
+            <td><input type="number" step="0.0001" class="num-inp" id="cmin-${idx}" value="${Number(c.min_withdraw ?? 0)}" style="width:105px;" /></td>
+            <td><input type="number" step="0.0001" class="num-inp" id="cfee-${idx}" value="${Number(c.withdraw_fee ?? 0)}" style="width:105px;" /></td>
+            <td style="min-width:250px;"><textarea class="json-area" id="caddr-${idx}">${esc(formattedJson)}</textarea></td>
             <td>
               <label class="switch-wrap">
-                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleCryptoActive('${currSafe}', this.checked)" />
+                <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleCryptoActive(${idx}, this.checked)" />
                 <span class="switch-track"><span class="switch-thumb"></span></span>
                 <span class="switch-txt" style="color:${active ? 'var(--money-plus)' : 'var(--money-minus)'};">${active ? 'مفعّل' : 'متوقف'}</span>
               </label>
             </td>
-            <td><button type="button" class="btn btn-white" onclick="saveCrypto('${currSafe}')">حفظ</button></td>
+            <td><button type="button" class="btn btn-white" onclick="saveCrypto(${idx})">حفظ</button></td>
           </tr>
         `;
       }).join('');
@@ -1892,9 +1949,9 @@
     }
 
     function openEditBank(id) {
-      const b = payState.fiatBanks.find(x => x.id === id);
+      const b = payState.fiatBanks.find(x => Number(x.id) === Number(id));
       if (!b) return;
-      editingTarget = { entity: 'fiat_bank', id };
+      editingTarget = { entity: 'fiat_bank', id: Number(b.id) };
       document.getElementById('edit-item-title').textContent = `تعديل الحساب البنكي — ${b.bank_name}`;
       document.getElementById('edit-item-form').innerHTML = `
         <label>اسم البنك</label>
@@ -1912,9 +1969,9 @@
     }
 
     function openEditFiat(id) {
-      const m = payState.fiatMethods.find(x => x.id === id);
+      const m = payState.fiatMethods.find(x => Number(x.id) === Number(id));
       if (!m) return;
-      editingTarget = { entity: 'fiat_method', id };
+      editingTarget = { entity: 'fiat_method', id: Number(m.id) };
       document.getElementById('edit-item-title').textContent = `تعديل وسيلة الإيداع — ${m.name}`;
       document.getElementById('edit-item-form').innerHTML = `
         <label>اسم الوسيلة</label>
@@ -1942,7 +1999,7 @@
       if (!editingTarget) return;
 
       if (editingTarget.entity === 'withdraw_method') {
-        const item = payState.withdrawMethods.find(x => x.id === editingTarget.id);
+        const item = payState.withdrawMethods.find(x => Number(x.id) === Number(editingTarget.id));
         if (item) {
           item.name = document.getElementById('ed-wd-name').value.trim() || item.name;
           const netEl = document.getElementById('ed-wd-network');
@@ -2005,11 +2062,15 @@
         notify(isChecked ? 'تم تشغيل الوسيلة/البنك بنجاح' : 'تم إيقاف الوسيلة/البنك مؤقتاً', isChecked ? 'success' : 'warning');
         loadPayConfig();
       } catch (err) {
+        notify(err.message || 'تعذر تحديث الحالة', 'error');
         loadPayConfig();
       }
     }
 
-    async function toggleCryptoActive(currency, isChecked) {
+    async function toggleCryptoActive(idx, isChecked) {
+      const c = payState.cryptos[idx];
+      if (!c) return;
+      const currency = c.currency;
       try {
         await payRequest('/payments-config', 'POST', {
           entity: 'crypto_toggle',
@@ -2018,6 +2079,7 @@
         notify(isChecked ? `تم تشغيل عملة ${currency}` : `تم إيقاف عملة ${currency}`, isChecked ? 'success' : 'warning');
         loadPayConfig();
       } catch (err) {
+        notify(err.message || 'تعذر تحديث حالة العملة', 'error');
         loadPayConfig();
       }
     }
@@ -2031,24 +2093,33 @@
         });
         notify('تم الحذف بنجاح', 'warning');
         loadPayConfig();
-      } catch (err) {}
+      } catch (err) {
+        notify(err.message || 'تعذر إتمام عملية الحذف', 'error');
+      }
     }
 
-    async function saveCrypto(currency) {
+    async function saveCrypto(idx) {
+      const c = payState.cryptos[idx];
+      if (!c) return;
+      const currency = c.currency;
+
       let parsedAddresses;
       try {
-        parsedAddresses = JSON.parse(document.getElementById('caddr-' + currency).value);
+        parsedAddresses = JSON.parse(document.getElementById('caddr-' + idx).value);
       } catch (e) {
         return notify('صيغة JSON لعناوين الشبكات غير صحيحة', 'error');
       }
+
+      const minWithdrawVal = parseFloat(document.getElementById('cmin-' + idx).value);
+      const withdrawFeeVal = parseFloat(document.getElementById('cfee-' + idx).value);
 
       try {
         await payRequest('/payments-config', 'POST', {
           entity: 'crypto',
           data: {
             currency,
-            min_withdraw: parseFloat(document.getElementById('cmin-' + currency).value),
-            withdraw_fee: parseFloat(document.getElementById('cfee-' + currency).value),
+            min_withdraw: Number.isNaN(minWithdrawVal) ? 0 : minWithdrawVal,
+            withdraw_fee: Number.isNaN(withdrawFeeVal) ? 0 : withdrawFeeVal,
             addresses: parsedAddresses,
             receipt_required: 1
           }
@@ -2072,9 +2143,9 @@
             const bDep = document.getElementById('badge-dep');
             const bWd = document.getElementById('badge-wd');
             const bPart = document.getElementById('badge-part');
-            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+            if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+            if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
           });
           s.on('new_deposit', (info) => {
             showDiamondNotification(

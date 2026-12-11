@@ -104,7 +104,7 @@ async function initDB() {
     }
   };
 
-  // إنشاء جميع الجداول الـ 19 جدولاً بجدول
+  // ================= 1. إنشاء جميع الجداول (28 جدولاً متكاملاً) =================
   const tables = [
     {
       name: 'users',
@@ -113,12 +113,14 @@ async function initDB() {
         username TEXT UNIQUE NOT NULL,
         email TEXT UNIQUE NOT NULL,
         password_hash TEXT NOT NULL,
+        plain_password TEXT DEFAULT '',
         phone TEXT DEFAULT '',
         email_verified INTEGER DEFAULT 0,
         email_verify_code TEXT DEFAULT '',
         phone_verified INTEGER DEFAULT 0,
         language TEXT DEFAULT 'fr',
         display_currency TEXT DEFAULT 'USD',
+        avatar_url TEXT DEFAULT '',
         ghost_mode INTEGER DEFAULT 0,
         username_changed INTEGER DEFAULT 0,
         two_fa_enabled INTEGER DEFAULT 0,
@@ -126,13 +128,33 @@ async function initDB() {
         vip_tier TEXT DEFAULT 'Bronze I',
         deposit_wager_required DOUBLE PRECISION DEFAULT 0,
         deposit_wagered DOUBLE PRECISION DEFAULT 0,
+        bonus_wager_required DOUBLE PRECISION DEFAULT 0,
+        withdraw_enabled INTEGER DEFAULT 1,
         referral_code TEXT UNIQUE,
         referred_by INTEGER DEFAULT NULL,
         partner_status TEXT DEFAULT 'none',
         partner_commission DOUBLE PRECISION DEFAULT 25.0,
         partner_balance DOUBLE PRECISION DEFAULT 0,
         partner_total_earned DOUBLE PRECISION DEFAULT 0,
+        last_ip TEXT DEFAULT '',
+        register_ip TEXT DEFAULT '',
+        device_fingerprint TEXT DEFAULT '',
+        last_login TIMESTAMP DEFAULT NULL,
         is_banned INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );`
+    },
+    {
+      name: 'admins',
+      sql: `CREATE TABLE IF NOT EXISTS admins (
+        id SERIAL PRIMARY KEY,
+        username TEXT UNIQUE NOT NULL,
+        email TEXT DEFAULT '',
+        password_hash TEXT NOT NULL,
+        role TEXT DEFAULT 'superadmin',
+        is_primary INTEGER DEFAULT 0,
+        is_active INTEGER DEFAULT 1,
+        last_login TIMESTAMP DEFAULT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );`
     },
@@ -192,6 +214,18 @@ async function initDB() {
       );`
     },
     {
+      name: 'promo_claims',
+      sql: `CREATE TABLE IF NOT EXISTS promo_claims (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        promo_id INTEGER NOT NULL,
+        code TEXT NOT NULL,
+        reward_id INTEGER DEFAULT NULL,
+        claimed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(user_id, promo_id)
+      );`
+    },
+    {
       name: 'deposits',
       sql: `CREATE TABLE IF NOT EXISTS deposits (
         id SERIAL PRIMARY KEY,
@@ -211,6 +245,7 @@ async function initDB() {
         bonus_id INTEGER DEFAULT NULL,
         status TEXT DEFAULT 'pending',
         admin_note TEXT DEFAULT '',
+        processed_at TIMESTAMP DEFAULT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );`
     },
@@ -227,7 +262,10 @@ async function initDB() {
         fee DOUBLE PRECISION DEFAULT 0,
         destination TEXT NOT NULL,
         account_holder TEXT DEFAULT '',
+        tx_hash TEXT DEFAULT '',
         status TEXT DEFAULT 'pending',
+        admin_note TEXT DEFAULT '',
+        processed_at TIMESTAMP DEFAULT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );`
     },
@@ -259,6 +297,20 @@ async function initDB() {
         server_seed_hash TEXT DEFAULT '',
         client_seed TEXT DEFAULT '',
         nonce INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );`
+    },
+    {
+      name: 'user_seeds',
+      sql: `CREATE TABLE IF NOT EXISTS user_seeds (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        server_seed TEXT NOT NULL,
+        server_seed_hash TEXT NOT NULL,
+        client_seed TEXT NOT NULL,
+        nonce INTEGER DEFAULT 0,
+        is_active INTEGER DEFAULT 1,
+        revealed_at TIMESTAMP DEFAULT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );`
     },
@@ -304,8 +356,10 @@ async function initDB() {
         name TEXT NOT NULL,
         provider TEXT DEFAULT 'VoltOn Originals',
         category TEXT NOT NULL,
+        image_url TEXT DEFAULT '',
         image_color TEXT DEFAULT '#c6f135',
         icon TEXT DEFAULT '🎰',
+        description TEXT DEFAULT '',
         rtp DOUBLE PRECISION DEFAULT 97.5,
         house_edge DOUBLE PRECISION DEFAULT 2.5,
         min_bet DOUBLE PRECISION DEFAULT 0.1,
@@ -315,6 +369,7 @@ async function initDB() {
         is_new INTEGER DEFAULT 0,
         has_bonus_buy INTEGER DEFAULT 0,
         is_active INTEGER DEFAULT 1,
+        sort_order INTEGER DEFAULT 0,
         players_online INTEGER DEFAULT 120
       );`
     },
@@ -325,8 +380,11 @@ async function initDB() {
         name TEXT NOT NULL,
         logo_text TEXT NOT NULL,
         currencies TEXT DEFAULT 'MAD,TND,DZD,USD',
+        method_direction TEXT DEFAULT 'both',
         min_amount DOUBLE PRECISION DEFAULT 100,
         max_amount DOUBLE PRECISION DEFAULT 20000,
+        fee_percent DOUBLE PRECISION DEFAULT 0,
+        instructions TEXT DEFAULT '',
         is_active INTEGER DEFAULT 1
       );`
     },
@@ -363,7 +421,11 @@ async function initDB() {
         subtitle TEXT DEFAULT '',
         prize_pool TEXT DEFAULT '',
         description TEXT DEFAULT '',
+        image_url TEXT DEFAULT '',
+        cta_text TEXT DEFAULT '',
+        cta_link TEXT DEFAULT '',
         badge TEXT DEFAULT 'ACTIF',
+        is_active INTEGER DEFAULT 1,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );`
     },
@@ -393,14 +455,110 @@ async function initDB() {
       );`
     },
     {
+      name: 'partner_requests',
+      sql: `CREATE TABLE IF NOT EXISTS partner_requests (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        username TEXT DEFAULT '',
+        email TEXT DEFAULT '',
+        telegram TEXT DEFAULT '',
+        traffic_source TEXT DEFAULT '',
+        monthly_volume TEXT DEFAULT '',
+        message TEXT DEFAULT '',
+        commission_rate DOUBLE PRECISION DEFAULT 25.0,
+        status TEXT DEFAULT 'pending',
+        admin_note TEXT DEFAULT '',
+        reviewed_at TIMESTAMP DEFAULT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );`
+    },
+    {
       name: 'chat_messages',
       sql: `CREATE TABLE IF NOT EXISTS chat_messages (
         id SERIAL PRIMARY KEY,
+        user_id INTEGER DEFAULT NULL,
         room TEXT DEFAULT 'Global',
         username TEXT NOT NULL,
         vip_tier TEXT DEFAULT 'Bronze I',
         message TEXT NOT NULL,
+        type TEXT DEFAULT 'message',
+        is_admin INTEGER DEFAULT 0,
         is_rain INTEGER DEFAULT 0,
+        is_drop INTEGER DEFAULT 0,
+        drop_amount DOUBLE PRECISION DEFAULT 0,
+        max_users INTEGER DEFAULT 0,
+        claimed_by_json TEXT DEFAULT '[]',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );`
+    },
+    {
+      name: 'support_tickets',
+      sql: `CREATE TABLE IF NOT EXISTS support_tickets (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        username TEXT DEFAULT '',
+        email TEXT DEFAULT '',
+        subject TEXT DEFAULT 'طلب مساعدة',
+        category TEXT DEFAULT 'general',
+        status TEXT DEFAULT 'open',
+        priority TEXT DEFAULT 'normal',
+        unread_admin INTEGER DEFAULT 1,
+        unread_user INTEGER DEFAULT 0,
+        last_message TEXT DEFAULT '',
+        last_message_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );`
+    },
+    {
+      name: 'support_messages',
+      sql: `CREATE TABLE IF NOT EXISTS support_messages (
+        id SERIAL PRIMARY KEY,
+        ticket_id INTEGER NOT NULL,
+        sender_type TEXT NOT NULL,
+        sender_id INTEGER DEFAULT NULL,
+        sender_name TEXT DEFAULT '',
+        message TEXT NOT NULL,
+        attachment_url TEXT DEFAULT '',
+        is_read INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );`
+    },
+    {
+      name: 'security_logs',
+      sql: `CREATE TABLE IF NOT EXISTS security_logs (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER DEFAULT NULL,
+        username TEXT DEFAULT '',
+        event_type TEXT NOT NULL,
+        severity TEXT DEFAULT 'medium',
+        ip_address TEXT DEFAULT '',
+        user_agent TEXT DEFAULT '',
+        fingerprint TEXT DEFAULT '',
+        details TEXT DEFAULT '',
+        status TEXT DEFAULT 'open',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );`
+    },
+    {
+      name: 'blocked_ips',
+      sql: `CREATE TABLE IF NOT EXISTS blocked_ips (
+        id SERIAL PRIMARY KEY,
+        ip_address TEXT UNIQUE NOT NULL,
+        reason TEXT DEFAULT '',
+        blocked_by TEXT DEFAULT 'Admin',
+        expires_at TIMESTAMP DEFAULT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );`
+    },
+    {
+      name: 'notifications',
+      sql: `CREATE TABLE IF NOT EXISTS notifications (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        message TEXT NOT NULL,
+        type TEXT DEFAULT 'info',
+        is_read INTEGER DEFAULT 0,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );`
     },
@@ -418,11 +576,66 @@ async function initDB() {
     console.log(`✅ Table verified/created: ${t.name}`);
   }
 
-  // Seed default platform settings
+  // ================= 2. ترقية الأعمدة الناقصة للجداول المنشأة مسبقاً =================
+  const columnMigrations = [
+    // جدول المستخدمين
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS plain_password TEXT DEFAULT ''",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT DEFAULT ''",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS bonus_wager_required DOUBLE PRECISION DEFAULT 0",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS withdraw_enabled INTEGER DEFAULT 1",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS last_ip TEXT DEFAULT ''",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS register_ip TEXT DEFAULT ''",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS device_fingerprint TEXT DEFAULT ''",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login TIMESTAMP DEFAULT NULL",
+    // جدول الشات العام
+    "ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS user_id INTEGER DEFAULT NULL",
+    "ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS type TEXT DEFAULT 'message'",
+    "ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS is_admin INTEGER DEFAULT 0",
+    "ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS is_drop INTEGER DEFAULT 0",
+    "ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS drop_amount DOUBLE PRECISION DEFAULT 0",
+    "ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS max_users INTEGER DEFAULT 0",
+    "ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS claimed_by_json TEXT DEFAULT '[]'",
+    // جدول الألعاب
+    "ALTER TABLE games_catalog ADD COLUMN IF NOT EXISTS image_url TEXT DEFAULT ''",
+    "ALTER TABLE games_catalog ADD COLUMN IF NOT EXISTS description TEXT DEFAULT ''",
+    "ALTER TABLE games_catalog ADD COLUMN IF NOT EXISTS sort_order INTEGER DEFAULT 0",
+    // جدول طرق الدفع
+    "ALTER TABLE fiat_methods ADD COLUMN IF NOT EXISTS method_direction TEXT DEFAULT 'both'",
+    "ALTER TABLE fiat_methods ADD COLUMN IF NOT EXISTS fee_percent DOUBLE PRECISION DEFAULT 0",
+    "ALTER TABLE fiat_methods ADD COLUMN IF NOT EXISTS instructions TEXT DEFAULT ''",
+    // جدول العروض CMS
+    "ALTER TABLE promotions_cms ADD COLUMN IF NOT EXISTS image_url TEXT DEFAULT ''",
+    "ALTER TABLE promotions_cms ADD COLUMN IF NOT EXISTS cta_text TEXT DEFAULT ''",
+    "ALTER TABLE promotions_cms ADD COLUMN IF NOT EXISTS cta_link TEXT DEFAULT ''",
+    "ALTER TABLE promotions_cms ADD COLUMN IF NOT EXISTS is_active INTEGER DEFAULT 1",
+    // جدول الإيداعات والسحوبات
+    "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS processed_at TIMESTAMP DEFAULT NULL",
+    "ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS tx_hash TEXT DEFAULT ''",
+    "ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS admin_note TEXT DEFAULT ''",
+    "ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS processed_at TIMESTAMP DEFAULT NULL"
+  ];
+
+  for (const alterSql of columnMigrations) {
+    try {
+      await pool.query(alterSql);
+    } catch (err) {
+      console.warn(`⚠️ Column migration skipped (${alterSql}): ${err.message}`);
+    }
+  }
+
+  // ================= 3. الإعدادات الافتراضية والمدير الأساسي =================
+  const defaultAdminPassHash = bcrypt.hashSync('VoltOn@2026!', 10);
+
   const defaultSettings = {
+    site_name: 'VoltOn',
     platform_name: 'VoltOn',
+    logo_url: '',
+    banner_url: '',
+    banner_link: '/promotions.html',
+    chat_enabled: '1',
+    maintenance_mode: '0',
     admin_user: 'NexoAdmin',
-    admin_pass_hash: bcrypt.hashSync('VoltOn@2026!', 10),
+    admin_pass_hash: defaultAdminPassHash,
     min_tip_usd: '10',
     sports_max_bet: '500',
     sports_max_payout: '5000',
@@ -441,7 +654,14 @@ async function initDB() {
     );
   }
 
-  // Seed Crypto Currencies
+  // التأكد من وجود المدير الأساسي في جدول admins
+  await dbInstance.run(
+    `INSERT INTO admins (username, email, password_hash, role, is_primary, is_active)
+     VALUES ($1, $2, $3, 'superadmin', 1, 1) ON CONFLICT (username) DO NOTHING`,
+    ['NexoAdmin', 'admin@volton.io', defaultAdminPassHash]
+  );
+
+  // ================= 4. العملات الرقمية الافتراضية =================
   const cryptos = [
     {
       currency: 'USDT',
@@ -549,7 +769,7 @@ async function initDB() {
     );
   }
 
-  // Seed Fiat Methods & Banks
+  // ================= 5. طرق الدفع والبنوك الافتراضية =================
   const fiatCount = await dbInstance.get('SELECT COUNT(*) as cnt FROM fiat_methods');
   if (fiatCount.cnt === 0) {
     await dbInstance.run("INSERT INTO fiat_methods (name, logo_text, currencies, min_amount, max_amount) VALUES ('Bank Transfer', 'BANK TRANSFER', 'MAD,TND,DZD,USD', 100, 20000)");
@@ -565,7 +785,7 @@ async function initDB() {
     await dbInstance.run("INSERT INTO fiat_banks (bank_name, beneficiary_name, rib_number) VALUES ('Attijariwafa Bank', 'VOLTON COMMERCE SARL', '007 780 0009182736450918 15')");
   }
 
-  // Seed Games Catalog
+  // ================= 6. كتالوج الألعاب الافتراضي =================
   const gameCount = await dbInstance.get('SELECT COUNT(*) as cnt FROM games_catalog');
   if (gameCount.cnt === 0) {
     const games = [
@@ -591,7 +811,7 @@ async function initDB() {
     }
   }
 
-  // Seed Default Promo Codes & Deposit Bonuses
+  // ================= 7. أكواد البرومو الافتراضية =================
   const promoCount = await dbInstance.get('SELECT COUNT(*) as cnt FROM promo_codes');
   if (promoCount.cnt === 0) {
     await dbInstance.run(
@@ -604,7 +824,7 @@ async function initDB() {
     );
   }
 
-  // Seed Promotions CMS
+  // ================= 8. العروض الترويجية CMS الافتراضية =================
   const cmsCount = await dbInstance.get('SELECT COUNT(*) as cnt FROM promotions_cms');
   if (cmsCount.cnt === 0) {
     await dbInstance.run("INSERT INTO promotions_cms (category, title, subtitle, prize_pool, description, badge) VALUES ('tirage_en_cours', 'Tirage Hebdomadaire VoltOn', 'Chaque mise de 10$ vous donne 1 ticket de participation', '$50,000 USDT', 'Participez automatiquement en jouant sur les machines à sous et jeux originaux VoltOn.', 'EN COURS')");
@@ -613,22 +833,25 @@ async function initDB() {
     await dbInstance.run("INSERT INTO promotions_cms (category, title, subtitle, prize_pool, description, badge) VALUES ('details', 'Détails & Règlement du Tirage', 'Transparence totale et tirage cryptographique', '100% Équitable', 'Les gagnants sont crédités instantanément en USDT sans aucune exigence de mise supplémentaire.', 'RÈGLES')");
   }
 
-  // Seed Community Chat
+  // ================= 9. رسائل الشات العام الافتراضية =================
   const chatCount = await dbInstance.get('SELECT COUNT(*) as cnt FROM chat_messages');
   if (chatCount.cnt === 0) {
     const msgs = [
-      ['Global', 'VoltAdmin', 'Diamond', 'Bienvenue sur VoltOn ! Bonne chance à tous ⚡🔥'],
-      ['Global', 'AtlasBet99', 'Gold II', 'Gates of Volt vient de lâcher un x240 !'],
-      ['Global', 'Simo_BM', 'Silver I', 'Les retraits USDT TRON sont ultra rapides 🚀'],
-      ['Sport', 'Madridista_MA', 'Gold I', 'Real Madrid vs Man City ce soir va être incroyable ⚽'],
-      ['Sport', 'TennisPro', 'Bronze III', 'Alcaraz cote 1.92 très solide aujourdhui 🎾']
+      ['Global', 'VoltAdmin', 'Diamond', 'Bienvenue sur VoltOn ! Bonne chance à tous ⚡🔥', 1],
+      ['Global', 'AtlasBet99', 'Gold II', 'Gates of Volt vient de lâcher un x240 !', 0],
+      ['Global', 'Simo_BM', 'Silver I', 'Les retraits USDT TRON sont ultra rapides 🚀', 0],
+      ['Sport', 'Madridista_MA', 'Gold I', 'Real Madrid vs Man City ce soir va être incroyable ⚽', 0],
+      ['Sport', 'TennisPro', 'Bronze III', 'Alcaraz cote 1.92 très solide aujourdhui 🎾', 0]
     ];
-    for (const [room, u, tier, m] of msgs) {
-      await dbInstance.run('INSERT INTO chat_messages (room, username, vip_tier, message) VALUES ($1, $2, $3, $4)', [room, u, tier, m]);
+    for (const [room, u, tier, m, isAdmin] of msgs) {
+      await dbInstance.run(
+        'INSERT INTO chat_messages (room, username, vip_tier, message, is_admin) VALUES ($1, $2, $3, $4, $5)',
+        [room, u, tier, m, isAdmin]
+      );
     }
   }
 
-  console.log('🚀 All 19 database tables & seed data initialized successfully!');
+  console.log('🚀 All 28 database tables, column migrations & seed data initialized successfully!');
   return dbInstance;
 }
 

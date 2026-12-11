@@ -950,20 +950,82 @@
       );
     }
 
+    async function depositsRequest(subPath, method = 'GET', body = null) {
+      if (typeof adminApi === 'function') {
+        try {
+          return await adminApi(subPath, method, body, { silentError: true });
+        } catch (primaryErr) {}
+      }
+
+      const tok = getAuthToken();
+      const opts = {
+        method,
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { Authorization: 'Bearer ' + tok } : {})
+        }
+      };
+      if (body) opts.body = JSON.stringify(body);
+
+      const res = await fetch('/api/admin' + subPath, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.error || data.message || 'تعذر إتمام الطلب');
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    function normalizeDeposit(raw = {}) {
+      const rawStatus = String(raw.status || 'pending').trim().toLowerCase();
+      let status = 'pending';
+      if (['approved', 'accepted', 'completed', 'confirmed', 'paid'].includes(rawStatus)) status = 'approved';
+      else if (['rejected', 'declined', 'cancelled', 'canceled', 'failed'].includes(rawStatus)) status = 'rejected';
+
+      const rawType = String(raw.method_type || raw.type || raw.category || '').trim().toLowerCase();
+      const methodName = raw.method_name || raw.payment_method || raw.method || 'وسيلة إيداع';
+      const inferredCrypto = ['crypto', 'usdt', 'trc20', 'erc20', 'bep20', 'btc', 'eth', 'ton', 'binance'].some(
+        k => rawType.includes(k) || String(methodName).toLowerCase().includes(k)
+      );
+      const method_type = rawType === 'crypto' || rawType === 'fiat' ? rawType : (inferredCrypto ? 'crypto' : 'fiat');
+
+      return {
+        ...raw,
+        id: Number(raw.id || 0),
+        username: raw.username || raw.user_name || raw.full_name || raw.email || raw.user_email || ('مستخدم #' + (raw.user_id || raw.id || '')),
+        email: raw.email || raw.user_email || '',
+        method_type,
+        method_name: methodName,
+        amount: parseFloat(raw.amount ?? raw.usd_equivalent ?? raw.amount_usd ?? 0) || 0,
+        currency: raw.currency || 'USDT',
+        reference: raw.reference || raw.txid || raw.tx_hash || raw.transaction_id || raw.ref || '',
+        receipt_url: raw.receipt_url || raw.proof_url || raw.receipt || raw.image_url || raw.screenshot_url || '',
+        created_at: raw.created_at || raw.date || '',
+        status
+      };
+    }
+
+    function formatDisplayDate(val) {
+      if (!val) return '—';
+      const d = new Date(val);
+      if (!Number.isNaN(d.getTime()) && String(val).includes('-')) {
+        return d.toLocaleString('ar-MA');
+      }
+      return String(val);
+    }
+
     async function syncSidebarBadges() {
       try {
-        const tok = getAuthToken();
-        const res = await fetch('/api/admin/overview', {
-          headers: tok ? { Authorization: 'Bearer ' + tok } : {}
-        });
-        if (!res.ok) return;
-        const d = await res.json();
+        const d = await depositsRequest('/overview');
+        if (!d) return;
         const bDep = document.getElementById('badge-dep');
         const bWd = document.getElementById('badge-wd');
         const bPart = document.getElementById('badge-part');
-        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+        if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+        if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
       } catch (e) {}
     }
 
@@ -1007,7 +1069,7 @@
         const dKind = (d.method_type || d.type || 'fiat').toLowerCase();
         if (kind !== 'all' && dKind !== kind) return false;
         if (q) {
-          const hay = `${d.id} ${d.username || ''} ${d.email || ''} ${d.method_name || d.method || ''} ${d.reference || d.txid || d.tx_hash || ''}`.toLowerCase();
+          const hay = `${d.id} ${d.username || ''} ${d.email || ''} ${d.method_name || ''} ${d.reference || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1020,14 +1082,14 @@
 
       tbody.innerHTML = items.map(d => {
         const safeId = Number(d.id);
-        const dKind = esc((d.method_type || d.type || 'fiat').toUpperCase());
-        const methodName = esc(d.method_name || d.method || 'وسيلة إيداع');
+        const dKind = esc((d.method_type || 'fiat').toUpperCase());
+        const methodName = esc(d.method_name || 'وسيلة إيداع');
         const username = esc(d.username || 'مستخدم');
         const email = esc(d.email || '');
         const currency = esc(d.currency || 'USDT');
-        const refVal = esc(d.reference || d.txid || d.tx_hash || '—');
-        const receiptSrc = sanitizeUrl(d.receipt_url || d.proof_url || d.receipt || '');
-        const dateVal = esc(d.created_at || d.date || '—');
+        const refVal = esc(d.reference || '—');
+        const receiptSrc = sanitizeUrl(d.receipt_url || '');
+        const dateVal = esc(formatDisplayDate(d.created_at));
 
         const receiptBtn = receiptSrc
           ? `<button type="button" class="btn btn-dark btn-sm" onclick="openDetails(${safeId})">🖼️ الإيصال</button>`
@@ -1067,11 +1129,11 @@
       if (!d) return;
 
       const safeId = Number(d.id);
-      const methodName = esc(d.method_name || d.method || '—');
+      const methodName = esc(d.method_name || '—');
       const username = esc(d.username || '—');
       const currency = esc(d.currency || 'USDT');
-      const refVal = esc(d.reference || d.txid || d.tx_hash || '—');
-      const receiptSrc = sanitizeUrl(d.receipt_url || d.proof_url || d.receipt || '');
+      const refVal = esc(d.reference || '—');
+      const receiptSrc = sanitizeUrl(d.receipt_url || '');
 
       document.getElementById('details-title').textContent = `طلب إيداع #${safeId}`;
       document.getElementById('details-meta').innerHTML = `
@@ -1123,24 +1185,21 @@
       isMutatingRequest = true;
       renderTable();
 
-      const tok = getAuthToken();
       try {
-        const res = await fetch(`/api/admin/deposits/${id}/approve`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(tok ? { Authorization: 'Bearer ' + tok } : {})
+        try {
+          await depositsRequest(`/deposits/${id}/approve`, 'POST', {});
+        } catch (err) {
+          if (err.status === 404 || err.status === 405) {
+            await depositsRequest(`/deposits/${id}`, 'PATCH', { status: 'approved' });
+          } else {
+            throw err;
           }
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          notify(data.error || data.message || 'تعذر قبول الطلب', 'error');
-          return;
         }
         notify(`تم قبول طلب الإيداع #${id}`, 'success');
         await fetchDeposits();
+        syncSidebarBadges();
       } catch (e) {
-        notify('خطأ في الاتصال بالسيرفر', 'error');
+        notify(e.message || 'تعذر قبول الطلب', 'error');
       } finally {
         isMutatingRequest = false;
         renderTable();
@@ -1150,29 +1209,25 @@
     async function rejectRequest(id) {
       if (isMutatingRequest) return;
       const reason = document.getElementById('reject-reason').value.trim();
-      const tok = getAuthToken();
       closeModal('reject-modal');
 
       isMutatingRequest = true;
       renderTable();
       try {
-        const res = await fetch(`/api/admin/deposits/${id}/reject`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(tok ? { Authorization: 'Bearer ' + tok } : {})
-          },
-          body: JSON.stringify({ reason })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          notify(data.error || data.message || 'تعذر رفض الطلب', 'error');
-          return;
+        try {
+          await depositsRequest(`/deposits/${id}/reject`, 'POST', { reason });
+        } catch (err) {
+          if (err.status === 404 || err.status === 405) {
+            await depositsRequest(`/deposits/${id}`, 'PATCH', { status: 'rejected', reason });
+          } else {
+            throw err;
+          }
         }
         notify(`تم رفض طلب الإيداع #${id}`, 'warning');
         await fetchDeposits();
+        syncSidebarBadges();
       } catch (e) {
-        notify('خطأ في الاتصال بالسيرفر', 'error');
+        notify(e.message || 'تعذر رفض الطلب', 'error');
       } finally {
         isMutatingRequest = false;
         renderTable();
@@ -1180,23 +1235,15 @@
     }
 
     async function fetchDeposits() {
-      const tok = getAuthToken();
       try {
-        const res = await fetch('/api/admin/deposits', {
-          headers: tok ? { Authorization: 'Bearer ' + tok } : {}
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          document.getElementById('deposits-rows').innerHTML =
-            `<tr><td colspan="9" style="text-align:center;color:var(--money-minus);padding:24px;">${esc(data.error || data.message || 'تعذر جلب طلبات الإيداع من السيرفر')}</td></tr>`;
-          return;
-        }
-        depositsList = Array.isArray(data) ? data : (data.deposits || data.data || []);
+        const data = await depositsRequest('/deposits');
+        const rawList = Array.isArray(data) ? data : (data.deposits || data.items || data.data || []);
+        depositsList = rawList.map(normalizeDeposit);
         updateSummary(depositsList);
         renderTable();
       } catch (e) {
         document.getElementById('deposits-rows').innerHTML =
-          `<tr><td colspan="9" style="text-align:center;color:var(--money-minus);padding:24px;">تعذر الاتصال بـ /api/admin/deposits</td></tr>`;
+          `<tr><td colspan="9" style="text-align:center;color:var(--money-minus);padding:24px;">${esc(e.message || 'تعذر جلب طلبات الإيداع من السيرفر')}</td></tr>`;
       }
     }
 
@@ -1212,9 +1259,9 @@
             const bDep = document.getElementById('badge-dep');
             const bWd = document.getElementById('badge-wd');
             const bPart = document.getElementById('badge-part');
-            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
-            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
-            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+            if (bDep) bDep.textContent = d.pending_deposits_count ?? d.pendingDeposits ?? 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count ?? d.pendingWithdrawals ?? 0;
+            if (bPart) bPart.textContent = d.partner_requests_count ?? d.partnerRequests ?? 0;
             fetchDeposits();
           });
           s.on('new_deposit', (info) => {

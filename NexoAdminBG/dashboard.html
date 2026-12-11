@@ -589,6 +589,17 @@
             .replace(/"/g, '&quot;');
     }
 
+    function getAdminToken() {
+      return (
+        localStorage.getItem('nexo_admin_token') ||
+        localStorage.getItem('admin_token') ||
+        localStorage.getItem('volton_admin_token') ||
+        localStorage.getItem('volton_token') ||
+        localStorage.getItem('token') ||
+        ''
+      );
+    }
+
     async function dashRequest(subPath, method = 'GET', body = null) {
       if (typeof adminApi === 'function') {
         try {
@@ -596,19 +607,20 @@
         } catch (primaryErr) {}
       }
 
-      const token = localStorage.getItem('nexo_admin_token') || localStorage.getItem('admin_token') || '';
+      const token = getAdminToken();
       const opts = {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
         },
       };
       if (body) opts.body = JSON.stringify(body);
 
       const res = await fetch('/api/admin' + subPath, opts);
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'تعذر إتمام الطلب');
+      if (!res.ok) throw new Error(data.error || data.message || 'تعذر إتمام الطلب');
       return data;
     }
 
@@ -626,7 +638,7 @@
       { href: 'partners-requests.html', label: 'طلبات الشركاء', badgeId: 'badge-part', icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>' },
       { href: 'support-chat.html', label: 'الدعم والشات المباشر', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
       { href: 'security-antifraud.html', label: 'الحماية ومكافحة الاحتيال', icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
-      { href: 'settings.html', label: 'الإعدادات العامة', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
+      { href: 'settings.html', label: 'الإعدادات العامة', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
     ];
 
     function buildDiamondSidebar() {
@@ -745,8 +757,22 @@
     let cachedOperations = [];
     let isRefreshing = false;
 
-    function renderDashboardCards(d, detectNewEvents = false) {
-      currentOverview = { ...currentOverview, ...d };
+    function normalizeOverview(raw = {}) {
+      return {
+        total_users: Number(raw.total_users ?? raw.totalUsers ?? raw.users_count ?? 0),
+        pending_deposits_count: Number(raw.pending_deposits_count ?? raw.pendingDeposits ?? raw.pending_deposits ?? 0),
+        pending_deposits_usd: Number(raw.pending_deposits_usd ?? raw.pendingDepositsUsd ?? raw.pending_deposits_amount ?? 0),
+        pending_withdrawals_count: Number(raw.pending_withdrawals_count ?? raw.pendingWithdrawals ?? raw.pending_withdrawals ?? 0),
+        pending_withdrawals_usd: Number(raw.pending_withdrawals_usd ?? raw.pendingWithdrawalsUsd ?? raw.pending_withdrawals_amount ?? 0),
+        partner_requests_count: Number(raw.partner_requests_count ?? raw.partnerRequests ?? raw.pending_partners_count ?? 0),
+        approved_deposits_usd: Number(raw.approved_deposits_usd ?? raw.approvedDepositsUsd ?? raw.total_deposits_usd ?? 0),
+        casino_ggr_usd: Number(raw.casino_ggr_usd ?? raw.casinoGgrUsd ?? raw.net_profit_usd ?? raw.ggr ?? 0)
+      };
+    }
+
+    function renderDashboardCards(rawD, detectNewEvents = false) {
+      const d = normalizeOverview({ ...currentOverview, ...rawD });
+      currentOverview = d;
 
       const depResetOffset = parseFloat(localStorage.getItem('volton_zero_deposits') || '0');
       const ggrResetOffset = parseFloat(localStorage.getItem('volton_zero_ggr') || '0');
@@ -872,6 +898,14 @@
       `;
     }
 
+    function extractList(res, key) {
+      if (Array.isArray(res)) return res;
+      if (res && Array.isArray(res[key])) return res[key];
+      if (res && Array.isArray(res.items)) return res.items;
+      if (res && Array.isArray(res.data)) return res.data;
+      return [];
+    }
+
     async function refreshDashboardLive(detectNewEvents = true) {
       if (isRefreshing) return;
       isRefreshing = true;
@@ -885,29 +919,29 @@
           dashRequest('/withdrawals').catch(() => null)
         ]);
 
-        const deps = Array.isArray(depsRes?.deposits) ? depsRes.deposits : (Array.isArray(depsRes) ? depsRes : []);
-        const wds = Array.isArray(wdsRes?.withdrawals) ? wdsRes.withdrawals : (Array.isArray(wdsRes) ? wdsRes : []);
+        const deps = extractList(depsRes, 'deposits');
+        const wds = extractList(wdsRes, 'withdrawals');
 
         const merged = [
           ...deps.map(x => ({
             id: x.id,
-            username: x.username || x.user_email || ('مستخدم #' + x.user_id),
+            username: x.username || x.user_name || x.email || x.user_email || ('مستخدم #' + (x.user_id || x.id || '-')),
             type: 'إيداع (+)',
             isMinus: false,
-            amount: Number(x.usd_equivalent || x.amount_usd || x.amount || 0),
+            amount: Number(x.usd_equivalent ?? x.amount_usd ?? x.amount ?? 0),
             currency: x.currency || 'USD',
-            method: x.method_name || x.method || '-',
+            method: x.method_name || x.payment_method || x.method || '-',
             status: x.status || 'pending',
             created_at: x.created_at
           })),
           ...wds.map(x => ({
             id: x.id,
-            username: x.username || x.user_email || ('مستخدم #' + x.user_id),
+            username: x.username || x.user_name || x.email || x.user_email || ('مستخدم #' + (x.user_id || x.id || '-')),
             type: 'سحب (-)',
             isMinus: true,
-            amount: Number(x.usd_equivalent || x.amount_usd || x.amount || 0),
+            amount: Number(x.usd_equivalent ?? x.amount_usd ?? x.amount ?? 0),
             currency: x.currency || 'USD',
-            method: x.method_name || x.method || '-',
+            method: x.method_name || x.payment_method || x.method || '-',
             status: x.status || 'pending',
             created_at: x.created_at
           }))
@@ -941,16 +975,29 @@
       const label = scope === 'deposits' ? 'إجمالي الإيداعات المقبولة' : scope === 'ggr' ? 'صافي أرباح الكازينو' : 'الإيداعات المقبولة وصافي الأرباح';
       if (!confirm(`هل أنت متأكد من تصفير (${label}) وإرجاع العداد إلى 0.00 ؟`)) return;
 
-      if (scope === 'deposits' || scope === 'all') {
-        localStorage.setItem('volton_zero_deposits', String(currentOverview.approved_deposits_usd || 0));
-      }
-      if (scope === 'ggr' || scope === 'all') {
-        localStorage.setItem('volton_zero_ggr', String(currentOverview.casino_ggr_usd || 0));
-      }
-
+      let serverResetOk = false;
       try {
         await dashRequest('/reset-stats', 'POST', { scope });
+        serverResetOk = true;
       } catch (e) {}
+
+      if (serverResetOk) {
+        if (scope === 'deposits' || scope === 'all') {
+          localStorage.removeItem('volton_zero_deposits');
+          currentOverview.approved_deposits_usd = 0;
+        }
+        if (scope === 'ggr' || scope === 'all') {
+          localStorage.removeItem('volton_zero_ggr');
+          currentOverview.casino_ggr_usd = 0;
+        }
+      } else {
+        if (scope === 'deposits' || scope === 'all') {
+          localStorage.setItem('volton_zero_deposits', String(currentOverview.approved_deposits_usd || 0));
+        }
+        if (scope === 'ggr' || scope === 'all') {
+          localStorage.setItem('volton_zero_ggr', String(currentOverview.casino_ggr_usd || 0));
+        }
+      }
 
       renderDashboardCards(currentOverview, false);
       showDiamondNotification('تم التصفير بنجاح (0.00)', `تمت إعادة ضبط ${label} إلى الصفر.`, 'bw');
@@ -1036,6 +1083,8 @@
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
         }).from(reportElement).save().then(() => {
           showDiamondNotification('تم تحميل ملف PDF بنجاح', 'تم حفظ التقرير المالي الكامل على جهازك.', 'plus');
+        }).catch(() => {
+          window.print();
         });
       } else {
         window.print();
