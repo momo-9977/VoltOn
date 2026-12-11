@@ -19,17 +19,14 @@
       --text-primary: #FFFFFF;
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
-
       --accent: #00E701;
       --accent-hover: #2BFF2C;
       --accent-dark: #00B801;
       --accent-gradient: linear-gradient(135deg, #00E701 0%, #00B801 100%);
       --accent-glow: rgba(0, 231, 1, 0.25);
-
       --cyan: #06B6D4;
       --cyan-gradient: linear-gradient(135deg, #06B6D4 0%, #0284C7 100%);
       --cyan-glow: rgba(6, 182, 212, 0.25);
-
       --success: #10B981;
       --danger: #EF4444;
       --radius-sm: 8px;
@@ -43,7 +40,6 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
     html, body {
       background-color: var(--bg-body);
       color: var(--text-primary);
@@ -53,156 +49,76 @@
       overflow-x: hidden;
       min-height: 100vh;
     }
-
     html[dir="rtl"], html[dir="rtl"] body {
       font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
     }
-
     a { color: inherit; text-decoration: none; }
     button, input, select, textarea { font-family: inherit; outline: none; }
 
     /* ================= TOP PROGRESS BAR ================= */
     #volton-slide-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      width: 0%;
-      z-index: 10000;
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%; z-index: 10000;
       background: linear-gradient(90deg, var(--cyan), var(--accent), #FFFFFF);
       box-shadow: 0 0 12px var(--accent-glow);
-      opacity: 0;
-      transition: opacity 0.15s ease;
+      opacity: 0; transition: opacity 0.15s ease;
     }
     #volton-slide-bar.active {
       opacity: 1;
       animation: topSlideProgress 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes topSlideProgress {
-      0% { width: 0%; }
-      100% { width: 100%; }
-    }
+    @keyframes topSlideProgress { 0% { width: 0%; } 100% { width: 100%; } }
 
     /* ================= SVG ICONS ================= */
     .svg-ico {
-      width: 18px;
-      height: 18px;
-      stroke: currentColor;
-      stroke-width: 1.9;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      flex-shrink: 0;
+      width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.9;
+      fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
     }
 
-    /* ================= TOP NAVBAR (CENTERED WALLET + ICON ACTIONS ONLY) ================= */
+    /* ================= TOP NAVBAR ================= */
     .topbar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: var(--topbar-h);
+      position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h);
       background: rgba(15, 20, 28, 0.95);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-color);
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      padding: 0 16px;
-      gap: 8px;
-      z-index: 1000;
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      align-items: center; padding: 0 16px; gap: 8px; z-index: 1000;
     }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      justify-self: start;
-      min-width: 0;
-    }
-
-    .topbar-center {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      justify-self: center;
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      justify-self: end;
-    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; justify-self: start; min-width: 0; }
+    .topbar-center { display: flex; align-items: center; justify-content: center; justify-self: center; }
+    .topbar-right { display: flex; align-items: center; gap: 7px; justify-self: end; }
 
     .logo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 21px;
-      font-weight: 900;
-      letter-spacing: -0.6px;
-      cursor: pointer;
-      color: #FFFFFF;
-      user-select: none;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 21px; font-weight: 900; letter-spacing: -0.6px; cursor: pointer;
+      color: #FFFFFF; user-select: none;
     }
-
     .logo-api-wrap {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
+      width: 30px; height: 30px; border-radius: 8px;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      display: none; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
     }
     .logo-api-wrap.has-img { display: flex; }
     .logo-api-wrap img { width: 100%; height: 100%; object-fit: cover; }
 
     .icon-btn {
-      position: relative;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: var(--transition);
+      position: relative; width: 36px; height: 36px; border-radius: 10px;
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      color: var(--text-primary); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: var(--transition);
     }
-    .icon-btn:hover, .icon-btn.active-btn { background: var(--bg-elevated); border-color: var(--accent); color: var(--accent); }
-
+    .icon-btn:hover, .icon-btn.active-btn {
+      background: var(--bg-elevated); border-color: var(--accent); color: var(--accent);
+    }
     .notif-dot {
-      position: absolute;
-      top: 6px;
-      right: 7px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
+      position: absolute; top: 6px; right: 7px; width: 7px; height: 7px;
+      border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent);
     }
 
     /* Buttons */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 800;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: var(--transition);
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 800;
+      border: 1px solid transparent; cursor: pointer; transition: var(--transition);
       white-space: nowrap;
     }
     .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
@@ -218,123 +134,56 @@
 
     /* Centered Wallet Pill + In-Game Badge */
     .wallet-pill {
-      position: relative;
-      display: flex;
-      align-items: center;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: 11px;
-      padding: 3px;
-      gap: 4px;
+      position: relative; display: flex; align-items: center;
+      background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: 11px; padding: 3px; gap: 4px;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
     .wallet-balance-btn {
-      background: transparent;
-      border: none;
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      border-radius: 8px;
-      white-space: nowrap;
+      background: transparent; border: none; color: #FFFFFF;
+      display: flex; align-items: center; gap: 6px; padding: 5px 10px;
+      font-size: 13px; font-weight: 800; cursor: pointer; border-radius: 8px; white-space: nowrap;
     }
     .wallet-balance-btn:hover { background: rgba(255, 255, 255, 0.05); }
     .wallet-deposit-btn {
-      background: var(--accent-gradient);
-      color: #050806;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      transition: var(--transition);
-      white-space: nowrap;
+      background: var(--accent-gradient); color: #050806; border: none;
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 900;
+      display: flex; align-items: center; gap: 5px; cursor: pointer;
+      transition: var(--transition); white-space: nowrap;
     }
     .wallet-deposit-btn:hover { filter: brightness(1.06); }
 
     .wallet-in-game-badge {
-      display: none;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 14px;
-      border-radius: 9px;
-      background: rgba(0, 231, 1, 0.12);
-      border: 1px solid rgba(0, 231, 1, 0.35);
-      color: var(--accent);
-      font-size: 12.5px;
-      font-weight: 900;
-      letter-spacing: 0.3px;
-      white-space: nowrap;
+      display: none; align-items: center; gap: 7px; padding: 6px 14px;
+      border-radius: 9px; background: rgba(0, 231, 1, 0.12);
+      border: 1px solid rgba(0, 231, 1, 0.35); color: var(--accent);
+      font-size: 12.5px; font-weight: 900; letter-spacing: 0.3px; white-space: nowrap;
     }
     .wallet-in-game-badge::before {
-      content: '';
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
+      content: ''; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 8px var(--accent);
       animation: pulseDot 1.3s infinite ease-in-out;
     }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
-    }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
     .wallet-pill.in-game-mode .wallet-balance-btn,
-    .wallet-pill.in-game-mode .wallet-deposit-btn {
-      display: none;
-    }
-    .wallet-pill.in-game-mode .wallet-in-game-badge {
-      display: inline-flex;
-    }
+    .wallet-pill.in-game-mode .wallet-deposit-btn { display: none; }
+    .wallet-pill.in-game-mode .wallet-in-game-badge { display: inline-flex; }
 
     .wallet-currencies-menu {
-      position: absolute;
-      top: calc(100% + 9px);
-      left: 50%;
-      transform: translateX(-50%);
-      min-width: 230px;
-      max-height: 320px;
-      overflow-y: auto;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 13px;
-      padding: 7px;
-      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.78);
-      display: none;
-      flex-direction: column;
-      gap: 3px;
-      z-index: 1250;
+      position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(-50%);
+      min-width: 230px; max-height: 320px; overflow-y: auto;
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: 13px; padding: 7px; box-shadow: 0 20px 46px rgba(0, 0, 0, 0.78);
+      display: none; flex-direction: column; gap: 3px; z-index: 1250;
       animation: fadeDropCenter 0.18s ease;
     }
     .wallet-currencies-menu.open { display: flex; }
-    @keyframes fadeDropCenter {
-      from { opacity: 0; transform: translate(-50%, -6px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-
+    @keyframes fadeDropCenter { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
     .wallet-currency-option {
-      width: 100%;
-      background: transparent;
-      border: 1px solid transparent;
-      color: #FFFFFF;
-      padding: 8px 10px;
-      border-radius: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: inherit;
+      width: 100%; background: transparent; border: 1px solid transparent;
+      color: #FFFFFF; padding: 8px 10px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: inherit;
       transition: var(--transition);
     }
     .wallet-currency-option:hover { background: var(--bg-elevated); border-color: rgba(255, 255, 255, 0.1); }
@@ -343,55 +192,30 @@
     .wallet-currency-option .cur-bal { font-family: 'Plus Jakarta Sans', monospace; font-weight: 800; color: #FFFFFF; }
     .wallet-currency-option.has-balance .cur-bal { color: var(--accent); }
     .wallet-manage-link {
-      margin-top: 4px;
-      padding-top: 6px;
-      border-top: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding-bottom: 3px;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--cyan);
-      cursor: pointer;
-      border-radius: 7px;
+      margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--border-color);
+      display: flex; align-items: center; justify-content: center; padding-bottom: 3px;
+      font-size: 11.5px; font-weight: 800; color: var(--cyan); cursor: pointer; border-radius: 7px;
     }
     .wallet-manage-link:hover { background: var(--bg-elevated); }
 
     /* Profile & Notifications Dropdown */
     .dropdown-wrap { position: relative; }
     .profile-menu, .notif-menu {
-      position: absolute;
-      top: calc(100% + 10px);
-      right: 0;
-      left: auto;
-      width: 260px;
-      max-width: calc(100vw - 20px);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      padding: 10px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
-      display: none;
-      z-index: 1200;
-      animation: fadeDrop 0.18s ease;
+      position: absolute; top: calc(100% + 10px); right: 0; left: auto;
+      width: 260px; max-width: calc(100vw - 20px);
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: 14px; padding: 10px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
+      display: none; z-index: 1200; animation: fadeDrop 0.18s ease;
     }
     .notif-menu { width: 300px; }
-    html[dir="rtl"] .profile-menu,
-    html[dir="rtl"] .notif-menu { right: auto; left: 0; }
+    html[dir="rtl"] .profile-menu, html[dir="rtl"] .notif-menu { right: auto; left: 0; }
     .profile-menu.open, .notif-menu.open { display: block; }
     @keyframes fadeDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
     .notif-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 9px;
-      padding: 8px 10px;
-      margin-bottom: 6px;
-      font-size: 12px;
-      line-height: 1.4;
-      cursor: pointer;
-      transition: var(--transition);
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 9px; padding: 8px 10px; margin-bottom: 6px;
+      font-size: 12px; line-height: 1.4; cursor: pointer; transition: var(--transition);
     }
     .notif-item:hover { border-color: var(--accent); background: var(--bg-elevated); }
     .notif-item:last-child { margin-bottom: 0; }
@@ -399,23 +223,14 @@
     .vip-mini-card {
       background: linear-gradient(135deg, rgba(0, 231, 1, 0.12), rgba(6, 182, 212, 0.12));
       border: 1px solid rgba(0, 231, 1, 0.28);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
+      border-radius: 10px; padding: 10px; margin-bottom: 8px;
     }
     .progress-bar { width: 100%; height: 5px; background: rgba(255, 255, 255, 0.1); border-radius: 99px; overflow: hidden; margin-top: 6px; }
     .progress-fill { height: 100%; background: var(--accent-gradient); border-radius: 99px; transition: width 0.3s ease; }
     .menu-link {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: var(--transition);
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px;
+      font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
+      cursor: pointer; transition: var(--transition);
     }
     .menu-link:hover { background: var(--bg-elevated); color: #FFFFFF; }
     .menu-link.danger { color: #F87171; }
@@ -423,21 +238,12 @@
 
     /* ================= APP SHELL & COLLAPSIBLE SIDEBAR ================= */
     .app-shell { display: flex; padding-top: var(--topbar-h); min-height: 100vh; }
-
     .sidebar {
-      width: var(--sidebar-w);
-      background: var(--bg-surface);
+      width: var(--sidebar-w); background: var(--bg-surface);
       border-right: 1px solid var(--border-color);
-      position: fixed;
-      top: var(--topbar-h);
-      bottom: 0;
-      left: 0;
-      right: auto;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 12px 10px 80px;
-      transition: width var(--transition), transform var(--transition);
-      z-index: 950;
+      position: fixed; top: var(--topbar-h); bottom: 0; left: 0; right: auto;
+      overflow-y: auto; overflow-x: hidden; padding: 12px 10px 80px;
+      transition: width var(--transition), transform var(--transition); z-index: 950;
     }
     html[dir="rtl"] .sidebar { left: auto; right: 0; border-right: none; border-left: 1px solid var(--border-color); }
     .sidebar::-webkit-scrollbar { width: 4px; }
@@ -453,19 +259,10 @@
 
     .nav-section { border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 8px; }
     .nav-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: var(--transition);
-      margin-bottom: 2px;
-      white-space: nowrap;
-      user-select: none;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 11px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      color: var(--text-secondary); cursor: pointer; transition: var(--transition);
+      margin-bottom: 2px; white-space: nowrap; user-select: none;
     }
     .nav-item:hover, .nav-item.active { background: var(--bg-elevated); color: #FFFFFF; }
     .nav-item:hover .svg-ico, .nav-item.active .svg-ico { color: var(--accent); }
@@ -476,42 +273,23 @@
     html[dir="rtl"] .nav-sub { padding-left: 0; padding-right: 10px; }
     .nav-sub.open { display: block; }
     .nav-sub .nav-item { font-size: 12.5px; padding: 7px 11px; }
+
     .sidebar-lang-box { padding: 10px 8px; }
-    .sidebar-lang-head {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
+    .sidebar-lang-head { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--text-muted); margin-bottom: 6px; font-weight: 700; text-transform: uppercase; }
     .sidebar-lang-head .svg-ico { width: 15px; height: 15px; color: var(--accent); }
 
-    /* ================= MAIN CONTENT VIEWPORT (DYNAMIC SPA STAGE) ================= */
+    /* ================= MAIN CONTENT VIEWPORT ================= */
     .main-content {
-      flex: 1;
-      margin-left: var(--sidebar-w);
-      margin-right: 0;
-      padding: 16px 22px 0;
-      transition: margin-left var(--transition), margin-right var(--transition);
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
+      flex: 1; margin-left: var(--sidebar-w); margin-right: 0;
+      padding: 16px 22px 0; transition: margin-left var(--transition), margin-right var(--transition);
+      min-width: 0; display: flex; flex-direction: column;
     }
     body.sidebar-collapsed .main-content { margin-left: var(--sidebar-collapsed-w); }
     html[dir="rtl"] .main-content { margin-left: 0; margin-right: var(--sidebar-w); }
     html[dir="rtl"] body.sidebar-collapsed .main-content { margin-left: 0; margin-right: var(--sidebar-collapsed-w); }
-
     @media (min-width: 769px) {
-      body.chat-open .main-content {
-        margin-right: var(--chat-w);
-      }
-      html[dir="rtl"] body.chat-open .main-content {
-        margin-right: 0;
-        margin-left: var(--chat-w);
-      }
+      body.chat-open .main-content { margin-right: var(--chat-w); }
+      html[dir="rtl"] body.chat-open .main-content { margin-right: 0; margin-left: var(--chat-w); }
     }
 
     #spa-dynamic-view {
@@ -519,10 +297,7 @@
       min-height: calc(100vh - var(--topbar-h) - 24px);
       animation: viewFadeIn 0.22s ease;
     }
-    @keyframes viewFadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes viewFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     /* ================= 1. HERO BANNER ================= */
     .volton-hero {
@@ -533,21 +308,22 @@
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       padding: 24px 26px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      overflow: hidden;
-      margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; overflow: hidden; margin-bottom: 12px;
     }
-    .hero-eyebrow { font-size: 11px; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.9px; margin-bottom: 4px; }
-    .hero-title { font-size: 25px; font-weight: 900; color: #FFFFFF; line-height: 1.15; margin-bottom: 14px; text-transform: uppercase; letter-spacing: -0.4px; }
+    .hero-eyebrow {
+      font-size: 11px; font-weight: 800; color: var(--text-secondary);
+      text-transform: uppercase; letter-spacing: 0.9px; margin-bottom: 4px;
+    }
+    .hero-title {
+      font-size: 25px; font-weight: 900; color: #FFFFFF; line-height: 1.15;
+      margin-bottom: 14px; text-transform: uppercase; letter-spacing: -0.4px;
+    }
     .hero-title span { color: var(--accent); }
     .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .hero-social-pill {
       width: 36px; height: 36px; border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-strong);
       display: inline-flex; align-items: center; justify-content: center;
       color: #FFFFFF; cursor: pointer; transition: var(--transition);
     }
@@ -555,80 +331,67 @@
 
     /* ================= 2. DUAL LOBBY CARDS ================= */
     .dual-lobby-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
     }
     .lobby-quick-card {
       position: relative;
       background: linear-gradient(135deg, #161E2B 0%, #101620 100%);
       border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      padding: 13px 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      overflow: hidden;
-      transition: var(--transition);
+      border-radius: 14px; padding: 13px 14px;
+      display: flex; align-items: center; gap: 12px;
+      cursor: pointer; overflow: hidden; transition: var(--transition);
     }
     .lobby-quick-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45); }
     .lobby-quick-card.sports-card:hover { border-color: var(--cyan); }
     .lobby-card-icon {
       width: 42px; height: 42px; border-radius: 11px;
-      background: rgba(0, 231, 1, 0.12);
-      border: 1px solid rgba(0, 231, 1, 0.28);
-      color: var(--accent);
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+      background: rgba(0, 231, 1, 0.12); border: 1px solid rgba(0, 231, 1, 0.28);
+      color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .lobby-quick-card.sports-card .lobby-card-icon {
-      background: rgba(6, 182, 212, 0.12);
-      border-color: rgba(6, 182, 212, 0.28);
-      color: var(--cyan);
+      background: rgba(6, 182, 212, 0.12); border-color: rgba(6, 182, 212, 0.28); color: var(--cyan);
     }
-    .lobby-card-info h3 { font-size: 13.5px; font-weight: 900; letter-spacing: 0.3px; text-transform: uppercase; color: #FFFFFF; margin-bottom: 2px; }
-    .lobby-playing-count { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--text-secondary); }
-    .lobby-playing-count::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-    .lobby-quick-card.sports-card .lobby-playing-count::before { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .lobby-card-info h3 {
+      font-size: 13.5px; font-weight: 900; letter-spacing: 0.3px;
+      text-transform: uppercase; color: #FFFFFF; margin-bottom: 2px;
+    }
+    .lobby-playing-count {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700; color: var(--text-secondary);
+    }
+    .lobby-playing-count::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 8px var(--accent);
+    }
+    .lobby-quick-card.sports-card .lobby-playing-count::before {
+      background: var(--cyan); box-shadow: 0 0 8px var(--cyan);
+    }
 
     /* ================= 3. SEARCH BAR + PROMO STRIP ================= */
     .quick-search-bar { position: relative; margin-bottom: 12px; }
     .quick-search-bar input {
-      width: 100%;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 11px 14px 11px 38px;
-      color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 600;
+      width: 100%; background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: 12px; padding: 11px 14px 11px 38px;
+      color: #FFFFFF; font-size: 13px; font-weight: 600;
     }
     html[dir="rtl"] .quick-search-bar input { padding: 11px 38px 11px 14px; }
-    .quick-search-bar svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    .quick-search-bar svg {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); pointer-events: none;
+    }
     html[dir="rtl"] .quick-search-bar svg { left: auto; right: 13px; }
 
     .hero-banner-slot {
-      width: 100%;
-      border-radius: 14px;
-      overflow: hidden;
+      width: 100%; border-radius: 14px; overflow: hidden;
       border: 1px solid var(--border-strong);
       background: linear-gradient(90deg, #131B26 0%, #192434 50%, #131B26 100%);
-      margin-bottom: 18px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      margin-bottom: 18px; position: relative;
+      display: flex; align-items: center; justify-content: center;
     }
     .hero-banner-slot img { width: 100%; max-height: 200px; object-fit: cover; display: block; }
     .banner-placeholder {
-      width: 100%;
-      padding: 13px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      width: 100%; padding: 13px 16px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px;
       background: linear-gradient(120deg, rgba(6, 182, 212, 0.14), rgba(0, 231, 1, 0.12));
     }
 
@@ -652,33 +415,22 @@
     .sec-all-btn:hover { border-color: var(--accent); color: var(--accent); }
 
     .h-scroll-row {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      scroll-behavior: smooth;
-      scrollbar-width: none;
-      padding-bottom: 2px;
+      display: flex; gap: 10px; overflow-x: auto; scroll-behavior: smooth;
+      scrollbar-width: none; padding-bottom: 2px;
     }
     .h-scroll-row::-webkit-scrollbar { display: none; }
 
-    /* Game Card (3:4 Portrait Poster) */
+    /* Game Card */
     .game-poster-card { flex: 0 0 132px; display: flex; flex-direction: column; cursor: pointer; transition: transform 0.2s ease; }
     .game-poster-card:hover { transform: translateY(-3px); }
     .poster-thumb {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      margin-bottom: 6px;
+      position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: 12px;
+      overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-color); margin-bottom: 6px;
     }
     .game-poster-card:hover .poster-thumb { border-color: var(--accent); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 12px var(--accent-glow); }
     .poster-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .poster-badge {
-      position: absolute; top: 6px; left: 6px;
-      background: var(--accent); color: #050806;
+      position: absolute; top: 6px; left: 6px; background: var(--accent); color: #050806;
       font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 5px; text-transform: uppercase;
     }
     .poster-players {
@@ -689,65 +441,37 @@
 
     /* Sport Category Poster Cards */
     .sport-poster-card {
-      flex: 0 0 138px;
-      aspect-ratio: 3 / 4;
-      border-radius: 12px;
-      position: relative;
-      overflow: hidden;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 12px;
-      cursor: pointer;
-      transition: var(--transition);
+      flex: 0 0 138px; aspect-ratio: 3 / 4; border-radius: 12px; position: relative;
+      overflow: hidden; border: 1px solid var(--border-strong); background: var(--bg-card);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 12px;
+      cursor: pointer; transition: var(--transition);
     }
     .sport-poster-card img.sport-bg-photo {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 0;
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;
       transition: transform 0.3s ease;
     }
     .sport-poster-card:hover img.sport-bg-photo { transform: scale(1.06); }
     .sport-poster-card::after {
-      content: '';
-      position: absolute;
-      inset: 0;
+      content: ''; position: absolute; inset: 0;
       background: linear-gradient(to top, rgba(6, 9, 14, 0.92) 0%, rgba(6, 9, 14, 0.25) 55%, rgba(6, 9, 14, 0.1) 100%);
       z-index: 1;
     }
     .sport-poster-card:hover { transform: translateY(-3px); border-color: var(--cyan); }
     .sport-poster-card span {
-      position: relative;
-      z-index: 2;
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      color: #FFFFFF;
+      position: relative; z-index: 2; font-size: 13px; font-weight: 900;
+      letter-spacing: 0.4px; text-transform: uppercase; color: #FFFFFF;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
     }
 
     /* Recent Big Wins Horizontal Cards */
     .big-win-card {
-      flex: 0 0 112px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 11px;
-      overflow: hidden;
-      text-align: center;
+      flex: 0 0 112px; background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: 11px; overflow: hidden; text-align: center;
     }
     .big-win-cover {
-      height: 76px;
-      background: linear-gradient(135deg, #1E293B, #0F172A);
+      height: 76px; background: linear-gradient(135deg, #1E293B, #0F172A);
       display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 800; color: #FFFFFF; padding: 6px;
-      position: relative;
-      overflow: hidden;
+      font-size: 11px; font-weight: 800; color: #FFFFFF; padding: 6px; position: relative; overflow: hidden;
     }
     .big-win-cover span { position: relative; z-index: 2; text-shadow: 0 2px 6px rgba(0,0,0,0.85); }
     .big-win-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; z-index: 1; }
@@ -757,30 +481,25 @@
 
     /* Explorer Filter Grid */
     .explorer-frame {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-bottom: 20px;
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 16px; margin-bottom: 20px;
     }
     .category-pills {
-      display: flex; align-items: center; gap: 7px;
-      overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none;
+      display: flex; align-items: center; gap: 7px; overflow-x: auto;
+      padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none;
     }
     .category-pills::-webkit-scrollbar { display: none; }
     .cat-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 12px; border-radius: 99px;
-      background: var(--bg-card); border: 1px solid var(--border-color);
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 99px; background: var(--bg-card); border: 1px solid var(--border-color);
       color: var(--text-secondary); font-size: 12px; font-weight: 700;
       cursor: pointer; white-space: nowrap; transition: var(--transition);
     }
     .cat-pill:hover, .cat-pill.active { background: var(--accent-gradient); color: #050806; border-color: transparent; }
-
     .games-grid-compact { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
     .game-card-pro {
-      position: relative; aspect-ratio: 3 / 4; border-radius: 11px;
-      overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-color);
+      position: relative; aspect-ratio: 3 / 4; border-radius: 11px; overflow: hidden;
+      background: var(--bg-card); border: 1px solid var(--border-color);
       cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease;
     }
     .game-card-pro:hover { transform: translateY(-3px); border-color: var(--accent); }
@@ -792,37 +511,31 @@
     }
     .game-live-dot {
       align-self: flex-end; background: rgba(9, 12, 16, 0.72); backdrop-filter: blur(4px);
-      color: #FFFFFF; font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 99px;
-      display: inline-flex; align-items: center; gap: 4px;
+      color: #FFFFFF; font-size: 9.5px; font-weight: 700; padding: 2px 6px;
+      border-radius: 99px; display: inline-flex; align-items: center; gap: 4px;
     }
     .game-live-dot::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
     .game-card-title-float { font-size: 11.5px; font-weight: 800; color: #FFFFFF; line-height: 1.2; }
 
     /* ================= 5. BETS & LEADERBOARDS TABBED TABLE ================= */
     .live-wins-section {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-bottom: 20px;
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 16px; margin-bottom: 20px;
     }
     .bet-tabs {
-      display: flex; gap: 6px;
-      background: var(--bg-input); padding: 4px; border-radius: 10px;
-      margin-bottom: 12px; width: fit-content;
+      display: flex; gap: 6px; background: var(--bg-input); padding: 4px;
+      border-radius: 10px; margin-bottom: 12px; width: fit-content;
     }
     .bet-tab {
-      padding: 6px 12px; border-radius: 8px; border: none;
-      background: transparent; color: var(--text-secondary);
-      font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 6px 12px; border-radius: 8px; border: none; background: transparent;
+      color: var(--text-secondary); font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .bet-tab.active { background: var(--bg-elevated); color: #FFFFFF; }
     .wins-table-wrap { overflow-x: auto; }
     .wins-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .wins-table th {
-      text-align: left; color: var(--text-muted); font-weight: 700;
-      padding: 8px 10px; border-bottom: 1px solid var(--border-color);
-      font-size: 11px; text-transform: uppercase;
+      text-align: left; color: var(--text-muted); font-weight: 700; padding: 8px 10px;
+      border-bottom: 1px solid var(--border-color); font-size: 11px; text-transform: uppercase;
     }
     html[dir="rtl"] .wins-table th { text-align: right; }
     .wins-table td { padding: 9px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); color: var(--text-primary); white-space: nowrap; }
@@ -831,17 +544,12 @@
 
     /* ================= 6. GLOBAL ACCORDION FOOTER ================= */
     .global-footer {
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-color);
-      padding: 26px 24px 24px;
-      margin: 0 -22px;
+      background: var(--bg-surface); border-top: 1px solid var(--border-color);
+      padding: 26px 24px 24px; margin: 0 -22px;
     }
     .footer-about-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 18px;
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 14px; padding: 16px; margin-bottom: 18px;
     }
     .footer-about-box h3 { font-size: 15px; font-weight: 800; margin-bottom: 6px; color: #FFFFFF; }
     .footer-about-text {
@@ -850,16 +558,14 @@
     }
     .footer-about-text.expanded { max-height: 400px; }
     .read-more-btn {
-      margin-top: 8px; background: transparent; border: none;
-      color: #FFFFFF; font-size: 12px; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 8px; background: transparent; border: none; color: #FFFFFF;
+      font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
     .footer-social-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
     .footer-social-btn {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: var(--bg-card); border: 1px solid var(--border-color);
-      display: inline-flex; align-items: center; justify-content: center;
-      color: var(--text-secondary); transition: var(--transition);
+      width: 38px; height: 38px; border-radius: 10px; background: var(--bg-card);
+      border: 1px solid var(--border-color); display: inline-flex; align-items: center;
+      justify-content: center; color: var(--text-secondary); transition: var(--transition);
     }
     .footer-social-btn:hover { border-color: var(--accent); color: var(--accent); }
     .footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
@@ -873,50 +579,30 @@
     .footer-links a:hover, .footer-links span:hover { color: var(--accent); }
     .footer-bottom {
       border-top: 1px solid var(--border-color); padding-top: 16px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-      font-size: 12px; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--text-muted);
     }
     .badge-18 { border: 1px solid var(--border-strong); padding: 2px 8px; border-radius: 6px; font-weight: 800; color: #FFFFFF; font-size: 11px; }
 
     /* ================= EMBEDDED SPA SUBPAGE STYLES ================= */
-    .spa-subpage-frame {
-      width: 100%;
-      padding-bottom: 28px;
-    }
-    .spa-subpage-frame .container {
-      max-width: 100%;
-      padding: 0;
-    }
-    .spa-subpage-frame .page-stage {
-      min-height: auto;
-      padding-bottom: 0;
-      animation: none;
-    }
+    .spa-subpage-frame { width: 100%; padding-bottom: 28px; }
+    .spa-subpage-frame .container { max-width: 100%; padding: 0; }
+    .spa-subpage-frame .page-stage { min-height: auto; padding-bottom: 0; animation: none; }
     .spa-loader-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      min-height: 320px;
-      color: var(--text-secondary);
-      font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; min-height: 320px; color: var(--text-secondary); font-weight: 700;
     }
     .spa-spinner {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.1);
-      border-top-color: var(--accent);
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.1); border-top-color: var(--accent);
       animation: spinLoader 0.75s linear infinite;
     }
     @keyframes spinLoader { to { transform: rotate(360deg); } }
 
     /* ================= MODALS & DRAWERS ================= */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(9, 12, 16, 0.82);
-      backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center;
-      padding: 14px; z-index: 2000;
+      position: fixed; inset: 0; background: rgba(9, 12, 16, 0.82); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 2000;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
@@ -927,8 +613,8 @@
     .modal-box.wide { max-width: 780px; }
     .auth-welcome-banner {
       background: linear-gradient(135deg, rgba(0, 231, 1, 0.14), rgba(6, 182, 212, 0.14));
-      border: 1px solid rgba(0, 231, 1, 0.28); border-radius: 12px; padding: 12px 14px;
-      display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+      border: 1px solid rgba(0, 231, 1, 0.28); border-radius: 12px;
+      padding: 12px 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
     }
     .auth-welcome-icon {
       width: 38px; height: 38px; border-radius: 10px;
@@ -948,11 +634,11 @@
     .modal-close:hover { color: var(--accent); border-color: var(--accent); background: var(--bg-elevated); }
     .tabs { display: flex; gap: 6px; background: var(--bg-input); padding: 4px; border-radius: 11px; margin-bottom: 14px; }
     .tab-btn {
-      flex: 1; padding: 8px 10px; border: none; border-radius: 8px;
-      background: transparent; color: var(--text-secondary);
-      font-size: 12.5px; font-weight: 800; cursor: pointer; transition: var(--transition);
+      flex: 1; padding: 8px 10px; border: none; border-radius: 8px; background: transparent;
+      color: var(--text-secondary); font-size: 12.5px; font-weight: 800; cursor: pointer; transition: var(--transition);
     }
     .tab-btn.active { background: var(--accent-gradient); color: #050806; }
+
     .pass-field-wrap { position: relative; }
     .pass-eye-btn {
       position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
@@ -969,45 +655,32 @@
 
     /* Drawers & Chat */
     .drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 12, 16, 0.58);
-      backdrop-filter: blur(3px);
-      z-index: 1040;
+      display: none; position: fixed; inset: 0; background: rgba(9, 12, 16, 0.58);
+      backdrop-filter: blur(3px); z-index: 1040;
     }
     .drawer-backdrop.open { display: block; }
-
     .right-drawer {
-      position: fixed;
-      top: var(--topbar-h);
-      right: 0;
-      left: auto;
-      bottom: 0;
-      width: var(--chat-w);
-      max-width: 95vw;
-      background: var(--bg-surface);
-      border-left: 1px solid var(--border-strong);
-      display: flex;
-      flex-direction: column;
-      transform: translateX(100%);
-      transition: transform var(--transition);
-      z-index: 1060;
+      position: fixed; top: var(--topbar-h); right: 0; left: auto; bottom: 0;
+      width: var(--chat-w); max-width: 95vw; background: var(--bg-surface);
+      border-left: 1px solid var(--border-strong); display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform var(--transition); z-index: 1060;
       box-shadow: -12px 0 32px rgba(0, 0, 0, 0.55);
     }
     html[dir="rtl"] .right-drawer {
-      right: auto;
-      left: 0;
-      border-left: none;
-      border-right: 1px solid var(--border-strong);
+      right: auto; left: 0; border-left: none; border-right: 1px solid var(--border-strong);
       transform: translateX(-100%);
     }
     .right-drawer.open { transform: translateX(0) !important; }
-
     .chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .chat-msg-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; }
+    .chat-msg-card {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 10px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45;
+    }
     .chat-msg-card.is-admin { border-color: rgba(0, 231, 1, 0.45); background: rgba(0, 231, 1, 0.08); }
-    .chat-msg-card.is-rain { border-color: rgba(6, 182, 212, 0.45); background: linear-gradient(135deg, rgba(0, 231, 1, 0.12), rgba(6, 182, 212, 0.14)); }
+    .chat-msg-card.is-rain {
+      border-color: rgba(6, 182, 212, 0.45);
+      background: linear-gradient(135deg, rgba(0, 231, 1, 0.12), rgba(6, 182, 212, 0.14));
+    }
 
     .support-social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .support-social-btn {
@@ -1016,20 +689,19 @@
       border: 1px solid var(--border-strong); background: var(--bg-card); color: #FFFFFF;
     }
     .support-chat-box {
-      background: var(--bg-input); border: 1px solid var(--border-color);
-      border-radius: 12px; height: 240px; overflow-y: auto; padding: 10px;
-      display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+      background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 12px;
+      height: 240px; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
     }
     .sup-bubble { max-width: 82%; padding: 8px 11px; border-radius: 11px; font-size: 12.5px; line-height: 1.45; word-break: break-word; }
     .sup-bubble.user { align-self: flex-end; background: rgba(0, 231, 1, 0.16); border: 1px solid rgba(0, 231, 1, 0.35); color: #FFFFFF; }
     .sup-bubble.admin { align-self: flex-start; background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFFFFF; }
 
     .toast {
-      position: fixed; bottom: 74px; right: 16px;
-      background: var(--bg-elevated); border: 1px solid var(--accent);
-      color: #FFFFFF; padding: 10px 16px; border-radius: 10px;
-      font-size: 12.5px; font-weight: 700; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-      transform: translateY(120%); opacity: 0; transition: all 0.25s ease; z-index: 3000;
+      position: fixed; bottom: 74px; right: 16px; background: var(--bg-elevated);
+      border: 1px solid var(--accent); color: #FFFFFF; padding: 10px 16px;
+      border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); transform: translateY(120%);
+      opacity: 0; transition: all 0.25s ease; z-index: 3000;
     }
     html[dir="rtl"] .toast { right: auto; left: 16px; }
     .toast.show { transform: translateY(0); opacity: 1; }
@@ -1047,11 +719,16 @@
       font-size: 10px; font-weight: 700; cursor: pointer; padding: 4px 8px;
     }
     .mob-nav-btn.active, .mob-nav-btn:hover { color: var(--accent); }
-    .sidebar-mobile-backdrop { display: none; position: fixed; inset: 0; background: rgba(9, 12, 16, 0.65); backdrop-filter: blur(4px); z-index: 940; }
+    .sidebar-mobile-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(9, 12, 16, 0.65);
+      backdrop-filter: blur(4px); z-index: 940;
+    }
     .sidebar-mobile-backdrop.open { display: block; }
 
     /* ================= MOBILE RESPONSIVE ================= */
-    @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 900px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
     @media (max-width: 768px) {
       :root { --topbar-h: 52px; }
       body { font-size: 12.5px; padding-bottom: 62px; }
@@ -1063,62 +740,30 @@
       .wallet-balance-btn { padding: 4px 6px; font-size: 11px; gap: 3px; }
       .wallet-deposit-btn { padding: 4px 8px; font-size: 10.5px; gap: 3px; }
       .wallet-in-game-badge { padding: 4px 9px; font-size: 11px; }
-
       .wallet-currencies-menu {
-        position: fixed;
-        top: calc(var(--topbar-h) + 6px);
-        right: 10px;
-        left: 10px;
-        transform: none;
-        min-width: auto;
-        max-width: calc(100vw - 20px);
+        position: fixed; top: calc(var(--topbar-h) + 6px); right: 10px; left: 10px;
+        transform: none; min-width: auto; max-width: calc(100vw - 20px);
         animation: fadeDrop 0.18s ease;
       }
-
       .profile-menu, .notif-menu {
-        position: fixed;
-        top: calc(var(--topbar-h) + 6px);
-        right: 10px;
-        left: 10px;
-        width: auto;
-        max-width: calc(100vw - 20px);
+        position: fixed; top: calc(var(--topbar-h) + 6px); right: 10px; left: 10px;
+        width: auto; max-width: calc(100vw - 20px);
       }
-      html[dir="rtl"] .profile-menu,
-      html[dir="rtl"] .notif-menu { right: 10px; left: 10px; }
-
-      .right-drawer {
-        top: var(--topbar-h);
-        bottom: 58px;
-        width: 100%;
-        max-width: 100vw;
-        border-left: none;
-        border-right: none;
-      }
-
+      html[dir="rtl"] .profile-menu, html[dir="rtl"] .notif-menu { right: 10px; left: 10px; }
+      .right-drawer { top: var(--topbar-h); bottom: 58px; width: 100%; max-width: 100vw; border-left: none; border-right: none; }
       .sidebar { width: 245px !important; transform: translateX(-100%); padding: 10px 8px 80px; }
       html[dir="rtl"] .sidebar { transform: translateX(100%); }
       .sidebar.mobile-open { transform: translateX(0) !important; }
-      .sidebar.collapsed .nav-label,
-      .sidebar.collapsed .nav-arrow,
-      .sidebar.collapsed .sidebar-lang-box { display: initial !important; }
-
-      .main-content,
-      body.sidebar-collapsed .main-content,
-      body.chat-open .main-content,
-      html[dir="rtl"] .main-content,
-      html[dir="rtl"] body.sidebar-collapsed .main-content,
-      html[dir="rtl"] body.chat-open .main-content {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        padding: 10px 10px 0;
+      .sidebar.collapsed .nav-label, .sidebar.collapsed .nav-arrow, .sidebar.collapsed .sidebar-lang-box { display: initial !important; }
+      .main-content, body.sidebar-collapsed .main-content, body.chat-open .main-content,
+      html[dir="rtl"] .main-content, html[dir="rtl"] body.sidebar-collapsed .main-content, html[dir="rtl"] body.chat-open .main-content {
+        margin-left: 0 !important; margin-right: 0 !important; padding: 10px 10px 0;
       }
-
       .volton-hero { padding: 18px 16px; border-radius: 14px; }
       .hero-title { font-size: 20px; margin-bottom: 12px; }
       .game-poster-card { flex: 0 0 112px; }
       .sport-poster-card { flex: 0 0 118px; }
       .games-grid-compact { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-
       .global-footer { margin: 0 -10px; padding: 20px 12px 18px; }
       .footer-grid { grid-template-columns: 1fr; gap: 8px; }
       .footer-col { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 11px; padding: 11px 14px; }
@@ -1127,16 +772,15 @@
       .footer-col.open .footer-col-head .acc-ico { transform: rotate(180deg); }
       .footer-links { display: none; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-color); }
       .footer-col.open .footer-links { display: flex; }
-
       #auth-modal { padding: 0; }
       #auth-modal .modal-box { max-width: 100%; height: 100vh; max-height: 100vh; border-radius: 0; border: none; padding: 20px 18px; }
-
       .mobile-bottom-bar { display: flex; }
       .hide-mobile { display: none !important; }
     }
   </style>
 </head>
 <body>
+
   <!-- TOP SLIDE BAR -->
   <div id="volton-slide-bar"></div>
 
@@ -1148,7 +792,6 @@
 
   <!-- FIXED TOP NAVBAR -->
   <header class="topbar">
-    <!-- Left: Sidebar Toggle + Logo -->
     <div class="topbar-left">
       <button class="icon-btn" onclick="handleSidebarToggle()" title="Menu">
         <svg class="svg-ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -1161,7 +804,6 @@
       </a>
     </div>
 
-    <!-- Center: Balance + Deposit Frame (Switches to "En jeu" inside games) -->
     <div class="topbar-center">
       <div class="wallet-pill" id="wallet-pill-box">
         <span class="wallet-in-game-badge" id="wallet-in-game-badge" data-i18n="in_game">En jeu</span>
@@ -1174,7 +816,6 @@
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span data-i18n="deposit">Dépôt</span>
         </button>
-
         <div class="wallet-currencies-menu" id="wallet-currencies-menu">
           <div id="wallet-currencies-list">
             <button type="button" class="wallet-currency-option active" onclick="selectWalletCurrency('USDT')">
@@ -1187,7 +828,6 @@
       </div>
     </div>
 
-    <!-- Right: Guest Buttons OR Action Icons (Rewards, Notifications, Chat, Betslip, Profile) -->
     <div class="topbar-right">
       <div id="guest-controls" style="display:flex;align-items:center;gap:6px;">
         <button class="btn btn-dark" onclick="openAuthModal('login')" data-i18n="login">Connexion</button>
@@ -1195,12 +835,10 @@
       </div>
 
       <div id="auth-controls" style="display:none;align-items:center;gap:6px;">
-        <!-- Rewards Box Icon -->
         <button type="button" class="icon-btn hide-mobile" onclick="navigateWithGlass('rewards')" title="Récompenses" aria-label="Récompenses">
           <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
         </button>
 
-        <!-- Notifications Bell Icon + API -->
         <div class="dropdown-wrap" id="notif-dropdown-wrap">
           <button type="button" class="icon-btn" id="topbar-notif-btn" onclick="toggleNotificationsMenu(event)" title="Notifications" aria-label="Notifications">
             <svg class="svg-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -1215,18 +853,15 @@
           </div>
         </div>
 
-        <!-- Chat Drawer Button -->
         <button type="button" class="icon-btn hide-mobile" id="topbar-chat-btn" onclick="toggleDrawer('chat-drawer')" title="Chat" aria-label="Chat">
           <svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         </button>
 
-        <!-- Coupon de pari (Betslip) -->
         <button type="button" class="icon-btn" onclick="toggleDrawer('betslip-drawer')" title="Coupon de pari" aria-label="Coupon de pari">
           <svg class="svg-ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
           <span id="betslip-count" style="position:absolute;top:-4px;right:-4px;background:var(--accent);color:#050806;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;">0</span>
         </button>
 
-        <!-- User Profile Dropdown -->
         <div class="dropdown-wrap" id="profile-dropdown-wrap">
           <button type="button" class="icon-btn" onclick="toggleProfileMenu(event)" style="border-color:var(--accent);color:var(--accent);" aria-label="Profil">
             <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -1238,7 +873,7 @@
                 <span id="menu-vip-tier" style="color:var(--accent);font-weight:800;">Bronze</span>
               </div>
               <div class="progress-bar"><div class="progress-fill" id="menu-vip-bar" style="width:10%"></div></div>
-              <div style="font-size:10.5px;color:var(--text-secondary);margin-top:4px;" id="menu-vip-pct">0% vers le niveau suivant</div>
+              <div style="font-size:10.5px;color:var(--text-secondary);margin-top:4px;" id="menu-vip-pct">0%</div>
             </div>
             <div style="padding:5px 10px;font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;">
               <span data-i18n="total_balance">Solde total</span>
@@ -1324,66 +959,16 @@
           <span class="nav-arrow">▾</span>
         </div>
         <div class="nav-sub open" id="casino-sub">
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'popular')">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-              <span class="nav-label" data-i18n="popular_games">Jeux populaires</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'new')">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 10.7l-5 3.6 1.9 5.7-4.9-3.5-4.9 3.5 1.9-5.7-5-3.6 6.1-1.9L12 3z"/></svg>
-              <span class="nav-label" data-i18n="new_games">Nouveaux jeux</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'slots')">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
-              <span class="nav-label" data-i18n="slots">Machines à sous</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'crash')">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
-              <span class="nav-label" data-i18n="crash_games">Jeux de Crash</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'live')">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
-              <span class="nav-label" data-i18n="live_casino">Casino en direct</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'gameshow')">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
-              <span class="nav-label" data-i18n="game_shows">Jeu télévisé</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'blackjack')">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 8c-2 2.2-3.5 3.6-3.5 5.2A2.5 2.5 0 0 0 12 15a2.5 2.5 0 0 0 3.5-1.8C15.5 11.6 14 10.2 12 8z"/></svg>
-              <span class="nav-label" data-i18n="blackjack">Blackjack</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'roulette')">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="21"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></svg>
-              <span class="nav-label" data-i18n="roulette">Roulette</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'baccarat')">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="12 2 20 12 12 22 4 12 12 2"/></svg>
-              <span class="nav-label" data-i18n="baccarat">Baccara</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('casino', 'bonus_buy')">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-              <span class="nav-label" data-i18n="bonus_buy">Achat de Bonus</span>
-            </div>
-          </div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'popular')"><div class="nav-item-left"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span class="nav-label" data-i18n="popular_games">Jeux populaires</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'new')"><div class="nav-item-left"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 10.7l-5 3.6 1.9 5.7-4.9-3.5-4.9 3.5 1.9-5.7-5-3.6 6.1-1.9L12 3z"/></svg><span class="nav-label" data-i18n="new_games">Nouveaux jeux</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'slots')"><div class="nav-item-left"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/><line x1="3" y1="12" x2="21" y2="12"/></svg><span class="nav-label" data-i18n="slots">Machines à sous</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'crash')"><div class="nav-item-left"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg><span class="nav-label" data-i18n="crash_games">Jeux de Crash</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'live')"><div class="nav-item-left"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg><span class="nav-label" data-i18n="live_casino">Casino en direct</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'gameshow')"><div class="nav-item-left"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg><span class="nav-label" data-i18n="game_shows">Jeu télévisé</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'blackjack')"><div class="nav-item-left"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 8c-2 2.2-3.5 3.6-3.5 5.2A2.5 2.5 0 0 0 12 15a2.5 2.5 0 0 0 3.5-1.8C15.5 11.6 14 10.2 12 8z"/></svg><span class="nav-label" data-i18n="blackjack">Blackjack</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'roulette')"><div class="nav-item-left"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="21"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></svg><span class="nav-label" data-i18n="roulette">Roulette</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'baccarat')"><div class="nav-item-left"><svg class="svg-ico" viewBox="0 0 24 24"><polygon points="12 2 20 12 12 22 4 12 12 2"/></svg><span class="nav-label" data-i18n="baccarat">Baccara</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('casino', 'bonus_buy')"><div class="nav-item-left"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="nav-label" data-i18n="bonus_buy">Achat de Bonus</span></div></div>
         </div>
       </div>
 
@@ -1397,24 +982,9 @@
           <span class="nav-arrow">▾</span>
         </div>
         <div class="nav-sub open" id="sports-sub">
-          <div class="nav-item" onclick="navigateWithGlass('sports', 'football')">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/><line x1="12" y1="2" x2="12" y2="7"/><line x1="21.5" y1="9" x2="16" y2="10"/><line x1="18" y1="20" x2="14.5" y2="15"/><line x1="6" y1="20" x2="9.5" y2="15"/><line x1="2.5" y1="9" x2="8" y2="10"/></svg>
-              <span class="nav-label" data-i18n="football">Football</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('sports', 'basketball')">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="M5.6 5.6a9 9 0 0 1 0 12.8"/><path d="M18.4 5.6a9 9 0 0 0 0 12.8"/></svg>
-              <span class="nav-label" data-i18n="basketball">Basketball</span>
-            </div>
-          </div>
-          <div class="nav-item" onclick="navigateWithGlass('sports', 'tennis')">
-            <div class="nav-item-left">
-              <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M6.5 3.8a10 10 0 0 1 0 16.4"/><path d="M17.5 3.8a10 10 0 0 0 0 16.4"/></svg>
-              <span class="nav-label" data-i18n="tennis">Tennis</span>
-            </div>
-          </div>
+          <div class="nav-item" onclick="navigateWithGlass('sports', 'football')"><div class="nav-item-left"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/><line x1="12" y1="2" x2="12" y2="7"/><line x1="21.5" y1="9" x2="16" y2="10"/><line x1="18" y1="20" x2="14.5" y2="15"/><line x1="6" y1="20" x2="9.5" y2="15"/><line x1="2.5" y1="9" x2="8" y2="10"/></svg><span class="nav-label" data-i18n="football">Football</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('sports', 'basketball')"><div class="nav-item-left"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="M5.6 5.6a9 9 0 0 1 0 12.8"/><path d="M18.4 5.6a9 9 0 0 0 0 12.8"/></svg><span class="nav-label" data-i18n="basketball">Basketball</span></div></div>
+          <div class="nav-item" onclick="navigateWithGlass('sports', 'tennis')"><div class="nav-item-left"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M6.5 3.8a10 10 0 0 1 0 16.4"/><path d="M17.5 3.8a10 10 0 0 0 0 16.4"/></svg><span class="nav-label" data-i18n="tennis">Tennis</span></div></div>
         </div>
       </div>
 
@@ -1482,7 +1052,7 @@
 
     <!-- MAIN CONTENT CONTAINER -->
     <main class="main-content" id="main-view">
-      <!-- HOME VIEW (Shown when active route is home) -->
+      <!-- HOME VIEW -->
       <div id="spa-home-view">
         <!-- 1. HERO SECTION -->
         <section class="volton-hero">
@@ -1512,7 +1082,6 @@
               <div class="lobby-playing-count"><span id="casino-playing-count">20,811</span>&nbsp;<span data-i18n="playing">En jeu</span></div>
             </div>
           </div>
-
           <div class="lobby-quick-card sports-card" onclick="navigateWithGlass('sports', 'football')">
             <div class="lobby-card-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
@@ -1527,7 +1096,7 @@
         <!-- 3. SEARCH BAR & PROMO STRIP -->
         <div class="quick-search-bar" id="home-search-wrap">
           <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="home-explorer-search" placeholder="Rechercher un jeu..." oninput="renderHomeExplorer()" />
+          <input type="text" id="home-explorer-search" data-i18n-placeholder="search_game" placeholder="Rechercher un jeu..." oninput="renderHomeExplorer()" />
         </div>
 
         <section class="hero-banner-slot" id="hero-banner-slot">
@@ -1536,7 +1105,7 @@
               <div style="font-size:10.5px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:0.6px;">BONUS EXCLUSIF</div>
               <div style="font-size:14px;font-weight:900;color:#FFFFFF;">$15 FREE BONUS + JUSQU'À $30,000</div>
             </div>
-            <button class="btn btn-accent btn-sm" onclick="navigateWithGlass('rewards')">Réclamer</button>
+            <button class="btn btn-accent btn-sm" onclick="navigateWithGlass('rewards')" data-i18n="claim">Réclamer</button>
           </div>
         </section>
 
@@ -1549,7 +1118,7 @@
             </div>
             <div class="section-controls">
               <button class="sec-arrow-btn" onclick="scrollCarousel('popular-row', -260)">‹</button>
-              <button class="sec-all-btn" onclick="navigateWithGlass('casino', 'popular')">Tout</button>
+              <button class="sec-all-btn" onclick="navigateWithGlass('casino', 'popular')" data-i18n="all">Tout</button>
               <button class="sec-arrow-btn" onclick="scrollCarousel('popular-row', 260)">›</button>
             </div>
           </div>
@@ -1564,21 +1133,21 @@
               <span data-i18n="popular_sports">Sports populaires</span>
             </div>
             <div class="section-controls">
-              <button class="sec-all-btn" onclick="navigateWithGlass('sports')">Tout</button>
+              <button class="sec-all-btn" onclick="navigateWithGlass('sports')" data-i18n="all">Tout</button>
             </div>
           </div>
           <div class="h-scroll-row" id="popular-sports-row">
             <div class="sport-poster-card" onclick="navigateWithGlass('sports', 'football')">
               <img class="sport-bg-photo" src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=400&q=80" alt="Football" />
-              <span>FOOTBALL</span>
+              <span data-i18n="football">FOOTBALL</span>
             </div>
             <div class="sport-poster-card" onclick="navigateWithGlass('sports', 'basketball')">
               <img class="sport-bg-photo" src="https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=400&q=80" alt="Basketball" />
-              <span>BASKETBALL</span>
+              <span data-i18n="basketball">BASKETBALL</span>
             </div>
             <div class="sport-poster-card" onclick="navigateWithGlass('sports', 'tennis')">
               <img class="sport-bg-photo" src="https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=400&q=80" alt="Tennis" />
-              <span>TENNIS</span>
+              <span data-i18n="tennis">TENNIS</span>
             </div>
           </div>
         </section>
@@ -1602,21 +1171,19 @@
               <span data-i18n="explorer">Explorer</span>
             </div>
           </div>
-
           <div class="category-pills" id="home-category-pills">
-            <button class="cat-pill active" data-cat="all" onclick="filterHomeExplorer('all')">Tous</button>
-            <button class="cat-pill" data-cat="popular" onclick="filterHomeExplorer('popular')">Populaires</button>
-            <button class="cat-pill" data-cat="new" onclick="filterHomeExplorer('new')">Nouveaux</button>
-            <button class="cat-pill" data-cat="slots" onclick="filterHomeExplorer('slots')">Slots</button>
-            <button class="cat-pill" data-cat="crash" onclick="filterHomeExplorer('crash')">Crash</button>
-            <button class="cat-pill" data-cat="live" onclick="filterHomeExplorer('live')">Casino Direct</button>
-            <button class="cat-pill" data-cat="gameshow" onclick="filterHomeExplorer('gameshow')">Game Shows</button>
-            <button class="cat-pill" data-cat="blackjack" onclick="filterHomeExplorer('blackjack')">Blackjack</button>
-            <button class="cat-pill" data-cat="roulette" onclick="filterHomeExplorer('roulette')">Roulette</button>
-            <button class="cat-pill" data-cat="baccarat" onclick="filterHomeExplorer('baccarat')">Baccara</button>
-            <button class="cat-pill" data-cat="bonus_buy" onclick="filterHomeExplorer('bonus_buy')">Achat Bonus</button>
+            <button class="cat-pill active" data-cat="all" onclick="filterHomeExplorer('all')" data-i18n="all">Tous</button>
+            <button class="cat-pill" data-cat="popular" onclick="filterHomeExplorer('popular')" data-i18n="popular_games">Populaires</button>
+            <button class="cat-pill" data-cat="new" onclick="filterHomeExplorer('new')" data-i18n="new_games">Nouveaux</button>
+            <button class="cat-pill" data-cat="slots" onclick="filterHomeExplorer('slots')" data-i18n="slots">Slots</button>
+            <button class="cat-pill" data-cat="crash" onclick="filterHomeExplorer('crash')" data-i18n="crash_games">Crash</button>
+            <button class="cat-pill" data-cat="live" onclick="filterHomeExplorer('live')" data-i18n="live_casino">Casino Direct</button>
+            <button class="cat-pill" data-cat="gameshow" onclick="filterHomeExplorer('gameshow')" data-i18n="game_shows">Game Shows</button>
+            <button class="cat-pill" data-cat="blackjack" onclick="filterHomeExplorer('blackjack')" data-i18n="blackjack">Blackjack</button>
+            <button class="cat-pill" data-cat="roulette" onclick="filterHomeExplorer('roulette')" data-i18n="roulette">Roulette</button>
+            <button class="cat-pill" data-cat="baccarat" onclick="filterHomeExplorer('baccarat')" data-i18n="baccarat">Baccara</button>
+            <button class="cat-pill" data-cat="bonus_buy" onclick="filterHomeExplorer('bonus_buy')" data-i18n="bonus_buy">Achat Bonus</button>
           </div>
-
           <div class="games-grid-compact" id="explorer-games-grid"></div>
         </section>
 
@@ -1629,28 +1196,28 @@
             </div>
           </div>
           <div class="bet-tabs">
-            <button class="bet-tab active" onclick="switchBetsTab('latest', this)">Derniers paris</button>
-            <button class="bet-tab" onclick="switchBetsTab('big', this)">Gros paris</button>
-            <button class="bet-tab" onclick="switchBetsTab('lucky', this)">Gains chanceux</button>
+            <button class="bet-tab active" onclick="switchBetsTab('latest', this)" data-i18n="latest_bets">Derniers paris</button>
+            <button class="bet-tab" onclick="switchBetsTab('big', this)" data-i18n="high_rollers">Gros paris</button>
+            <button class="bet-tab" onclick="switchBetsTab('lucky', this)" data-i18n="lucky_wins">Gains chanceux</button>
           </div>
           <div class="wins-table-wrap">
             <table class="wins-table">
               <thead>
                 <tr>
-                  <th>Jeu</th>
-                  <th>Multiplicateur</th>
-                  <th>Gain</th>
+                  <th data-i18n="col_game">Jeu</th>
+                  <th data-i18n="col_mult">Multiplicateur</th>
+                  <th data-i18n="col_payout">Gain</th>
                 </tr>
               </thead>
               <tbody id="bottom-live-wins-body">
-                <tr><td colspan="3" style="color:var(--text-muted);text-align:center;">Chargement...</td></tr>
+                <tr><td colspan="3" style="color:var(--text-muted);text-align:center;">...</td></tr>
               </tbody>
             </table>
           </div>
         </section>
       </div>
 
-      <!-- DYNAMIC SPA VIEWPORT FOR ALL SUB-PAGES (casino, sports, deposit, withdraw, game, etc.) -->
+      <!-- DYNAMIC SPA VIEWPORT FOR ALL SUB-PAGES & 404 -->
       <div id="spa-dynamic-view" class="spa-subpage-frame" style="display:none;"></div>
 
       <!-- 9. ACCORDION FOOTER -->
@@ -1660,7 +1227,7 @@
           <p class="footer-about-text" id="footer-about-text">
             VoltOn est une plateforme internationale de casino en ligne et de paris sportifs offrant des milliers de machines à sous certifiées Provably Fair, des tables avec croupiers en direct et des retraits crypto et fiat instantanés. Profitez du programme VIP VoltOn Elite Club avec cashback quotidien et tournois exclusifs.
           </p>
-          <button type="button" class="read-more-btn" onclick="toggleFooterAbout(this)">Afficher plus ▾</button>
+          <button type="button" class="read-more-btn" onclick="toggleFooterAbout(this)" data-i18n="show_more">Afficher plus ▾</button>
         </div>
 
         <div class="footer-social-row">
@@ -1680,40 +1247,37 @@
 
         <div class="footer-grid">
           <div class="footer-col" onclick="toggleFooterAccordion(this)">
-            <div class="footer-col-head"><span>Casino</span><span class="acc-ico">▾</span></div>
+            <div class="footer-col-head"><span data-i18n="casino">Casino</span><span class="acc-ico">▾</span></div>
             <div class="footer-links">
-              <span onclick="navigateWithGlass('casino', 'slots')">Machines à sous</span>
-              <span onclick="navigateWithGlass('casino', 'live')">Casino en direct</span>
-              <span onclick="navigateWithGlass('casino', 'crash')">Jeux de Crash</span>
-              <span onclick="navigateWithGlass('casino', 'popular')">Jeux populaires</span>
+              <span onclick="navigateWithGlass('casino', 'slots')" data-i18n="slots">Machines à sous</span>
+              <span onclick="navigateWithGlass('casino', 'live')" data-i18n="live_casino">Casino en direct</span>
+              <span onclick="navigateWithGlass('casino', 'crash')" data-i18n="crash_games">Jeux de Crash</span>
+              <span onclick="navigateWithGlass('casino', 'popular')" data-i18n="popular_games">Jeux populaires</span>
             </div>
           </div>
-
           <div class="footer-col" onclick="toggleFooterAccordion(this)">
-            <div class="footer-col-head"><span>Sports</span><span class="acc-ico">▾</span></div>
+            <div class="footer-col-head"><span data-i18n="sports">Sports</span><span class="acc-ico">▾</span></div>
             <div class="footer-links">
-              <span onclick="navigateWithGlass('sports', 'football')">Football</span>
-              <span onclick="navigateWithGlass('sports', 'basketball')">Basketball</span>
-              <span onclick="navigateWithGlass('sports', 'tennis')">Tennis</span>
-              <span onclick="navigateWithGlass('my-bets')">Mes mises</span>
+              <span onclick="navigateWithGlass('sports', 'football')" data-i18n="football">Football</span>
+              <span onclick="navigateWithGlass('sports', 'basketball')" data-i18n="basketball">Basketball</span>
+              <span onclick="navigateWithGlass('sports', 'tennis')" data-i18n="tennis">Tennis</span>
+              <span onclick="navigateWithGlass('my-bets')" data-i18n="my_bets">Mes mises</span>
             </div>
           </div>
-
           <div class="footer-col" onclick="toggleFooterAccordion(this)">
-            <div class="footer-col-head"><span>Aide & Sécurité</span><span class="acc-ico">▾</span></div>
+            <div class="footer-col-head"><span data-i18n="help_security">Aide & Sécurité</span><span class="acc-ico">▾</span></div>
             <div class="footer-links">
-              <span onclick="openLiveSupportOverlay()">Assistance en direct 24/7</span>
-              <span onclick="navigateWithGlass('vault')">Coffre-fort</span>
-              <span onclick="navigateWithGlass('rewards')">Codes Promotionnels</span>
+              <span onclick="openLiveSupportOverlay()" data-i18n="live_support">Assistance en direct 24/7</span>
+              <span onclick="navigateWithGlass('vault')" data-i18n="vault">Coffre-fort</span>
+              <span onclick="navigateWithGlass('rewards')" data-i18n="promo_code">Codes Promotionnels</span>
             </div>
           </div>
-
           <div class="footer-col" onclick="toggleFooterAccordion(this)">
-            <div class="footer-col-head"><span>À propos</span><span class="acc-ico">▾</span></div>
+            <div class="footer-col-head"><span data-i18n="about_us">À propos</span><span class="acc-ico">▾</span></div>
             <div class="footer-links">
-              <span onclick="navigateWithGlass('promotions')">Promotions</span>
-              <span onclick="navigateWithGlass('elite-club')">VoltOn Elite Club</span>
-              <span onclick="navigateWithGlass('partners')">Programme Partenaires</span>
+              <span onclick="navigateWithGlass('promotions')" data-i18n="promotions">Promotions</span>
+              <span onclick="navigateWithGlass('elite-club')" data-i18n="elite_club">VoltOn Elite Club</span>
+              <span onclick="navigateWithGlass('partners')" data-i18n="partners">Programme Partenaires</span>
             </div>
           </div>
         </div>
@@ -1737,15 +1301,15 @@
     </button>
     <button type="button" class="mob-nav-btn" onclick="openSearchModal()">
       <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <span>Explorer</span>
+      <span data-i18n="explorer">Explorer</span>
     </button>
     <button type="button" class="mob-nav-btn" data-mob-view="casino" onclick="navigateWithGlass('casino')">
       <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/></svg>
-      <span>Casino</span>
+      <span data-i18n="casino">Casino</span>
     </button>
     <button type="button" class="mob-nav-btn" data-mob-view="sports" onclick="navigateWithGlass('sports', 'football')">
       <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
-      <span>Sports</span>
+      <span data-i18n="sports">Sports</span>
     </button>
     <button type="button" class="mob-nav-btn" id="mob-chat-btn" onclick="toggleDrawer('chat-drawer')">
       <svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -1767,7 +1331,7 @@
     </div>
     <div class="chat-messages" id="chat-messages-list"></div>
     <form onsubmit="sendLiveChatMsg(event)" style="padding:10px;border-top:1px solid var(--border-color);display:flex;gap:8px;background:var(--bg-surface);">
-      <input type="text" id="chat-input" placeholder="Écrire un message..." autocomplete="off" />
+      <input type="text" id="chat-input" data-i18n-placeholder="write_msg" placeholder="Écrire un message..." autocomplete="off" />
       <button type="submit" class="btn btn-accent btn-sm" id="chat-send-btn">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
       </button>
@@ -1777,7 +1341,7 @@
   <!-- BET SLIP DRAWER -->
   <aside class="right-drawer" id="betslip-drawer">
     <div style="padding:12px 14px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
-      <strong>Coupon de pari</strong>
+      <strong data-i18n="bet_slip">Coupon de pari</strong>
       <button type="button" class="modal-close" onclick="closeAllDrawers()" aria-label="Fermer" title="Fermer">✕</button>
     </div>
     <div id="betslip-items" style="flex:1;overflow-y:auto;padding:12px;">
@@ -1785,18 +1349,18 @@
     </div>
     <div style="padding:12px;border-top:1px solid var(--border-color);background:var(--bg-card);">
       <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;">
-        <span>Cote totale</span>
+        <span data-i18n="total_odds">Cote totale</span>
         <strong id="betslip-total-odds" style="color:var(--accent);">1.00</strong>
       </div>
       <div style="margin-bottom:8px;">
-        <label>Mise (<span id="betslip-cur">USDT</span>)</label>
+        <label><span data-i18n="stake">Mise</span> (<span id="betslip-cur">USDT</span>)</label>
         <input type="number" step="0.1" id="betslip-stake" value="5" oninput="if(typeof renderBetSlip==='function') renderBetSlip()" />
       </div>
       <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:10px;">
-        <span>Gain potentiel</span>
+        <span data-i18n="potential_win">Gain potentiel</span>
         <strong id="betslip-potential" style="color:var(--accent);">5.00 USDT</strong>
       </div>
-      <button type="button" class="btn btn-accent btn-block" onclick="if(typeof submitSportsBet==='function') submitSportsBet(); else navigateWithGlass('sports');">Placer le pari</button>
+      <button type="button" class="btn btn-accent btn-block" onclick="if(typeof submitSportsBet==='function') submitSportsBet(); else navigateWithGlass('sports');" data-i18n="place_bet">Placer le pari</button>
     </div>
   </aside>
 
@@ -1827,7 +1391,7 @@
   <div class="modal-backdrop" id="live-support-modal">
     <div class="modal-box" style="max-width:480px;">
       <div class="modal-header">
-        <h3>🎧 Assistance en direct 24/7</h3>
+        <h3 data-i18n="live_support">🎧 Assistance en direct 24/7</h3>
         <button type="button" class="modal-close" onclick="closeLiveSupportOverlay()">✕</button>
       </div>
       <div class="support-social-grid">
@@ -1896,7 +1460,7 @@
         </div>
         <button type="submit" class="btn btn-accent btn-block" style="padding:12px;font-size:14px;" id="login-submit-btn" data-i18n="login">Connexion</button>
         <p style="text-align:center;font-size:12px;color:var(--text-secondary);margin-top:16px;">
-          Pas encore de compte ? <span style="color:var(--accent);font-weight:800;cursor:pointer;" onclick="switchAuthTab('register')">S'inscrire</span>
+          Pas encore de compte ? <span style="color:var(--accent);font-weight:800;cursor:pointer;" onclick="switchAuthTab('register')" data-i18n="register">S'inscrire</span>
         </p>
       </form>
 
@@ -1926,7 +1490,7 @@
         </div>
         <button type="submit" class="btn btn-accent btn-block" style="padding:12px;font-size:14px;" id="register-submit-btn" data-i18n="register">S'inscrire</button>
         <p style="text-align:center;font-size:12px;color:var(--text-secondary);margin-top:16px;">
-          Vous avez déjà un compte ? <span style="color:var(--accent);font-weight:800;cursor:pointer;" onclick="switchAuthTab('login')">Connexion</span>
+          Vous avez déjà un compte ? <span style="color:var(--accent);font-weight:800;cursor:pointer;" onclick="switchAuthTab('login')" data-i18n="login">Connexion</span>
         </p>
       </form>
     </div>
@@ -1972,6 +1536,7 @@
     let chatPollInterval = null;
     let supportPollInterval = null;
     let currentSpaRoute = 'home';
+    let voltSocket = null;
 
     const LOCAL_I18N = {
       fr: {
@@ -1983,13 +1548,19 @@
         sports: 'Sports', football: 'Football', basketball: 'Basketball', tennis: 'Tennis',
         promo_code: 'Code de Réduction', refer_friend: 'Parrainer un Ami', partners: 'Partenaires',
         download_app: "Télécharger l'App", sponsoring: 'Sponsoring', live_support: 'Assistance en direct',
-        language: 'Langue', login: 'Connexion', register: "S'inscrire", deposit: 'Dépôt', withdraw: 'Retirer',
-        tips: 'Pourboires', vault: 'Coffre-fort', exchange_crypto: 'Échanger des cryptos',
+        language: 'Langue', login: 'Connexion', register: "S'inscrire", deposit: 'Dépôt',
+        withdraw: 'Retirer', tips: 'Pourboires', vault: 'Coffre-fort', exchange_crypto: 'Échanger des cryptos',
         transactions: 'Transactions', display_currency: 'Devise affichée', settings: 'Paramètres',
         my_stats: 'Mes statistiques', logout: 'Se déconnecter', total_balance: 'Solde total',
         explorer: 'Explorer', live_wins: 'Paris & Classements', playing: 'En jeu',
         popular_sports: 'Sports populaires', recent_big_wins: 'Gros gains récents',
-        notifications: 'Notifications', mark_all_read: 'Tout lire', in_game: 'En jeu'
+        notifications: 'Notifications', mark_all_read: 'Tout lire', in_game: 'En jeu',
+        all: 'Tout', claim: 'Réclamer', search_game: 'Rechercher un jeu...',
+        latest_bets: 'Derniers paris', high_rollers: 'Gros paris', lucky_wins: 'Gains chanceux',
+        col_game: 'Jeu', col_mult: 'Multiplicateur', col_payout: 'Gain',
+        show_more: 'Afficher plus ▾', help_security: 'Aide & Sécurité', about_us: 'À propos',
+        write_msg: 'Écrire un message...', bet_slip: 'Coupon de pari', total_odds: 'Cote totale',
+        stake: 'Mise', potential_win: 'Gain potentiel', place_bet: 'Placer le pari'
       },
       ar: {
         home: 'الرئيسية', promotions: 'العروض الترويجية', recent_played: 'آخر الألعاب الملعوبة', for_you: 'مقترحة لك',
@@ -2000,13 +1571,19 @@
         sports: 'الرياضة', football: 'كرة القدم', basketball: 'كرة السلة', tennis: 'التنس',
         promo_code: 'كود الخصم', refer_friend: 'إحالة صديق', partners: 'الشركاء',
         download_app: 'تحميل التطبيق', sponsoring: 'الرعاة والشراكات', live_support: 'المساعدة المباشرة',
-        language: 'اللغة', login: 'تسجيل الدخول', register: 'إنشاء حساب', deposit: 'إيداع', withdraw: 'سحب',
-        tips: 'إكراميات', vault: 'الخزنة', exchange_crypto: 'تبادل العملات الرقمية',
+        language: 'اللغة', login: 'تسجيل الدخول', register: 'إنشاء حساب', deposit: 'إيداع',
+        withdraw: 'سحب', tips: 'إكراميات', vault: 'الخزنة', exchange_crypto: 'تبادل العملات الرقمية',
         transactions: 'المعاملات', display_currency: 'العملة المعروضة', settings: 'الإعدادات',
         my_stats: 'إحصائياتي', logout: 'تسجيل الخروج', total_balance: 'الرصيد الإجمالي',
         explorer: 'استكشاف الألعاب', live_wins: 'الرهانات والتصنيفات', playing: 'يلعبون الآن',
         popular_sports: 'الرياضات الشائعة', recent_big_wins: 'أكبر الأرباح الأخيرة',
-        notifications: 'الإشعارات', mark_all_read: 'تحديد الكل كمقروء', in_game: 'في اللعب'
+        notifications: 'الإشعارات', mark_all_read: 'تحديد الكل كمقروء', in_game: 'في اللعب',
+        all: 'الكل', claim: 'مطالبة', search_game: 'ابحث عن لعبة...',
+        latest_bets: 'آخر الرهانات', high_rollers: 'رهانات كبيرة', lucky_wins: 'أرباح محظوظة',
+        col_game: 'اللعبة', col_mult: 'المضاعف', col_payout: 'الربح',
+        show_more: 'عرض المزيد ▾', help_security: 'المساعدة والأمان', about_us: 'حول المنصة',
+        write_msg: 'اكتب رسالة...', bet_slip: 'قسيمة الرهان', total_odds: 'إجمالي الاحتمالات',
+        stake: 'المبلغ', potential_win: 'الربح المحتمل', place_bet: 'وضع الرهان'
       },
       en: {
         home: 'Home', promotions: 'Promotions', recent_played: 'Recently Played', for_you: 'For You',
@@ -2017,38 +1594,53 @@
         sports: 'Sports', football: 'Football', basketball: 'Basketball', tennis: 'Tennis',
         promo_code: 'Promo Code', refer_friend: 'Refer a Friend', partners: 'Partners',
         download_app: 'Download App', sponsoring: 'Sponsoring', live_support: 'Live Support',
-        language: 'Language', login: 'Log In', register: 'Sign Up', deposit: 'Deposit', withdraw: 'Withdraw',
-        tips: 'Tips', vault: 'Vault', exchange_crypto: 'Exchange Crypto',
+        language: 'Language', login: 'Log In', register: 'Sign Up', deposit: 'Deposit',
+        withdraw: 'Withdraw', tips: 'Tips', vault: 'Vault', exchange_crypto: 'Exchange Crypto',
         transactions: 'Transactions', display_currency: 'Display Currency', settings: 'Settings',
         my_stats: 'My Statistics', logout: 'Log Out', total_balance: 'Total Balance',
         explorer: 'Explore', live_wins: 'Bets & Leaderboards', playing: 'Playing',
         popular_sports: 'Popular Sports', recent_big_wins: 'Recent Big Wins',
-        notifications: 'Notifications', mark_all_read: 'Mark all read', in_game: 'In Game'
+        notifications: 'Notifications', mark_all_read: 'Mark all read', in_game: 'In Game',
+        all: 'All', claim: 'Claim', search_game: 'Search a game...',
+        latest_bets: 'Latest Bets', high_rollers: 'High Rollers', lucky_wins: 'Lucky Wins',
+        col_game: 'Game', col_mult: 'Multiplier', col_payout: 'Payout',
+        show_more: 'Show more ▾', help_security: 'Help & Security', about_us: 'About Us',
+        write_msg: 'Write a message...', bet_slip: 'Bet Slip', total_odds: 'Total Odds',
+        stake: 'Stake', potential_win: 'Potential Win', place_bet: 'Place Bet'
       }
     };
 
     const SPA_PAGE_FILES = {
-      'casino': '/casino',
-      'sports': '/sports',
-      'promotions': '/promotions',
-      'rewards': '/rewards',
-      'elite-club': '/elite-club',
-      'vip': '/elite-club',
-      'deposit': '/deposit',
-      'withdraw': '/withdraw',
-      'tip': '/tip',
-      'vault': '/vault',
-      'exchange': '/exchange',
-      'transactions': '/transactions',
-      'my-bets': '/my-bets',
-      'currency': '/currency',
-      'settings': '/settings',
-      'stats': '/stats',
-      'referrals': '/referrals',
-      'partners': '/partners',
-      'partners-dashboard': '/partners-dashboard',
-      'game': '/game'
+      'casino': '/casino.html',
+      'sports': '/sports.html',
+      'promotions': '/promotions.html',
+      'rewards': '/rewards.html',
+      'elite-club': '/elite-club.html',
+      'vip': '/elite-club.html',
+      'deposit': '/deposit.html',
+      'withdraw': '/withdraw.html',
+      'tip': '/tip.html',
+      'vault': '/vault.html',
+      'exchange': '/exchange.html',
+      'transactions': '/transactions.html',
+      'my-bets': '/my-bets.html',
+      'currency': '/currency.html',
+      'settings': '/settings.html',
+      'stats': '/stats.html',
+      'referrals': '/referrals.html',
+      'partners': '/partners.html',
+      'partners-dashboard': '/partners-dashboard.html',
+      'game': '/game.html',
+      '404': '/404.html'
     };
+
+    function sanitizeSafeUrl(url, fallback = '/') {
+      const clean = String(url || '').trim();
+      if (!clean) return fallback;
+      if (clean.startsWith('/') && !clean.startsWith('//')) return clean;
+      if (/^https?:\/\//i.test(clean)) return clean;
+      return fallback;
+    }
 
     function getAuthToken() {
       return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
@@ -2091,8 +1683,14 @@
     }
     window.showToast = showVoltToast;
 
-    function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
-    function toggleInputPass(id) { const inp = document.getElementById(id); if (inp) inp.type = inp.type === 'password' ? 'text' : 'password'; }
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove('open');
+    }
+
+    function toggleInputPass(id) {
+      const inp = document.getElementById(id);
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
 
     function setWalletInGameState(isInGame) {
       const pill = document.getElementById('wallet-pill-box');
@@ -2104,11 +1702,30 @@
     }
     window.setVoltOnInGame = setWalletInGameState;
 
+    function stopChatPolling() {
+      if (chatPollInterval) {
+        clearInterval(chatPollInterval);
+        chatPollInterval = null;
+      }
+    }
+
+    function startChatPolling() {
+      stopChatPolling();
+      chatPollInterval = setInterval(() => {
+        if (document.getElementById('chat-drawer')?.classList.contains('open')) {
+          fetchLiveChatMessages(false);
+        } else {
+          stopChatPolling();
+        }
+      }, 2500);
+    }
+
     function closeAllDrawers() {
       document.querySelectorAll('.right-drawer').forEach(d => d.classList.remove('open'));
       document.getElementById('drawer-backdrop')?.classList.remove('open');
       document.body.classList.remove('chat-open');
       document.getElementById('topbar-chat-btn')?.classList.remove('active-btn');
+      stopChatPolling();
     }
 
     function toggleDrawer(id) {
@@ -2120,6 +1737,7 @@
       document.querySelectorAll('.right-drawer').forEach(d => d.classList.remove('open'));
       document.body.classList.remove('chat-open');
       document.getElementById('topbar-chat-btn')?.classList.remove('active-btn');
+      stopChatPolling();
 
       if (willOpen) {
         target.classList.add('open');
@@ -2132,6 +1750,7 @@
             document.getElementById('drawer-backdrop')?.classList.add('open');
           }
           fetchLiveChatMessages(true);
+          startChatPolling();
         } else {
           document.getElementById('drawer-backdrop')?.classList.add('open');
         }
@@ -2140,49 +1759,56 @@
       }
     }
 
+    /* ================= SOCKET.IO REALTIME SYNC ================= */
+    function initVoltSocket(userId) {
+      if (typeof io !== 'function') return;
+      if (!voltSocket) {
+        voltSocket = io();
+        voltSocket.on('balance_updated', () => {
+          refreshUserWalletsOnly();
+        });
+        voltSocket.on('chat:new_message', (payload) => {
+          if (!payload || !payload.room || payload.room === activeChatRoom) {
+            if (document.getElementById('chat-drawer')?.classList.contains('open')) {
+              fetchLiveChatMessages(true);
+            }
+          }
+        });
+        voltSocket.on('support:reply', () => {
+          if (document.getElementById('live-support-modal')?.classList.contains('open')) {
+            loadSupportOverlayMessages();
+          }
+        });
+      }
+      if (userId) {
+        voltSocket.emit('join_user', userId);
+      }
+    }
+
     /* ================= NOTIFICATIONS API ================= */
     async function loadNotificationsFromApi() {
       const listEl = document.getElementById('notif-items-list');
       const dotEl = document.getElementById('notif-unread-dot');
       if (!listEl) return;
-
       const tok = getAuthToken();
       let items = [];
-
       if (tok) {
         try {
-          const res = await fetch('/api/notifications', {
-            headers: { Authorization: 'Bearer ' + tok }
-          });
+          const res = await fetch('/api/notifications', { headers: { Authorization: 'Bearer ' + tok } });
           if (res.ok) {
             const data = await res.json();
             items = Array.isArray(data) ? data : (data.notifications || []);
           }
         } catch (e) {}
       }
-
       if (!items.length) {
         items = [
-          {
-            id: 'welcome-bonus',
-            title: 'Bonus de bienvenue actif',
-            message: "Réclamez vos récompenses VIP et codes promo dans l'espace Récompenses.",
-            route: 'rewards',
-            is_read: 0
-          },
-          {
-            id: 'elite-club',
-            title: 'VoltOn Elite Club',
-            message: 'Cashback quotidien automatique activé sur vos sessions Casino & Sports.',
-            route: 'elite-club',
-            is_read: 0
-          }
+          { id: 'welcome-bonus', title: 'Bonus de bienvenue actif', message: "Réclamez vos récompenses VIP et codes promo dans l'espace Récompenses.", route: 'rewards', is_read: 0 },
+          { id: 'elite-club', title: 'VoltOn Elite Club', message: 'Cashback quotidien automatique activé sur vos sessions Casino & Sports.', route: 'elite-club', is_read: 0 }
         ];
       }
-
       const hasUnread = items.some(n => !n.is_read || n.is_read === 0);
       if (dotEl) dotEl.style.display = hasUnread ? 'block' : 'none';
-
       listEl.innerHTML = items.map(n => `
         <div class="notif-item" onclick="handleNotificationClick('${escapeHtml(n.route || n.link || 'rewards')}', '${escapeHtml(n.id || '')}')">
           <div style="font-weight:800;color:${n.is_read ? '#FFFFFF' : 'var(--accent)'};margin-bottom:2px;">${escapeHtml(n.title || 'VoltOn')}</div>
@@ -2227,10 +1853,7 @@
       document.getElementById('notif-menu')?.classList.remove('open');
       const tok = getAuthToken();
       if (tok) {
-        await fetch('/api/notifications/read-all', {
-          method: 'POST',
-          headers: { Authorization: 'Bearer ' + tok }
-        }).catch(() => {});
+        await fetch('/api/notifications/read-all', { method: 'POST', headers: { Authorization: 'Bearer ' + tok } }).catch(() => {});
       }
       showVoltToast('Notifications marquées comme lues');
     }
@@ -2249,23 +1872,22 @@
     function renderWalletCurrenciesMenu() {
       const listEl = document.getElementById('wallet-currencies-list');
       if (!listEl) return;
-      const cur = localStorage.getItem('volton_currency') || 'USDT';
-
+      const cur = (localStorage.getItem('volton_currency') || 'USDT').toUpperCase();
       const merged = [...userWalletsList];
-      if (!merged.some(x => x.currency === cur)) {
+      if (!merged.some(x => String(x.currency).toUpperCase() === cur)) {
         merged.unshift({ currency: cur, balance: 0 });
       }
       if (!merged.length) {
         merged.push({ currency: 'USDT', balance: 0 });
       }
-
       listEl.innerHTML = merged.map(w => {
         const bal = Number(w.balance || 0);
-        const dec = ['BTC', 'ETH', 'SOL'].includes(w.currency) ? 5 : 2;
-        const isActive = w.currency === cur;
+        const code = String(w.currency || 'USDT').toUpperCase();
+        const dec = ['BTC', 'ETH', 'SOL'].includes(code) ? 5 : 2;
+        const isActive = code === cur;
         return `
-          <button type="button" class="wallet-currency-option ${isActive ? 'active' : ''} ${bal > 0 ? 'has-balance' : ''}" onclick="selectWalletCurrency('${escapeHtml(w.currency)}')">
-            <span class="cur-code">${escapeHtml(w.currency)}</span>
+          <button type="button" class="wallet-currency-option ${isActive ? 'active' : ''} ${bal > 0 ? 'has-balance' : ''}" onclick="selectWalletCurrency('${escapeHtml(code)}')">
+            <span class="cur-code">${escapeHtml(code)}</span>
             <span class="cur-bal">${bal.toFixed(dec)}</span>
           </button>`;
       }).join('');
@@ -2298,7 +1920,6 @@
       if (dispEl) dispEl.textContent = balStr;
       if (menuTotEl) menuTotEl.textContent = `${balStr} ${cur}`;
       if (betCurEl) betCurEl.textContent = cur;
-
       renderWalletCurrenciesMenu();
     }
 
@@ -2373,11 +1994,21 @@
       btn.textContent = expanded ? 'Afficher moins ▴' : 'Afficher plus ▾';
     }
 
-    function toggleFooterAccordion(col) { if (window.innerWidth <= 768) col.classList.toggle('open'); }
-    function scrollCarousel(rowId, delta) { const row = document.getElementById(rowId); if (row) row.scrollBy({ left: delta, behavior: 'smooth' }); }
+    function toggleFooterAccordion(col) {
+      if (window.innerWidth <= 768) col.classList.toggle('open');
+    }
+
+    function scrollCarousel(rowId, delta) {
+      const row = document.getElementById(rowId);
+      if (row) row.scrollBy({ left: delta, behavior: 'smooth' });
+    }
 
     /* ================= AUTH MODAL & HANDLERS ================= */
-    function openAuthModal(tab) { switchAuthTab(tab || 'login'); document.getElementById('auth-modal').classList.add('open'); }
+    function openAuthModal(tab) {
+      switchAuthTab(tab || 'login');
+      document.getElementById('auth-modal').classList.add('open');
+    }
+
     function switchAuthTab(tab) {
       const isReg = tab === 'register';
       document.getElementById('tab-login').classList.toggle('active', !isReg);
@@ -2445,8 +2076,16 @@
       }
     }
 
-    function openLogoutConfirmModal() { document.getElementById('profile-menu')?.classList.remove('open'); document.getElementById('logout-modal').classList.add('open'); }
-    function confirmLogout() { clearAuthSession(); closeModal('logout-modal'); window.location.href = '/'; }
+    function openLogoutConfirmModal() {
+      document.getElementById('profile-menu')?.classList.remove('open');
+      document.getElementById('logout-modal').classList.add('open');
+    }
+
+    function confirmLogout() {
+      clearAuthSession();
+      closeModal('logout-modal');
+      window.location.href = '/';
+    }
 
     /* ================= LANGUAGE & SPA NAVIGATION SHELL ================= */
     const _legacyChangeLang = window.changeLanguage;
@@ -2462,7 +2101,13 @@
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.textContent = dict[key];
       });
-      if (typeof _legacyChangeLang === 'function') { try { _legacyChangeLang(chosen); } catch (e) {} }
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.setAttribute('placeholder', dict[key]);
+      });
+      if (typeof _legacyChangeLang === 'function') {
+        try { _legacyChangeLang(chosen); } catch (e) {}
+      }
     };
 
     function handleSidebarToggle() {
@@ -2490,8 +2135,8 @@
     }
 
     const PROTECTED_VIEWS = new Set([
-      'deposit', 'withdraw', 'tip', 'vault', 'exchange', 'transactions',
-      'my-bets', 'settings', 'stats', 'referrals'
+      'deposit', 'withdraw', 'tip', 'vault', 'exchange',
+      'transactions', 'my-bets', 'settings', 'stats', 'referrals', 'partners-dashboard'
     ]);
 
     function updateActiveNavIndicators(view) {
@@ -2509,6 +2154,35 @@
       bar.classList.remove('active');
       void bar.offsetWidth;
       bar.classList.add('active');
+    }
+
+    function resolveInitialRouteFromUrl() {
+      if (window.__VOLTON_404) {
+        return { view: '404', param: '', extraQuery: '' };
+      }
+      const pathname = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+      const searchParams = new URLSearchParams(window.location.search);
+
+      if (pathname !== '/') {
+        const cleanPath = pathname.replace(/^\//, '').replace(/\.html$/i, '');
+        if (cleanPath.toLowerCase().startsWith('game/')) {
+          const slug = decodeURIComponent(cleanPath.slice(5));
+          return { view: 'game', param: slug, extraQuery: window.location.search.replace(/^\?/, '') };
+        }
+        const routeKey = cleanPath === 'vip' ? 'elite-club' : cleanPath;
+        if (SPA_PAGE_FILES[routeKey]) {
+          const filterParam = searchParams.get('filter') || searchParams.get('slug') || '';
+          return { view: routeKey, param: filterParam, extraQuery: window.location.search.replace(/^\?/, '') };
+        }
+        return { view: '404', param: '', extraQuery: '' };
+      }
+
+      const queryPage = searchParams.get('page');
+      if (queryPage && SPA_PAGE_FILES[queryPage]) {
+        return { view: queryPage, param: searchParams.get('filter') || '', extraQuery: '' };
+      }
+
+      return { view: 'home', param: '', extraQuery: '' };
     }
 
     async function loadSubpageIntoViewport(view, param, extraQuery = '', pushHistory = true) {
@@ -2532,7 +2206,7 @@
         return;
       }
 
-      const fileUrl = SPA_PAGE_FILES[view] || ('/' + view);
+      const fileUrl = SPA_PAGE_FILES[view] || '/404.html';
       const params = new URLSearchParams(extraQuery || '');
       if (param) {
         if (view === 'game') params.set('slug', param);
@@ -2540,7 +2214,7 @@
       }
       const queryStr = params.toString() ? ('?' + params.toString()) : '';
 
-      if (pushHistory) {
+      if (pushHistory && view !== '404') {
         try {
           const cleanPath = view === 'game' && param
             ? `/game/${encodeURIComponent(param)}${queryStr}`
@@ -2562,14 +2236,16 @@
 
       try {
         const res = await fetch(fileUrl + queryStr, { credentials: 'same-origin' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok && view !== '404') {
+          return loadSubpageIntoViewport('404', '', '', false);
+        }
         const htmlText = await res.text();
         const doc = new DOMParser().parseFromString(htmlText, 'text/html');
 
-        // Remove duplicate topbars, sidebars, and mobile bottom bars from subpage
+        // Strip duplicate shell bars if present in subpage
         doc.querySelectorAll('header.topbar, aside.sidebar, nav.mob-bar, nav.mobile-bottom-bar, #volton-slide-bar').forEach(el => el.remove());
 
-        // Inject subpage scoped styles safely
+        // Inject scoped subpage CSS
         document.querySelectorAll('style[data-spa-substyle]').forEach(s => s.remove());
         doc.querySelectorAll('style').forEach(st => {
           const cloneStyle = document.createElement('style');
@@ -2578,14 +2254,12 @@
           document.head.appendChild(cloneStyle);
         });
 
-        // Extract main content container
+        // Render subpage HTML & run inline scripts in global scope so onclick handlers work
         const bodyClone = doc.body.cloneNode(true);
         const scripts = Array.from(bodyClone.querySelectorAll('script'));
         scripts.forEach(s => s.remove());
-
         dynView.innerHTML = bodyClone.innerHTML;
 
-        // Execute subpage scripts in isolated IIFE scope so constants don't collide
         for (const oldScript of scripts) {
           if (oldScript.src) {
             await new Promise((resolve) => {
@@ -2597,14 +2271,14 @@
             });
           } else if (oldScript.textContent.trim()) {
             const s = document.createElement('script');
-            s.textContent = `(function(){\n${oldScript.textContent}\n})();`;
+            s.textContent = oldScript.textContent;
             dynView.appendChild(s);
           }
         }
       } catch (err) {
         dynView.innerHTML = `
           <div style="background:var(--bg-surface);border:1px solid var(--border-color);border-radius:14px;padding:32px;text-align:center;">
-            <p style="color:var(--text-secondary);margin-bottom:14px;">Impossible de charger cette section.</p>
+            <p style="color:var(--text-secondary);margin-bottom:14px;">Impossible de charger cette page.</p>
             <button type="button" class="btn btn-accent btn-sm" onclick="navigateWithGlass('home')">Retour à l'accueil</button>
           </div>
         `;
@@ -2625,27 +2299,34 @@
       }
       if (tok) saveAuthSession(tok);
 
-      // Intercept internal subpage links if passed as '/deposit.html' etc.
-      let normalizedView = String(view || 'home').replace(/^\//, '').replace(/\.html$/, '');
+      let normalizedView = String(view || 'home').replace(/^\//, '').replace(/\.html$/i, '');
       if (normalizedView === 'index') normalizedView = 'home';
+      if (normalizedView === 'vip') normalizedView = 'elite-club';
+
+      if (normalizedView !== 'home' && !SPA_PAGE_FILES[normalizedView]) {
+        normalizedView = '404';
+      }
 
       loadSubpageIntoViewport(normalizedView, param, extraQuery, true);
     }
     window.navigate = navigateWithGlass;
 
-    // Intercept links inside dynamic viewport so subpages stay inside the App Shell
+    // Intercept internal links inside dynamic viewport
     document.addEventListener('click', (e) => {
       const link = e.target.closest('#spa-dynamic-view a[href]');
       if (!link) return;
       const href = link.getAttribute('href');
       if (!href || href.startsWith('http') || href.startsWith('#') || link.target === '_blank') return;
-
       const urlObj = new URL(href, window.location.origin);
-      const cleanName = urlObj.pathname.replace(/^\//, '').replace(/\.html$/, '') || 'home';
-      if (cleanName === 'home' || cleanName === 'index' || SPA_PAGE_FILES[cleanName]) {
-        e.preventDefault();
+      const cleanName = urlObj.pathname.replace(/^\//, '').replace(/\.html$/i, '') || 'home';
+      e.preventDefault();
+      if (cleanName === 'home' || cleanName === 'index') {
+        navigateWithGlass('home');
+      } else if (cleanName.startsWith('game/')) {
+        navigateWithGlass('game', decodeURIComponent(cleanName.slice(5)), urlObj.search.replace(/^\?/, ''));
+      } else {
         const filterParam = urlObj.searchParams.get('filter') || urlObj.searchParams.get('slug') || '';
-        navigateWithGlass(cleanName === 'index' ? 'home' : cleanName, filterParam, urlObj.search.replace(/^\?/, ''));
+        navigateWithGlass(cleanName, filterParam, urlObj.search.replace(/^\?/, ''));
       }
     });
 
@@ -2654,27 +2335,29 @@
       if (state && state.view) {
         loadSubpageIntoViewport(state.view, state.param || '', state.extraQuery || '', false);
       } else {
-        loadSubpageIntoViewport('home', '', '', false);
+        const resolved = resolveInitialRouteFromUrl();
+        loadSubpageIntoViewport(resolved.view, resolved.param, resolved.extraQuery, false);
       }
     });
 
     function handleDownloadApp(e) {
       const href = document.getElementById('sidebar-app')?.getAttribute('href');
-      if (!href || href === '#download-app') { e.preventDefault(); showVoltToast('Téléchargement de VoltOn App démarré...'); }
+      if (!href || href === '#download-app') {
+        e.preventDefault();
+        showVoltToast('Téléchargement de VoltOn App démarré...');
+      }
     }
 
     /* ================= ADMIN SECTION CONTROL & RENDERING ================= */
     function applyAdminSectionSettings(settings) {
       if (!settings || typeof settings !== 'object') return;
       const sections = settings.sections || settings.home_sections || settings;
-
       const toggleEl = (id, flag) => {
         const el = document.getElementById(id);
         if (el && typeof flag === 'boolean') {
           el.style.display = flag ? '' : 'none';
         }
       };
-
       toggleEl('explorer-section', sections.show_explorer ?? sections.explorer_enabled);
       toggleEl('live-wins-section', sections.show_live_wins ?? sections.live_wins_enabled);
       toggleEl('recent-big-wins-section', sections.show_recent_big_wins ?? sections.big_wins_enabled);
@@ -2703,7 +2386,9 @@
           <div class="game-poster-card" onclick="launchVoltOnGame('${escapeHtml(g.slug)}')">
             <div class="poster-thumb">
               ${g.is_new ? `<span class="poster-badge">NEW</span>` : ''}
-              ${g.image_url ? `<img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" loading="lazy" />` : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#1E293B,#0F172A);display:flex;align-items:center;justify-content:center;font-weight:800;padding:8px;text-align:center;">${escapeHtml(g.name)}</div>`}
+              ${g.image_url
+                ? `<img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" loading="lazy" />`
+                : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#1E293B,#0F172A);display:flex;align-items:center;justify-content:center;font-weight:800;padding:8px;text-align:center;">${escapeHtml(g.name)}</div>`}
             </div>
             <div class="poster-players">${escapeHtml(g.players_online || 180)} Players</div>
           </div>
@@ -2761,7 +2446,6 @@
         grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);">Aucun jeu trouvé.</div>`;
         return;
       }
-
       grid.innerHTML = filtered.map(g => {
         const imgTag = g.image_url
           ? `<img class="game-cover-img" src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" loading="lazy" />`
@@ -2805,7 +2489,7 @@
 
     function openSearchModal() {
       const body = document.getElementById('generic-modal-body');
-      document.getElementById('generic-modal-title').textContent = 'Rechercher un jeu';
+      document.getElementById('generic-modal-title').textContent = (LOCAL_I18N[localStorage.getItem('volton_lang') || 'fr']?.search_game) || 'Rechercher un jeu';
       body.innerHTML = `
         <input type="text" id="modal-game-search-input" placeholder="Crash, Mines, Slots..." oninput="renderModalSearchResults(this.value)" style="margin-bottom:12px;" />
         <div id="modal-game-search-results" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:360px;overflow-y:auto;"></div>
@@ -2882,12 +2566,29 @@
       clearInterval(supportPollInterval);
       supportPollInterval = setInterval(() => {
         if (document.getElementById('live-support-modal').classList.contains('open')) loadSupportOverlayMessages();
-      }, 2000);
+      }, 3000);
     }
 
-    function closeLiveSupportOverlay() { document.getElementById('live-support-modal').classList.remove('open'); clearInterval(supportPollInterval); }
-    function resetGuestSupportEmail() { localStorage.removeItem('volton_guest_support_email'); localStorage.removeItem('volton_guest_support_id'); document.getElementById('support-guest-gate').style.display = 'block'; document.getElementById('support-live-thread-wrap').style.display = 'none'; }
-    function startGuestSupportChat(e) { e.preventDefault(); const email = document.getElementById('support-guest-email').value.trim(); if (!email) return; getOrCreateGuestSupportId(); localStorage.setItem('volton_guest_support_email', email); openLiveSupportOverlay(); }
+    function closeLiveSupportOverlay() {
+      document.getElementById('live-support-modal').classList.remove('open');
+      clearInterval(supportPollInterval);
+    }
+
+    function resetGuestSupportEmail() {
+      localStorage.removeItem('volton_guest_support_email');
+      localStorage.removeItem('volton_guest_support_id');
+      document.getElementById('support-guest-gate').style.display = 'block';
+      document.getElementById('support-live-thread-wrap').style.display = 'none';
+    }
+
+    function startGuestSupportChat(e) {
+      e.preventDefault();
+      const email = document.getElementById('support-guest-email').value.trim();
+      if (!email) return;
+      getOrCreateGuestSupportId();
+      localStorage.setItem('volton_guest_support_email', email);
+      openLiveSupportOverlay();
+    }
 
     async function loadSupportOverlayMessages() {
       const tok = getAuthToken();
@@ -2918,9 +2619,20 @@
       const tok = getAuthToken();
       const guestEmail = localStorage.getItem('volton_guest_support_email') || '';
       const res = (tok && currentUserData)
-        ? await fetch('/api/support/messages', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ message }) })
-        : await fetch('/api/support/guest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guest_id: getOrCreateGuestSupportId(), guest_name: guestEmail, message }) });
-      if (res && res.ok) { inp.value = ''; loadSupportOverlayMessages(); }
+        ? await fetch('/api/support/messages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+            body: JSON.stringify({ message })
+          })
+        : await fetch('/api/support/guest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ guest_id: getOrCreateGuestSupportId(), guest_name: guestEmail, message })
+          });
+      if (res && res.ok) {
+        inp.value = '';
+        loadSupportOverlayMessages();
+      }
     }
 
     function switchLiveChatRoom(room) {
@@ -2957,20 +2669,45 @@
       const message = inp.value.trim();
       if (!message) return;
       inp.value = '';
-      await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ room: activeChatRoom, message }) });
+      await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+        body: JSON.stringify({ room: activeChatRoom, message })
+      });
       fetchLiveChatMessages(true);
     }
 
-    function openRainDropModal() { if (!getAuthToken()) { openAuthModal('login'); return; } updateRainSplitPreview(); document.getElementById('rain-modal').classList.add('open'); }
-    function updateRainSplitPreview() { const amt = Math.max(0, parseFloat(document.getElementById('rain-amount-input')?.value) || 0); const players = Math.max(1, parseInt(document.getElementById('rain-players-input')?.value, 10) || 1); const el = document.getElementById('rain-per-player-preview'); if (el) el.textContent = `${(amt / players).toFixed(2)} USDT`; }
+    function openRainDropModal() {
+      if (!getAuthToken()) { openAuthModal('login'); return; }
+      updateRainSplitPreview();
+      document.getElementById('rain-modal').classList.add('open');
+    }
+
+    function updateRainSplitPreview() {
+      const amt = Math.max(0, parseFloat(document.getElementById('rain-amount-input')?.value) || 0);
+      const players = Math.max(1, parseInt(document.getElementById('rain-players-input')?.value, 10) || 1);
+      const el = document.getElementById('rain-per-player-preview');
+      if (el) el.textContent = `${(amt / players).toFixed(2)} USDT`;
+    }
+
     async function submitChatRain() {
       const tok = getAuthToken();
       if (!tok) return;
       const amount = parseFloat(document.getElementById('rain-amount-input').value) || 0;
       const players_count = parseInt(document.getElementById('rain-players-input').value, 10) || 0;
-      const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ room: activeChatRoom, is_rain: true, rain_amount: amount, rain_users: players_count }) });
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+        body: JSON.stringify({ room: activeChatRoom, is_rain: true, rain_amount: amount, rain_users: players_count })
+      });
       const data = await res.json();
-      if (res.ok && !data.error) { closeModal('rain-modal'); showVoltToast(`🌧️ Pluie de ${amount.toFixed(2)} USDT lancée !`); fetchLiveChatMessages(true); } else { showVoltToast(data?.error || 'Erreur'); }
+      if (res.ok && !data.error) {
+        closeModal('rain-modal');
+        showVoltToast(`🌧️ Pluie de ${amount.toFixed(2)} USDT lancée !`);
+        fetchLiveChatMessages(true);
+      } else {
+        showVoltToast(data?.error || 'Erreur');
+      }
     }
 
     /* ================= HYDRATE API DATA ================= */
@@ -2992,15 +2729,27 @@
           document.getElementById('auth-sidebar-links').style.display = 'block';
           document.getElementById('auth-mybets-link').style.display = 'block';
           const heroCta = document.getElementById('hero-primary-cta');
-          if (heroCta) { heroCta.textContent = 'Explorer le Casino'; heroCta.onclick = () => navigateWithGlass('casino'); }
+          if (heroCta) {
+            heroCta.textContent = 'Explorer le Casino';
+            heroCta.onclick = () => navigateWithGlass('casino');
+          }
           if (me.user) {
             document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
             document.getElementById('menu-vip-tier').textContent = me.user.vip_tier || 'Bronze';
+            const vipPct = Math.min(100, Math.round(Number(me.user.vip_pct || 0)));
+            const barEl = document.getElementById('menu-vip-bar');
+            const pctEl = document.getElementById('menu-vip-pct');
+            if (barEl) barEl.style.width = `${vipPct}%`;
+            if (pctEl) pctEl.textContent = `${vipPct}%`;
+            initVoltSocket(me.user.id);
           }
           applyActiveWalletDisplay();
         } else if (meRes && meRes.status === 401) {
           clearAuthSession();
+          initVoltSocket(null);
         }
+      } else {
+        initVoltSocket(null);
       }
 
       loadNotificationsFromApi();
@@ -3013,17 +2762,26 @@
             applyAdminSectionSettings(data.settings);
             if (data.settings.logo_url) {
               const el = document.getElementById('platform-api-logo');
-              if (el) { el.src = data.settings.logo_url; el.style.display = 'block'; }
+              if (el) { el.src = sanitizeSafeUrl(data.settings.logo_url, ''); el.style.display = 'block'; }
               document.getElementById('topbar-logo-wrap')?.classList.add('has-img');
             }
             if (data.settings.banner_url) {
               const bannerSlot = document.getElementById('hero-banner-slot');
-              bannerSlot.innerHTML = `<a href="${escapeHtml(data.settings.banner_link || '/promotions')}" style="display:block;width:100%;"><img src="${escapeHtml(data.settings.banner_url)}" alt="VoltOn Banner" /></a>`;
+              const safeHref = sanitizeSafeUrl(data.settings.banner_link, '/promotions');
+              const safeImg = sanitizeSafeUrl(data.settings.banner_url, '');
+              if (safeImg) {
+                bannerSlot.innerHTML = `<a href="${escapeHtml(safeHref)}" style="display:block;width:100%;"><img src="${escapeHtml(safeImg)}" alt="VoltOn Banner" /></a>`;
+              }
             }
-            if (data.settings.telegram_url) { document.getElementById('sidebar-telegram').href = data.settings.telegram_url; document.getElementById('footer-telegram').href = data.settings.telegram_url; document.getElementById('hero-tg-pill').href = data.settings.telegram_url; }
-            if (data.settings.whatsapp_url) document.getElementById('footer-whatsapp').href = data.settings.whatsapp_url;
-            if (data.settings.instagram_url) document.getElementById('footer-instagram').href = data.settings.instagram_url;
-            if (data.settings.twitter_url) document.getElementById('footer-twitter').href = data.settings.twitter_url;
+            if (data.settings.telegram_url) {
+              const tg = sanitizeSafeUrl(data.settings.telegram_url, 'https://t.me/volton_official');
+              document.getElementById('sidebar-telegram').href = tg;
+              document.getElementById('footer-telegram').href = tg;
+              document.getElementById('hero-tg-pill').href = tg;
+            }
+            if (data.settings.whatsapp_url) document.getElementById('footer-whatsapp').href = sanitizeSafeUrl(data.settings.whatsapp_url, '#');
+            if (data.settings.instagram_url) document.getElementById('footer-instagram').href = sanitizeSafeUrl(data.settings.instagram_url, '#');
+            if (data.settings.twitter_url) document.getElementById('footer-twitter').href = sanitizeSafeUrl(data.settings.twitter_url, '#');
           }
           homeBootstrapGames = data.games || [];
           homeRecentWins = data.recentWins || [];
@@ -3033,16 +2791,11 @@
         }
       } catch (e) {}
 
-      // Check initial URL path/query if opened directly on a sub-route
-      const initialParams = new URLSearchParams(window.location.search);
-      const initialView = initialParams.get('page');
-      if (initialView && SPA_PAGE_FILES[initialView]) {
-        loadSubpageIntoViewport(initialView, initialParams.get('filter') || '', '', false);
+      // Resolve initial route on direct load or refresh (/casino, /game/slug, /404, etc.)
+      const initialRoute = resolveInitialRouteFromUrl();
+      if (initialRoute.view !== 'home') {
+        loadSubpageIntoViewport(initialRoute.view, initialRoute.param, initialRoute.extraQuery, false);
       }
-
-      fetchLiveChatMessages(true);
-      clearInterval(chatPollInterval);
-      chatPollInterval = setInterval(() => fetchLiveChatMessages(false), 1800);
     }
 
     window.addEventListener('pageshow', () => {

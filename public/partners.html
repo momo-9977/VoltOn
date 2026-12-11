@@ -1,12 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VoltOn Partners — Affiliate Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-body: #090C10;
@@ -20,7 +17,6 @@
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
 
-      /* Global Tier-1 Accent: Emerald Volt + Electric Cyan */
       --accent: #00E701;
       --accent-hover: #2BFF2C;
       --accent-dark: #00B801;
@@ -33,8 +29,6 @@
 
       --amber: #F59E0B;
       --danger: #EF4444;
-
-      --topbar-h: 58px;
       --transition: 0.24s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
@@ -51,7 +45,6 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 13.5px;
       line-height: 1.5;
-      min-height: 100vh;
       overflow-x: hidden;
     }
 
@@ -69,166 +62,9 @@
       outline: none;
     }
 
-    /* Top Slide Progress Bar */
-    #volton-slide-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      width: 0%;
-      z-index: 10000;
-      background: linear-gradient(90deg, var(--cyan), var(--accent), #FFFFFF);
-      box-shadow: 0 0 12px var(--accent-glow);
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    #volton-slide-bar.active {
-      opacity: 1;
-      animation: topSlideProgress 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes topSlideProgress {
-      0% { width: 0%; }
-      100% { width: 100%; }
-    }
-
-    /* Page Slide Transition */
-    .page-stage {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      animation: pageSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .page-stage.slide-leave {
-      animation: pageSlideOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
-      pointer-events: none;
-    }
-
-    @keyframes pageSlideIn {
-      from { opacity: 0; transform: translateX(22px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-
-    @keyframes pageSlideOut {
-      from { opacity: 1; transform: translateX(0); }
-      to { opacity: 0; transform: translateX(-22px); }
-    }
-
-    @keyframes dropFade {
-      from { opacity: 0; transform: translateY(-6px); }
+    @keyframes partnersFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ================= TOPBAR ================= */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 120;
-      height: var(--topbar-h);
-      background: rgba(15, 20, 28, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .topbar-inner {
-      max-width: 1360px;
-      height: 100%;
-      margin: 0 auto;
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 21px;
-      font-weight: 900;
-      letter-spacing: -0.6px;
-      cursor: pointer;
-      user-select: none;
-      color: #FFFFFF;
-      flex-shrink: 0;
-    }
-
-    .brand-logo-wrap {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .brand-logo-wrap.has-img {
-      display: flex;
-    }
-
-    .brand-logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .brand span b {
-      color: var(--accent);
-      font-weight: 900;
-    }
-
-    .partner-tag {
-      background: rgba(0, 231, 1, 0.12);
-      border: 1px solid rgba(0, 231, 1, 0.32);
-      color: var(--accent);
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 99px;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-    }
-
-    /* Desktop Top Navigation */
-    .desktop-nav {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .desktop-nav a {
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 13px;
-      border-radius: 9px;
-      transition: var(--transition);
-      white-space: nowrap;
-    }
-
-    .desktop-nav a:hover {
-      color: #FFFFFF;
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .desktop-nav a.active {
-      color: #050806;
-      background: var(--accent-gradient);
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
     }
 
     /* Buttons */
@@ -290,208 +126,21 @@
       transform: none;
     }
 
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.4);
-      color: #FCA5A5;
-    }
-
-    .btn-danger:hover {
-      background: var(--danger);
-      color: #FFFFFF;
-    }
-
-    .icon-pill {
-      position: relative;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    .icon-pill:hover {
-      background: var(--bg-elevated);
-      border-color: var(--accent);
-      box-shadow: 0 0 12px var(--accent-glow);
-    }
-
-    .svg-ico {
-      width: 16px;
-      height: 16px;
-      stroke: currentColor;
-      stroke-width: 2;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      flex-shrink: 0;
-    }
-
-    /* Click-to-Open Dropdowns */
-    .dropdown-box {
-      position: relative;
-    }
-
-    .wallet-trigger {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: #FFFFFF;
-      height: 36px;
-      padding: 0 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: border-color 0.2s;
-    }
-
-    .wallet-trigger:hover, .dropdown-box.open .wallet-trigger {
-      border-color: var(--accent);
-    }
-
-    .wallet-trigger .cur-tag {
-      color: var(--accent);
-      font-weight: 900;
-    }
-
-    .wallet-trigger .caret {
-      color: var(--text-secondary);
-      transition: transform 0.2s;
-    }
-
-    .dropdown-box.open .caret {
-      transform: rotate(180deg);
-    }
-
-    .dropdown-panel {
-      position: absolute;
-      top: calc(100% + 9px);
-      right: 0;
-      min-width: 220px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 13px;
-      padding: 7px;
-      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.78);
-      display: none;
-      flex-direction: column;
-      gap: 2px;
-      z-index: 250;
-    }
-
-    html[dir="rtl"] .dropdown-panel {
-      right: auto;
-      left: 0;
-    }
-
-    .dropdown-box.open .dropdown-panel {
-      display: flex;
-      animation: dropFade 0.18s ease;
-    }
-
-    .wallet-item {
-      background: transparent;
-      border: none;
-      color: #FFFFFF;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 9px 11px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      text-align: inherit;
-    }
-
-    .wallet-item:hover, .wallet-item.active {
-      background: var(--bg-elevated);
-    }
-
-    .wallet-item.active span:first-child {
-      color: var(--accent);
-      font-weight: 900;
-    }
-
-    .profile-panel {
-      width: 255px;
-      padding: 10px;
-    }
-
-    .vip-mini-card {
-      background: linear-gradient(135deg, rgba(0, 231, 1, 0.12), rgba(6, 182, 212, 0.12));
-      border: 1px solid rgba(0, 231, 1, 0.28);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--accent-gradient);
-      border-radius: 99px;
-    }
-
-    .menu-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-
-    .menu-link:hover, .menu-link.active {
-      background: var(--bg-elevated);
-      color: #FFFFFF;
-    }
-
-    .menu-link.danger {
-      color: #F87171;
-    }
-
-    .menu-link.danger:hover {
-      background: rgba(239, 68, 68, 0.15);
-      color: #FCA5A5;
-    }
-
     /* ================= MAIN CONTAINER ================= */
-    .main-container {
+    .partners-container {
       width: 100%;
       max-width: 1160px;
       margin: 0 auto;
-      padding: 22px 16px 46px;
-      flex: 1;
+      padding: 20px 16px 40px;
     }
 
     /* Partner Hero Section */
     .partner-hero {
       position: relative;
-      background: radial-gradient(circle at 86% 18%, rgba(0, 231, 1, 0.16), transparent 48%),
-                  radial-gradient(circle at 12% 86%, rgba(6, 182, 212, 0.15), transparent 48%),
-                  linear-gradient(135deg, #101722 0%, #0B0F16 100%);
+      background:
+        radial-gradient(circle at 86% 18%, rgba(0, 231, 1, 0.16), transparent 48%),
+        radial-gradient(circle at 12% 86%, rgba(6, 182, 212, 0.15), transparent 48%),
+        linear-gradient(135deg, #101722 0%, #0B0F16 100%);
       border: 1px solid var(--border-strong);
       border-radius: 20px;
       padding: 30px 32px;
@@ -722,7 +371,7 @@
       border-radius: 18px;
       padding: 22px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
-      animation: pageSlideIn 0.24s ease;
+      animation: partnersFadeIn 0.24s ease;
     }
 
     .toast-box {
@@ -750,223 +399,19 @@
       font-size: 12.5px;
       font-weight: 800;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
-      animation: pageSlideIn 0.22s ease;
-    }
-
-    /* ================= FOOTER ================= */
-    .global-footer {
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-color);
-      padding: 20px 16px;
-      margin-top: auto;
-    }
-
-    .footer-bottom {
-      max-width: 1160px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .badge-18 {
-      border: 1px solid var(--border-strong);
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 800;
-      color: #FFFFFF;
-      font-size: 11px;
-    }
-
-    /* ================= MOBILE BOTTOM BAR (SVG ICONS + LABELS) ================= */
-    .mob-bar {
-      display: none;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 60px;
-      background: rgba(15, 20, 28, 0.97);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border-color);
-      justify-content: space-around;
-      align-items: center;
-      z-index: 150;
-      padding: 0 4px;
-    }
-
-    .mob-bar button {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 6px 4px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: color 0.2s, background 0.2s;
-    }
-
-    .mob-bar button svg {
-      width: 19px;
-      height: 19px;
-      stroke: currentColor;
-      stroke-width: 2;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .mob-bar button.active {
-      color: var(--accent);
-    }
-
-    .mob-bar button.active svg {
-      filter: drop-shadow(0 0 6px var(--accent-glow));
-    }
-
-    /* ================= MOBILE SLIDE-UP MENU SHEET ================= */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 12, 16, 0.76);
-      backdrop-filter: blur(6px);
-      z-index: 320;
-      display: none;
-      align-items: flex-end;
-    }
-
-    .sheet-backdrop.open {
-      display: flex;
-    }
-
-    .slide-sheet {
-      width: 100%;
-      max-height: 84vh;
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-strong);
-      border-radius: 22px 22px 0 0;
-      padding: 14px 16px 28px;
-      overflow-y: auto;
-      animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes sheetSlideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-
-    .sheet-handle {
-      width: 40px;
-      height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.18);
-      margin: 0 auto 14px;
-    }
-
-    .sheet-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .sheet-head span {
-      font-size: 14.5px;
-      font-weight: 900;
-    }
-
-    .sheet-close {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: #FFFFFF;
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .sheet-group-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-      margin: 12px 0 8px;
-    }
-
-    .sheet-links {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .sheet-links a {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: #FFFFFF;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      transition: var(--transition);
-    }
-
-    .sheet-links a.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(0, 231, 1, 0.08);
+      animation: partnersFadeIn 0.22s ease;
     }
 
     /* ================= MOBILE RESPONSIVE ================= */
     @media (max-width: 960px) {
-      .desktop-nav {
-        display: none;
-      }
-      .mob-bar {
-        display: flex;
-      }
-      .global-footer {
-        padding-bottom: 78px;
-      }
       .channels-grid {
         grid-template-columns: 1fr;
       }
     }
 
     @media (max-width: 640px) {
-      :root {
-        --topbar-h: 54px;
-      }
-      body {
-        font-size: 12.5px;
-      }
-      .topbar-inner {
-        padding: 0 11px;
-        gap: 7px;
-      }
-      .brand {
-        font-size: 19px;
-      }
-      .partner-tag {
-        display: none;
-      }
-      .main-container {
-        padding: 13px 10px 30px;
+      .partners-container {
+        padding: 13px 10px 28px;
       }
       .partner-hero {
         padding: 20px 15px;
@@ -979,261 +424,99 @@
         grid-template-columns: repeat(3, 1fr);
         gap: 8px;
       }
-      .hide-mobile {
-        display: none !important;
-      }
     }
   </style>
 </head>
 <body>
-  <div id="volton-slide-bar"></div>
   <div class="toast-box" id="toast-box"></div>
 
-  <div class="page-stage" id="page-stage">
-    <!-- TOPBAR (No Language Toggle Here — Controlled Globally from Homepage) -->
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand" onclick="slideTo('/index.html')">
-          <div class="brand-logo-wrap" id="brand-logo-wrap">
-            <img id="api-logo" src="" alt="VoltOn" />
-          </div>
-          <span>Volt<b>On</b></span>
-          <span class="partner-tag">PARTNERS</span>
+  <!-- Main Content (Injected inside index.html shell) -->
+  <main class="partners-container">
+    <!-- Hero Banner -->
+    <section class="partner-hero">
+      <div class="hero-eyebrow" data-i18n="hero_badge">PROGRAMME D'AFFILIATION OFFICIEL</div>
+      <h1 class="hero-title" id="hero-title-html">COMMENCEZ À <span>25%</span> MONTEZ JUSQU'À <span>35%</span></h1>
+      <p class="hero-desc" data-i18n="hero_desc">
+        Gagnez des commissions à vie sur chaque joueur que vous invitez sur VoltOn Casino & Sportsbook. Retraits instantanés vers votre compte principal.
+      </p>
+
+      <div class="tiers-grid">
+        <div class="tier-box">
+          <div class="tier-pct">25%</div>
+          <div class="tier-name">BRONZE</div>
         </div>
-
-        <!-- Desktop Top Navigation -->
-        <nav class="desktop-nav">
-          <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
-          <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
-          <a href="/sports.html" onclick="slideTo('/sports.html', event)" data-i18n="sports">Sports</a>
-          <a href="/my-bets.html" onclick="slideTo('/my-bets.html', event)" data-i18n="my_bets">Mes Paris</a>
-          <a href="/promotions.html" onclick="slideTo('/promotions.html', event)" data-i18n="promotions">Promotions</a>
-          <a href="/elite-club.html" onclick="slideTo('/elite-club.html', event)" data-i18n="elite_club">Club Élite</a>
-          <a href="/partners.html" class="active" onclick="slideTo('/partners.html', event)" data-i18n="partners">Partenaires</a>
-        </nav>
-
-        <!-- Guest Controls -->
-        <div class="topbar-right" id="guest-controls">
-          <a href="/index.html" onclick="slideTo('/index.html', event)" class="btn btn-dark hide-mobile" data-i18n="back_casino">Retour au Casino</a>
-          <button type="button" class="btn btn-accent" onclick="accessPartnerPortal()" data-i18n="access_dash">Accéder au Dashboard</button>
+        <div class="tier-box">
+          <div class="tier-pct">27%</div>
+          <div class="tier-name">SILVER</div>
         </div>
-
-        <!-- Authenticated Controls -->
-        <div class="topbar-right" id="auth-controls" style="display:none;">
-          <div class="dropdown-box" id="wallet-dropdown">
-            <button type="button" class="wallet-trigger" onclick="toggleDropdown('wallet-dropdown', event)">
-              <span class="cur-tag" id="top-cur-code">USDT</span>
-              <span id="top-cur-bal">0.00</span>
-              <svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-            <div class="dropdown-panel" id="top-wallet-menu"></div>
-          </div>
-
-          <button type="button" class="btn btn-accent" onclick="accessPartnerPortal()" data-i18n="access_dash">Dashboard Partenaire</button>
-
-          <!-- User Profile Dropdown -->
-          <div class="dropdown-box" id="profile-dropdown">
-            <button type="button" class="icon-pill" onclick="toggleDropdown('profile-dropdown', event)" aria-label="Profil">
-              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </button>
-            <div class="dropdown-panel profile-panel">
-              <div class="vip-mini-card">
-                <div style="display:flex;justify-content:space-between;font-size:12px;">
-                  <strong id="menu-username">Joueur</strong>
-                  <span id="menu-vip-tier" style="color:var(--accent);font-weight:900;">Bronze I</span>
-                </div>
-                <div class="progress-bar"><div class="progress-fill" id="menu-vip-bar" style="width:12%"></div></div>
-                <div style="font-size:10.5px;color:var(--text-secondary);margin-top:4px;" id="menu-vip-pct" data-i18n="vip_active">Progression VIP active</div>
-              </div>
-              <div style="padding:5px 10px;font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;">
-                <span data-i18n="total_balance">Solde total</span>
-                <strong id="menu-total-balance" style="color:#FFFFFF;">0.00 USDT</strong>
-              </div>
-              <div class="menu-link" onclick="slideTo('/deposit.html')" data-i18n="deposit">Dépôt</div>
-              <div class="menu-link" onclick="slideTo('/withdraw.html')" data-i18n="withdraw">Retrait</div>
-              <div class="menu-link" onclick="slideTo('/exchange.html')" data-i18n="exchange">Échange</div>
-              <div class="menu-link" onclick="slideTo('/currency.html')" data-i18n="currency">Devises</div>
-              <div class="menu-link" onclick="slideTo('/vault.html')" data-i18n="vault">Coffre-fort</div>
-              <div class="menu-link" onclick="slideTo('/tip.html')" data-i18n="tips">Pourboires</div>
-              <div class="menu-link" onclick="slideTo('/transactions.html')" data-i18n="transactions">Transactions</div>
-              <div class="menu-link" onclick="slideTo('/my-bets.html')" data-i18n="my_bets">Mes Paris</div>
-              <div class="menu-link" onclick="slideTo('/rewards.html')" data-i18n="rewards">Récompenses</div>
-              <div class="menu-link" onclick="slideTo('/referrals.html')" data-i18n="refer_friend">Parrainage</div>
-              <div class="menu-link" onclick="slideTo('/stats.html')" data-i18n="my_stats">Statistiques</div>
-              <div class="menu-link" onclick="slideTo('/settings.html')" data-i18n="settings">Paramètres</div>
-              <hr style="border-color:var(--border-color);margin:6px 0;" />
-              <div class="menu-link danger" onclick="openLogoutConfirmModal()" data-i18n="logout">Se déconnecter</div>
-            </div>
-          </div>
+        <div class="tier-box">
+          <div class="tier-pct">29%</div>
+          <div class="tier-name">GOLD</div>
+        </div>
+        <div class="tier-box">
+          <div class="tier-pct">31%</div>
+          <div class="tier-name">PLATINUM</div>
+        </div>
+        <div class="tier-box">
+          <div class="tier-pct">33%</div>
+          <div class="tier-name">DIAMOND</div>
+        </div>
+        <div class="tier-box top-tier">
+          <div class="tier-pct">35%</div>
+          <div class="tier-name">OBSIDIAN</div>
         </div>
       </div>
-    </header>
 
-    <!-- MAIN CONTENT -->
-    <main class="main-container">
-      <!-- Hero Banner -->
-      <section class="partner-hero">
-        <div class="hero-eyebrow" data-i18n="hero_badge">PROGRAMME D'AFFILIATION OFFICIEL</div>
-        <h1 class="hero-title" id="hero-title-html">COMMENCEZ À <span>25%</span> MONTEZ JUSQU'À <span>35%</span></h1>
-        <p class="hero-desc" data-i18n="hero_desc">
-          Gagnez des commissions à vie sur chaque joueur que vous invitez sur VoltOn Casino & Sportsbook. Retraits instantanés vers votre compte principal.
-        </p>
-
-        <div class="tiers-grid">
-          <div class="tier-box">
-            <div class="tier-pct">25%</div>
-            <div class="tier-name">BRONZE</div>
-          </div>
-          <div class="tier-box">
-            <div class="tier-pct">27%</div>
-            <div class="tier-name">SILVER</div>
-          </div>
-          <div class="tier-box">
-            <div class="tier-pct">29%</div>
-            <div class="tier-name">GOLD</div>
-          </div>
-          <div class="tier-box">
-            <div class="tier-pct">31%</div>
-            <div class="tier-name">PLATINUM</div>
-          </div>
-          <div class="tier-box">
-            <div class="tier-pct">33%</div>
-            <div class="tier-name">DIAMOND</div>
-          </div>
-          <div class="tier-box top-tier">
-            <div class="tier-pct">35%</div>
-            <div class="tier-name">OBSIDIAN</div>
-          </div>
-        </div>
-
-        <div class="hero-cta-row">
-          <button type="button" class="btn btn-accent btn-lg" onclick="accessPartnerPortal()" data-i18n="join_now">REJOINDRE MAINTENANT</button>
-          <a href="/index.html" onclick="slideTo('/index.html', event)" class="btn btn-dark btn-lg" data-i18n="back_casino">Retour au Casino</a>
-        </div>
-      </section>
-
-      <!-- Traffic Channels -->
-      <div class="section-heading">
-        <h2 data-i18n="channels_title">Maximisez vos revenus quel que soit votre trafic</h2>
-        <p data-i18n="channels_sub">Des outils de suivi précis et des taux de conversion élevés adaptés à chaque source d'audience.</p>
+      <div class="hero-cta-row">
+        <button type="button" class="btn btn-accent btn-lg" onclick="accessPartnerPortal()" data-i18n="join_now">REJOINDRE MAINTENANT</button>
+        <button type="button" class="btn btn-dark btn-lg" onclick="goToPage('casino')" data-i18n="back_casino">Retour au Casino</button>
       </div>
+    </section>
 
-      <section class="channels-grid">
-        <div class="channel-card">
-          <span class="channel-tag">SEO & WEB</span>
-          <h3 data-i18n="ch1_title">SEO Publishers</h3>
-          <p data-i18n="ch1_desc">Monétisez vos sites comparatifs et blogs casino avec des taux de conversion élevés et un suivi transparent.</p>
-        </div>
-
-        <div class="channel-card">
-          <span class="channel-tag">MEDIA BUYING</span>
-          <h3 data-i18n="ch2_title">PPC & Media Buyers</h3>
-          <p data-i18n="ch2_desc">Campagnes optimisées avec suivi détaillé des clics, inscriptions et premiers dépôts (FTD) en temps réel.</p>
-        </div>
-
-        <div class="channel-card">
-          <span class="channel-tag">SOCIAL & STREAM</span>
-          <h3 data-i18n="ch3_title">Content Creators & Streamers</h3>
-          <p data-i18n="ch3_desc">Partagez vos liens personnalisés avec votre communauté sur Kick, YouTube, TikTok et Telegram.</p>
-        </div>
-      </section>
-
-      <!-- FAQ Section -->
-      <section class="faq-card">
-        <h3 data-i18n="faq_title">Questions Fréquentes (FAQ)</h3>
-
-        <div class="faq-item">
-          <div class="faq-q" data-i18n="faq1_q">Comment fonctionne l'accès Partenaire ?</div>
-          <div class="faq-a" data-i18n="faq1_a">Connectez-vous avec votre compte VoltOn unifié et envoyez votre demande d'adhésion. Dès validation par l'administration, votre portail Partenaire est débloqué.</div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-q" data-i18n="faq2_q">Comment retirer mes commissions ?</div>
-          <div class="faq-a" data-i18n="faq2_a">Depuis l'onglet Paiements de votre dashboard Partenaire, transférez vos gains directement vers votre solde VoltOn principal en un seul clic.</div>
-        </div>
-      </section>
-    </main>
-
-    <!-- GLOBAL FOOTER -->
-    <footer class="global-footer">
-      <div class="footer-bottom">
-        <div data-i18n="footer_copy">© 2026 VoltOn Partners. Tous droits réservés.</div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="badge-18">18+</span>
-          <span>Affiliate Program</span>
-        </div>
-      </div>
-    </footer>
-  </div>
-
-  <!-- MOBILE BOTTOM NAVIGATION BAR (SVG Icons + Translated Labels) -->
-  <nav class="mob-bar">
-    <button type="button" onclick="slideTo('/index.html')">
-      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span data-i18n="home">Accueil</span>
-    </button>
-    <button type="button" onclick="slideTo('/casino.html')">
-      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/><circle cx="12" cy="12" r="1.2"/></svg>
-      <span data-i18n="casino">Casino</span>
-    </button>
-    <button type="button" onclick="slideTo('/sports.html')">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
-      <span data-i18n="sports">Sports</span>
-    </button>
-    <button type="button" class="active" onclick="accessPartnerPortal()">
-      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      <span data-i18n="partners">Partenaires</span>
-    </button>
-    <button type="button" onclick="openMobileMenu()">
-      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      <span data-i18n="nav_menu">Menu</span>
-    </button>
-  </nav>
-
-  <!-- MOBILE SLIDE-UP NAVIGATION DRAWER -->
-  <div class="sheet-backdrop" id="mobile-sheet" onclick="if(event.target === this) closeMobileMenu()">
-    <div class="slide-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <span data-i18n="menu_title">Navigation VoltOn</span>
-        <button type="button" class="sheet-close" onclick="closeMobileMenu()" data-i18n="btn_close">Fermer</button>
-      </div>
-
-      <div class="sheet-group-title" data-i18n="menu_group_play">Jeux et Paris</div>
-      <div class="sheet-links">
-        <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
-        <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
-        <a href="/sports.html" onclick="slideTo('/sports.html', event)" data-i18n="sports">Sports</a>
-        <a href="/my-bets.html" onclick="slideTo('/my-bets.html', event)" data-i18n="my_bets">Mes Paris</a>
-      </div>
-
-      <div class="sheet-group-title" data-i18n="menu_group_wallet">Portefeuille</div>
-      <div class="sheet-links">
-        <a href="/deposit.html" onclick="slideTo('/deposit.html', event)" data-i18n="deposit">Dépôt</a>
-        <a href="/withdraw.html" onclick="slideTo('/withdraw.html', event)" data-i18n="withdraw">Retrait</a>
-        <a href="/exchange.html" onclick="slideTo('/exchange.html', event)" data-i18n="exchange">Échange</a>
-        <a href="/currency.html" onclick="slideTo('/currency.html', event)" data-i18n="currency">Devises</a>
-        <a href="/vault.html" onclick="slideTo('/vault.html', event)" data-i18n="vault">Coffre-fort</a>
-        <a href="/transactions.html" onclick="slideTo('/transactions.html', event)" data-i18n="transactions">Transactions</a>
-        <a href="/tip.html" onclick="slideTo('/tip.html', event)" data-i18n="tips">Pourboires</a>
-      </div>
-
-      <div class="sheet-group-title" data-i18n="menu_group_rewards">VIP et Partenaires</div>
-      <div class="sheet-links">
-        <a href="/promotions.html" onclick="slideTo('/promotions.html', event)" data-i18n="promotions">Promotions</a>
-        <a href="/rewards.html" onclick="slideTo('/rewards.html', event)" data-i18n="rewards">Récompenses</a>
-        <a href="/elite-club.html" onclick="slideTo('/elite-club.html', event)" data-i18n="elite_club">Club Élite</a>
-        <a href="/referrals.html" onclick="slideTo('/referrals.html', event)" data-i18n="refer_friend">Parrainage</a>
-        <a href="/partners.html" class="active" onclick="closeMobileMenu()" data-i18n="partners">Partenaires</a>
-        <a href="/partners-dashboard.html" onclick="slideTo('/partners-dashboard.html', event)" data-i18n="partners_dash">Espace Partenaire</a>
-        <a href="/stats.html" onclick="slideTo('/stats.html', event)" data-i18n="my_stats">Statistiques</a>
-        <a href="/settings.html" onclick="slideTo('/settings.html', event)" data-i18n="settings">Paramètres</a>
-      </div>
+    <!-- Traffic Channels -->
+    <div class="section-heading">
+      <h2 data-i18n="channels_title">Maximisez vos revenus quel que soit votre trafic</h2>
+      <p data-i18n="channels_sub">Des outils de suivi précis et des taux de conversion élevés adaptés à chaque source d'audience.</p>
     </div>
-  </div>
+
+    <section class="channels-grid">
+      <div class="channel-card">
+        <span class="channel-tag">SEO & WEB</span>
+        <h3 data-i18n="ch1_title">SEO Publishers</h3>
+        <p data-i18n="ch1_desc">Monétisez vos sites comparatifs et blogs casino avec des taux de conversion élevés et un suivi transparent.</p>
+      </div>
+
+      <div class="channel-card">
+        <span class="channel-tag">MEDIA BUYING</span>
+        <h3 data-i18n="ch2_title">PPC & Media Buyers</h3>
+        <p data-i18n="ch2_desc">Campagnes optimisées avec suivi détaillé des clics, inscriptions et premiers dépôts (FTD) en temps réel.</p>
+      </div>
+
+      <div class="channel-card">
+        <span class="channel-tag">SOCIAL & STREAM</span>
+        <h3 data-i18n="ch3_title">Content Creators & Streamers</h3>
+        <p data-i18n="ch3_desc">Partagez vos liens personnalisés avec votre communauté sur Kick, YouTube, TikTok et Telegram.</p>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-card">
+      <h3 data-i18n="faq_title">Questions Fréquentes (FAQ)</h3>
+
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="faq1_q">Comment fonctionne l'accès Partenaire ?</div>
+        <div class="faq-a" data-i18n="faq1_a">Connectez-vous avec votre compte VoltOn unifié et envoyez votre demande d'adhésion. Dès validation par l'administration, votre portail Partenaire est débloqué.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="faq2_q">Comment retirer mes commissions ?</div>
+        <div class="faq-a" data-i18n="faq2_a">Depuis l'onglet Paiements de votre dashboard Partenaire, transférez vos gains directement vers votre solde VoltOn principal en un seul clic.</div>
+      </div>
+    </section>
+  </main>
 
   <!-- MODAL: CONFIRM PARTNER APPLICATION -->
-  <div class="modal-backdrop" id="partner-apply-modal">
+  <div class="modal-backdrop" id="partner-apply-modal" onclick="if(event.target === this) closeModal('partner-apply-modal')">
     <div class="modal-box" style="text-align:center;">
       <h3 style="font-size:17px;font-weight:900;margin-bottom:8px;color:#FFFFFF;" data-i18n="apply_title">Demande d'accès Partenaire</h3>
       <p style="color:var(--text-secondary);font-size:13px;margin-bottom:18px;line-height:1.55;" data-i18n="apply_msg">
@@ -1247,7 +530,7 @@
   </div>
 
   <!-- MODAL: PARTNER STATUS / INFO -->
-  <div class="modal-backdrop" id="partner-status-modal">
+  <div class="modal-backdrop" id="partner-status-modal" onclick="if(event.target === this) closeModal('partner-status-modal')">
     <div class="modal-box" style="text-align:center;">
       <h3 style="font-size:17px;font-weight:900;margin-bottom:8px;color:var(--accent);" id="status-modal-title">Information</h3>
       <p style="color:var(--text-secondary);font-size:13px;margin-bottom:18px;line-height:1.55;" id="status-modal-msg"></p>
@@ -1257,460 +540,258 @@
     </div>
   </div>
 
-  <!-- MODAL: LOGOUT CONFIRMATION -->
-  <div class="modal-backdrop" id="logout-modal">
-    <div class="modal-box" style="text-align:center;">
-      <h3 style="font-size:16px;font-weight:900;margin-bottom:8px;" data-i18n="logout_confirm_title">Confirmation de déconnexion</h3>
-      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:18px;" data-i18n="logout_confirm_msg">Êtes-vous sûr de vouloir vous déconnecter ?</p>
-      <div style="display:flex;gap:10px;">
-        <button type="button" class="btn btn-dark btn-block" onclick="closeModal('logout-modal')" data-i18n="cancel">Annuler</button>
-        <button type="button" class="btn btn-danger btn-block" onclick="confirmLogoutSafe()" data-i18n="yes_confirm">Oui, confirmer</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
-    let activeCur = localStorage.getItem('volton_currency') || 'USDT';
-    let userWallets = [];
+    (function () {
+      const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
 
-    const I18N = {
-      fr: {
-        doc_title: 'VoltOn Partners — Affiliate Portal',
-        home: 'Accueil',
-        casino: 'Casino',
-        sports: 'Sports',
-        my_bets: 'Mes Paris',
-        promotions: 'Promotions',
-        elite_club: 'Club Élite',
-        partners: 'Partenaires',
-        partners_dash: 'Espace Partenaire',
-        nav_menu: 'Menu',
-        btn_close: 'Fermer',
-        menu_title: 'Navigation VoltOn',
-        menu_group_play: 'Jeux et Paris',
-        menu_group_wallet: 'Portefeuille',
-        menu_group_rewards: 'VIP et Partenaires',
-        deposit: 'Dépôt',
-        withdraw: 'Retrait',
-        exchange: 'Échange',
-        currency: 'Devises',
-        vault: 'Coffre-fort',
-        tips: 'Pourboires',
-        transactions: 'Transactions',
-        rewards: 'Récompenses',
-        refer_friend: 'Parrainage',
-        my_stats: 'Statistiques',
-        settings: 'Paramètres',
-        logout: 'Se déconnecter',
-        total_balance: 'Solde total',
-        vip_active: 'Progression VIP active',
-        back_casino: 'Retour au Casino',
-        access_dash: 'Accéder au Dashboard',
-        hero_badge: "PROGRAMME D'AFFILIATION OFFICIEL",
-        hero_title_html: "COMMENCEZ À <span>25%</span> MONTEZ JUSQU'À <span>35%</span>",
-        hero_desc: 'Gagnez des commissions à vie sur chaque joueur que vous invitez sur VoltOn Casino & Sportsbook. Retraits instantanés vers votre compte principal.',
-        join_now: 'REJOINDRE MAINTENANT',
-        channels_title: 'Maximisez vos revenus quel que soit votre trafic',
-        channels_sub: "Des outils de suivi précis et des taux de conversion élevés adaptés à chaque source d'audience.",
-        ch1_title: 'SEO Publishers',
-        ch1_desc: 'Monétisez vos sites comparatifs et blogs casino avec des taux de conversion élevés et un suivi transparent.',
-        ch2_title: 'PPC & Media Buyers',
-        ch2_desc: 'Campagnes optimisées avec suivi détaillé des clics, inscriptions et premiers dépôts (FTD) en temps réel.',
-        ch3_title: 'Content Creators & Streamers',
-        ch3_desc: 'Partagez vos liens personnalisés avec votre communauté sur Kick, YouTube, TikTok et Telegram.',
-        faq_title: 'Questions Fréquentes (FAQ)',
-        faq1_q: "Comment fonctionne l'accès Partenaire ?",
-        faq1_a: "Connectez-vous avec votre compte VoltOn unifié et envoyez votre demande d'adhésion. Dès validation par l'administration, votre portail Partenaire est débloqué.",
-        faq2_q: 'Comment retirer mes commissions ?',
-        faq2_a: "Depuis l'onglet Paiements de votre dashboard Partenaire, transférez vos gains directement vers votre solde VoltOn principal en un seul clic.",
-        apply_title: "Demande d'accès Partenaire",
-        apply_msg: "Voulez-vous envoyer une demande pour devenir Partenaire officiel VoltOn et débloquer votre tableau de bord d'affiliation ?",
-        send_request: 'Envoyer la demande',
-        btn_ok: 'Compris',
-        login_req_title: 'Connexion requise',
-        login_req_msg: "Veuillez d'abord vous connecter ou créer un compte sur VoltOn pour rejoindre le programme Partenaires.",
-        go_home_login: 'Aller à la connexion',
-        pending_title: 'Demande en cours de validation',
-        pending_msg: "Votre demande de partenariat a bien été reçue et est en cours de validation par l'administrateur.",
-        sent_title: 'Demande envoyée',
-        sent_msg: "Demande envoyée avec succès ! Vous aurez accès à l'espace Partenaire dès validation par l'administration.",
-        logout_confirm_title: 'Confirmation de déconnexion',
-        logout_confirm_msg: 'Êtes-vous sûr de vouloir vous déconnecter ?',
-        cancel: 'Annuler',
-        yes_confirm: 'Oui, confirmer',
-        toast_net_err: 'Erreur de connexion au serveur',
-        toast_send_err: "Erreur lors de l'envoi de la demande",
-        footer_copy: '© 2026 VoltOn Partners. Tous droits réservés.'
-      },
-      en: {
-        doc_title: 'VoltOn Partners — Affiliate Portal',
-        home: 'Home',
-        casino: 'Casino',
-        sports: 'Sports',
-        my_bets: 'My Bets',
-        promotions: 'Promotions',
-        elite_club: 'Elite Club',
-        partners: 'Partners',
-        partners_dash: 'Partner Portal',
-        nav_menu: 'Menu',
-        btn_close: 'Close',
-        menu_title: 'VoltOn Navigation',
-        menu_group_play: 'Games & Sports',
-        menu_group_wallet: 'Wallet',
-        menu_group_rewards: 'VIP & Partners',
-        deposit: 'Deposit',
-        withdraw: 'Withdraw',
-        exchange: 'Exchange',
-        currency: 'Currency',
-        vault: 'Vault',
-        tips: 'Tip',
-        transactions: 'Transactions',
-        rewards: 'Rewards',
-        refer_friend: 'Referrals',
-        my_stats: 'Statistics',
-        settings: 'Settings',
-        logout: 'Log Out',
-        total_balance: 'Total Balance',
-        vip_active: 'VIP progress active',
-        back_casino: 'Back to Casino',
-        access_dash: 'Open Dashboard',
-        hero_badge: 'OFFICIAL AFFILIATE PROGRAM',
-        hero_title_html: 'START AT <span>25%</span> SCALE UP TO <span>35%</span>',
-        hero_desc: 'Earn lifetime revenue share on every player you refer to VoltOn Casino & Sportsbook with instant transfers to your main balance.',
-        join_now: 'JOIN NOW',
-        channels_title: 'Maximize your revenue across every traffic source',
-        channels_sub: 'Accurate tracking and high conversion tools tailored to every audience channel.',
-        ch1_title: 'SEO Publishers',
-        ch1_desc: 'Monetize comparison sites and gaming blogs with strong conversion rates and transparent reporting.',
-        ch2_title: 'PPC & Media Buyers',
-        ch2_desc: 'Performance campaigns with real-time tracking of clicks, signups, and first-time deposits (FTD).',
-        ch3_title: 'Content Creators & Streamers',
-        ch3_desc: 'Share custom referral links with your community on Kick, YouTube, TikTok, and Telegram.',
-        faq_title: 'Frequently Asked Questions (FAQ)',
-        faq1_q: 'How does Partner access work?',
-        faq1_a: 'Sign in with your unified VoltOn account and submit your application. Once approved by administration, your Partner portal unlocks.',
-        faq2_q: 'How do I withdraw my commissions?',
-        faq2_a: 'From the Payments tab in your Partner dashboard, transfer your earnings directly to your main VoltOn balance in one click.',
-        apply_title: 'Partner Access Request',
-        apply_msg: 'Would you like to submit an application to become an official VoltOn Partner and unlock your affiliate dashboard?',
-        send_request: 'Submit Request',
-        btn_ok: 'Got It',
-        login_req_title: 'Sign In Required',
-        login_req_msg: 'Please sign in or create a VoltOn account first to join the Partners program.',
-        go_home_login: 'Go to Sign In',
-        pending_title: 'Application Under Review',
-        pending_msg: 'Your partner application has been received and is currently awaiting administrator approval.',
-        sent_title: 'Application Sent',
-        sent_msg: 'Your application was submitted successfully! You will get access to the Partner portal once approved.',
-        logout_confirm_title: 'Confirm Log Out',
-        logout_confirm_msg: 'Are you sure you want to log out?',
-        cancel: 'Cancel',
-        yes_confirm: 'Yes, confirm',
-        toast_net_err: 'Server connection error',
-        toast_send_err: 'Error submitting application',
-        footer_copy: '© 2026 VoltOn Partners. All rights reserved.'
-      },
-      ar: {
-        doc_title: 'VoltOn Partners — بوابة الشركاء',
-        home: 'الرئيسية',
-        casino: 'الكازينو',
-        sports: 'الرياضة',
-        my_bets: 'رهاناتي',
-        promotions: 'العروض',
-        elite_club: 'نادي النخبة',
-        partners: 'الشركاء',
-        partners_dash: 'لوحة الشريك',
-        nav_menu: 'القائمة',
-        btn_close: 'إغلاق',
-        menu_title: 'قائمة VoltOn',
-        menu_group_play: 'الألعاب والرهانات',
-        menu_group_wallet: 'المحفظة',
-        menu_group_rewards: 'النخبة والشركاء',
-        deposit: 'إيداع',
-        withdraw: 'سحب',
-        exchange: 'تحويل',
-        currency: 'العملات',
-        vault: 'الخزنة',
-        tips: 'الإكراميات',
-        transactions: 'المعاملات',
-        rewards: 'المكافآت',
-        refer_friend: 'الإحالات',
-        my_stats: 'الإحصائيات',
-        settings: 'الإعدادات',
-        logout: 'تسجيل الخروج',
-        total_balance: 'الرصيد الإجمالي',
-        vip_active: 'تقدم VIP نشط',
-        back_casino: 'العودة للكازينو',
-        access_dash: 'الدخول للوحة الشريك',
-        hero_badge: 'برنامج الشراكة والإحالة الرسمي',
-        hero_title_html: 'ابدأ بنسبة <span>25%</span> وارتقِ حتى <span>35%</span>',
-        hero_desc: 'اربح عمولات مدى الحياة على كل لاعب تقوم بدعوته إلى VoltOn Casino & Sportsbook، مع إمكانية السحب الفوري إلى رصيدك الرئيسي.',
-        join_now: 'انضم الآن كشريك',
-        channels_title: 'ضاعف أرباحك مهما كان مصدر زوارك',
-        channels_sub: 'أدوات تتبع دقيقة ومعدلات تحويل عالية مصممة لتناسب جميع مصادر الترافيك.',
-        ch1_title: 'أصحاب المواقع والمدونات (SEO)',
-        ch1_desc: 'حقق دخلاً مستمراً من مواقع المراجعات والمدونات بفضل معدلات التحويل المرتفعة والتتبع الشفاف.',
-        ch2_title: 'المعلنون وشراء الترافيك (Media Buyers)',
-        ch2_desc: 'حملات إعلانية محسّنة مع إحصائيات فورية للنقرات، التسجيلات، وأول إيداع (FTD) في الوقت الفعلي.',
-        ch3_title: 'صناع المحتوى والستريمرز',
-        ch3_desc: 'شارك روابط الإحالة المخصصة مع جمهورك على Kick، YouTube، TikTok وTelegram.',
-        faq_title: 'الأسئلة الشائعة (FAQ)',
-        faq1_q: 'كيف يمكنني الحصول على حساب شريك؟',
-        faq1_a: 'قم بتسجيل الدخول بحسابك الموحد في VoltOn ثم أرسل طلب الانضمام. بمجرد موافقة الإدارة، سيتم تفعيل لوحة تحكم الشريك الخاصة بك.',
-        faq2_q: 'كيف أقوم بسحب أرباحي وعمولاتي؟',
-        faq2_a: 'من خلال قسم المدفوعات في لوحة تحكم الشريك، يمكنك تحويل أرباحك مباشرة إلى رصيدك الرئيسي في VoltOn بضغطة زر واحدة.',
-        apply_title: 'طلب الانضمام لبرنامج الشركاء',
-        apply_msg: 'هل ترغب في إرسال طلب لتصبح شريكاً رسمياً في VoltOn وتفعيل لوحة تحكم الإحالات الخاصة بك؟',
-        send_request: 'إرسال الطلب',
-        btn_ok: 'حسناً',
-        login_req_title: 'تسجيل الدخول مطلوب',
-        login_req_msg: 'يرجى تسجيل الدخول أو إنشاء حساب في VoltOn أولاً للانضمام إلى برنامج الشركاء.',
-        go_home_login: 'الذهاب لتسجيل الدخول',
-        pending_title: 'طلبك قيد المراجعة',
-        pending_msg: 'تم استلام طلب الشراكة الخاص بك وهو حالياً قيد المراجعة والموافقة من طرف الإدارة.',
-        sent_title: 'تم إرسال الطلب',
-        sent_msg: 'تم إرسال طلبك بنجاح! ستتمكن من الدخول إلى لوحة الشريك فور موافقة الإدارة.',
-        logout_confirm_title: 'تأكيد تسجيل الخروج',
-        logout_confirm_msg: 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
-        cancel: 'إلغاء',
-        yes_confirm: 'نعم، تأكيد',
-        toast_net_err: 'خطأ في الاتصال بالخادم',
-        toast_send_err: 'خطأ أثناء إرسال الطلب',
-        footer_copy: '© 2026 VoltOn Partners. جميع الحقوق محفوظة.'
+      function goToPage(view, param, extraQuery) {
+        const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
+        if (typeof window.navigate === 'function') {
+          window.navigate(cleanView, param || '', extraQuery || '');
+        } else {
+          window.location.href = cleanView === 'home' ? '/' : '/' + cleanView;
+        }
       }
-    };
+      window.goToPage = goToPage;
 
-    function getLang() {
-      const saved = localStorage.getItem('volton_lang') || 'fr';
-      return I18N[saved] ? saved : 'fr';
-    }
+      const I18N = {
+        fr: {
+          doc_title: 'VoltOn Partners — Affiliate Portal',
+          back_casino: 'Retour au Casino',
+          hero_badge: "PROGRAMME D'AFFILIATION OFFICIEL",
+          hero_title_html: "COMMENCEZ À <span>25%</span> MONTEZ JUSQU'À <span>35%</span>",
+          hero_desc: 'Gagnez des commissions à vie sur chaque joueur que vous invitez sur VoltOn Casino & Sportsbook. Retraits instantanés vers votre compte principal.',
+          join_now: 'REJOINDRE MAINTENANT',
+          channels_title: 'Maximisez vos revenus quel que soit votre trafic',
+          channels_sub: "Des outils de suivi précis et des taux de conversion élevés adaptés à chaque source d'audience.",
+          ch1_title: 'SEO Publishers',
+          ch1_desc: 'Monétisez vos sites comparatifs et blogs casino avec des taux de conversion élevés et un suivi transparent.',
+          ch2_title: 'PPC & Media Buyers',
+          ch2_desc: 'Campagnes optimisées avec suivi détaillé des clics, inscriptions et premiers dépôts (FTD) en temps réel.',
+          ch3_title: 'Content Creators & Streamers',
+          ch3_desc: 'Partagez vos liens personnalisés avec votre communauté sur Kick, YouTube, TikTok et Telegram.',
+          faq_title: 'Questions Fréquentes (FAQ)',
+          faq1_q: "Comment fonctionne l'accès Partenaire ?",
+          faq1_a: "Connectez-vous avec votre compte VoltOn unifié et envoyez votre demande d'adhésion. Dès validation par l'administration, votre portail Partenaire est débloqué.",
+          faq2_q: 'Comment retirer mes commissions ?',
+          faq2_a: "Depuis l'onglet Paiements de votre dashboard Partenaire, transférez vos gains directement vers votre solde VoltOn principal en un seul clic.",
+          apply_title: "Demande d'accès Partenaire",
+          apply_msg: "Voulez-vous envoyer une demande pour devenir Partenaire officiel VoltOn et débloquer votre tableau de bord d'affiliation ?",
+          send_request: 'Envoyer la demande',
+          btn_ok: 'Compris',
+          login_req_title: 'Connexion requise',
+          login_req_msg: "Veuillez d'abord vous connecter ou créer un compte sur VoltOn pour rejoindre le programme Partenaires.",
+          go_home_login: 'Aller à la connexion',
+          pending_title: 'Demande en cours de validation',
+          pending_msg: "Votre demande de partenariat a bien été reçue et est en cours de validation par l'administrateur.",
+          sent_title: 'Demande envoyée',
+          sent_msg: "Demande envoyée avec succès ! Vous aurez accès à l'espace Partenaire dès validation par l'administration.",
+          cancel: 'Annuler',
+          toast_net_err: 'Erreur de connexion au serveur',
+          toast_send_err: "Erreur lors de l'envoi de la demande"
+        },
+        en: {
+          doc_title: 'VoltOn Partners — Affiliate Portal',
+          back_casino: 'Back to Casino',
+          hero_badge: 'OFFICIAL AFFILIATE PROGRAM',
+          hero_title_html: 'START AT <span>25%</span> SCALE UP TO <span>35%</span>',
+          hero_desc: 'Earn lifetime revenue share on every player you refer to VoltOn Casino & Sportsbook with instant transfers to your main balance.',
+          join_now: 'JOIN NOW',
+          channels_title: 'Maximize your revenue across every traffic source',
+          channels_sub: 'Accurate tracking and high conversion tools tailored to every audience channel.',
+          ch1_title: 'SEO Publishers',
+          ch1_desc: 'Monetize comparison sites and gaming blogs with strong conversion rates and transparent reporting.',
+          ch2_title: 'PPC & Media Buyers',
+          ch2_desc: 'Performance campaigns with real-time tracking of clicks, signups, and first-time deposits (FTD).',
+          ch3_title: 'Content Creators & Streamers',
+          ch3_desc: 'Share custom referral links with your community on Kick, YouTube, TikTok, and Telegram.',
+          faq_title: 'Frequently Asked Questions (FAQ)',
+          faq1_q: 'How does Partner access work?',
+          faq1_a: 'Sign in with your unified VoltOn account and submit your application. Once approved by administration, your Partner portal unlocks.',
+          faq2_q: 'How do I withdraw my commissions?',
+          faq2_a: 'From the Payments tab in your Partner dashboard, transfer your earnings directly to your main VoltOn balance in one click.',
+          apply_title: 'Partner Access Request',
+          apply_msg: 'Would you like to submit an application to become an official VoltOn Partner and unlock your affiliate dashboard?',
+          send_request: 'Submit Request',
+          btn_ok: 'Got It',
+          login_req_title: 'Sign In Required',
+          login_req_msg: 'Please sign in or create a VoltOn account first to join the Partners program.',
+          go_home_login: 'Go to Sign In',
+          pending_title: 'Application Under Review',
+          pending_msg: 'Your partner application has been received and is currently awaiting administrator approval.',
+          sent_title: 'Application Sent',
+          sent_msg: 'Your application was submitted successfully! You will get access to the Partner portal once approved.',
+          cancel: 'Cancel',
+          toast_net_err: 'Server connection error',
+          toast_send_err: 'Error submitting application'
+        },
+        ar: {
+          doc_title: 'VoltOn Partners — بوابة الشركاء',
+          back_casino: 'العودة للكازينو',
+          hero_badge: 'برنامج الشراكة والإحالة الرسمي',
+          hero_title_html: 'ابدأ بنسبة <span>25%</span> وارتقِ حتى <span>35%</span>',
+          hero_desc: 'اربح عمولات مدى الحياة على كل لاعب تقوم بدعوته إلى VoltOn Casino & Sportsbook، مع إمكانية السحب الفوري إلى رصيدك الرئيسي.',
+          join_now: 'انضم الآن كشريك',
+          channels_title: 'ضاعف أرباحك مهما كان مصدر زوارك',
+          channels_sub: 'أدوات تتبع دقيقة ومعدلات تحويل عالية مصممة لتناسب جميع مصادر الترافيك.',
+          ch1_title: 'أصحاب المواقع والمدونات (SEO)',
+          ch1_desc: 'حقق دخلاً مستمراً من مواقع المراجعات والمدونات بفضل معدلات التحويل المرتفعة والتتبع الشفاف.',
+          ch2_title: 'المعلنون وشراء الترافيك (Media Buyers)',
+          ch2_desc: 'حملات إعلانية محسّنة مع إحصائيات فورية للنقرات، التسجيلات، وأول إيداع (FTD) في الوقت الفعلي.',
+          ch3_title: 'صناع المحتوى والستريمرز',
+          ch3_desc: 'شارك روابط الإحالة المخصصة مع جمهورك على Kick، YouTube، TikTok وTelegram.',
+          faq_title: 'الأسئلة الشائعة (FAQ)',
+          faq1_q: 'كيف يمكنني الحصول على حساب شريك؟',
+          faq1_a: 'قم بتسجيل الدخول بحسابك الموحد في VoltOn ثم أرسل طلب الانضمام. بمجرد موافقة الإدارة، سيتم تفعيل لوحة تحكم الشريك الخاصة بك.',
+          faq2_q: 'كيف أقوم بسحب أرباحي وعمولاتي؟',
+          faq2_a: 'من خلال قسم المدفوعات في لوحة تحكم الشريك، يمكنك تحويل أرباحك مباشرة إلى رصيدك الرئيسي في VoltOn بضغطة زر واحدة.',
+          apply_title: 'طلب الانضمام لبرنامج الشركاء',
+          apply_msg: 'هل ترغب في إرسال طلب لتصبح شريكاً رسمياً في VoltOn وتفعيل لوحة تحكم الإحالات الخاصة بك؟',
+          send_request: 'إرسال الطلب',
+          btn_ok: 'حسناً',
+          login_req_title: 'تسجيل الدخول مطلوب',
+          login_req_msg: 'يرجى تسجيل الدخول أو إنشاء حساب في VoltOn أولاً للانضمام إلى برنامج الشركاء.',
+          go_home_login: 'الذهاب لتسجيل الدخول',
+          pending_title: 'طلبك قيد المراجعة',
+          pending_msg: 'تم استلام طلب الشراكة الخاص بك وهو حالياً قيد المراجعة والموافقة من طرف الإدارة.',
+          sent_title: 'تم إرسال الطلب',
+          sent_msg: 'تم إرسال طلبك بنجاح! ستتمكن من الدخول إلى لوحة الشريك فور موافقة الإدارة.',
+          cancel: 'إغلاق',
+          toast_net_err: 'خطأ في الاتصال بالخادم',
+          toast_send_err: 'خطأ أثناء إرسال الطلب'
+        }
+      };
 
-    function t(key) {
-      const l = getLang();
-      return I18N[l][key] || I18N.fr[key] || key;
-    }
-
-    function esc(s) {
-      return String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showToast(msg) {
-      const box = document.getElementById('toast-box');
-      if (!box) return;
-      const el = document.createElement('div');
-      el.className = 'toast-msg';
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 3400);
-    }
-
-    function slideTo(url, event) {
-      if (event) event.preventDefault();
-      closeMobileMenu();
-      const bar = document.getElementById('volton-slide-bar');
-      if (bar) {
-        bar.classList.remove('active');
-        void bar.offsetWidth;
-        bar.classList.add('active');
+      function getLang() {
+        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'ar';
+        return I18N[saved] ? saved : 'ar';
       }
-      const stage = document.getElementById('page-stage');
-      stage.classList.add('slide-leave');
-      setTimeout(() => {
-        window.location.href = url;
-      }, 240);
-    }
 
-    function openMobileMenu() {
-      document.getElementById('mobile-sheet').classList.add('open');
-    }
+      function t(key) {
+        const l = getLang();
+        return I18N[l][key] || I18N.fr[key] || key;
+      }
 
-    function closeMobileMenu() {
-      document.getElementById('mobile-sheet').classList.remove('open');
-    }
+      function esc(s) {
+        return String(s ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
 
-    function toggleDropdown(id, e) {
-      e.stopPropagation();
-      ['wallet-dropdown', 'profile-dropdown'].forEach((otherId) => {
-        if (otherId !== id) document.getElementById(otherId)?.classList.remove('open');
-      });
-      document.getElementById(id)?.classList.toggle('open');
-    }
+      function showToast(msg) {
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+        const el = document.createElement('div');
+        el.className = 'toast-msg';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
 
-    document.addEventListener('click', () => {
-      ['wallet-dropdown', 'profile-dropdown'].forEach((id) => {
+      window.closeModal = function (id) {
         document.getElementById(id)?.classList.remove('open');
-      });
-    });
+      };
 
-    function closeModal(id) {
-      document.getElementById(id)?.classList.remove('open');
-    }
-
-    function openLogoutConfirmModal() {
-      document.getElementById('profile-dropdown')?.classList.remove('open');
-      document.getElementById('logout-modal').classList.add('open');
-    }
-
-    function confirmLogoutSafe() {
-      localStorage.removeItem('volton_token');
-      localStorage.removeItem('token');
-      closeModal('logout-modal');
-      window.location.href = '/index.html';
-    }
-
-    function selectTopCurrency(cur) {
-      activeCur = cur;
-      localStorage.setItem('volton_currency', cur);
-      renderTopWallets();
-      document.getElementById('wallet-dropdown')?.classList.remove('open');
-    }
-
-    function renderTopWallets() {
-      if (!userWallets.length) {
-        document.getElementById('top-cur-code').textContent = activeCur;
-        document.getElementById('top-cur-bal').textContent = '0.00';
-        return;
-      }
-      const w = userWallets.find((x) => x.currency === activeCur) || userWallets[0];
-      activeCur = w.currency;
-      const dec = ['BTC', 'ETH', 'SOL'].includes(activeCur) ? 5 : 2;
-      document.getElementById('top-cur-code').textContent = w.currency;
-      document.getElementById('top-cur-bal').textContent = Number(w.balance || 0).toFixed(dec);
-      document.getElementById('menu-total-balance').textContent = `${Number(w.balance || 0).toFixed(dec)} ${w.currency}`;
-
-      document.getElementById('top-wallet-menu').innerHTML = userWallets
-        .map((item) => {
-          const d = ['BTC', 'ETH', 'SOL'].includes(item.currency) ? 5 : 2;
-          return `
-            <button type="button" class="wallet-item ${item.currency === activeCur ? 'active' : ''}" onclick="selectTopCurrency('${esc(item.currency)}')">
-              <span>${esc(item.currency)}</span>
-              <span>${Number(item.balance || 0).toFixed(d)}</span>
-            </button>`;
-        })
-        .join('');
-    }
-
-    function applyGlobalLang() {
-      const l = getLang();
-      document.documentElement.lang = l;
-      document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-      document.title = t('doc_title');
-      document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const val = t(el.dataset.i18n);
-        if (val) el.textContent = val;
-      });
-      const heroTitle = document.getElementById('hero-title-html');
-      if (heroTitle) {
-        heroTitle.innerHTML = t('hero_title_html');
-      }
-    }
-
-    function showStatusModal(title, msg, actionHtml) {
-      document.getElementById('status-modal-title').textContent = title;
-      document.getElementById('status-modal-msg').textContent = msg;
-      document.getElementById('status-modal-actions').innerHTML =
-        actionHtml || `<button type="button" class="btn btn-accent btn-block" onclick="closeModal('partner-status-modal')">${esc(t('btn_ok'))}</button>`;
-      document.getElementById('partner-status-modal').classList.add('open');
-    }
-
-    async function accessPartnerPortal() {
-      if (!token) {
-        showStatusModal(
-          t('login_req_title'),
-          t('login_req_msg'),
-          `<button type="button" class="btn btn-dark btn-block" onclick="closeModal('partner-status-modal')">${esc(t('cancel'))}</button>
-           <button type="button" class="btn btn-accent btn-block" onclick="slideTo('/index.html')">${esc(t('go_home_login'))}</button>`
-        );
-        return;
-      }
-
-      try {
-        const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } }).then((r) => r.json());
-        if (res?.user?.partner_status === 'approved') {
-          slideTo('/partners-dashboard.html');
-        } else if (res?.user?.partner_status === 'pending') {
-          showStatusModal(t('pending_title'), t('pending_msg'));
-        } else {
-          document.getElementById('partner-apply-modal').classList.add('open');
-        }
-      } catch (e) {
-        showToast(t('toast_net_err'));
-      }
-    }
-
-    async function submitPartnerApplication() {
-      const btn = document.getElementById('confirm-apply-btn');
-      if (btn) btn.disabled = true;
-      try {
-        const res = await fetch('/api/partners/request', {
-          method: 'POST',
-          headers: { Authorization: 'Bearer ' + token }
+      function applyGlobalLang() {
+        const l = getLang();
+        document.documentElement.lang = l;
+        document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+        document.title = t('doc_title');
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const val = t(el.dataset.i18n);
+          if (val) el.textContent = val;
         });
-        closeModal('partner-apply-modal');
-        if (res.ok) {
-          showStatusModal(t('sent_title'), t('sent_msg'));
+        const heroTitle = document.getElementById('hero-title-html');
+        if (heroTitle) {
+          heroTitle.innerHTML = t('hero_title_html');
+        }
+      }
+
+      function showStatusModal(title, msg, actionHtml) {
+        const titleEl = document.getElementById('status-modal-title');
+        const msgEl = document.getElementById('status-modal-msg');
+        const actEl = document.getElementById('status-modal-actions');
+        if (titleEl) titleEl.textContent = title;
+        if (msgEl) msgEl.textContent = msg;
+        if (actEl) {
+          actEl.innerHTML =
+            actionHtml || `<button type="button" class="btn btn-accent btn-block" onclick="closeModal('partner-status-modal')">${esc(t('btn_ok'))}</button>`;
+        }
+        document.getElementById('partner-status-modal')?.classList.add('open');
+      }
+
+      window.openLoginFromPartners = function () {
+        window.closeModal('partner-status-modal');
+        if (typeof window.openAuthModal === 'function') {
+          window.openAuthModal('login');
         } else {
-          const data = await res.json().catch(() => ({}));
-          showToast(data.error || 'Erreur');
+          goToPage('home');
         }
-      } catch (e) {
-        showToast(t('toast_send_err'));
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
+      };
 
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'volton_lang') {
-        applyGlobalLang();
-      }
-      if (e.key === 'volton_currency' && e.newValue) {
-        activeCur = e.newValue;
-        renderTopWallets();
-      }
-    });
+      window.accessPartnerPortal = async function () {
+        if (!token) {
+          showStatusModal(
+            t('login_req_title'),
+            t('login_req_msg'),
+            `<button type="button" class="btn btn-dark btn-block" onclick="closeModal('partner-status-modal')">${esc(t('cancel'))}</button>
+             <button type="button" class="btn btn-accent btn-block" onclick="openLoginFromPartners()">${esc(t('go_home_login'))}</button>`
+          );
+          return;
+        }
 
-    async function initPage() {
+        try {
+          const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } }).then((r) => r.json());
+          if (res?.user?.partner_status === 'approved') {
+            goToPage('partners-dashboard');
+          } else if (res?.user?.partner_status === 'pending') {
+            showStatusModal(t('pending_title'), t('pending_msg'));
+          } else {
+            document.getElementById('partner-apply-modal')?.classList.add('open');
+          }
+        } catch (e) {
+          showToast(t('toast_net_err'));
+        }
+      };
+
+      window.submitPartnerApplication = async function () {
+        const btn = document.getElementById('confirm-apply-btn');
+        if (btn) btn.disabled = true;
+        try {
+          const res = await fetch('/api/partners/request', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + token }
+          });
+          window.closeModal('partner-apply-modal');
+          if (res.ok) {
+            showStatusModal(t('sent_title'), t('sent_msg'));
+          } else {
+            const data = await res.json().catch(() => ({}));
+            showToast(data.error || 'Erreur');
+          }
+        } catch (e) {
+          showToast(t('toast_send_err'));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      };
+
+      function onStorageChange(e) {
+        if (e.key === 'volton_lang') {
+          applyGlobalLang();
+        }
+      }
+      window.addEventListener('storage', onStorageChange);
+
+      // Cleanup hook called by index.html before leaving this subpage
+      window.__voltonCleanupSubpage = function () {
+        window.removeEventListener('storage', onStorageChange);
+      };
+
       applyGlobalLang();
-      try {
-        const bootPromise = fetch('/api/public/bootstrap');
-        const mePromise = token
-          ? fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } })
-          : Promise.resolve(null);
-
-        const [bootRes, meRes] = await Promise.all([bootPromise, mePromise]);
-
-        if (bootRes && bootRes.ok) {
-          const boot = await bootRes.json();
-          if (boot.settings && boot.settings.logo_url) {
-            const logoEl = document.getElementById('api-logo');
-            if (logoEl) {
-              logoEl.src = boot.settings.logo_url;
-              document.getElementById('brand-logo-wrap')?.classList.add('has-img');
-            }
-          }
-        }
-
-        if (meRes && meRes.ok) {
-          const me = await meRes.json();
-          document.getElementById('guest-controls').style.display = 'none';
-          document.getElementById('auth-controls').style.display = 'flex';
-          if (me.user) {
-            document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
-            document.getElementById('menu-vip-tier').textContent = me.user.vip_tier || 'Bronze I';
-          }
-          userWallets = Array.isArray(me.wallets) ? me.wallets : [];
-          renderTopWallets();
-        }
-      } catch (e) {}
-    }
-
-    document.addEventListener('DOMContentLoaded', initPage);
+    })();
   </script>
 </body>
 </html>

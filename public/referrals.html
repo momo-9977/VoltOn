@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VoltOn — Parrainer un Ami</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-body: #090C10;
@@ -33,8 +30,6 @@
 
       --amber: #F59E0B;
       --danger: #EF4444;
-
-      --topbar-h: 58px;
       --transition: 0.24s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
@@ -51,7 +46,6 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 13.5px;
       line-height: 1.5;
-      min-height: 100vh;
       overflow-x: hidden;
     }
 
@@ -69,154 +63,9 @@
       outline: none;
     }
 
-    /* Top Slide Progress Bar */
-    #volton-slide-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      width: 0%;
-      z-index: 10000;
-      background: linear-gradient(90deg, var(--cyan), var(--accent), #FFFFFF);
-      box-shadow: 0 0 12px var(--accent-glow);
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    #volton-slide-bar.active {
-      opacity: 1;
-      animation: topSlideProgress 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes topSlideProgress {
-      0% { width: 0%; }
-      100% { width: 100%; }
-    }
-
-    /* Page Slide Transition */
-    .page-stage {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      animation: pageSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .page-stage.slide-leave {
-      animation: pageSlideOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
-      pointer-events: none;
-    }
-
-    @keyframes pageSlideIn {
-      from { opacity: 0; transform: translateX(22px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-
-    @keyframes pageSlideOut {
-      from { opacity: 1; transform: translateX(0); }
-      to { opacity: 0; transform: translateX(-22px); }
-    }
-
-    @keyframes dropFade {
-      from { opacity: 0; transform: translateY(-6px); }
+    @keyframes refSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ================= TOPBAR ================= */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 120;
-      height: var(--topbar-h);
-      background: rgba(15, 20, 28, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .topbar-inner {
-      max-width: 1360px;
-      height: 100%;
-      margin: 0 auto;
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 21px;
-      font-weight: 900;
-      letter-spacing: -0.6px;
-      cursor: pointer;
-      user-select: none;
-      color: #FFFFFF;
-      flex-shrink: 0;
-    }
-
-    .brand-logo-wrap {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .brand-logo-wrap.has-img {
-      display: flex;
-    }
-
-    .brand-logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .brand span b {
-      color: var(--accent);
-      font-weight: 900;
-    }
-
-    /* Desktop Top Navigation */
-    .desktop-nav {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .desktop-nav a {
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 13px;
-      border-radius: 9px;
-      transition: var(--transition);
-      white-space: nowrap;
-    }
-
-    .desktop-nav a:hover {
-      color: #FFFFFF;
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .desktop-nav a.active {
-      color: #050806;
-      background: var(--accent-gradient);
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
     }
 
     /* Buttons */
@@ -241,12 +90,6 @@
       padding: 0 18px;
       font-size: 13px;
       border-radius: 11px;
-    }
-
-    .btn-block {
-      width: 100%;
-      height: 42px;
-      font-size: 13.5px;
     }
 
     .btn-dark {
@@ -284,200 +127,13 @@
       box-shadow: 0 6px 18px var(--cyan-glow);
     }
 
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.4);
-      color: #FCA5A5;
-    }
-
-    .btn-danger:hover {
-      background: var(--danger);
-      color: #FFFFFF;
-    }
-
-    .icon-pill {
-      position: relative;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    .icon-pill:hover {
-      background: var(--bg-elevated);
-      border-color: var(--accent);
-      box-shadow: 0 0 12px var(--accent-glow);
-    }
-
-    .svg-ico {
-      width: 16px;
-      height: 16px;
-      stroke: currentColor;
-      stroke-width: 2;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      flex-shrink: 0;
-    }
-
-    /* Click-to-Open Dropdowns */
-    .dropdown-box {
-      position: relative;
-    }
-
-    .wallet-trigger {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: #FFFFFF;
-      height: 36px;
-      padding: 0 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: border-color 0.2s;
-    }
-
-    .wallet-trigger:hover, .dropdown-box.open .wallet-trigger {
-      border-color: var(--accent);
-    }
-
-    .wallet-trigger .cur-tag {
-      color: var(--accent);
-      font-weight: 900;
-    }
-
-    .wallet-trigger .caret {
-      color: var(--text-secondary);
-      transition: transform 0.2s;
-    }
-
-    .dropdown-box.open .caret {
-      transform: rotate(180deg);
-    }
-
-    .dropdown-panel {
-      position: absolute;
-      top: calc(100% + 9px);
-      right: 0;
-      min-width: 220px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 13px;
-      padding: 7px;
-      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.78);
-      display: none;
-      flex-direction: column;
-      gap: 2px;
-      z-index: 250;
-    }
-
-    html[dir="rtl"] .dropdown-panel {
-      right: auto;
-      left: 0;
-    }
-
-    .dropdown-box.open .dropdown-panel {
-      display: flex;
-      animation: dropFade 0.18s ease;
-    }
-
-    .wallet-item {
-      background: transparent;
-      border: none;
-      color: #FFFFFF;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 9px 11px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      text-align: inherit;
-    }
-
-    .wallet-item:hover, .wallet-item.active {
-      background: var(--bg-elevated);
-    }
-
-    .wallet-item.active span:first-child {
-      color: var(--accent);
-      font-weight: 900;
-    }
-
-    .profile-panel {
-      width: 255px;
-      padding: 10px;
-    }
-
-    .vip-mini-card {
-      background: linear-gradient(135deg, rgba(0, 231, 1, 0.12), rgba(6, 182, 212, 0.12));
-      border: 1px solid rgba(0, 231, 1, 0.28);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--accent-gradient);
-      border-radius: 99px;
-    }
-
-    .menu-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-
-    .menu-link:hover, .menu-link.active {
-      background: var(--bg-elevated);
-      color: #FFFFFF;
-    }
-
-    .menu-link.danger {
-      color: #F87171;
-    }
-
-    .menu-link.danger:hover {
-      background: rgba(239, 68, 68, 0.15);
-      color: #FCA5A5;
-    }
-
     /* ================= MAIN CONTAINER ================= */
     .main-container {
       width: 100%;
       max-width: 980px;
       margin: 0 auto;
       padding: 22px 16px 46px;
-      flex: 1;
+      animation: refSlideIn 0.25s ease;
     }
 
     /* Hero Banner */
@@ -700,34 +356,7 @@
       line-height: 1.55;
     }
 
-    /* ================= MODALS & TOAST ================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 12, 16, 0.8);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 400;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 390px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
-      animation: pageSlideIn 0.24s ease;
-    }
-
+    /* Toast */
     .toast-box {
       position: fixed;
       top: 72px;
@@ -753,214 +382,10 @@
       font-size: 12.5px;
       font-weight: 800;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
-      animation: pageSlideIn 0.22s ease;
-    }
-
-    /* ================= FOOTER ================= */
-    .global-footer {
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-color);
-      padding: 20px 16px;
-      margin-top: auto;
-    }
-
-    .footer-bottom {
-      max-width: 980px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .badge-18 {
-      border: 1px solid var(--border-strong);
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 800;
-      color: #FFFFFF;
-      font-size: 11px;
-    }
-
-    /* ================= MOBILE BOTTOM BAR (SVG ICONS + LABELS) ================= */
-    .mob-bar {
-      display: none;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 60px;
-      background: rgba(15, 20, 28, 0.97);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border-color);
-      justify-content: space-around;
-      align-items: center;
-      z-index: 150;
-      padding: 0 4px;
-    }
-
-    .mob-bar button {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 6px 4px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: color 0.2s, background 0.2s;
-    }
-
-    .mob-bar button svg {
-      width: 19px;
-      height: 19px;
-      stroke: currentColor;
-      stroke-width: 2;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .mob-bar button.active {
-      color: var(--accent);
-    }
-
-    .mob-bar button.active svg {
-      filter: drop-shadow(0 0 6px var(--accent-glow));
-    }
-
-    /* ================= MOBILE SLIDE-UP MENU SHEET ================= */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 12, 16, 0.76);
-      backdrop-filter: blur(6px);
-      z-index: 320;
-      display: none;
-      align-items: flex-end;
-    }
-
-    .sheet-backdrop.open {
-      display: flex;
-    }
-
-    .slide-sheet {
-      width: 100%;
-      max-height: 84vh;
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-strong);
-      border-radius: 22px 22px 0 0;
-      padding: 14px 16px 28px;
-      overflow-y: auto;
-      animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes sheetSlideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-
-    .sheet-handle {
-      width: 40px;
-      height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.18);
-      margin: 0 auto 14px;
-    }
-
-    .sheet-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .sheet-head span {
-      font-size: 14.5px;
-      font-weight: 900;
-    }
-
-    .sheet-close {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: #FFFFFF;
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .sheet-group-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-      margin: 12px 0 8px;
-    }
-
-    .sheet-links {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .sheet-links a {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: #FFFFFF;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      transition: var(--transition);
-    }
-
-    .sheet-links a.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(0, 231, 1, 0.08);
-    }
-
-    @media (max-width: 960px) {
-      .desktop-nav {
-        display: none;
-      }
-      .mob-bar {
-        display: flex;
-      }
-      .global-footer {
-        padding-bottom: 78px;
-      }
+      animation: refSlideIn 0.22s ease;
     }
 
     @media (max-width: 680px) {
-      :root {
-        --topbar-h: 54px;
-      }
-      body {
-        font-size: 12.5px;
-      }
-      .topbar-inner {
-        padding: 0 11px;
-        gap: 7px;
-      }
-      .brand {
-        font-size: 19px;
-      }
       .main-container {
         padding: 13px 10px 30px;
       }
@@ -983,696 +408,338 @@
         grid-template-columns: 1fr;
         gap: 10px;
       }
-      .hide-mobile {
-        display: none !important;
-      }
     }
   </style>
 </head>
 <body>
-  <div id="volton-slide-bar"></div>
   <div class="toast-box" id="toast-box"></div>
 
-  <div class="page-stage" id="page-stage">
-    <!-- TOPBAR (No Language Toggle Here — Controlled Globally from Homepage) -->
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand" onclick="slideTo('/index.html')">
-          <div class="brand-logo-wrap" id="brand-logo-wrap">
-            <img id="api-logo" src="" alt="VoltOn" />
+  <!-- MAIN CONTENT (Injected inside index.html shell) -->
+  <main class="main-container">
+    <!-- Hero Banner -->
+    <section class="ref-hero">
+      <div>
+        <div class="hero-badge" data-i18n="hero_badge">PROGRAMME DE PARRAINAGE</div>
+        <h1 class="hero-title" data-i18n="hero_title">Parrainez vos amis & Gagnez des Commissions</h1>
+        <p class="hero-sub" data-i18n="hero_sub">
+          Partagez votre lien unique et recevez un pourcentage sur chaque mise de vos filleuls à vie, directement crédité sur votre solde.
+        </p>
+      </div>
+      <div>
+        <button type="button" class="btn btn-cyan" onclick="goToPage('partners')" data-i18n="partner_upgrade">Programme Partenaires (35%)</button>
+      </div>
+    </section>
+
+    <!-- Referral Link & Stats Card -->
+    <section class="card">
+      <h2 class="card-title" data-i18n="link_card_title">Votre Lien d'Invitation Personnel</h2>
+      <p class="card-sub" data-i18n="link_card_sub">Copiez et partagez ce lien avec vos amis sur vos réseaux sociaux.</p>
+
+      <div class="ref-input-row">
+        <input type="text" class="ref-input" id="ref-link" readonly value="Connectez-vous pour obtenir votre lien" />
+        <button type="button" class="btn btn-accent btn-lg" onclick="copyRefLink()" data-i18n="btn_copy">Copier le lien</button>
+        <button type="button" class="btn btn-dark btn-lg" id="share-ref-btn" onclick="shareRefLink()" style="display:none;" data-i18n="btn_share">Partager</button>
+      </div>
+
+      <div class="guest-login-banner" id="guest-ref-banner">
+        <p data-i18n="guest_prompt">Connectez-vous à votre compte VoltOn pour activer votre code parrain unique.</p>
+        <button type="button" class="btn btn-accent" onclick="promptLogin()" data-i18n="login">Connexion</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div>
+            <div class="stat-label" data-i18n="stat_code">Code Parrain</div>
+            <div class="stat-val accent" id="ref-code">-</div>
           </div>
-          <span>Volt<b>On</b></span>
+          <button type="button" class="mini-copy-btn" onclick="copyRefCode()" data-i18n="copy_short">Copier</button>
         </div>
 
-        <!-- Desktop Top Navigation -->
-        <nav class="desktop-nav">
-          <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
-          <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
-          <a href="/sports.html" onclick="slideTo('/sports.html', event)" data-i18n="sports">Sports</a>
-          <a href="/my-bets.html" onclick="slideTo('/my-bets.html', event)" data-i18n="my_bets">Mes Paris</a>
-          <a href="/promotions.html" onclick="slideTo('/promotions.html', event)" data-i18n="promotions">Promotions</a>
-          <a href="/elite-club.html" onclick="slideTo('/elite-club.html', event)" data-i18n="elite_club">Club Élite</a>
-          <a href="/partners.html" onclick="slideTo('/partners.html', event)" data-i18n="partners">Partenaires</a>
-        </nav>
-
-        <!-- Guest Controls -->
-        <div class="topbar-right" id="guest-controls">
-          <a href="/index.html" onclick="slideTo('/index.html', event)" class="btn btn-dark hide-mobile" data-i18n="login">Connexion</a>
-          <a href="/index.html" onclick="slideTo('/index.html', event)" class="btn btn-accent" data-i18n="register">S'inscrire</a>
+        <div class="stat-box">
+          <div>
+            <div class="stat-label" data-i18n="stat_invited">Amis Invités</div>
+            <div class="stat-val cyan" id="ref-count">0</div>
+          </div>
         </div>
 
-        <!-- Authenticated Controls -->
-        <div class="topbar-right" id="auth-controls" style="display:none;">
-          <div class="dropdown-box" id="wallet-dropdown">
-            <button type="button" class="wallet-trigger" onclick="toggleDropdown('wallet-dropdown', event)">
-              <span class="cur-tag" id="top-cur-code">USDT</span>
-              <span id="top-cur-bal">0.00</span>
-              <svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-            <div class="dropdown-panel" id="top-wallet-menu"></div>
-          </div>
-
-          <button type="button" class="btn btn-accent" onclick="slideTo('/deposit.html')" data-i18n="deposit">Dépôt</button>
-
-          <!-- User Profile Dropdown -->
-          <div class="dropdown-box" id="profile-dropdown">
-            <button type="button" class="icon-pill" onclick="toggleDropdown('profile-dropdown', event)" aria-label="Profil">
-              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </button>
-            <div class="dropdown-panel profile-panel">
-              <div class="vip-mini-card">
-                <div style="display:flex;justify-content:space-between;font-size:12px;">
-                  <strong id="menu-username">Joueur</strong>
-                  <span id="menu-vip-tier" style="color:var(--accent);font-weight:900;">Bronze I</span>
-                </div>
-                <div class="progress-bar"><div class="progress-fill" id="menu-vip-bar" style="width:12%"></div></div>
-                <div style="font-size:10.5px;color:var(--text-secondary);margin-top:4px;" id="menu-vip-pct" data-i18n="vip_active">Progression VIP active</div>
-              </div>
-              <div style="padding:5px 10px;font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;">
-                <span data-i18n="total_balance">Solde total</span>
-                <strong id="menu-total-balance" style="color:#FFFFFF;">0.00 USDT</strong>
-              </div>
-              <div class="menu-link" onclick="slideTo('/deposit.html')" data-i18n="deposit">Dépôt</div>
-              <div class="menu-link" onclick="slideTo('/withdraw.html')" data-i18n="withdraw">Retrait</div>
-              <div class="menu-link" onclick="slideTo('/exchange.html')" data-i18n="exchange">Échange</div>
-              <div class="menu-link" onclick="slideTo('/currency.html')" data-i18n="currency">Devises</div>
-              <div class="menu-link" onclick="slideTo('/vault.html')" data-i18n="vault">Coffre-fort</div>
-              <div class="menu-link" onclick="slideTo('/tip.html')" data-i18n="tips">Pourboires</div>
-              <div class="menu-link" onclick="slideTo('/transactions.html')" data-i18n="transactions">Transactions</div>
-              <div class="menu-link" onclick="slideTo('/my-bets.html')" data-i18n="my_bets">Mes Paris</div>
-              <div class="menu-link" onclick="slideTo('/rewards.html')" data-i18n="rewards">Récompenses</div>
-              <div class="menu-link active" onclick="slideTo('/referrals.html')" data-i18n="refer_friend">Parrainage</div>
-              <div class="menu-link" onclick="slideTo('/stats.html')" data-i18n="my_stats">Statistiques</div>
-              <div class="menu-link" onclick="slideTo('/settings.html')" data-i18n="settings">Paramètres</div>
-              <hr style="border-color:var(--border-color);margin:6px 0;" />
-              <div class="menu-link danger" onclick="openLogoutConfirmModal()" data-i18n="logout">Se déconnecter</div>
-            </div>
+        <div class="stat-box">
+          <div>
+            <div class="stat-label" data-i18n="stat_earnings">Gains Parrainage</div>
+            <div class="stat-val accent" id="ref-earnings">$0.00</div>
           </div>
         </div>
       </div>
-    </header>
+    </section>
 
-    <!-- MAIN CONTENT -->
-    <main class="main-container">
-      <!-- Hero Banner -->
-      <section class="ref-hero">
-        <div>
-          <div class="hero-badge" data-i18n="hero_badge">PROGRAMME DE PARRAINAGE</div>
-          <h1 class="hero-title" data-i18n="hero_title">Parrainez vos amis & Gagnez des Commissions</h1>
-          <p class="hero-sub" data-i18n="hero_sub">
-            Partagez votre lien unique et recevez un pourcentage sur chaque mise de vos filleuls à vie, directement crédité sur votre solde.
-          </p>
-        </div>
-        <div>
-          <a href="/partners.html" onclick="slideTo('/partners.html', event)" class="btn btn-cyan" data-i18n="partner_upgrade">Programme Partenaires (35%)</a>
-        </div>
-      </section>
-
-      <!-- Referral Link & Stats Card -->
-      <section class="card">
-        <h2 class="card-title" data-i18n="link_card_title">Votre Lien d'Invitation Personnel</h2>
-        <p class="card-sub" data-i18n="link_card_sub">Copiez et partagez ce lien avec vos amis sur vos réseaux sociaux.</p>
-
-        <div class="ref-input-row">
-          <input type="text" class="ref-input" id="ref-link" readonly value="Connectez-vous pour obtenir votre lien" />
-          <button type="button" class="btn btn-accent btn-lg" onclick="copyRefLink()" data-i18n="btn_copy">Copier le lien</button>
-          <button type="button" class="btn btn-dark btn-lg" id="share-ref-btn" onclick="shareRefLink()" style="display:none;" data-i18n="btn_share">Partager</button>
-        </div>
-
-        <div class="guest-login-banner" id="guest-ref-banner">
-          <p data-i18n="guest_prompt">Connectez-vous à votre compte VoltOn pour activer votre code parrain unique.</p>
-          <a href="/index.html" onclick="slideTo('/index.html', event)" class="btn btn-accent" data-i18n="login">Connexion</a>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div>
-              <div class="stat-label" data-i18n="stat_code">Code Parrain</div>
-              <div class="stat-val accent" id="ref-code">-</div>
-            </div>
-            <button type="button" class="mini-copy-btn" onclick="copyRefCode()" data-i18n="copy_short">Copier</button>
-          </div>
-
-          <div class="stat-box">
-            <div>
-              <div class="stat-label" data-i18n="stat_invited">Amis Invités</div>
-              <div class="stat-val cyan" id="ref-count">0</div>
-            </div>
-          </div>
-
-          <div class="stat-box">
-            <div>
-              <div class="stat-label" data-i18n="stat_earnings">Gains Parrainage</div>
-              <div class="stat-val accent" id="ref-earnings">$0.00</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- How It Works -->
-      <section class="steps-grid">
-        <div class="step-card">
-          <span class="step-num">01</span>
-          <h3 data-i18n="step1_title">Partagez votre lien</h3>
-          <p data-i18n="step1_desc">Envoyez votre lien d'invitation personnel ou votre code parrain à vos amis et votre communauté.</p>
-        </div>
-
-        <div class="step-card">
-          <span class="step-num">02</span>
-          <h3 data-i18n="step2_title">Vos amis jouent</h3>
-          <p data-i18n="step2_desc">Dès leur inscription via votre lien, chaque mise sur le Casino ou les Sports est automatiquement liée à votre compte.</p>
-        </div>
-
-        <div class="step-card">
-          <span class="step-num">03</span>
-          <h3 data-i18n="step3_title">Encaissez à vie</h3>
-          <p data-i18n="step3_desc">Cumulez vos commissions en temps réel sans plafond de gains et utilisez-les librement sur VoltOn.</p>
-        </div>
-      </section>
-    </main>
-
-    <!-- GLOBAL FOOTER -->
-    <footer class="global-footer">
-      <div class="footer-bottom">
-        <div data-i18n="footer_copy">© 2026 VoltOn. Tous droits réservés.</div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="badge-18">18+</span>
-          <span>Provably Fair Verified</span>
-        </div>
-      </div>
-    </footer>
-  </div>
-
-  <!-- MOBILE BOTTOM BAR (SVG ICONS + Translated Labels) -->
-  <nav class="mob-bar">
-    <button type="button" onclick="slideTo('/index.html')">
-      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span data-i18n="home">Accueil</span>
-    </button>
-    <button type="button" onclick="slideTo('/casino.html')">
-      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/><circle cx="12" cy="12" r="1.2"/></svg>
-      <span data-i18n="casino">Casino</span>
-    </button>
-    <button type="button" onclick="slideTo('/sports.html')">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
-      <span data-i18n="sports">Sports</span>
-    </button>
-    <button type="button" onclick="slideTo('/deposit.html')">
-      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-      <span data-i18n="deposit">Dépôt</span>
-    </button>
-    <button type="button" class="active" onclick="openMobileMenu()">
-      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      <span data-i18n="nav_menu">Menu</span>
-    </button>
-  </nav>
-
-  <!-- MOBILE SLIDE-UP NAVIGATION DRAWER -->
-  <div class="sheet-backdrop" id="mobile-sheet" onclick="if(event.target === this) closeMobileMenu()">
-    <div class="slide-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <span data-i18n="menu_title">Navigation VoltOn</span>
-        <button type="button" class="sheet-close" onclick="closeMobileMenu()" data-i18n="btn_close">Fermer</button>
+    <!-- How It Works -->
+    <section class="steps-grid">
+      <div class="step-card">
+        <span class="step-num">01</span>
+        <h3 data-i18n="step1_title">Partagez votre lien</h3>
+        <p data-i18n="step1_desc">Envoyez votre lien d'invitation personnel ou votre code parrain à vos amis et votre communauté.</p>
       </div>
 
-      <div class="sheet-group-title" data-i18n="menu_group_play">Jeux et Paris</div>
-      <div class="sheet-links">
-        <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
-        <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
-        <a href="/sports.html" onclick="slideTo('/sports.html', event)" data-i18n="sports">Sports</a>
-        <a href="/my-bets.html" onclick="slideTo('/my-bets.html', event)" data-i18n="my_bets">Mes Paris</a>
+      <div class="step-card">
+        <span class="step-num">02</span>
+        <h3 data-i18n="step2_title">Vos amis jouent</h3>
+        <p data-i18n="step2_desc">Dès leur inscription via votre lien, chaque mise sur le Casino ou les Sports est automatiquement liée à votre compte.</p>
       </div>
 
-      <div class="sheet-group-title" data-i18n="menu_group_wallet">Portefeuille</div>
-      <div class="sheet-links">
-        <a href="/deposit.html" onclick="slideTo('/deposit.html', event)" data-i18n="deposit">Dépôt</a>
-        <a href="/withdraw.html" onclick="slideTo('/withdraw.html', event)" data-i18n="withdraw">Retrait</a>
-        <a href="/exchange.html" onclick="slideTo('/exchange.html', event)" data-i18n="exchange">Échange</a>
-        <a href="/currency.html" onclick="slideTo('/currency.html', event)" data-i18n="currency">Devises</a>
-        <a href="/vault.html" onclick="slideTo('/vault.html', event)" data-i18n="vault">Coffre-fort</a>
-        <a href="/transactions.html" onclick="slideTo('/transactions.html', event)" data-i18n="transactions">Transactions</a>
-        <a href="/tip.html" onclick="slideTo('/tip.html', event)" data-i18n="tips">Pourboires</a>
+      <div class="step-card">
+        <span class="step-num">03</span>
+        <h3 data-i18n="step3_title">Encaissez à vie</h3>
+        <p data-i18n="step3_desc">Cumulez vos commissions en temps réel sans plafond de gains et utilisez-les librement sur VoltOn.</p>
       </div>
-
-      <div class="sheet-group-title" data-i18n="menu_group_rewards">VIP et Partenaires</div>
-      <div class="sheet-links">
-        <a href="/promotions.html" onclick="slideTo('/promotions.html', event)" data-i18n="promotions">Promotions</a>
-        <a href="/rewards.html" onclick="slideTo('/rewards.html', event)" data-i18n="rewards">Récompenses</a>
-        <a href="/elite-club.html" onclick="slideTo('/elite-club.html', event)" data-i18n="elite_club">Club Élite</a>
-        <a href="/referrals.html" class="active" onclick="closeMobileMenu()" data-i18n="refer_friend">Parrainage</a>
-        <a href="/partners.html" onclick="slideTo('/partners.html', event)" data-i18n="partners">Partenaires</a>
-        <a href="/partners-dashboard.html" onclick="slideTo('/partners-dashboard.html', event)" data-i18n="partners_dash">Espace Partenaire</a>
-        <a href="/stats.html" onclick="slideTo('/stats.html', event)" data-i18n="my_stats">Statistiques</a>
-        <a href="/settings.html" onclick="slideTo('/settings.html', event)" data-i18n="settings">Paramètres</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: LOGOUT CONFIRMATION -->
-  <div class="modal-backdrop" id="logout-modal">
-    <div class="modal-box" style="text-align:center;">
-      <h3 style="font-size:16px;font-weight:900;margin-bottom:8px;" data-i18n="logout_confirm_title">Confirmation de déconnexion</h3>
-      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:18px;" data-i18n="logout_confirm_msg">Êtes-vous sûr de vouloir vous déconnecter ?</p>
-      <div style="display:flex;gap:10px;">
-        <button type="button" class="btn btn-dark btn-block" onclick="closeModal('logout-modal')" data-i18n="cancel">Annuler</button>
-        <button type="button" class="btn btn-danger btn-block" onclick="confirmLogoutSafe()" data-i18n="yes_confirm">Oui, confirmer</button>
-      </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script>
-    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
-    let activeCur = localStorage.getItem('volton_currency') || 'USDT';
-    let userWallets = [];
-    let currentRefCode = '';
+    (function () {
+      const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      let currentRefCode = '';
 
-    const I18N = {
-      fr: {
-        doc_title: 'VoltOn — Parrainer un Ami',
-        home: 'Accueil',
-        casino: 'Casino',
-        sports: 'Sports',
-        my_bets: 'Mes Paris',
-        promotions: 'Promotions',
-        elite_club: 'Club Élite',
-        partners: 'Partenaires',
-        partners_dash: 'Espace Partenaire',
-        nav_menu: 'Menu',
-        btn_close: 'Fermer',
-        menu_title: 'Navigation VoltOn',
-        menu_group_play: 'Jeux et Paris',
-        menu_group_wallet: 'Portefeuille',
-        menu_group_rewards: 'VIP et Partenaires',
-        login: 'Connexion',
-        register: "S'inscrire",
-        deposit: 'Dépôt',
-        withdraw: 'Retrait',
-        exchange: 'Échange',
-        currency: 'Devises',
-        vault: 'Coffre-fort',
-        tips: 'Pourboires',
-        transactions: 'Transactions',
-        rewards: 'Récompenses',
-        refer_friend: 'Parrainage',
-        my_stats: 'Statistiques',
-        settings: 'Paramètres',
-        logout: 'Se déconnecter',
-        total_balance: 'Solde total',
-        vip_active: 'Progression VIP active',
-        hero_badge: 'PROGRAMME DE PARRAINAGE',
-        hero_title: 'Parrainez vos amis & Gagnez des Commissions',
-        hero_sub: 'Partagez votre lien unique et recevez un pourcentage sur chaque mise de vos filleuls à vie, directement crédité sur votre solde.',
-        partner_upgrade: 'Programme Partenaires (35%)',
-        link_card_title: "Votre Lien d'Invitation Personnel",
-        link_card_sub: 'Copiez et partagez ce lien avec vos amis sur vos réseaux sociaux.',
-        guest_ref_placeholder: 'Connectez-vous pour obtenir votre lien',
-        guest_prompt: 'Connectez-vous à votre compte VoltOn pour activer votre code parrain unique.',
-        btn_copy: 'Copier le lien',
-        btn_share: 'Partager',
-        copy_short: 'Copier',
-        stat_code: 'Code Parrain',
-        stat_invited: 'Amis Invités',
-        stat_earnings: 'Gains Parrainage',
-        step1_title: 'Partagez votre lien',
-        step1_desc: "Envoyez votre lien d'invitation personnel ou votre code parrain à vos amis et votre communauté.",
-        step2_title: 'Vos amis jouent',
-        step2_desc: 'Dès leur inscription via votre lien, chaque mise sur le Casino ou les Sports est automatiquement liée à votre compte.',
-        step3_title: 'Encaissez à vie',
-        step3_desc: 'Cumulez vos commissions en temps réel sans plafond de gains et utilisez-les librement sur VoltOn.',
-        logout_confirm_title: 'Confirmation de déconnexion',
-        logout_confirm_msg: 'Êtes-vous sûr de vouloir vous déconnecter ?',
-        cancel: 'Annuler',
-        yes_confirm: 'Oui, confirmer',
-        toast_login_first: "Veuillez d'abord vous connecter",
-        toast_link_copied: 'Lien de parrainage copié',
-        toast_code_copied: 'Code parrain copié :',
-        share_text: 'Rejoins VoltOn via mon lien de parrainage :',
-        footer_copy: '© 2026 VoltOn. Tous droits réservés.'
-      },
-      en: {
-        doc_title: 'VoltOn — Refer a Friend',
-        home: 'Home',
-        casino: 'Casino',
-        sports: 'Sports',
-        my_bets: 'My Bets',
-        promotions: 'Promotions',
-        elite_club: 'Elite Club',
-        partners: 'Partners',
-        partners_dash: 'Partner Portal',
-        nav_menu: 'Menu',
-        btn_close: 'Close',
-        menu_title: 'VoltOn Navigation',
-        menu_group_play: 'Games & Sports',
-        menu_group_wallet: 'Wallet',
-        menu_group_rewards: 'VIP & Partners',
-        login: 'Sign In',
-        register: 'Sign Up',
-        deposit: 'Deposit',
-        withdraw: 'Withdraw',
-        exchange: 'Exchange',
-        currency: 'Currency',
-        vault: 'Vault',
-        tips: 'Tip',
-        transactions: 'Transactions',
-        rewards: 'Rewards',
-        refer_friend: 'Referrals',
-        my_stats: 'Statistics',
-        settings: 'Settings',
-        logout: 'Log Out',
-        total_balance: 'Total Balance',
-        vip_active: 'VIP progress active',
-        hero_badge: 'REFERRAL PROGRAM',
-        hero_title: 'Refer Friends & Earn Lifetime Commissions',
-        hero_sub: 'Share your unique referral link and earn a percentage on every wager placed by your referrals for life, credited directly to your balance.',
-        partner_upgrade: 'Partners Program (35%)',
-        link_card_title: 'Your Personal Invitation Link',
-        link_card_sub: 'Copy and share this link with your friends across your social channels.',
-        guest_ref_placeholder: 'Sign in to get your referral link',
-        guest_prompt: 'Sign in to your VoltOn account to activate your unique referral code.',
-        btn_copy: 'Copy Link',
-        btn_share: 'Share',
-        copy_short: 'Copy',
-        stat_code: 'Referral Code',
-        stat_invited: 'Invited Friends',
-        stat_earnings: 'Referral Earnings',
-        step1_title: 'Share Your Link',
-        step1_desc: 'Send your personal invitation link or referral code to your friends and community.',
-        step2_title: 'Your Friends Play',
-        step2_desc: 'Once they sign up through your link, every wager on Casino or Sports is automatically linked to your account.',
-        step3_title: 'Earn For Life',
-        step3_desc: 'Accumulate real-time commissions with no earning cap and use them freely on VoltOn.',
-        logout_confirm_title: 'Confirm Log Out',
-        logout_confirm_msg: 'Are you sure you want to log out?',
-        cancel: 'Cancel',
-        yes_confirm: 'Yes, confirm',
-        toast_login_first: 'Please sign in first',
-        toast_link_copied: 'Referral link copied',
-        toast_code_copied: 'Referral code copied:',
-        share_text: 'Join VoltOn using my referral link:',
-        footer_copy: '© 2026 VoltOn. All rights reserved.'
-      },
-      ar: {
-        doc_title: 'VoltOn — دعوة صديق',
-        home: 'الرئيسية',
-        casino: 'الكازينو',
-        sports: 'الرياضة',
-        my_bets: 'رهاناتي',
-        promotions: 'العروض',
-        elite_club: 'نادي النخبة',
-        partners: 'الشركاء',
-        partners_dash: 'لوحة الشريك',
-        nav_menu: 'القائمة',
-        btn_close: 'إغلاق',
-        menu_title: 'قائمة VoltOn',
-        menu_group_play: 'الألعاب والرهانات',
-        menu_group_wallet: 'المحفظة',
-        menu_group_rewards: 'النخبة والشركاء',
-        login: 'تسجيل الدخول',
-        register: 'إنشاء حساب',
-        deposit: 'إيداع',
-        withdraw: 'سحب',
-        exchange: 'تحويل',
-        currency: 'العملات',
-        vault: 'الخزنة',
-        tips: 'الإكراميات',
-        transactions: 'المعاملات',
-        rewards: 'المكافآت',
-        refer_friend: 'الإحالات',
-        my_stats: 'الإحصائيات',
-        settings: 'الإعدادات',
-        logout: 'تسجيل الخروج',
-        total_balance: 'الرصيد الإجمالي',
-        vip_active: 'تقدم VIP نشط',
-        hero_badge: 'برنامج دعوة الأصدقاء',
-        hero_title: 'قم بدعوة أصدقائك واربح عمولات مدى الحياة',
-        hero_sub: 'شارك رابط الإحالة الخاص بك واحصل على نسبة مئوية من كل رهان يقوم به أصدقاؤك مدى الحياة مباشرة في رصيدك.',
-        partner_upgrade: 'برنامج الشركاء (حتى 35%)',
-        link_card_title: 'رابط الدعوة الشخصي الخاص بك',
-        link_card_sub: 'انسخ هذا الرابط وشاركه مع أصدقائك عبر منصات التواصل الاجتماعي.',
-        guest_ref_placeholder: 'سجّل الدخول للحصول على رابط الإحالة الخاص بك',
-        guest_prompt: 'يرجى تسجيل الدخول إلى حسابك في VoltOn لتفعيل كود الإحالة الفريد الخاص بك.',
-        btn_copy: 'نسخ الرابط',
-        btn_share: 'مشاركة',
-        copy_short: 'نسخ',
-        stat_code: 'كود الإحالة',
-        stat_invited: 'الأصدقاء المدعوون',
-        stat_earnings: 'أرباح الإحالة',
-        step1_title: 'شارك رابطك الخاص',
-        step1_desc: 'أرسل رابط الدعوة الشخصي أو كود الإحالة الخاص بك إلى أصدقائك ومتابعيك.',
-        step2_title: 'أصدقاؤك يبدؤون اللعب',
-        step2_desc: 'بمجرد تسجيلهم عبر رابطك، يتم ربط جميع رهاناتهم في الكازينو والرياضة بحسابك تلقائياً.',
-        step3_title: 'اربح عمولات مدى الحياة',
-        step3_desc: 'اجمع عمولاتك في الوقت الفعلي بدون حد أقصى للأرباح واستخدمها بكل حرية في VoltOn.',
-        logout_confirm_title: 'تأكيد تسجيل الخروج',
-        logout_confirm_msg: 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
-        cancel: 'إلغاء',
-        yes_confirm: 'نعم، تأكيد',
-        toast_login_first: 'يرجى تسجيل الدخول أولاً',
-        toast_link_copied: 'تم نسخ رابط الإحالة بنجاح',
-        toast_code_copied: 'تم نسخ الكود:',
-        share_text: 'انضم إلى VoltOn عبر رابط الدعوة الخاص بي:',
-        footer_copy: '© 2026 VoltOn. جميع الحقوق محفوظة.'
-      }
-    };
-
-    function getLang() {
-      const saved = localStorage.getItem('volton_lang') || 'fr';
-      return I18N[saved] ? saved : 'fr';
-    }
-
-    function t(key) {
-      const l = getLang();
-      return I18N[l][key] || I18N.fr[key] || key;
-    }
-
-    function esc(s) {
-      return String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showToast(msg) {
-      const box = document.getElementById('toast-box');
-      if (!box) return;
-      const el = document.createElement('div');
-      el.className = 'toast-msg';
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
-    }
-
-    function slideTo(url, event) {
-      if (event) event.preventDefault();
-      closeMobileMenu();
-      const bar = document.getElementById('volton-slide-bar');
-      if (bar) {
-        bar.classList.remove('active');
-        void bar.offsetWidth;
-        bar.classList.add('active');
-      }
-      const stage = document.getElementById('page-stage');
-      stage.classList.add('slide-leave');
-      setTimeout(() => {
-        window.location.href = url;
-      }, 240);
-    }
-
-    function openMobileMenu() {
-      document.getElementById('mobile-sheet').classList.add('open');
-    }
-
-    function closeMobileMenu() {
-      document.getElementById('mobile-sheet').classList.remove('open');
-    }
-
-    function toggleDropdown(id, e) {
-      e.stopPropagation();
-      ['wallet-dropdown', 'profile-dropdown'].forEach((otherId) => {
-        if (otherId !== id) document.getElementById(otherId)?.classList.remove('open');
-      });
-      document.getElementById(id)?.classList.toggle('open');
-    }
-
-    document.addEventListener('click', () => {
-      ['wallet-dropdown', 'profile-dropdown'].forEach((id) => {
-        document.getElementById(id)?.classList.remove('open');
-      });
-    });
-
-    function closeModal(id) {
-      document.getElementById(id)?.classList.remove('open');
-    }
-
-    function openLogoutConfirmModal() {
-      document.getElementById('profile-dropdown')?.classList.remove('open');
-      document.getElementById('logout-modal').classList.add('open');
-    }
-
-    function confirmLogoutSafe() {
-      localStorage.removeItem('volton_token');
-      localStorage.removeItem('token');
-      closeModal('logout-modal');
-      window.location.href = '/index.html';
-    }
-
-    function selectTopCurrency(cur) {
-      activeCur = cur;
-      localStorage.setItem('volton_currency', cur);
-      renderTopWallets();
-      document.getElementById('wallet-dropdown')?.classList.remove('open');
-    }
-
-    function renderTopWallets() {
-      if (!userWallets.length) {
-        document.getElementById('top-cur-code').textContent = activeCur;
-        document.getElementById('top-cur-bal').textContent = '0.00';
-        return;
-      }
-      const w = userWallets.find((x) => x.currency === activeCur) || userWallets[0];
-      activeCur = w.currency;
-      const dec = ['BTC', 'ETH', 'SOL'].includes(activeCur) ? 5 : 2;
-      document.getElementById('top-cur-code').textContent = w.currency;
-      document.getElementById('top-cur-bal').textContent = Number(w.balance || 0).toFixed(dec);
-      document.getElementById('menu-total-balance').textContent = `${Number(w.balance || 0).toFixed(dec)} ${w.currency}`;
-
-      document.getElementById('top-wallet-menu').innerHTML = userWallets
-        .map((item) => {
-          const d = ['BTC', 'ETH', 'SOL'].includes(item.currency) ? 5 : 2;
-          return `
-            <button type="button" class="wallet-item ${item.currency === activeCur ? 'active' : ''}" onclick="selectTopCurrency('${esc(item.currency)}')">
-              <span>${esc(item.currency)}</span>
-              <span>${Number(item.balance || 0).toFixed(d)}</span>
-            </button>`;
-        })
-        .join('');
-    }
-
-    function applyGlobalLang() {
-      const l = getLang();
-      document.documentElement.lang = l;
-      document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-      document.title = t('doc_title');
-      document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const val = t(el.dataset.i18n);
-        if (val) el.textContent = val;
-      });
-      if (!currentRefCode) {
-        document.getElementById('ref-link').value = t('guest_ref_placeholder');
-      }
-    }
-
-    function copyTextSafe(text, successMsg) {
-      if (!text) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg));
-      } else {
-        const tmp = document.createElement('input');
-        tmp.value = text;
-        document.body.appendChild(tmp);
-        tmp.select();
-        document.execCommand('copy');
-        tmp.remove();
-        showToast(successMsg);
-      }
-    }
-
-    function copyRefLink() {
-      if (!currentRefCode) {
-        showToast(t('toast_login_first'));
-        return;
-      }
-      const val = document.getElementById('ref-link').value;
-      copyTextSafe(val, t('toast_link_copied'));
-    }
-
-    function copyRefCode() {
-      if (!currentRefCode) {
-        showToast(t('toast_login_first'));
-        return;
-      }
-      copyTextSafe(currentRefCode, `${t('toast_code_copied')} ${currentRefCode}`);
-    }
-
-    function shareRefLink() {
-      if (!currentRefCode) return;
-      const url = document.getElementById('ref-link').value;
-      if (navigator.share) {
-        navigator.share({
-          title: 'VoltOn Casino & Sports',
-          text: t('share_text'),
-          url
-        }).catch(() => {});
-      } else {
-        copyRefLink();
-      }
-    }
-
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'volton_lang') {
-        applyGlobalLang();
-      }
-      if (e.key === 'volton_currency' && e.newValue) {
-        activeCur = e.newValue;
-        renderTopWallets();
-      }
-    });
-
-    async function initPage() {
-      applyGlobalLang();
-      try {
-        const bootPromise = fetch('/api/public/bootstrap');
-        const mePromise = token
-          ? fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } })
-          : Promise.resolve(null);
-
-        const [bootRes, meRes] = await Promise.all([bootPromise, mePromise]);
-
-        if (bootRes && bootRes.ok) {
-          const boot = await bootRes.json();
-          if (boot.settings && boot.settings.logo_url) {
-            const logoEl = document.getElementById('api-logo');
-            if (logoEl) {
-              logoEl.src = boot.settings.logo_url;
-              document.getElementById('brand-logo-wrap')?.classList.add('has-img');
-            }
-          }
-        }
-
-        if (meRes && meRes.ok) {
-          const me = await meRes.json();
-          document.getElementById('guest-controls').style.display = 'none';
-          document.getElementById('auth-controls').style.display = 'flex';
-          document.getElementById('guest-ref-banner').style.display = 'none';
-
-          if (me.user) {
-            document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
-            document.getElementById('menu-vip-tier').textContent = me.user.vip_tier || 'Bronze I';
-          }
-
-          userWallets = Array.isArray(me.wallets) ? me.wallets : [];
-          renderTopWallets();
-
-          const code = me.user?.referral_code || 'VOLT-' + (me.user?.id || '100');
-          currentRefCode = code;
-          document.getElementById('ref-code').textContent = code;
-          document.getElementById('ref-link').value = window.location.origin + '/?ref=' + code;
-          document.getElementById('ref-count').textContent = me.referrals_count || 0;
-          document.getElementById('ref-earnings').textContent = '$' + Number(me.referral_earnings || 0).toFixed(2);
-          document.getElementById('share-ref-btn').style.display = 'inline-flex';
+      function goToPage(view, param, extraQuery) {
+        const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '') || 'home';
+        if (typeof window.navigate === 'function') {
+          window.navigate(cleanView, param || '', extraQuery || '');
         } else {
-          document.getElementById('guest-ref-banner').style.display = 'flex';
-        }
-      } catch (e) {
-        if (!token) {
-          document.getElementById('guest-ref-banner').style.display = 'flex';
+          window.location.href = cleanView === 'home' ? '/' : '/' + cleanView;
         }
       }
-    }
+      window.goToPage = goToPage;
 
-    document.addEventListener('DOMContentLoaded', initPage);
+      window.promptLogin = function () {
+        if (typeof window.openAuthModal === 'function') {
+          window.openAuthModal('login');
+        } else {
+          goToPage('home');
+        }
+      };
+
+      const I18N = {
+        fr: {
+          doc_title: 'VoltOn — Parrainer un Ami',
+          login: 'Connexion',
+          hero_badge: 'PROGRAMME DE PARRAINAGE',
+          hero_title: 'Parrainez vos amis & Gagnez des Commissions',
+          hero_sub: 'Partagez votre lien unique et recevez un pourcentage sur chaque mise de vos filleuls à vie, directement crédité sur votre solde.',
+          partner_upgrade: 'Programme Partenaires (35%)',
+          link_card_title: "Votre Lien d'Invitation Personnel",
+          link_card_sub: 'Copiez et partagez ce lien avec vos amis sur vos réseaux sociaux.',
+          guest_ref_placeholder: 'Connectez-vous pour obtenir votre lien',
+          guest_prompt: 'Connectez-vous à votre compte VoltOn pour activer votre code parrain unique.',
+          btn_copy: 'Copier le lien',
+          btn_share: 'Partager',
+          copy_short: 'Copier',
+          stat_code: 'Code Parrain',
+          stat_invited: 'Amis Invités',
+          stat_earnings: 'Gains Parrainage',
+          step1_title: 'Partagez votre lien',
+          step1_desc: "Envoyez votre lien d'invitation personnel ou votre code parrain à vos amis et votre communauté.",
+          step2_title: 'Vos amis jouent',
+          step2_desc: 'Dès leur inscription via votre lien, chaque mise sur le Casino ou les Sports est automatiquement liée à votre compte.',
+          step3_title: 'Encaissez à vie',
+          step3_desc: 'Cumulez vos commissions en temps réel sans plafond de gains et utilisez-les librement sur VoltOn.',
+          toast_login_first: "Veuillez d'abord vous connecter",
+          toast_link_copied: 'Lien de parrainage copié',
+          toast_code_copied: 'Code parrain copié :',
+          share_text: 'Rejoins VoltOn via mon lien de parrainage :'
+        },
+        en: {
+          doc_title: 'VoltOn — Refer a Friend',
+          login: 'Sign In',
+          hero_badge: 'REFERRAL PROGRAM',
+          hero_title: 'Refer Friends & Earn Lifetime Commissions',
+          hero_sub: 'Share your unique referral link and earn a percentage on every wager placed by your referrals for life, credited directly to your balance.',
+          partner_upgrade: 'Partners Program (35%)',
+          link_card_title: 'Your Personal Invitation Link',
+          link_card_sub: 'Copy and share this link with your friends across your social channels.',
+          guest_ref_placeholder: 'Sign in to get your referral link',
+          guest_prompt: 'Sign in to your VoltOn account to activate your unique referral code.',
+          btn_copy: 'Copy Link',
+          btn_share: 'Share',
+          copy_short: 'Copy',
+          stat_code: 'Referral Code',
+          stat_invited: 'Invited Friends',
+          stat_earnings: 'Referral Earnings',
+          step1_title: 'Share Your Link',
+          step1_desc: 'Send your personal invitation link or referral code to your friends and community.',
+          step2_title: 'Your Friends Play',
+          step2_desc: 'Once they sign up through your link, every wager on Casino or Sports is automatically linked to your account.',
+          step3_title: 'Earn For Life',
+          step3_desc: 'Accumulate real-time commissions with no earning cap and use them freely on VoltOn.',
+          toast_login_first: 'Please sign in first',
+          toast_link_copied: 'Referral link copied',
+          toast_code_copied: 'Referral code copied:',
+          share_text: 'Join VoltOn using my referral link:'
+        },
+        ar: {
+          doc_title: 'VoltOn — دعوة صديق',
+          login: 'تسجيل الدخول',
+          hero_badge: 'برنامج دعوة الأصدقاء',
+          hero_title: 'قم بدعوة أصدقائك واربح عمولات مدى الحياة',
+          hero_sub: 'شارك رابط الإحالة الخاص بك واحصل على نسبة مئوية من كل رهان يقوم به أصدقاؤك مدى الحياة مباشرة في رصيدك.',
+          partner_upgrade: 'برنامج الشركاء (حتى 35%)',
+          link_card_title: 'رابط الدعوة الشخصي الخاص بك',
+          link_card_sub: 'انسخ هذا الرابط وشاركه مع أصدقائك عبر منصات التواصل الاجتماعي.',
+          guest_ref_placeholder: 'سجّل الدخول للحصول على رابط الإحالة الخاص بك',
+          guest_prompt: 'يرجى تسجيل الدخول إلى حسابك في VoltOn لتفعيل كود الإحالة الفريد الخاص بك.',
+          btn_copy: 'نسخ الرابط',
+          btn_share: 'مشاركة',
+          copy_short: 'نسخ',
+          stat_code: 'كود الإحالة',
+          stat_invited: 'الأصدقاء المدعوون',
+          stat_earnings: 'أرباح الإحالة',
+          step1_title: 'شارك رابطك الخاص',
+          step1_desc: 'أرسل رابط الدعوة الشخصي أو كود الإحالة الخاص بك إلى أصدقائك ومتابعيك.',
+          step2_title: 'أصدقاؤك يبدؤون اللعب',
+          step2_desc: 'بمجرد تسجيلهم عبر رابطك، يتم ربط جميع رهاناتهم في الكازينو والرياضة بحسابك تلقائياً.',
+          step3_title: 'اربح عمولات مدى الحياة',
+          step3_desc: 'اجمع عمولاتك في الوقت الفعلي بدون حد أقصى للأرباح واستخدمها بكل حرية في VoltOn.',
+          toast_login_first: 'يرجى تسجيل الدخول أولاً',
+          toast_link_copied: 'تم نسخ رابط الإحالة بنجاح',
+          toast_code_copied: 'تم نسخ الكود:',
+          share_text: 'انضم إلى VoltOn عبر رابط الدعوة الخاص بي:'
+        }
+      };
+
+      function getLang() {
+        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'fr';
+        return I18N[saved] ? saved : 'fr';
+      }
+
+      function t(key) {
+        const l = getLang();
+        return I18N[l][key] || I18N.fr[key] || key;
+      }
+
+      function showToast(msg) {
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+        const el = document.createElement('div');
+        el.className = 'toast-msg';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      function applyGlobalLang() {
+        const l = getLang();
+        document.documentElement.lang = l;
+        document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+        document.title = t('doc_title');
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const val = t(el.dataset.i18n);
+          if (val) el.textContent = val;
+        });
+        if (!currentRefCode) {
+          const inp = document.getElementById('ref-link');
+          if (inp) inp.value = t('guest_ref_placeholder');
+        }
+      }
+
+      function copyTextSafe(text, successMsg) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+        } else {
+          const tmp = document.createElement('input');
+          tmp.value = text;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          tmp.remove();
+          showToast(successMsg);
+        }
+      }
+
+      window.copyRefLink = function () {
+        if (!currentRefCode) {
+          showToast(t('toast_login_first'));
+          return;
+        }
+        const val = document.getElementById('ref-link')?.value;
+        copyTextSafe(val, t('toast_link_copied'));
+      };
+
+      window.copyRefCode = function () {
+        if (!currentRefCode) {
+          showToast(t('toast_login_first'));
+          return;
+        }
+        copyTextSafe(currentRefCode, `${t('toast_code_copied')} ${currentRefCode}`);
+      };
+
+      window.shareRefLink = function () {
+        if (!currentRefCode) return;
+        const url = document.getElementById('ref-link')?.value;
+        if (navigator.share) {
+          navigator.share({
+            title: 'VoltOn Casino & Sports',
+            text: t('share_text'),
+            url
+          }).catch(() => {});
+        } else {
+          window.copyRefLink();
+        }
+      };
+
+      function onStorageChange(e) {
+        if (e.key === 'volton_lang') {
+          applyGlobalLang();
+        }
+      }
+      window.addEventListener('storage', onStorageChange);
+
+      // Cleanup hook called by index.html before leaving this subpage
+      window.__voltonCleanupSubpage = function () {
+        window.removeEventListener('storage', onStorageChange);
+      };
+
+      async function initPage() {
+        applyGlobalLang();
+        if (!token) {
+          const guestBanner = document.getElementById('guest-ref-banner');
+          if (guestBanner) guestBanner.style.display = 'flex';
+          return;
+        }
+
+        try {
+          const meRes = await fetch('/api/me', {
+            headers: { Authorization: 'Bearer ' + token }
+          });
+
+          if (meRes && meRes.ok) {
+            const me = await meRes.json();
+            const guestBanner = document.getElementById('guest-ref-banner');
+            if (guestBanner) guestBanner.style.display = 'none';
+
+            const code = me.user?.referral_code || 'VOLT-' + (me.user?.id || '100');
+            currentRefCode = code;
+
+            const codeEl = document.getElementById('ref-code');
+            const linkEl = document.getElementById('ref-link');
+            const countEl = document.getElementById('ref-count');
+            const earnEl = document.getElementById('ref-earnings');
+            const shareBtn = document.getElementById('share-ref-btn');
+
+            if (codeEl) codeEl.textContent = code;
+            if (linkEl) linkEl.value = window.location.origin + '/?ref=' + code;
+            if (countEl) countEl.textContent = me.referrals_count || 0;
+            if (earnEl) earnEl.textContent = '$' + Number(me.referral_earnings || 0).toFixed(2);
+            if (shareBtn) shareBtn.style.display = 'inline-flex';
+          } else {
+            const guestBanner = document.getElementById('guest-ref-banner');
+            if (guestBanner) guestBanner.style.display = 'flex';
+          }
+        } catch (e) {
+          const guestBanner = document.getElementById('guest-ref-banner');
+          if (guestBanner) guestBanner.style.display = 'flex';
+        }
+      }
+
+      initPage();
+    })();
   </script>
 </body>
 </html>

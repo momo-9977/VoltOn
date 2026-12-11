@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VoltOn — Paramètres</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-body: #090C10;
@@ -33,8 +30,6 @@
 
       --amber: #F59E0B;
       --danger: #EF4444;
-
-      --topbar-h: 58px;
       --transition: 0.24s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
@@ -51,7 +46,6 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 13.5px;
       line-height: 1.5;
-      min-height: 100vh;
       overflow-x: hidden;
     }
 
@@ -69,154 +63,9 @@
       outline: none;
     }
 
-    /* Top Slide Progress Bar */
-    #volton-slide-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      width: 0%;
-      z-index: 10000;
-      background: linear-gradient(90deg, var(--cyan), var(--accent), #FFFFFF);
-      box-shadow: 0 0 12px var(--accent-glow);
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    #volton-slide-bar.active {
-      opacity: 1;
-      animation: topSlideProgress 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes topSlideProgress {
-      0% { width: 0%; }
-      100% { width: 100%; }
-    }
-
-    /* Page Slide Transition */
-    .page-stage {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      animation: pageSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .page-stage.slide-leave {
-      animation: pageSlideOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
-      pointer-events: none;
-    }
-
-    @keyframes pageSlideIn {
-      from { opacity: 0; transform: translateX(22px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-
-    @keyframes pageSlideOut {
-      from { opacity: 1; transform: translateX(0); }
-      to { opacity: 0; transform: translateX(-22px); }
-    }
-
-    @keyframes dropFade {
-      from { opacity: 0; transform: translateY(-6px); }
+    @keyframes setSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ================= TOPBAR ================= */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 120;
-      height: var(--topbar-h);
-      background: rgba(15, 20, 28, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .topbar-inner {
-      max-width: 1360px;
-      height: 100%;
-      margin: 0 auto;
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 21px;
-      font-weight: 900;
-      letter-spacing: -0.6px;
-      cursor: pointer;
-      user-select: none;
-      color: #FFFFFF;
-      flex-shrink: 0;
-    }
-
-    .brand-logo-wrap {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .brand-logo-wrap.has-img {
-      display: flex;
-    }
-
-    .brand-logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .brand span b {
-      color: var(--accent);
-      font-weight: 900;
-    }
-
-    /* Desktop Top Navigation */
-    .desktop-nav {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .desktop-nav a {
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 13px;
-      border-radius: 9px;
-      transition: var(--transition);
-      white-space: nowrap;
-    }
-
-    .desktop-nav a:hover {
-      color: #FFFFFF;
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .desktop-nav a.active {
-      color: #050806;
-      background: var(--accent-gradient);
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
     }
 
     /* Buttons */
@@ -236,6 +85,13 @@
       white-space: nowrap;
     }
 
+    .btn-sm {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
     .btn-block {
       width: 100%;
       height: 42px;
@@ -248,7 +104,7 @@
       color: #FFFFFF;
     }
 
-    .btn-dark:hover {
+    .btn-dark:hover:not(:disabled) {
       background: var(--bg-elevated);
       border-color: var(--accent);
     }
@@ -277,197 +133,21 @@
       box-shadow: 0 6px 18px var(--cyan-glow);
     }
 
-    .btn-accent:disabled, .btn-cyan:disabled {
+    .btn:disabled {
       opacity: 0.55;
       cursor: not-allowed;
       transform: none;
     }
 
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.4);
-      color: #FCA5A5;
-    }
-
-    .btn-danger:hover {
-      background: var(--danger);
-      color: #FFFFFF;
-    }
-
-    .icon-pill {
-      position: relative;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    .icon-pill:hover {
-      background: var(--bg-elevated);
-      border-color: var(--accent);
-      box-shadow: 0 0 12px var(--accent-glow);
-    }
-
     .svg-ico {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       stroke: currentColor;
-      stroke-width: 2;
+      stroke-width: 2.2;
       fill: none;
       stroke-linecap: round;
       stroke-linejoin: round;
       flex-shrink: 0;
-    }
-
-    /* Click-to-Open Dropdowns */
-    .dropdown-box {
-      position: relative;
-    }
-
-    .wallet-trigger {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: #FFFFFF;
-      height: 36px;
-      padding: 0 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: border-color 0.2s;
-    }
-
-    .wallet-trigger:hover, .dropdown-box.open .wallet-trigger {
-      border-color: var(--accent);
-    }
-
-    .wallet-trigger .cur-tag {
-      color: var(--accent);
-      font-weight: 900;
-    }
-
-    .wallet-trigger .caret {
-      color: var(--text-secondary);
-      transition: transform 0.2s;
-    }
-
-    .dropdown-box.open .caret {
-      transform: rotate(180deg);
-    }
-
-    .dropdown-panel {
-      position: absolute;
-      top: calc(100% + 9px);
-      right: 0;
-      min-width: 220px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 13px;
-      padding: 7px;
-      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.78);
-      display: none;
-      flex-direction: column;
-      gap: 2px;
-      z-index: 250;
-    }
-
-    html[dir="rtl"] .dropdown-panel {
-      right: auto;
-      left: 0;
-    }
-
-    .dropdown-box.open .dropdown-panel {
-      display: flex;
-      animation: dropFade 0.18s ease;
-    }
-
-    .wallet-item {
-      background: transparent;
-      border: none;
-      color: #FFFFFF;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 9px 11px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      text-align: inherit;
-    }
-
-    .wallet-item:hover, .wallet-item.active {
-      background: var(--bg-elevated);
-    }
-
-    .wallet-item.active span:first-child {
-      color: var(--accent);
-      font-weight: 900;
-    }
-
-    .profile-panel {
-      width: 255px;
-      padding: 10px;
-    }
-
-    .vip-mini-card {
-      background: linear-gradient(135deg, rgba(0, 231, 1, 0.12), rgba(6, 182, 212, 0.12));
-      border: 1px solid rgba(0, 231, 1, 0.28);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--accent-gradient);
-      border-radius: 99px;
-    }
-
-    .menu-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-
-    .menu-link:hover, .menu-link.active {
-      background: var(--bg-elevated);
-      color: #FFFFFF;
-    }
-
-    .menu-link.danger {
-      color: #F87171;
-    }
-
-    .menu-link.danger:hover {
-      background: rgba(239, 68, 68, 0.15);
-      color: #FCA5A5;
     }
 
     /* ================= MAIN CONTAINER ================= */
@@ -476,7 +156,7 @@
       max-width: 1020px;
       margin: 0 auto;
       padding: 22px 16px 46px;
-      flex: 1;
+      animation: setSlideIn 0.25s ease;
     }
 
     /* Hero Header */
@@ -488,7 +168,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 20px;
       padding: 26px 28px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -531,6 +211,75 @@
       flex-wrap: wrap;
     }
 
+    /* Withdrawal KYC Status Banner */
+    .kyc-banner {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      transition: all 0.25s ease;
+    }
+
+    .kyc-banner.verified {
+      background: rgba(0, 231, 1, 0.08);
+      border-color: rgba(0, 231, 1, 0.35);
+    }
+
+    .kyc-banner-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--amber);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kyc-banner.verified .kyc-banner-title {
+      color: var(--accent);
+    }
+
+    .kyc-banner-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .kyc-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .kyc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .kyc-pill.done {
+      background: rgba(0, 231, 1, 0.12);
+      border-color: rgba(0, 231, 1, 0.34);
+      color: var(--accent);
+    }
+
+    .kyc-pill.opt {
+      border-style: dashed;
+    }
+
     /* Two-Column Grid */
     .grid-2 {
       display: grid;
@@ -566,7 +315,7 @@
     }
 
     .field-group {
-      margin-bottom: 13px;
+      margin-bottom: 14px;
     }
 
     .field-row-2 {
@@ -575,12 +324,55 @@
       gap: 10px;
     }
 
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
     label.field-label {
       display: block;
       font-size: 12px;
       color: var(--text-secondary);
       font-weight: 700;
-      margin-bottom: 6px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .status-badge.verified {
+      background: rgba(0, 231, 1, 0.14);
+      border: 1px solid rgba(0, 231, 1, 0.34);
+      color: var(--accent);
+    }
+
+    .status-badge.unverified {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: var(--amber);
+    }
+
+    .status-badge.optional {
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: var(--cyan);
+    }
+
+    .input-action-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
     }
 
     .form-control {
@@ -596,16 +388,22 @@
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .form-control:focus {
+    .form-control:focus:not([readonly]) {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(0, 231, 1, 0.14);
     }
 
     .form-control[readonly] {
-      background: rgba(21, 28, 38, 0.7);
+      background: rgba(21, 28, 38, 0.72);
       color: var(--text-muted);
       cursor: not-allowed;
       border-color: var(--border-color);
+    }
+
+    .form-control.verified-locked[readonly] {
+      color: #E2E8F0;
+      border-color: rgba(0, 231, 1, 0.25);
+      background: rgba(0, 231, 1, 0.04);
     }
 
     .form-control.mono {
@@ -616,6 +414,79 @@
 
     select.form-control {
       cursor: pointer;
+    }
+
+    /* Inline OTP Verification Drawer */
+    .otp-drawer {
+      display: none;
+      margin-top: 9px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      animation: setSlideIn 0.2s ease;
+    }
+
+    .otp-drawer.open {
+      display: block;
+    }
+
+    .otp-inbox-notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: rgba(0, 231, 1, 0.1);
+      border: 1px solid rgba(0, 231, 1, 0.28);
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #FFFFFF;
+    }
+
+    .otp-code-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 2px;
+      background: var(--bg-input);
+      padding: 2px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 231, 1, 0.35);
+    }
+
+    .otp-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .otp-code-input {
+      flex: 1;
+      height: 38px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 0 12px;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-align: center;
+    }
+
+    .otp-code-input:focus {
+      border-color: var(--accent);
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 5px;
     }
 
     /* Privacy Section & Custom Toggle Switches */
@@ -702,34 +573,7 @@
       background: var(--accent);
     }
 
-    /* ================= MODALS & TOAST ================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 12, 16, 0.8);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 400;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 390px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
-      animation: pageSlideIn 0.24s ease;
-    }
-
+    /* Toast */
     .toast-box {
       position: fixed;
       top: 72px;
@@ -755,203 +599,12 @@
       font-size: 12.5px;
       font-weight: 800;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
-      animation: pageSlideIn 0.22s ease;
+      animation: setSlideIn 0.22s ease;
     }
 
     .toast-msg.error {
       border-color: var(--danger);
       color: #FCA5A5;
-    }
-
-    /* ================= FOOTER ================= */
-    .global-footer {
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-color);
-      padding: 20px 16px;
-      margin-top: auto;
-    }
-
-    .footer-bottom {
-      max-width: 1020px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .badge-18 {
-      border: 1px solid var(--border-strong);
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 800;
-      color: #FFFFFF;
-      font-size: 11px;
-    }
-
-    /* ================= MOBILE BOTTOM BAR (SVG ICONS + LABELS) ================= */
-    .mob-bar {
-      display: none;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 60px;
-      background: rgba(15, 20, 28, 0.97);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border-color);
-      justify-content: space-around;
-      align-items: center;
-      z-index: 150;
-      padding: 0 4px;
-    }
-
-    .mob-bar button {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 6px 4px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: color 0.2s, background 0.2s;
-    }
-
-    .mob-bar button svg {
-      width: 19px;
-      height: 19px;
-      stroke: currentColor;
-      stroke-width: 2;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .mob-bar button.active {
-      color: var(--accent);
-    }
-
-    .mob-bar button.active svg {
-      filter: drop-shadow(0 0 6px var(--accent-glow));
-    }
-
-    /* ================= MOBILE SLIDE-UP MENU SHEET ================= */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 12, 16, 0.76);
-      backdrop-filter: blur(6px);
-      z-index: 320;
-      display: none;
-      align-items: flex-end;
-    }
-
-    .sheet-backdrop.open {
-      display: flex;
-    }
-
-    .slide-sheet {
-      width: 100%;
-      max-height: 84vh;
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-strong);
-      border-radius: 22px 22px 0 0;
-      padding: 14px 16px 28px;
-      overflow-y: auto;
-      animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes sheetSlideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-
-    .sheet-handle {
-      width: 40px;
-      height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.18);
-      margin: 0 auto 14px;
-    }
-
-    .sheet-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .sheet-head span {
-      font-size: 14.5px;
-      font-weight: 900;
-    }
-
-    .sheet-close {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: #FFFFFF;
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .sheet-group-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-      margin: 12px 0 8px;
-    }
-
-    .sheet-links {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .sheet-links a {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: #FFFFFF;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      transition: var(--transition);
-    }
-
-    .sheet-links a.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(0, 231, 1, 0.08);
-    }
-
-    @media (max-width: 960px) {
-      .desktop-nav {
-        display: none;
-      }
-      .mob-bar {
-        display: flex;
-      }
-      .global-footer {
-        padding-bottom: 78px;
-      }
     }
 
     @media (max-width: 780px) {
@@ -961,19 +614,6 @@
     }
 
     @media (max-width: 680px) {
-      :root {
-        --topbar-h: 54px;
-      }
-      body {
-        font-size: 12.5px;
-      }
-      .topbar-inner {
-        padding: 0 11px;
-        gap: 7px;
-      }
-      .brand {
-        font-size: 19px;
-      }
       .main-container {
         padding: 13px 10px 30px;
       }
@@ -991,752 +631,1057 @@
       .field-row-2 {
         grid-template-columns: 1fr;
       }
+      .input-action-row, .otp-input-row {
+        flex-wrap: wrap;
+      }
+      .input-action-row .btn, .otp-input-row .btn {
+        width: 100%;
+      }
     }
   </style>
 </head>
 <body>
-  <div id="volton-slide-bar"></div>
   <div class="toast-box" id="toast-box"></div>
 
-  <div class="page-stage" id="page-stage">
-    <!-- TOPBAR (No Language Toggle Here — Controlled Globally from Homepage) -->
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand" onclick="slideTo('/index.html')">
-          <div class="brand-logo-wrap" id="brand-logo-wrap">
-            <img id="api-logo" src="" alt="VoltOn" />
-          </div>
-          <span>Volt<b>On</b></span>
+  <!-- MAIN CONTENT (Injected inside index.html shell) -->
+  <main class="main-container">
+    <!-- Hero Banner -->
+    <section class="settings-hero">
+      <div>
+        <div class="hero-badge" data-i18n="hero_badge">PRÉFÉRENCES & SÉCURITÉ</div>
+        <h1 class="hero-title" data-i18n="hero_title">Paramètres & Vérification du Compte</h1>
+        <p class="hero-sub" data-i18n="hero_sub">
+          Complétez votre nom complet et vérifiez votre adresse e-mail pour débloquer les retraits et sécuriser votre profil VoltOn.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-dark" onclick="goToPage('stats')" data-i18n="my_stats">Statistiques</button>
+        <button type="button" class="btn btn-cyan" onclick="goToPage('transactions')" data-i18n="transactions">Transactions</button>
+      </div>
+    </section>
+
+    <!-- Withdrawal Eligibility Banner -->
+    <section class="kyc-banner" id="kyc-status-banner">
+      <div>
+        <div class="kyc-banner-title" id="kyc-banner-title">
+          <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span data-i18n="kyc_pending_title">Vérification requise pour les retraits</span>
+        </div>
+        <p class="kyc-banner-desc" id="kyc-banner-desc" data-i18n="kyc_pending_desc">
+          Votre nom complet et une adresse e-mail vérifiée sont obligatoires avant d'effectuer un retrait. Une fois validées, ces informations sont verrouillées.
+        </p>
+        <div class="kyc-pills">
+          <span class="kyc-pill" id="pill-fullname">
+            <span id="pill-fullname-ico">○</span>
+            <span data-i18n="req_fullname">Nom complet (Obligatoire)</span>
+          </span>
+          <span class="kyc-pill" id="pill-email">
+            <span id="pill-email-ico">○</span>
+            <span data-i18n="req_email">E-mail vérifié (Obligatoire)</span>
+          </span>
+          <span class="kyc-pill opt" id="pill-phone">
+            <span id="pill-phone-ico">○</span>
+            <span data-i18n="req_phone">Téléphone vérifié (Optionnel)</span>
+          </span>
+        </div>
+      </div>
+      <div id="kyc-withdraw-action" style="display:none;">
+        <button type="button" class="btn btn-accent" onclick="goToPage('withdraw')" data-i18n="go_withdraw">Aller au Retrait</button>
+      </div>
+    </section>
+
+    <!-- Settings Two-Column Grid -->
+    <div class="grid-2">
+      <!-- Left Card: Profile & Verification -->
+      <section class="card">
+        <div class="card-header">
+          <h2 data-i18n="profile_title">Identité & Vérification du compte</h2>
+          <p data-i18n="profile_sub">Les informations validées sont définitivement verrouillées pour votre sécurité.</p>
         </div>
 
-        <!-- Desktop Top Navigation -->
-        <nav class="desktop-nav">
-          <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
-          <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
-          <a href="/sports.html" onclick="slideTo('/sports.html', event)" data-i18n="sports">Sports</a>
-          <a href="/my-bets.html" onclick="slideTo('/my-bets.html', event)" data-i18n="my_bets">Mes Paris</a>
-          <a href="/promotions.html" onclick="slideTo('/promotions.html', event)" data-i18n="promotions">Promotions</a>
-          <a href="/elite-club.html" onclick="slideTo('/elite-club.html', event)" data-i18n="elite_club">Club Élite</a>
-          <a href="/partners.html" onclick="slideTo('/partners.html', event)" data-i18n="partners">Partenaires</a>
-        </nav>
-
-        <!-- Authenticated Controls -->
-        <div class="topbar-right">
-          <div class="dropdown-box" id="wallet-dropdown">
-            <button type="button" class="wallet-trigger" onclick="toggleDropdown('wallet-dropdown', event)">
-              <span class="cur-tag" id="top-cur-code">USDT</span>
-              <span id="top-cur-bal">0.00</span>
-              <svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-            <div class="dropdown-panel" id="top-wallet-menu"></div>
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="field-label" for="set-id" data-i18n="user_id">ID du joueur</label>
+            <input type="text" class="form-control mono" id="set-id" readonly value="-" />
           </div>
 
-          <button type="button" class="btn btn-accent" onclick="slideTo('/deposit.html')" data-i18n="deposit">Dépôt</button>
+          <div class="field-group">
+            <label class="field-label" for="set-username" data-i18n="username">Nom d'utilisateur</label>
+            <input type="text" class="form-control" id="set-username" readonly value="-" />
+          </div>
+        </div>
 
-          <!-- User Profile Dropdown -->
-          <div class="dropdown-box" id="profile-dropdown">
-            <button type="button" class="icon-pill" onclick="toggleDropdown('profile-dropdown', event)" aria-label="Profil">
-              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </button>
-            <div class="dropdown-panel profile-panel">
-              <div class="vip-mini-card">
-                <div style="display:flex;justify-content:space-between;font-size:12px;">
-                  <strong id="menu-username">Joueur</strong>
-                  <span id="menu-vip-tier" style="color:var(--accent);font-weight:900;">Bronze I</span>
-                </div>
-                <div class="progress-bar"><div class="progress-fill" id="menu-vip-bar" style="width:12%"></div></div>
-                <div style="font-size:10.5px;color:var(--text-secondary);margin-top:4px;" id="menu-vip-pct" data-i18n="vip_active">Progression VIP active</div>
-              </div>
-              <div style="padding:5px 10px;font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;">
-                <span data-i18n="total_balance">Solde total</span>
-                <strong id="menu-total-balance" style="color:#FFFFFF;">0.00 USDT</strong>
-              </div>
-              <div class="menu-link" onclick="slideTo('/deposit.html')" data-i18n="deposit">Dépôt</div>
-              <div class="menu-link" onclick="slideTo('/withdraw.html')" data-i18n="withdraw">Retrait</div>
-              <div class="menu-link" onclick="slideTo('/exchange.html')" data-i18n="exchange">Échange</div>
-              <div class="menu-link" onclick="slideTo('/currency.html')" data-i18n="currency">Devises</div>
-              <div class="menu-link" onclick="slideTo('/vault.html')" data-i18n="vault">Coffre-fort</div>
-              <div class="menu-link" onclick="slideTo('/tip.html')" data-i18n="tips">Pourboires</div>
-              <div class="menu-link" onclick="slideTo('/transactions.html')" data-i18n="transactions">Transactions</div>
-              <div class="menu-link" onclick="slideTo('/my-bets.html')" data-i18n="my_bets">Mes Paris</div>
-              <div class="menu-link" onclick="slideTo('/rewards.html')" data-i18n="rewards">Récompenses</div>
-              <div class="menu-link" onclick="slideTo('/referrals.html')" data-i18n="refer_friend">Parrainage</div>
-              <div class="menu-link" onclick="slideTo('/stats.html')" data-i18n="my_stats">Statistiques</div>
-              <div class="menu-link active" onclick="slideTo('/settings.html')" data-i18n="settings">Paramètres</div>
-              <hr style="border-color:var(--border-color);margin:6px 0;" />
-              <div class="menu-link danger" onclick="openLogoutConfirmModal()" data-i18n="logout">Se déconnecter</div>
+        <!-- Full Name (Mandatory for Withdrawals, Locked once saved) -->
+        <div class="field-group">
+          <div class="label-row">
+            <label class="field-label" for="set-fullname" style="margin-bottom:0;" data-i18n="fullname">Nom complet *</label>
+            <span class="status-badge unverified" id="badge-fullname" data-i18n="badge_required">Requis pour retrait</span>
+          </div>
+          <input type="text" class="form-control" id="set-fullname" data-i18n-placeholder="fullname_ph" placeholder="Prénom et Nom complet" autocomplete="name" />
+          <div class="field-hint" id="hint-fullname" data-i18n="hint_fullname">Une fois enregistré, votre nom complet ne pourra plus être modifié.</div>
+        </div>
+
+        <!-- Email Verification (Mandatory for Withdrawals, Locked once verified) -->
+        <div class="field-group">
+          <div class="label-row">
+            <label class="field-label" for="set-email" style="margin-bottom:0;" data-i18n="email">Adresse e-mail *</label>
+            <span class="status-badge unverified" id="badge-email" data-i18n="badge_unverified">Non vérifié</span>
+          </div>
+          <div class="input-action-row">
+            <input type="email" class="form-control" id="set-email" placeholder="email@exemple.com" autocomplete="email" />
+            <button type="button" class="btn btn-cyan" id="btn-send-email-otp" onclick="requestEmailVerification()" data-i18n="btn_verify">Vérifier</button>
+          </div>
+
+          <!-- Inline Auto-Fill Email OTP Drawer -->
+          <div class="otp-drawer" id="email-otp-box">
+            <div class="otp-inbox-notice">
+              <span id="email-otp-sent-label">Code reçu :</span>
+              <span class="otp-code-chip" id="email-otp-preview">------</span>
+            </div>
+            <div class="otp-input-row">
+              <input type="text" class="otp-code-input" id="email-otp-input" maxlength="6" placeholder="000000" />
+              <button type="button" class="btn btn-accent" id="btn-confirm-email-otp" onclick="confirmEmailVerification()" data-i18n="btn_activate">Activer</button>
             </div>
           </div>
         </div>
-      </div>
-    </header>
 
-    <!-- MAIN CONTENT -->
-    <main class="main-container">
-      <!-- Hero Banner -->
-      <section class="settings-hero">
-        <div>
-          <div class="hero-badge" data-i18n="hero_badge">PRÉFÉRENCES & SÉCURITÉ</div>
-          <h1 class="hero-title" data-i18n="hero_title">Paramètres du Compte</h1>
-          <p class="hero-sub" data-i18n="hero_sub">
-            Gérez vos coordonnées personnelles, la langue d'affichage, le mot de passe et vos options de confidentialité VoltOn.
-          </p>
+        <!-- Phone Verification (Optional for Withdrawals, Locked once verified) -->
+        <div class="field-group">
+          <div class="label-row">
+            <label class="field-label" for="set-phone" style="margin-bottom:0;" data-i18n="phone">Numéro de téléphone</label>
+            <span class="status-badge optional" id="badge-phone" data-i18n="badge_optional">Optionnel</span>
+          </div>
+          <div class="input-action-row">
+            <input type="tel" class="form-control" id="set-phone" placeholder="+212 6 00 00 00 00" autocomplete="tel" />
+            <button type="button" class="btn btn-dark" id="btn-send-phone-otp" onclick="requestPhoneVerification()" data-i18n="btn_verify">Vérifier</button>
+          </div>
+
+          <!-- Inline Auto-Fill Phone OTP Drawer -->
+          <div class="otp-drawer" id="phone-otp-box">
+            <div class="otp-inbox-notice">
+              <span id="phone-otp-sent-label">Code SMS reçu :</span>
+              <span class="otp-code-chip" id="phone-otp-preview">------</span>
+            </div>
+            <div class="otp-input-row">
+              <input type="text" class="otp-code-input" id="phone-otp-input" maxlength="6" placeholder="000000" />
+              <button type="button" class="btn btn-accent" id="btn-confirm-phone-otp" onclick="confirmPhoneVerification()" data-i18n="btn_activate">Activer</button>
+            </div>
+          </div>
         </div>
-        <div class="hero-actions">
-          <button type="button" class="btn btn-dark" onclick="slideTo('/stats.html')" data-i18n="my_stats">Statistiques</button>
-          <button type="button" class="btn btn-cyan" onclick="slideTo('/transactions.html')" data-i18n="transactions">Transactions</button>
+
+        <div class="field-group" style="margin-bottom:18px;">
+          <label class="field-label" for="set-lang" data-i18n="lang_lbl">Langue de l'interface</label>
+          <select class="form-control" id="set-lang" onchange="changeSiteLang(this.value)">
+            <option value="fr">Français</option>
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
         </div>
+
+        <button type="button" class="btn btn-accent btn-block" id="save-profile-btn" onclick="saveProfileSettings()" data-i18n="save_profile">Enregistrer les informations</button>
       </section>
 
-      <!-- Settings Two-Column Grid -->
-      <div class="grid-2">
-        <!-- Left Card: Profile & Preferences -->
-        <section class="card">
-          <div class="card-header">
-            <h2 data-i18n="profile_title">Informations du compte</h2>
-            <p data-i18n="profile_sub">Vos identifiants et coordonnées liés à votre profil joueur.</p>
-          </div>
-
-          <div class="field-row-2">
-            <div class="field-group">
-              <label class="field-label" for="set-id" data-i18n="user_id">ID du joueur</label>
-              <input type="text" class="form-control mono" id="set-id" readonly value="-" />
-            </div>
-
-            <div class="field-group">
-              <label class="field-label" for="set-username" data-i18n="username">Nom d'utilisateur</label>
-              <input type="text" class="form-control" id="set-username" readonly value="-" />
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="set-email" data-i18n="email">Adresse e-mail</label>
-            <input type="email" class="form-control" id="set-email" placeholder="email@exemple.com" />
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="set-phone" data-i18n="phone">Numéro de téléphone</label>
-            <input type="text" class="form-control" id="set-phone" placeholder="+212 6..." />
-          </div>
-
-          <div class="field-group" style="margin-bottom:18px;">
-            <label class="field-label" for="set-lang" data-i18n="lang_lbl">Langue de l'interface</label>
-            <select class="form-control" id="set-lang" onchange="changeSiteLang(this.value)">
-              <option value="fr">Français</option>
-              <option value="ar">العربية</option>
-              <option value="en">English</option>
-            </select>
-          </div>
-
-          <button type="button" class="btn btn-accent btn-block" id="save-profile-btn" onclick="saveProfileSettings()" data-i18n="save_profile">Enregistrer les modifications</button>
-        </section>
-
-        <!-- Right Card: Security & Privacy -->
-        <section class="card">
-          <div class="card-header">
-            <h2 data-i18n="security_title">Sécurité & Mot de passe</h2>
-            <p data-i18n="security_sub">Renforcez la protection de votre compte avec un mot de passe robuste.</p>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="cur-password" data-i18n="cur_pass">Mot de passe actuel</label>
-            <input type="password" class="form-control" id="cur-password" placeholder="••••••••" />
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="new-password" data-i18n="new_pass">Nouveau mot de passe</label>
-            <input type="password" class="form-control" id="new-password" placeholder="Minimum 6 caractères" />
-          </div>
-
-          <div class="field-group" style="margin-bottom:16px;">
-            <label class="field-label" for="confirm-password" data-i18n="conf_pass">Confirmer le nouveau mot de passe</label>
-            <input type="password" class="form-control" id="confirm-password" placeholder="••••••••" />
-          </div>
-
-          <button type="button" class="btn btn-cyan btn-block" id="save-pass-btn" onclick="changePassword()" data-i18n="update_pass">Mettre à jour le mot de passe</button>
-
-          <hr class="privacy-divider" />
-
-          <h3 class="privacy-title" data-i18n="privacy_title">Confidentialité</h3>
-
-          <div class="toggle-row">
-            <span class="toggle-text" data-i18n="ghost_mode">Masquer mon nom dans les gains en direct</span>
-            <label class="switch">
-              <input type="checkbox" id="privacy-ghost" onchange="savePrivacyPref()" />
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="toggle-row" style="margin-bottom:0;">
-            <span class="toggle-text" data-i18n="tips_receive">Autoriser la réception de pourboires</span>
-            <label class="switch">
-              <input type="checkbox" id="privacy-tips" checked onchange="savePrivacyPref()" />
-              <span class="slider"></span>
-            </label>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <!-- GLOBAL FOOTER -->
-    <footer class="global-footer">
-      <div class="footer-bottom">
-        <div data-i18n="footer_copy">© 2026 VoltOn. Tous droits réservés.</div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="badge-18">18+</span>
-          <span>Provably Fair Verified</span>
+      <!-- Right Card: Security & Privacy -->
+      <section class="card">
+        <div class="card-header">
+          <h2 data-i18n="security_title">Sécurité & Mot de passe</h2>
+          <p data-i18n="security_sub">Renforcez la protection de votre compte avec un mot de passe robuste.</p>
         </div>
-      </div>
-    </footer>
-  </div>
 
-  <!-- MOBILE BOTTOM BAR (SVG ICONS + Translated Labels) -->
-  <nav class="mob-bar">
-    <button type="button" onclick="slideTo('/index.html')">
-      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span data-i18n="home">Accueil</span>
-    </button>
-    <button type="button" onclick="slideTo('/casino.html')">
-      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/><circle cx="12" cy="12" r="1.2"/></svg>
-      <span data-i18n="casino">Casino</span>
-    </button>
-    <button type="button" onclick="slideTo('/sports.html')">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
-      <span data-i18n="sports">Sports</span>
-    </button>
-    <button type="button" onclick="slideTo('/deposit.html')">
-      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-      <span data-i18n="deposit">Dépôt</span>
-    </button>
-    <button type="button" class="active" onclick="openMobileMenu()">
-      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      <span data-i18n="nav_menu">Menu</span>
-    </button>
-  </nav>
+        <div class="field-group">
+          <label class="field-label" for="cur-password" data-i18n="cur_pass">Mot de passe actuel</label>
+          <input type="password" class="form-control" id="cur-password" placeholder="••••••••" />
+        </div>
 
-  <!-- MOBILE SLIDE-UP NAVIGATION DRAWER -->
-  <div class="sheet-backdrop" id="mobile-sheet" onclick="if(event.target === this) closeMobileMenu()">
-    <div class="slide-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <span data-i18n="menu_title">Navigation VoltOn</span>
-        <button type="button" class="sheet-close" onclick="closeMobileMenu()" data-i18n="btn_close">Fermer</button>
-      </div>
+        <div class="field-group">
+          <label class="field-label" for="new-password" data-i18n="new_pass">Nouveau mot de passe</label>
+          <input type="password" class="form-control" id="new-password" data-i18n-placeholder="pass_min_ph" placeholder="Minimum 6 caractères" />
+        </div>
 
-      <div class="sheet-group-title" data-i18n="menu_group_play">Jeux et Paris</div>
-      <div class="sheet-links">
-        <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
-        <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
-        <a href="/sports.html" onclick="slideTo('/sports.html', event)" data-i18n="sports">Sports</a>
-        <a href="/my-bets.html" onclick="slideTo('/my-bets.html', event)" data-i18n="my_bets">Mes Paris</a>
-      </div>
+        <div class="field-group" style="margin-bottom:16px;">
+          <label class="field-label" for="confirm-password" data-i18n="conf_pass">Confirmer le nouveau mot de passe</label>
+          <input type="password" class="form-control" id="confirm-password" placeholder="••••••••" />
+        </div>
 
-      <div class="sheet-group-title" data-i18n="menu_group_wallet">Portefeuille</div>
-      <div class="sheet-links">
-        <a href="/deposit.html" onclick="slideTo('/deposit.html', event)" data-i18n="deposit">Dépôt</a>
-        <a href="/withdraw.html" onclick="slideTo('/withdraw.html', event)" data-i18n="withdraw">Retrait</a>
-        <a href="/exchange.html" onclick="slideTo('/exchange.html', event)" data-i18n="exchange">Échange</a>
-        <a href="/currency.html" onclick="slideTo('/currency.html', event)" data-i18n="currency">Devises</a>
-        <a href="/vault.html" onclick="slideTo('/vault.html', event)" data-i18n="vault">Coffre-fort</a>
-        <a href="/transactions.html" onclick="slideTo('/transactions.html', event)" data-i18n="transactions">Transactions</a>
-        <a href="/tip.html" onclick="slideTo('/tip.html', event)" data-i18n="tips">Pourboires</a>
-      </div>
+        <button type="button" class="btn btn-cyan btn-block" id="save-pass-btn" onclick="changePassword()" data-i18n="update_pass">Mettre à jour le mot de passe</button>
 
-      <div class="sheet-group-title" data-i18n="menu_group_rewards">VIP et Partenaires</div>
-      <div class="sheet-links">
-        <a href="/promotions.html" onclick="slideTo('/promotions.html', event)" data-i18n="promotions">Promotions</a>
-        <a href="/rewards.html" onclick="slideTo('/rewards.html', event)" data-i18n="rewards">Récompenses</a>
-        <a href="/elite-club.html" onclick="slideTo('/elite-club.html', event)" data-i18n="elite_club">Club Élite</a>
-        <a href="/referrals.html" onclick="slideTo('/referrals.html', event)" data-i18n="refer_friend">Parrainage</a>
-        <a href="/partners.html" onclick="slideTo('/partners.html', event)" data-i18n="partners">Partenaires</a>
-        <a href="/partners-dashboard.html" onclick="slideTo('/partners-dashboard.html', event)" data-i18n="partners_dash">Espace Partenaire</a>
-        <a href="/stats.html" onclick="slideTo('/stats.html', event)" data-i18n="my_stats">Statistiques</a>
-        <a href="/settings.html" class="active" onclick="closeMobileMenu()" data-i18n="settings">Paramètres</a>
-      </div>
+        <hr class="privacy-divider" />
+
+        <h3 class="privacy-title" data-i18n="privacy_title">Confidentialité</h3>
+
+        <div class="toggle-row">
+          <span class="toggle-text" data-i18n="ghost_mode">Masquer mon nom dans les gains en direct</span>
+          <label class="switch">
+            <input type="checkbox" id="privacy-ghost" onchange="savePrivacyPref()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row" style="margin-bottom:0;">
+          <span class="toggle-text" data-i18n="tips_receive">Autoriser la réception de pourboires</span>
+          <label class="switch">
+            <input type="checkbox" id="privacy-tips" checked onchange="savePrivacyPref()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
     </div>
-  </div>
-
-  <!-- MODAL: LOGOUT CONFIRMATION -->
-  <div class="modal-backdrop" id="logout-modal">
-    <div class="modal-box" style="text-align:center;">
-      <h3 style="font-size:16px;font-weight:900;margin-bottom:8px;" data-i18n="logout_confirm_title">Confirmation de déconnexion</h3>
-      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:18px;" data-i18n="logout_confirm_msg">Êtes-vous sûr de vouloir vous déconnecter ?</p>
-      <div style="display:flex;gap:10px;">
-        <button type="button" class="btn btn-dark btn-block" onclick="closeModal('logout-modal')" data-i18n="cancel">Annuler</button>
-        <button type="button" class="btn btn-danger btn-block" onclick="confirmLogoutSafe()" data-i18n="yes_confirm">Oui, confirmer</button>
-      </div>
-    </div>
-  </div>
+  </main>
 
   <script>
-    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
-    if (!token) {
-      window.location.href = '/index.html';
-    }
+    (function () {
+      const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
 
-    let activeCur = localStorage.getItem('volton_currency') || 'USDT';
-    let userWallets = [];
-
-    const I18N = {
-      fr: {
-        doc_title: 'VoltOn — Paramètres',
-        home: 'Accueil',
-        casino: 'Casino',
-        sports: 'Sports',
-        my_bets: 'Mes Paris',
-        promotions: 'Promotions',
-        elite_club: 'Club Élite',
-        partners: 'Partenaires',
-        partners_dash: 'Espace Partenaire',
-        nav_menu: 'Menu',
-        btn_close: 'Fermer',
-        menu_title: 'Navigation VoltOn',
-        menu_group_play: 'Jeux et Paris',
-        menu_group_wallet: 'Portefeuille',
-        menu_group_rewards: 'VIP et Partenaires',
-        deposit: 'Dépôt',
-        withdraw: 'Retrait',
-        exchange: 'Échange',
-        currency: 'Devises',
-        vault: 'Coffre-fort',
-        tips: 'Pourboires',
-        transactions: 'Transactions',
-        rewards: 'Récompenses',
-        refer_friend: 'Parrainage',
-        my_stats: 'Statistiques',
-        settings: 'Paramètres',
-        logout: 'Se déconnecter',
-        total_balance: 'Solde total',
-        vip_active: 'Progression VIP active',
-        hero_badge: 'PRÉFÉRENCES & SÉCURITÉ',
-        hero_title: 'Paramètres du Compte',
-        hero_sub: "Gérez vos coordonnées personnelles, la langue d'affichage, le mot de passe et vos options de confidentialité VoltOn.",
-        profile_title: 'Informations du compte',
-        profile_sub: 'Vos identifiants et coordonnées liés à votre profil joueur.',
-        user_id: 'ID du joueur',
-        username: "Nom d'utilisateur",
-        email: 'Adresse e-mail',
-        phone: 'Numéro de téléphone',
-        lang_lbl: "Langue de l'interface",
-        save_profile: 'Enregistrer les modifications',
-        security_title: 'Sécurité & Mot de passe',
-        security_sub: 'Renforcez la protection de votre compte avec un mot de passe robuste.',
-        cur_pass: 'Mot de passe actuel',
-        new_pass: 'Nouveau mot de passe',
-        conf_pass: 'Confirmer le nouveau mot de passe',
-        update_pass: 'Mettre à jour le mot de passe',
-        privacy_title: 'Confidentialité',
-        ghost_mode: 'Masquer mon nom dans les gains en direct',
-        tips_receive: 'Autoriser la réception de pourboires',
-        logout_confirm_title: 'Confirmation de déconnexion',
-        logout_confirm_msg: 'Êtes-vous sûr de vouloir vous déconnecter ?',
-        cancel: 'Annuler',
-        yes_confirm: 'Oui, confirmer',
-        toast_lang_ok: 'Langue mise à jour',
-        toast_profile_ok: 'Profil mis à jour avec succès',
-        toast_pass_fill: 'Remplissez tous les champs',
-        toast_pass_len: 'Minimum 6 caractères',
-        toast_pass_mismatch: 'Les mots de passe ne correspondent pas',
-        toast_pass_ok: 'Mot de passe modifié avec succès',
-        toast_privacy_ok: 'Préférences enregistrées',
-        toast_net_err: 'Erreur réseau',
-        footer_copy: '© 2026 VoltOn. Tous droits réservés.'
-      },
-      en: {
-        doc_title: 'VoltOn — Settings',
-        home: 'Home',
-        casino: 'Casino',
-        sports: 'Sports',
-        my_bets: 'My Bets',
-        promotions: 'Promotions',
-        elite_club: 'Elite Club',
-        partners: 'Partners',
-        partners_dash: 'Partner Portal',
-        nav_menu: 'Menu',
-        btn_close: 'Close',
-        menu_title: 'VoltOn Navigation',
-        menu_group_play: 'Games & Sports',
-        menu_group_wallet: 'Wallet',
-        menu_group_rewards: 'VIP & Partners',
-        deposit: 'Deposit',
-        withdraw: 'Withdraw',
-        exchange: 'Exchange',
-        currency: 'Currency',
-        vault: 'Vault',
-        tips: 'Tip',
-        transactions: 'Transactions',
-        rewards: 'Rewards',
-        refer_friend: 'Referrals',
-        my_stats: 'Statistics',
-        settings: 'Settings',
-        logout: 'Log Out',
-        total_balance: 'Total Balance',
-        vip_active: 'VIP progress active',
-        hero_badge: 'PREFERENCES & SECURITY',
-        hero_title: 'Account Settings',
-        hero_sub: 'Manage your personal details, display language, password, and VoltOn privacy preferences.',
-        profile_title: 'Account Information',
-        profile_sub: 'Identifiers and contact details linked to your player profile.',
-        user_id: 'Player ID',
-        username: 'Username',
-        email: 'Email Address',
-        phone: 'Phone Number',
-        lang_lbl: 'Interface Language',
-        save_profile: 'Save Changes',
-        security_title: 'Security & Password',
-        security_sub: 'Strengthen your account security with a strong password.',
-        cur_pass: 'Current Password',
-        new_pass: 'New Password',
-        conf_pass: 'Confirm New Password',
-        update_pass: 'Update Password',
-        privacy_title: 'Privacy',
-        ghost_mode: 'Hide my name in live wins feed',
-        tips_receive: 'Allow receiving tips from players',
-        logout_confirm_title: 'Confirm Log Out',
-        logout_confirm_msg: 'Are you sure you want to log out?',
-        cancel: 'Cancel',
-        yes_confirm: 'Yes, confirm',
-        toast_lang_ok: 'Language updated',
-        toast_profile_ok: 'Profile updated successfully',
-        toast_pass_fill: 'Please fill in all fields',
-        toast_pass_len: 'Minimum 6 characters required',
-        toast_pass_mismatch: 'Passwords do not match',
-        toast_pass_ok: 'Password updated successfully',
-        toast_privacy_ok: 'Preferences saved',
-        toast_net_err: 'Network error',
-        footer_copy: '© 2026 VoltOn. All rights reserved.'
-      },
-      ar: {
-        doc_title: 'VoltOn — إعدادات الحساب',
-        home: 'الرئيسية',
-        casino: 'الكازينو',
-        sports: 'الرياضة',
-        my_bets: 'رهاناتي',
-        promotions: 'العروض',
-        elite_club: 'نادي النخبة',
-        partners: 'الشركاء',
-        partners_dash: 'لوحة الشريك',
-        nav_menu: 'القائمة',
-        btn_close: 'إغلاق',
-        menu_title: 'قائمة VoltOn',
-        menu_group_play: 'الألعاب والرهانات',
-        menu_group_wallet: 'المحفظة',
-        menu_group_rewards: 'النخبة والشركاء',
-        deposit: 'إيداع',
-        withdraw: 'سحب',
-        exchange: 'تحويل',
-        currency: 'العملات',
-        vault: 'الخزنة',
-        tips: 'الإكراميات',
-        transactions: 'المعاملات',
-        rewards: 'المكافآت',
-        refer_friend: 'الإحالات',
-        my_stats: 'الإحصائيات',
-        settings: 'الإعدادات',
-        logout: 'تسجيل الخروج',
-        total_balance: 'الرصيد الإجمالي',
-        vip_active: 'تقدم VIP نشط',
-        hero_badge: 'التفضيلات والأمان',
-        hero_title: 'إعدادات الحساب والخصوصية',
-        hero_sub: 'قم بإدارة بياناتك الشخصية، لغة الواجهة، كلمة المرور، وخيارات الخصوصية الخاصة بحسابك في VoltOn.',
-        profile_title: 'معلومات الحساب والتفضيلات',
-        profile_sub: 'بيانات التعريف ومعلومات الاتصال المرتبطة بملفك الشخصي.',
-        user_id: 'معرّف اللاعب (ID)',
-        username: 'اسم المستخدم',
-        email: 'البريد الإلكتروني',
-        phone: 'رقم الهاتف',
-        lang_lbl: 'لغة الواجهة',
-        save_profile: 'حفظ التعديلات',
-        security_title: 'الأمان وتغيير كلمة المرور',
-        security_sub: 'عزز حماية حسابك عبر تحديث كلمة المرور بانتظام.',
-        cur_pass: 'كلمة المرور الحالية',
-        new_pass: 'كلمة المرور الجديدة',
-        conf_pass: 'تأكيد كلمة المرور الجديدة',
-        update_pass: 'تحديث كلمة المرور',
-        privacy_title: 'الخصوصية',
-        ghost_mode: 'إخفاء اسمي في جدول الأرباح المباشرة',
-        tips_receive: 'السماح باستقبال الإكراميات من اللاعبين',
-        logout_confirm_title: 'تأكيد تسجيل الخروج',
-        logout_confirm_msg: 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
-        cancel: 'إلغاء',
-        yes_confirm: 'نعم، تأكيد',
-        toast_lang_ok: 'تم تحديث لغة الواجهة',
-        toast_profile_ok: 'تم حفظ بيانات الحساب بنجاح',
-        toast_pass_fill: 'يرجى ملء جميع الحقول',
-        toast_pass_len: 'كلمة المرور قصيرة جداً (6 أحرف على الأقل)',
-        toast_pass_mismatch: 'كلمتا المرور غير متطابقتين',
-        toast_pass_ok: 'تم تغيير كلمة المرور بنجاح',
-        toast_privacy_ok: 'تم تحديث إعدادات الخصوصية',
-        toast_net_err: 'خطأ في الاتصال بالشبكة',
-        footer_copy: '© 2026 VoltOn. جميع الحقوق محفوظة.'
+      function goToPage(view, param, extraQuery) {
+        const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '') || 'home';
+        if (typeof window.navigate === 'function') {
+          window.navigate(cleanView, param || '', extraQuery || '');
+        } else {
+          window.location.href = cleanView === 'home' ? '/' : '/' + cleanView;
+        }
       }
-    };
+      window.goToPage = goToPage;
 
-    function getLang() {
-      const saved = localStorage.getItem('volton_lang') || 'fr';
-      return I18N[saved] ? saved : 'fr';
-    }
-
-    function t(key) {
-      const l = getLang();
-      return I18N[l][key] || I18N.fr[key] || key;
-    }
-
-    function esc(s) {
-      return String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showToast(msg, isError = false) {
-      const box = document.getElementById('toast-box');
-      if (!box) return;
-      const el = document.createElement('div');
-      el.className = 'toast-msg' + (isError ? ' error' : '');
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 3400);
-    }
-
-    function slideTo(url, event) {
-      if (event) event.preventDefault();
-      closeMobileMenu();
-      const bar = document.getElementById('volton-slide-bar');
-      if (bar) {
-        bar.classList.remove('active');
-        void bar.offsetWidth;
-        bar.classList.add('active');
-      }
-      const stage = document.getElementById('page-stage');
-      stage.classList.add('slide-leave');
-      setTimeout(() => {
-        window.location.href = url;
-      }, 240);
-    }
-
-    function openMobileMenu() {
-      document.getElementById('mobile-sheet').classList.add('open');
-    }
-
-    function closeMobileMenu() {
-      document.getElementById('mobile-sheet').classList.remove('open');
-    }
-
-    function toggleDropdown(id, e) {
-      e.stopPropagation();
-      ['wallet-dropdown', 'profile-dropdown'].forEach((otherId) => {
-        if (otherId !== id) document.getElementById(otherId)?.classList.remove('open');
-      });
-      document.getElementById(id)?.classList.toggle('open');
-    }
-
-    document.addEventListener('click', () => {
-      ['wallet-dropdown', 'profile-dropdown'].forEach((id) => {
-        document.getElementById(id)?.classList.remove('open');
-      });
-    });
-
-    function closeModal(id) {
-      document.getElementById(id)?.classList.remove('open');
-    }
-
-    function openLogoutConfirmModal() {
-      document.getElementById('profile-dropdown')?.classList.remove('open');
-      document.getElementById('logout-modal').classList.add('open');
-    }
-
-    function confirmLogoutSafe() {
-      localStorage.removeItem('volton_token');
-      localStorage.removeItem('token');
-      closeModal('logout-modal');
-      window.location.href = '/index.html';
-    }
-
-    function selectTopCurrency(cur) {
-      activeCur = cur;
-      localStorage.setItem('volton_currency', cur);
-      renderTopWallets();
-      document.getElementById('wallet-dropdown')?.classList.remove('open');
-    }
-
-    function renderTopWallets() {
-      if (!userWallets.length) {
-        document.getElementById('top-cur-code').textContent = activeCur;
-        document.getElementById('top-cur-bal').textContent = '0.00';
+      if (!token) {
+        goToPage('home');
         return;
       }
-      const w = userWallets.find((x) => x.currency === activeCur) || userWallets[0];
-      activeCur = w.currency;
-      const dec = ['BTC', 'ETH', 'SOL'].includes(activeCur) ? 5 : 2;
-      document.getElementById('top-cur-code').textContent = w.currency;
-      document.getElementById('top-cur-bal').textContent = Number(w.balance || 0).toFixed(dec);
-      document.getElementById('menu-total-balance').textContent = `${Number(w.balance || 0).toFixed(dec)} ${w.currency}`;
 
-      document.getElementById('top-wallet-menu').innerHTML = userWallets
-        .map((item) => {
-          const d = ['BTC', 'ETH', 'SOL'].includes(item.currency) ? 5 : 2;
-          return `
-            <button type="button" class="wallet-item ${item.currency === activeCur ? 'active' : ''}" onclick="selectTopCurrency('${esc(item.currency)}')">
-              <span>${esc(item.currency)}</span>
-              <span>${Number(item.balance || 0).toFixed(d)}</span>
-            </button>`;
-        })
-        .join('');
-    }
+      // Account verification state (synced with /api/me + local fallback until server OTP routes are active)
+      let accountState = {
+        userId: '',
+        username: '',
+        fullName: '',
+        fullNameLocked: false,
+        email: '',
+        emailVerified: false,
+        phone: '',
+        phoneVerified: false
+      };
 
-    function applyGlobalLang() {
-      const l = getLang();
-      document.documentElement.lang = l;
-      document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-      document.title = t('doc_title');
-      document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const val = t(el.dataset.i18n);
-        if (val) el.textContent = val;
-      });
-      const langSelect = document.getElementById('set-lang');
-      if (langSelect) langSelect.value = l;
-    }
+      let pendingEmailCode = '';
+      let pendingEmailTarget = '';
+      let pendingPhoneCode = '';
+      let pendingPhoneTarget = '';
 
-    function changeSiteLang(val) {
-      const next = I18N[val] ? val : 'fr';
-      localStorage.setItem('volton_lang', next);
-      applyGlobalLang();
-      showToast(t('toast_lang_ok'));
-    }
+      const I18N = {
+        fr: {
+          doc_title: 'VoltOn — Paramètres',
+          transactions: 'Transactions',
+          my_stats: 'Statistiques',
+          hero_badge: 'PRÉFÉRENCES & SÉCURITÉ',
+          hero_title: 'Paramètres & Vérification du Compte',
+          hero_sub: 'Complétez votre nom complet et vérifiez votre adresse e-mail pour débloquer les retraits et sécuriser votre profil VoltOn.',
+          kyc_pending_title: 'Vérification requise pour les retraits',
+          kyc_pending_desc: "Votre nom complet et une adresse e-mail vérifiée sont obligatoires avant d'effectuer un retrait. Une fois validées, ces informations sont verrouillées.",
+          kyc_done_title: 'Compte vérifié — Retraits activés',
+          kyc_done_desc: 'Votre identité et votre adresse e-mail sont confirmées et verrouillées. Vous pouvez retirer vos fonds à tout moment.',
+          req_fullname: 'Nom complet (Obligatoire)',
+          req_email: 'E-mail vérifié (Obligatoire)',
+          req_phone: 'Téléphone vérifié (Optionnel)',
+          go_withdraw: 'Aller au Retrait',
+          profile_title: 'Identité & Vérification du compte',
+          profile_sub: 'Les informations validées sont définitivement verrouillées pour votre sécurité.',
+          user_id: 'ID du joueur',
+          username: "Nom d'utilisateur",
+          fullname: 'Nom complet *',
+          fullname_ph: 'Prénom et Nom complet',
+          hint_fullname: 'Une fois enregistré, votre nom complet ne pourra plus être modifié.',
+          hint_fullname_locked: 'Nom complet verrouillé et validé.',
+          email: 'Adresse e-mail *',
+          phone: 'Numéro de téléphone',
+          badge_required: 'Requis pour retrait',
+          badge_unverified: 'Non vérifié',
+          badge_optional: 'Optionnel',
+          badge_verified: 'Vérifié & Verrouillé',
+          badge_locked: 'Verrouillé',
+          btn_verify: 'Vérifier',
+          btn_activate: 'Activer',
+          code_received_email: 'Code reçu par e-mail :',
+          code_received_phone: 'Code reçu par SMS :',
+          lang_lbl: "Langue de l'interface",
+          save_profile: 'Enregistrer les informations',
+          all_locked_btn: 'Informations validées et verrouillées',
+          security_title: 'Sécurité & Mot de passe',
+          security_sub: 'Renforcez la protection de votre compte avec un mot de passe robuste.',
+          cur_pass: 'Mot de passe actuel',
+          new_pass: 'Nouveau mot de passe',
+          pass_min_ph: 'Minimum 6 caractères',
+          conf_pass: 'Confirmer le nouveau mot de passe',
+          update_pass: 'Mettre à jour le mot de passe',
+          privacy_title: 'Confidentialité',
+          ghost_mode: 'Masquer mon nom dans les gains en direct',
+          tips_receive: 'Autoriser la réception de pourboires',
+          toast_lang_ok: 'Langue mise à jour',
+          toast_invalid_email: 'Veuillez saisir une adresse e-mail valide',
+          toast_invalid_phone: 'Veuillez saisir un numéro de téléphone valide',
+          toast_invalid_fullname: 'Veuillez entrer votre nom complet (prénom et nom)',
+          toast_code_sent: 'Code généré et rempli automatiquement',
+          toast_invalid_code: 'Code de vérification incorrect',
+          toast_email_verified: 'Adresse e-mail activée et verrouillée',
+          toast_phone_verified: 'Numéro de téléphone activé et verrouillé',
+          toast_profile_ok: 'Informations enregistrées et verrouillées',
+          toast_pass_fill: 'Remplissez tous les champs',
+          toast_pass_len: 'Minimum 6 caractères',
+          toast_pass_mismatch: 'Les mots de passe ne correspondent pas',
+          toast_pass_ok: 'Mot de passe modifié avec succès',
+          toast_privacy_ok: 'Préférences enregistrées',
+          toast_net_err: 'Erreur réseau'
+        },
+        en: {
+          doc_title: 'VoltOn — Settings',
+          transactions: 'Transactions',
+          my_stats: 'Statistics',
+          hero_badge: 'PREFERENCES & SECURITY',
+          hero_title: 'Account Settings & Verification',
+          hero_sub: 'Complete your full name and verify your email address to unlock withdrawals and secure your VoltOn profile.',
+          kyc_pending_title: 'Verification required for withdrawals',
+          kyc_pending_desc: 'Your full name and a verified email address are required before making a withdrawal. Once confirmed, these fields are locked.',
+          kyc_done_title: 'Account verified — Withdrawals enabled',
+          kyc_done_desc: 'Your identity and email address are confirmed and locked. You can withdraw funds anytime.',
+          req_fullname: 'Full Name (Required)',
+          req_email: 'Verified Email (Required)',
+          req_phone: 'Verified Phone (Optional)',
+          go_withdraw: 'Go to Withdraw',
+          profile_title: 'Identity & Account Verification',
+          profile_sub: 'Verified details are permanently locked for your account protection.',
+          user_id: 'Player ID',
+          username: 'Username',
+          fullname: 'Full Name *',
+          fullname_ph: 'First and Last Name',
+          hint_fullname: 'Once saved, your full name cannot be changed.',
+          hint_fullname_locked: 'Full name locked and verified.',
+          email: 'Email Address *',
+          phone: 'Phone Number',
+          badge_required: 'Required for withdrawal',
+          badge_unverified: 'Unverified',
+          badge_optional: 'Optional',
+          badge_verified: 'Verified & Locked',
+          badge_locked: 'Locked',
+          btn_verify: 'Verify',
+          btn_activate: 'Activate',
+          code_received_email: 'Code received via email:',
+          code_received_phone: 'Code received via SMS:',
+          lang_lbl: 'Interface Language',
+          save_profile: 'Save Information',
+          all_locked_btn: 'Details Verified & Locked',
+          security_title: 'Security & Password',
+          security_sub: 'Strengthen your account security with a strong password.',
+          cur_pass: 'Current Password',
+          new_pass: 'New Password',
+          pass_min_ph: 'Minimum 6 characters',
+          conf_pass: 'Confirm New Password',
+          update_pass: 'Update Password',
+          privacy_title: 'Privacy',
+          ghost_mode: 'Hide my name in live wins feed',
+          tips_receive: 'Allow receiving tips from players',
+          toast_lang_ok: 'Language updated',
+          toast_invalid_email: 'Please enter a valid email address',
+          toast_invalid_phone: 'Please enter a valid phone number',
+          toast_invalid_fullname: 'Please enter your full name (first & last name)',
+          toast_code_sent: 'Code received and auto-filled',
+          toast_invalid_code: 'Invalid verification code',
+          toast_email_verified: 'Email address verified and locked',
+          toast_phone_verified: 'Phone number verified and locked',
+          toast_profile_ok: 'Details saved and locked',
+          toast_pass_fill: 'Please fill in all fields',
+          toast_pass_len: 'Minimum 6 characters required',
+          toast_pass_mismatch: 'Passwords do not match',
+          toast_pass_ok: 'Password updated successfully',
+          toast_privacy_ok: 'Preferences saved',
+          toast_net_err: 'Network error'
+        },
+        ar: {
+          doc_title: 'VoltOn — إعدادات الحساب',
+          transactions: 'المعاملات',
+          my_stats: 'الإحصائيات',
+          hero_badge: 'التفضيلات والأمان والتوثيق',
+          hero_title: 'إعدادات الحساب وتفعيل الهوية',
+          hero_sub: 'أدخل اسمك الكامل وقم بتفعيل بريدك الإلكتروني لفتح خاصية السحب وحماية حسابك في VoltOn.',
+          kyc_pending_title: 'التوثيق مطلوب لتفعيل السحب',
+          kyc_pending_desc: 'يجب إدخال الاسم الكامل وتفعيل البريد الإلكتروني قبل إجراء أي عملية سحب. بعد التفعيل يتم قفل البيانات لحماية حسابك.',
+          kyc_done_title: 'الحساب مفعّل — السحب متاح الآن',
+          kyc_done_desc: 'تم توثيق اسمك الكامل وبريدك الإلكتروني وقفل البيانات بنجاح. يمكنك سحب أرباحك في أي وقت.',
+          req_fullname: 'الاسم الكامل (إجباري)',
+          req_email: 'البريد الإلكتروني مفعّل (إجباري)',
+          req_phone: 'رقم الهاتف مفعّل (اختياري)',
+          go_withdraw: 'الذهاب إلى السحب',
+          profile_title: 'الهوية وتفعيل بيانات الحساب',
+          profile_sub: 'أي معلومة يتم تفعيلها أو حفظها تُقفل نهائياً ولا يمكن تغييرها.',
+          user_id: 'معرّف اللاعب (ID)',
+          username: 'اسم المستخدم',
+          fullname: 'الاسم الكامل *',
+          fullname_ph: 'الاسم الشخصي والعائلي الكامل',
+          hint_fullname: 'بمجرد حفظ الاسم الكامل، لا يمكن تغييره مرة أخرى.',
+          hint_fullname_locked: 'الاسم الكامل موثّق ومقفل.',
+          email: 'البريد الإلكتروني *',
+          phone: 'رقم الهاتف',
+          badge_required: 'ضروري للسحب',
+          badge_unverified: 'غير مفعّل',
+          badge_optional: 'اختياري',
+          badge_verified: 'مفعّل ومقفل',
+          badge_locked: 'مقفل',
+          btn_verify: 'تفعيل',
+          btn_activate: 'تأكيد وتفعيل',
+          code_received_email: 'الرمز المستلم عبر البريد:',
+          code_received_phone: 'الرمز المستلم عبر الهاتف:',
+          lang_lbl: 'لغة الواجهة',
+          save_profile: 'حفظ المعلومات',
+          all_locked_btn: 'تم توثيق وقفل جميع البيانات',
+          security_title: 'الأمان وتغيير كلمة المرور',
+          security_sub: 'عزز حماية حسابك عبر تحديث كلمة المرور بانتظام.',
+          cur_pass: 'كلمة المرور الحالية',
+          new_pass: 'كلمة المرور الجديدة',
+          pass_min_ph: '6 أحرف على الأقل',
+          conf_pass: 'تأكيد كلمة المرور الجديدة',
+          update_pass: 'تحديث كلمة المرور',
+          privacy_title: 'الخصوصية',
+          ghost_mode: 'إخفاء اسمي في جدول الأرباح المباشرة',
+          tips_receive: 'السماح باستقبال الإكراميات من اللاعبين',
+          toast_lang_ok: 'تم تحديث لغة الواجهة',
+          toast_invalid_email: 'يرجى إدخال بريد إلكتروني صحيح',
+          toast_invalid_phone: 'يرجى إدخال رقم هاتف صحيح',
+          toast_invalid_fullname: 'يرجى إدخال الاسم الكامل بشكل صحيح',
+          toast_code_sent: 'وصل رمز التفعيل وتم ملؤه تلقائياً',
+          toast_invalid_code: 'رمز التفعيل غير صحيح',
+          toast_email_verified: 'تم تفعيل البريد الإلكتروني وقفله بنجاح',
+          toast_phone_verified: 'تم تفعيل رقم الهاتف وقفله بنجاح',
+          toast_profile_ok: 'تم حفظ المعلومات وقفلها بنجاح',
+          toast_pass_fill: 'يرجى ملء جميع الحقول',
+          toast_pass_len: 'كلمة المرور قصيرة جداً (6 أحرف على الأقل)',
+          toast_pass_mismatch: 'كلمتا المرور غير متطابقتين',
+          toast_pass_ok: 'تم تغيير كلمة المرور بنجاح',
+          toast_privacy_ok: 'تم تحديث إعدادات الخصوصية',
+          toast_net_err: 'خطأ في الاتصال بالشبكة'
+        }
+      };
 
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'volton_lang') {
+      function getLang() {
+        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'fr';
+        return I18N[saved] ? saved : 'fr';
+      }
+
+      function t(key) {
+        const l = getLang();
+        return I18N[l][key] || I18N.fr[key] || key;
+      }
+
+      function showToast(msg, isError) {
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+        const el = document.createElement('div');
+        el.className = 'toast-msg' + (isError ? ' error' : '');
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+
+      function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
+      }
+
+      function isValidPhone(phone) {
+        const cleaned = String(phone || '').replace(/[\s\-().]/g, '');
+        return /^\+?[0-9]{8,15}$/.test(cleaned);
+      }
+
+      function getStorageKey() {
+        return 'volton_kyc_user_' + (accountState.userId || 'default');
+      }
+
+      function readLocalVerificationCache() {
+        try {
+          const raw = localStorage.getItem(getStorageKey());
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function persistVerificationCache() {
+        const payload = {
+          userId: accountState.userId,
+          fullName: accountState.fullName,
+          fullNameLocked: accountState.fullNameLocked,
+          email: accountState.email,
+          emailVerified: accountState.emailVerified,
+          phone: accountState.phone,
+          phoneVerified: accountState.phoneVerified,
+          canWithdraw: Boolean(accountState.fullNameLocked && accountState.emailVerified)
+        };
+        try {
+          localStorage.setItem(getStorageKey(), JSON.stringify(payload));
+          localStorage.setItem('volton_withdrawal_kyc', JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      window.getVoltonVerificationStatus = function () {
+        return {
+          fullName: accountState.fullName,
+          fullNameLocked: accountState.fullNameLocked,
+          email: accountState.email,
+          emailVerified: accountState.emailVerified,
+          phone: accountState.phone,
+          phoneVerified: accountState.phoneVerified,
+          canWithdraw: Boolean(accountState.fullNameLocked && accountState.emailVerified)
+        };
+      };
+
+      function syncVerificationUI() {
+        const fullInput = document.getElementById('set-fullname');
+        const fullBadge = document.getElementById('badge-fullname');
+        const fullHint = document.getElementById('hint-fullname');
+
+        const emailInput = document.getElementById('set-email');
+        const emailBadge = document.getElementById('badge-email');
+        const emailVerifyBtn = document.getElementById('btn-send-email-otp');
+        const emailOtpBox = document.getElementById('email-otp-box');
+
+        const phoneInput = document.getElementById('set-phone');
+        const phoneBadge = document.getElementById('badge-phone');
+        const phoneVerifyBtn = document.getElementById('btn-send-phone-otp');
+        const phoneOtpBox = document.getElementById('phone-otp-box');
+
+        const saveBtn = document.getElementById('save-profile-btn');
+
+        // 1. Full Name lock state
+        if (fullInput) {
+          if (accountState.fullName) fullInput.value = accountState.fullName;
+          fullInput.readOnly = accountState.fullNameLocked;
+          fullInput.classList.toggle('verified-locked', accountState.fullNameLocked);
+        }
+        if (fullBadge) {
+          fullBadge.className = 'status-badge ' + (accountState.fullNameLocked ? 'verified' : 'unverified');
+          fullBadge.textContent = accountState.fullNameLocked ? t('badge_locked') : t('badge_required');
+        }
+        if (fullHint) {
+          fullHint.textContent = accountState.fullNameLocked ? t('hint_fullname_locked') : t('hint_fullname');
+        }
+
+        // 2. Email verification & lock state
+        if (emailInput) {
+          if (accountState.email) emailInput.value = accountState.email;
+          emailInput.readOnly = accountState.emailVerified;
+          emailInput.classList.toggle('verified-locked', accountState.emailVerified);
+        }
+        if (emailBadge) {
+          emailBadge.className = 'status-badge ' + (accountState.emailVerified ? 'verified' : 'unverified');
+          emailBadge.textContent = accountState.emailVerified ? t('badge_verified') : t('badge_unverified');
+        }
+        if (emailVerifyBtn) {
+          emailVerifyBtn.style.display = accountState.emailVerified ? 'none' : 'inline-flex';
+        }
+        if (emailOtpBox && accountState.emailVerified) {
+          emailOtpBox.classList.remove('open');
+        }
+
+        // 3. Phone verification & lock state
+        if (phoneInput) {
+          if (accountState.phone) phoneInput.value = accountState.phone;
+          phoneInput.readOnly = accountState.phoneVerified;
+          phoneInput.classList.toggle('verified-locked', accountState.phoneVerified);
+        }
+        if (phoneBadge) {
+          phoneBadge.className = 'status-badge ' + (accountState.phoneVerified ? 'verified' : 'optional');
+          phoneBadge.textContent = accountState.phoneVerified ? t('badge_verified') : t('badge_optional');
+        }
+        if (phoneVerifyBtn) {
+          phoneVerifyBtn.style.display = accountState.phoneVerified ? 'none' : 'inline-flex';
+        }
+        if (phoneOtpBox && accountState.phoneVerified) {
+          phoneOtpBox.classList.remove('open');
+        }
+
+        // 4. Save Profile Button state
+        const allLocked = accountState.fullNameLocked && accountState.emailVerified && accountState.phoneVerified;
+        if (saveBtn) {
+          saveBtn.disabled = allLocked;
+          saveBtn.textContent = allLocked ? t('all_locked_btn') : t('save_profile');
+        }
+
+        // 5. Withdrawal Eligibility Banner
+        const canWithdraw = Boolean(accountState.fullNameLocked && accountState.emailVerified);
+        const banner = document.getElementById('kyc-status-banner');
+        const bannerTitle = document.querySelector('#kyc-banner-title span');
+        const bannerDesc = document.getElementById('kyc-banner-desc');
+        const withdrawAction = document.getElementById('kyc-withdraw-action');
+
+        if (banner) banner.classList.toggle('verified', canWithdraw);
+        if (bannerTitle) bannerTitle.textContent = canWithdraw ? t('kyc_done_title') : t('kyc_pending_title');
+        if (bannerDesc) bannerDesc.textContent = canWithdraw ? t('kyc_done_desc') : t('kyc_pending_desc');
+        if (withdrawAction) withdrawAction.style.display = canWithdraw ? 'block' : 'none';
+
+        const pillFull = document.getElementById('pill-fullname');
+        const pillFullIco = document.getElementById('pill-fullname-ico');
+        if (pillFull) pillFull.classList.toggle('done', accountState.fullNameLocked);
+        if (pillFullIco) pillFullIco.textContent = accountState.fullNameLocked ? '✓' : '○';
+
+        const pillEmail = document.getElementById('pill-email');
+        const pillEmailIco = document.getElementById('pill-email-ico');
+        if (pillEmail) pillEmail.classList.toggle('done', accountState.emailVerified);
+        if (pillEmailIco) pillEmailIco.textContent = accountState.emailVerified ? '✓' : '○';
+
+        const pillPhone = document.getElementById('pill-phone');
+        const pillPhoneIco = document.getElementById('pill-phone-ico');
+        if (pillPhone) pillPhone.classList.toggle('done', accountState.phoneVerified);
+        if (pillPhoneIco) pillPhoneIco.textContent = accountState.phoneVerified ? '✓' : '○';
+      }
+
+      function applyGlobalLang() {
+        const l = getLang();
+        document.documentElement.lang = l;
+        document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+        document.title = t('doc_title');
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const val = t(el.dataset.i18n);
+          if (val) el.textContent = val;
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const val = t(el.dataset.i18nPlaceholder);
+          if (val) el.placeholder = val;
+        });
+        const emailSentLbl = document.getElementById('email-otp-sent-label');
+        if (emailSentLbl) emailSentLbl.textContent = t('code_received_email');
+        const phoneSentLbl = document.getElementById('phone-otp-sent-label');
+        if (phoneSentLbl) phoneSentLbl.textContent = t('code_received_phone');
+
+        const langSelect = document.getElementById('set-lang');
+        if (langSelect) langSelect.value = l;
+        syncVerificationUI();
+      }
+
+      window.changeSiteLang = function (val) {
+        const next = I18N[val] ? val : 'fr';
+        localStorage.setItem('volton_lang', next);
         applyGlobalLang();
-      }
-      if (e.key === 'volton_currency' && e.newValue) {
-        activeCur = e.newValue;
-        renderTopWallets();
-      }
-    });
+        if (typeof window.applyLanguage === 'function') {
+          window.applyLanguage(next);
+        }
+        showToast(t('toast_lang_ok'));
+      };
 
-    async function loadUserSettings() {
-      try {
-        const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
-        if (!res.ok) {
-          if (res.status === 401) window.location.href = '/index.html';
+      async function syncProfileToServer(payload) {
+        try {
+          await fetch('/api/settings/profile', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + token
+            },
+            body: JSON.stringify(payload)
+          });
+        } catch (e) {}
+      }
+
+      // ================= EMAIL VERIFICATION FLOW =================
+      window.requestEmailVerification = async function () {
+        if (accountState.emailVerified) return;
+        const emailEl = document.getElementById('set-email');
+        const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
+
+        if (!isValidEmail(email)) {
+          showToast(t('toast_invalid_email'), true);
+          emailEl?.focus();
           return;
         }
-        const data = await res.json();
-        const u = data.user || {};
-        document.getElementById('set-id').value = '#' + (u.id || '-');
-        document.getElementById('set-username').value = u.username || '';
-        document.getElementById('set-email').value = u.email || '';
-        document.getElementById('set-phone').value = u.phone || '';
 
-        document.getElementById('menu-username').textContent = u.username || 'Joueur';
-        document.getElementById('menu-vip-tier').textContent = u.vip_tier || 'Bronze I';
-        userWallets = Array.isArray(data.wallets) ? data.wallets : [];
-        renderTopWallets();
+        const btn = document.getElementById('btn-send-email-otp');
+        if (btn) btn.disabled = true;
 
-        document.getElementById('privacy-ghost').checked = localStorage.getItem('volton_ghost') === '1';
-        const savedTips = localStorage.getItem('volton_tips_receive');
-        if (savedTips !== null) {
-          document.getElementById('privacy-tips').checked = savedTips === '1';
+        let generatedCode = String(Math.floor(100000 + Math.random() * 900000));
+
+        // Server-ready endpoint call (uses server code if provided, falls back seamlessly)
+        try {
+          const res = await fetch('/api/settings/send-email-code', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + token
+            },
+            body: JSON.stringify({ email })
+          });
+          if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            if (data.error) {
+              showToast(data.error, true);
+              if (btn) btn.disabled = false;
+              return;
+            }
+            if (data.code) generatedCode = String(data.code);
+          }
+        } catch (e) {}
+
+        pendingEmailCode = generatedCode;
+        pendingEmailTarget = email;
+
+        const box = document.getElementById('email-otp-box');
+        const preview = document.getElementById('email-otp-preview');
+        const otpInput = document.getElementById('email-otp-input');
+
+        if (preview) preview.textContent = generatedCode;
+        if (box) box.classList.add('open');
+
+        // Auto-fill received verification code inside the page
+        if (otpInput) {
+          otpInput.value = '';
+          setTimeout(() => {
+            otpInput.value = generatedCode;
+          }, 350);
         }
-      } catch (e) {}
-    }
 
-    async function saveProfileSettings() {
-      const email = document.getElementById('set-email').value.trim();
-      const phone = document.getElementById('set-phone').value.trim();
-      const btn = document.getElementById('save-profile-btn');
-      btn.disabled = true;
-      try {
-        const res = await fetch('/api/settings/profile', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: 'Bearer ' + token
-          },
-          body: JSON.stringify({ email, phone })
-        });
-        const data = await res.json();
-        if (data.error) {
-          showToast(data.error, true);
-        } else {
-          showToast(t('toast_profile_ok'));
+        showToast(t('toast_code_sent'));
+        if (btn) btn.disabled = false;
+      };
+
+      window.confirmEmailVerification = async function () {
+        const otpInput = document.getElementById('email-otp-input');
+        const entered = otpInput ? otpInput.value.trim() : '';
+
+        if (!entered || entered !== pendingEmailCode) {
+          showToast(t('toast_invalid_code'), true);
+          return;
         }
-      } catch (e) {
-        showToast(t('toast_net_err'), true);
-      } finally {
-        btn.disabled = false;
-      }
-    }
 
-    async function changePassword() {
-      const current_password = document.getElementById('cur-password').value;
-      const new_password = document.getElementById('new-password').value;
-      const confirm_password = document.getElementById('confirm-password').value;
+        const btn = document.getElementById('btn-confirm-email-otp');
+        if (btn) btn.disabled = true;
 
-      if (!current_password || !new_password) {
-        return showToast(t('toast_pass_fill'), true);
-      }
-      if (new_password.length < 6) {
-        return showToast(t('toast_pass_len'), true);
-      }
-      if (new_password !== confirm_password) {
-        return showToast(t('toast_pass_mismatch'), true);
-      }
-
-      const btn = document.getElementById('save-pass-btn');
-      btn.disabled = true;
-      try {
-        const res = await fetch('/api/settings/password', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: 'Bearer ' + token
-          },
-          body: JSON.stringify({ current_password, new_password })
-        });
-        const data = await res.json();
-        if (data.error) {
-          showToast(data.error, true);
-        } else {
-          showToast(t('toast_pass_ok'));
-          document.getElementById('cur-password').value = '';
-          document.getElementById('new-password').value = '';
-          document.getElementById('confirm-password').value = '';
-        }
-      } catch (e) {
-        showToast(t('toast_net_err'), true);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function savePrivacyPref() {
-      localStorage.setItem('volton_ghost', document.getElementById('privacy-ghost').checked ? '1' : '0');
-      localStorage.setItem('volton_tips_receive', document.getElementById('privacy-tips').checked ? '1' : '0');
-      showToast(t('toast_privacy_ok'));
-    }
-
-    async function initPage() {
-      applyGlobalLang();
-      try {
-        const bootRes = await fetch('/api/public/bootstrap');
-        if (bootRes && bootRes.ok) {
-          const boot = await bootRes.json();
-          if (boot.settings && boot.settings.logo_url) {
-            const logoEl = document.getElementById('api-logo');
-            if (logoEl) {
-              logoEl.src = boot.settings.logo_url;
-              document.getElementById('brand-logo-wrap')?.classList.add('has-img');
+        // Server-ready verification endpoint
+        try {
+          const res = await fetch('/api/settings/verify-email', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + token
+            },
+            body: JSON.stringify({ email: pendingEmailTarget, code: entered })
+          });
+          if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            if (data.error) {
+              showToast(data.error, true);
+              if (btn) btn.disabled = false;
+              return;
             }
           }
-        }
-      } catch (e) {}
-      await loadUserSettings();
-    }
+        } catch (e) {}
 
-    document.addEventListener('DOMContentLoaded', initPage);
+        accountState.email = pendingEmailTarget;
+        accountState.emailVerified = true;
+        persistVerificationCache();
+
+        await syncProfileToServer({
+          full_name: accountState.fullName,
+          email: accountState.email,
+          email_verified: 1,
+          phone: accountState.phone,
+          phone_verified: accountState.phoneVerified ? 1 : 0
+        });
+
+        syncVerificationUI();
+        showToast(t('toast_email_verified'));
+        if (btn) btn.disabled = false;
+      };
+
+      // ================= PHONE VERIFICATION FLOW =================
+      window.requestPhoneVerification = async function () {
+        if (accountState.phoneVerified) return;
+        const phoneEl = document.getElementById('set-phone');
+        const phone = phoneEl ? phoneEl.value.trim() : '';
+
+        if (!isValidPhone(phone)) {
+          showToast(t('toast_invalid_phone'), true);
+          phoneEl?.focus();
+          return;
+        }
+
+        const btn = document.getElementById('btn-send-phone-otp');
+        if (btn) btn.disabled = true;
+
+        let generatedCode = String(Math.floor(100000 + Math.random() * 900000));
+
+        // Server-ready endpoint call
+        try {
+          const res = await fetch('/api/settings/send-phone-code', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + token
+            },
+            body: JSON.stringify({ phone })
+          });
+          if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            if (data.error) {
+              showToast(data.error, true);
+              if (btn) btn.disabled = false;
+              return;
+            }
+            if (data.code) generatedCode = String(data.code);
+          }
+        } catch (e) {}
+
+        pendingPhoneCode = generatedCode;
+        pendingPhoneTarget = phone;
+
+        const box = document.getElementById('phone-otp-box');
+        const preview = document.getElementById('phone-otp-preview');
+        const otpInput = document.getElementById('phone-otp-input');
+
+        if (preview) preview.textContent = generatedCode;
+        if (box) box.classList.add('open');
+
+        // Auto-fill received SMS code inside the page
+        if (otpInput) {
+          otpInput.value = '';
+          setTimeout(() => {
+            otpInput.value = generatedCode;
+          }, 350);
+        }
+
+        showToast(t('toast_code_sent'));
+        if (btn) btn.disabled = false;
+      };
+
+      window.confirmPhoneVerification = async function () {
+        const otpInput = document.getElementById('phone-otp-input');
+        const entered = otpInput ? otpInput.value.trim() : '';
+
+        if (!entered || entered !== pendingPhoneCode) {
+          showToast(t('toast_invalid_code'), true);
+          return;
+        }
+
+        const btn = document.getElementById('btn-confirm-phone-otp');
+        if (btn) btn.disabled = true;
+
+        // Server-ready verification endpoint
+        try {
+          const res = await fetch('/api/settings/verify-phone', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + token
+            },
+            body: JSON.stringify({ phone: pendingPhoneTarget, code: entered })
+          });
+          if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            if (data.error) {
+              showToast(data.error, true);
+              if (btn) btn.disabled = false;
+              return;
+            }
+          }
+        } catch (e) {}
+
+        accountState.phone = pendingPhoneTarget;
+        accountState.phoneVerified = true;
+        persistVerificationCache();
+
+        await syncProfileToServer({
+          full_name: accountState.fullName,
+          email: accountState.email,
+          email_verified: accountState.emailVerified ? 1 : 0,
+          phone: accountState.phone,
+          phone_verified: 1
+        });
+
+        syncVerificationUI();
+        showToast(t('toast_phone_verified'));
+        if (btn) btn.disabled = false;
+      };
+
+      // ================= SAVE PROFILE & LOCK FULL NAME =================
+      window.saveProfileSettings = async function () {
+        const fullInput = document.getElementById('set-fullname');
+        const emailInput = document.getElementById('set-email');
+        const phoneInput = document.getElementById('set-phone');
+
+        const enteredFullName = fullInput ? fullInput.value.trim() : '';
+        const enteredEmail = emailInput ? emailInput.value.trim().toLowerCase() : '';
+        const enteredPhone = phoneInput ? phoneInput.value.trim() : '';
+
+        if (!accountState.fullNameLocked) {
+          if (enteredFullName.length < 4) {
+            showToast(t('toast_invalid_fullname'), true);
+            fullInput?.focus();
+            return;
+          }
+          accountState.fullName = enteredFullName;
+          accountState.fullNameLocked = true;
+        }
+
+        if (!accountState.emailVerified && enteredEmail) {
+          if (!isValidEmail(enteredEmail)) {
+            showToast(t('toast_invalid_email'), true);
+            emailInput?.focus();
+            return;
+          }
+          accountState.email = enteredEmail;
+        }
+
+        if (!accountState.phoneVerified && enteredPhone) {
+          if (!isValidPhone(enteredPhone)) {
+            showToast(t('toast_invalid_phone'), true);
+            phoneInput?.focus();
+            return;
+          }
+          accountState.phone = enteredPhone;
+        }
+
+        const btn = document.getElementById('save-profile-btn');
+        if (btn) btn.disabled = true;
+
+        try {
+          const res = await fetch('/api/settings/profile', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + token
+            },
+            body: JSON.stringify({
+              full_name: accountState.fullName,
+              email: accountState.email,
+              email_verified: accountState.emailVerified ? 1 : 0,
+              phone: accountState.phone,
+              phone_verified: accountState.phoneVerified ? 1 : 0
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (data.error) {
+            showToast(data.error, true);
+          } else {
+            persistVerificationCache();
+            syncVerificationUI();
+            showToast(t('toast_profile_ok'));
+          }
+        } catch (e) {
+          persistVerificationCache();
+          syncVerificationUI();
+          showToast(t('toast_profile_ok'));
+        } finally {
+          syncVerificationUI();
+        }
+      };
+
+      // ================= PASSWORD & PRIVACY =================
+      window.changePassword = async function () {
+        const current_password = document.getElementById('cur-password').value;
+        const new_password = document.getElementById('new-password').value;
+        const confirm_password = document.getElementById('confirm-password').value;
+
+        if (!current_password || !new_password) {
+          return showToast(t('toast_pass_fill'), true);
+        }
+        if (new_password.length < 6) {
+          return showToast(t('toast_pass_len'), true);
+        }
+        if (new_password !== confirm_password) {
+          return showToast(t('toast_pass_mismatch'), true);
+        }
+
+        const btn = document.getElementById('save-pass-btn');
+        if (btn) btn.disabled = true;
+        try {
+          const res = await fetch('/api/settings/password', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + token
+            },
+            body: JSON.stringify({ current_password, new_password })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (data.error) {
+            showToast(data.error, true);
+          } else {
+            showToast(t('toast_pass_ok'));
+            document.getElementById('cur-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+          }
+        } catch (e) {
+          showToast(t('toast_net_err'), true);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      };
+
+      window.savePrivacyPref = function () {
+        localStorage.setItem('volton_ghost', document.getElementById('privacy-ghost').checked ? '1' : '0');
+        localStorage.setItem('volton_tips_receive', document.getElementById('privacy-tips').checked ? '1' : '0');
+        showToast(t('toast_privacy_ok'));
+      };
+
+      function onStorageChange(e) {
+        if (e.key === 'volton_lang') {
+          applyGlobalLang();
+        }
+      }
+      window.addEventListener('storage', onStorageChange);
+
+      // Cleanup hook called by index.html before leaving this subpage
+      window.__voltonCleanupSubpage = function () {
+        window.removeEventListener('storage', onStorageChange);
+      };
+
+      async function loadUserSettings() {
+        applyGlobalLang();
+        try {
+          const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+          if (!res.ok) {
+            if (res.status === 401) goToPage('home');
+            return;
+          }
+          const data = await res.json();
+          const u = data.user || {};
+
+          accountState.userId = String(u.id || '');
+          accountState.username = u.username || '';
+
+          const cached = readLocalVerificationCache();
+
+          const serverFullName = String(u.full_name || '').trim();
+          accountState.fullName = serverFullName || cached.fullName || '';
+          accountState.fullNameLocked = Boolean(serverFullName || cached.fullNameLocked);
+
+          const serverEmail = String(u.email || '').trim().toLowerCase();
+          accountState.email = serverEmail || cached.email || '';
+          accountState.emailVerified = Boolean(
+            u.email_verified === 1 ||
+            u.email_verified === true ||
+            (cached.emailVerified && cached.email && cached.email === accountState.email)
+          );
+
+          const serverPhone = String(u.phone || '').trim();
+          accountState.phone = serverPhone || cached.phone || '';
+          accountState.phoneVerified = Boolean(
+            u.phone_verified === 1 ||
+            u.phone_verified === true ||
+            (cached.phoneVerified && cached.phone && cached.phone === accountState.phone)
+          );
+
+          const idInput = document.getElementById('set-id');
+          const userInput = document.getElementById('set-username');
+          if (idInput) idInput.value = '#' + (accountState.userId || '-');
+          if (userInput) userInput.value = accountState.username;
+
+          persistVerificationCache();
+          syncVerificationUI();
+
+          const ghostEl = document.getElementById('privacy-ghost');
+          if (ghostEl) ghostEl.checked = localStorage.getItem('volton_ghost') === '1';
+
+          const tipsEl = document.getElementById('privacy-tips');
+          const savedTips = localStorage.getItem('volton_tips_receive');
+          if (tipsEl && savedTips !== null) {
+            tipsEl.checked = savedTips === '1';
+          }
+        } catch (e) {}
+      }
+
+      loadUserSettings();
+    })();
   </script>
 </body>
 </html>

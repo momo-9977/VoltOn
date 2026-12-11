@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VoltOn — Retirer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-body: #090C10;
@@ -27,11 +24,11 @@
       --accent-glow: rgba(0, 231, 1, 0.25);
 
       --cyan: #06B6D4;
+      --cyan-gradient: linear-gradient(135deg, #06B6D4 0%, #0284C7 100%);
       --cyan-glow: rgba(6, 182, 212, 0.25);
+
       --amber: #F59E0B;
       --danger: #EF4444;
-
-      --topbar-h: 58px;
       --transition: 0.24s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
@@ -48,7 +45,6 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 13.5px;
       line-height: 1.5;
-      min-height: 100vh;
       overflow-x: hidden;
     }
 
@@ -59,141 +55,9 @@
     a { color: inherit; text-decoration: none; }
     button, input, select { font-family: inherit; outline: none; }
 
-    /* Top Slide Progress Bar */
-    #volton-slide-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      width: 0%;
-      z-index: 10000;
-      background: linear-gradient(90deg, var(--cyan), var(--accent), #FFFFFF);
-      box-shadow: 0 0 12px var(--accent-glow);
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    #volton-slide-bar.active {
-      opacity: 1;
-      animation: topSlideProgress 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes topSlideProgress {
-      0% { width: 0%; }
-      100% { width: 100%; }
-    }
-
-    .page-stage {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      animation: pageSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .page-stage.slide-leave {
-      animation: pageSlideOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
-      pointer-events: none;
-    }
-
-    @keyframes pageSlideIn {
-      from { opacity: 0; transform: translateX(18px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-
-    @keyframes pageSlideOut {
-      from { opacity: 1; transform: translateX(0); }
-      to { opacity: 0; transform: translateX(-18px); }
-    }
-
-    @keyframes dropFade {
-      from { opacity: 0; transform: translateY(-6px); }
+    @keyframes wdrSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ================= TOPBAR ================= */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 120;
-      height: var(--topbar-h);
-      background: rgba(15, 20, 28, 0.95);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .topbar-inner {
-      max-width: 1360px;
-      height: 100%;
-      margin: 0 auto;
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: -0.6px;
-      cursor: pointer;
-      user-select: none;
-      color: #FFFFFF;
-      flex-shrink: 0;
-    }
-
-    .brand-logo-wrap {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .brand-logo-wrap.has-img { display: flex; }
-    .brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    .brand span b { color: var(--accent); font-weight: 900; }
-
-    .desktop-nav {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .desktop-nav a {
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 12px;
-      border-radius: 9px;
-      transition: var(--transition);
-      white-space: nowrap;
-    }
-
-    .desktop-nav a:hover {
-      color: #FFFFFF;
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .desktop-nav a.active {
-      color: #050806;
-      background: var(--accent-gradient);
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
     }
 
     /* Buttons */
@@ -226,7 +90,7 @@
       color: #FFFFFF;
     }
 
-    .btn-dark:hover {
+    .btn-dark:hover:not(:disabled) {
       background: var(--bg-elevated);
       border-color: var(--accent);
     }
@@ -243,43 +107,23 @@
       box-shadow: 0 6px 18px var(--accent-glow);
     }
 
-    .btn-accent:disabled {
+    .btn-cyan {
+      background: var(--cyan-gradient);
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    .btn-cyan:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px var(--cyan-glow);
+    }
+
+    .btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
       transform: none;
       box-shadow: none;
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.4);
-      color: #FCA5A5;
-    }
-
-    .btn-danger:hover {
-      background: var(--danger);
-      color: #FFFFFF;
-    }
-
-    .icon-pill {
-      position: relative;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: var(--transition);
-      flex-shrink: 0;
-    }
-
-    .icon-pill:hover {
-      background: var(--bg-elevated);
-      border-color: var(--accent);
     }
 
     .svg-ico {
@@ -293,83 +137,12 @@
       flex-shrink: 0;
     }
 
-    .dropdown-box { position: relative; }
-
-    .wallet-trigger {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: #FFFFFF;
-      height: 36px;
-      padding: 0 11px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: border-color 0.2s;
-    }
-
-    .wallet-trigger:hover, .dropdown-box.open .wallet-trigger { border-color: var(--accent); }
-    .wallet-trigger .cur-tag { color: var(--accent); font-weight: 900; }
-    .wallet-trigger .caret { color: var(--text-secondary); transition: transform 0.2s; }
-    .dropdown-box.open .caret { transform: rotate(180deg); }
-
-    .dropdown-panel {
-      position: absolute;
-      top: calc(100% + 9px);
-      right: 0;
-      min-width: 225px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 13px;
-      padding: 7px;
-      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.85);
-      display: none;
-      flex-direction: column;
-      gap: 2px;
-      z-index: 250;
-    }
-
-    html[dir="rtl"] .dropdown-panel { right: auto; left: 0; }
-    .dropdown-box.open .dropdown-panel { display: flex; animation: dropFade 0.18s ease; }
-
-    .wallet-item {
-      background: transparent;
-      border: none;
-      color: #FFFFFF;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 9px 11px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      text-align: inherit;
-    }
-
-    .wallet-item:hover, .wallet-item.active { background: var(--bg-elevated); }
-    .wallet-item.active span:first-child { color: var(--accent); font-weight: 900; }
-
-    .profile-panel { width: 255px; padding: 10px; }
-
-    .vip-mini-card {
-      background: linear-gradient(135deg, rgba(0, 231, 1, 0.12), rgba(6, 182, 212, 0.12));
-      border: 1px solid rgba(0, 231, 1, 0.28);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
-    }
-
     .progress-bar {
       width: 100%;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.1);
+      height: 7px;
+      background: rgba(255, 255, 255, 0.09);
       border-radius: 99px;
       overflow: hidden;
-      margin-top: 7px;
     }
 
     .progress-fill {
@@ -379,30 +152,13 @@
       transition: width 0.35s ease;
     }
 
-    .menu-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-
-    .menu-link:hover, .menu-link.active { background: var(--bg-elevated); color: #FFFFFF; }
-    .menu-link.danger { color: #F87171; }
-    .menu-link.danger:hover { background: rgba(239, 68, 68, 0.15); color: #FCA5A5; }
-
     /* ================= MAIN CONTAINER ================= */
     .main-container {
       width: 100%;
       max-width: 1120px;
       margin: 0 auto;
       padding: 22px 16px 60px;
-      flex: 1;
+      animation: wdrSlideIn 0.25s ease;
     }
 
     .nav-pills {
@@ -425,6 +181,7 @@
       font-weight: 800;
       white-space: nowrap;
       flex-shrink: 0;
+      cursor: pointer;
       transition: all 0.18s ease;
     }
 
@@ -480,29 +237,33 @@
       line-height: 1.35;
     }
 
-    /* WAGER LOCK BANNER */
-    .wager-status-card {
+    /* WITHDRAWAL CONDITION PROGRESS BAR (Shown ONLY when active for account) */
+    .condition-status-card {
+      display: none;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
-      border-radius: 13px;
-      padding: 13px 15px;
+      border-radius: 14px;
+      padding: 14px 16px;
       margin-bottom: 18px;
-      display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
 
-    .wager-status-card.locked {
+    .condition-status-card.visible {
+      display: flex;
+    }
+
+    .condition-status-card.locked {
       background: rgba(245, 158, 11, 0.08);
       border-color: rgba(245, 158, 11, 0.42);
     }
 
-    .wager-status-card.unlocked {
-      background: rgba(0, 231, 1, 0.06);
-      border-color: rgba(0, 231, 1, 0.3);
+    .condition-status-card.unlocked {
+      background: rgba(0, 231, 1, 0.07);
+      border-color: rgba(0, 231, 1, 0.32);
     }
 
-    .wager-top {
+    .condition-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -510,69 +271,103 @@
       flex-wrap: wrap;
     }
 
-    .wager-top span {
+    .condition-top span {
       font-size: 12px;
       color: var(--text-secondary);
-      font-weight: 700;
+      font-weight: 800;
     }
 
-    .wager-top strong {
+    .condition-top strong {
       font-family: 'JetBrains Mono', monospace;
       font-size: 12.5px;
       font-weight: 800;
     }
 
-    /* LOCKED OVERLAY BOX */
-    .wager-lock-box {
+    /* ELEGANT LOCKED OVERLAY BOX */
+    .lock-overlay-box {
       display: none;
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.1) 0%, rgba(15, 20, 28, 0.95) 100%);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      border-radius: 14px;
-      padding: 22px 18px;
+      background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.14), transparent 65%),
+                  linear-gradient(180deg, rgba(21, 28, 38, 0.96) 0%, rgba(11, 15, 21, 0.98) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      border-radius: 16px;
+      padding: 26px 20px;
       text-align: center;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+      animation: wdrSlideIn 0.25s ease;
     }
 
-    .wager-lock-box.show { display: block; }
+    .lock-overlay-box.show {
+      display: block;
+    }
+
+    .lock-overlay-box.kyc-mode {
+      background: radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.14), transparent 65%),
+                  linear-gradient(180deg, rgba(21, 28, 38, 0.96) 0%, rgba(11, 15, 21, 0.98) 100%);
+      border-color: rgba(6, 182, 212, 0.42);
+    }
 
     .lock-icon-circle {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.42);
       color: #FBBF24;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 12px;
+      margin-bottom: 13px;
     }
 
-    .wager-lock-box h4 {
-      font-size: 15.5px;
+    .lock-overlay-box.kyc-mode .lock-icon-circle {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: rgba(6, 182, 212, 0.42);
+      color: var(--cyan);
+    }
+
+    .lock-overlay-box h4 {
+      font-size: 16px;
       font-weight: 900;
-      color: #FBBF24;
+      color: #FFFFFF;
       margin-bottom: 8px;
     }
 
-    .wager-lock-box p {
-      font-size: 12.5px;
+    .lock-overlay-box p {
+      font-size: 13px;
       color: var(--text-secondary);
-      line-height: 1.6;
-      margin-bottom: 14px;
+      line-height: 1.65;
+      max-width: 440px;
+      margin: 0 auto 16px;
     }
 
-    .wager-remaining-pill {
-      display: inline-block;
+    .lock-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .lock-stat-pill {
       background: var(--bg-input);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      padding: 7px 14px;
-      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 10px 8px;
+    }
+
+    .lock-stat-pill small {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .lock-stat-pill strong {
       font-family: 'JetBrains Mono', monospace;
       font-size: 13px;
       font-weight: 800;
       color: #FFFFFF;
-      margin-bottom: 16px;
     }
 
     /* CHANNEL TABS: CRYPTO VS BANK (FIAT) */
@@ -678,6 +473,17 @@
       flex-wrap: wrap;
     }
 
+    .empty-methods-box {
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 26px 18px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
     /* SUMMARY BOX */
     .summary-box {
       background: var(--bg-card);
@@ -765,30 +571,7 @@
       border: 1px solid rgba(239, 68, 68, 0.3);
     }
 
-    /* MODALS & TOAST */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 12, 16, 0.82);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 400;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      width: 100%;
-      max-width: 390px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
-    }
-
+    /* TOAST */
     .toast-box {
       position: fixed;
       top: 72px;
@@ -810,170 +593,9 @@
       font-size: 12.5px;
       font-weight: 700;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      animation: wdrSlideIn 0.22s ease;
     }
     .toast-msg.error { border-color: var(--danger); color: #FCA5A5; }
-
-    /* FOOTER */
-    .global-footer {
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-color);
-      padding: 20px 16px;
-      margin-top: auto;
-    }
-
-    .footer-bottom {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .badge-18 {
-      border: 1px solid var(--border-strong);
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 800;
-      color: #FFFFFF;
-      font-size: 11px;
-    }
-
-    /* MOBILE BAR */
-    .mob-bar {
-      display: none;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 60px;
-      background: rgba(15, 20, 28, 0.97);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border-color);
-      justify-content: space-around;
-      align-items: center;
-      z-index: 150;
-      padding: 0 4px;
-    }
-
-    .mob-bar button {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 6px 4px;
-      cursor: pointer;
-    }
-
-    .mob-bar button svg {
-      width: 19px;
-      height: 19px;
-      stroke: currentColor;
-      stroke-width: 2;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .mob-bar button.active { color: var(--accent); }
-
-    /* MOBILE SHEET */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 12, 16, 0.76);
-      backdrop-filter: blur(6px);
-      z-index: 320;
-      display: none;
-      align-items: flex-end;
-    }
-    .sheet-backdrop.open { display: flex; }
-
-    .slide-sheet {
-      width: 100%;
-      max-height: 84vh;
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-strong);
-      border-radius: 22px 22px 0 0;
-      padding: 14px 16px 28px;
-      overflow-y: auto;
-    }
-
-    .sheet-handle {
-      width: 40px;
-      height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.18);
-      margin: 0 auto 14px;
-    }
-
-    .sheet-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .sheet-head span { font-size: 14.5px; font-weight: 900; }
-
-    .sheet-close {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: #FFFFFF;
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .sheet-group-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin: 12px 0 8px;
-    }
-
-    .sheet-links {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .sheet-links a {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: #FFFFFF;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-
-    .sheet-links a.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(0, 231, 1, 0.08);
-    }
-
-    @media (max-width: 960px) {
-      .desktop-nav { display: none; }
-      .mob-bar { display: flex; }
-      .global-footer { padding-bottom: 78px; }
-    }
 
     @media (max-width: 820px) {
       .grid-2 {
@@ -983,137 +605,97 @@
     }
 
     @media (max-width: 520px) {
-      :root { --topbar-h: 54px; }
-      .topbar-inner { padding: 0 10px; gap: 6px; }
-      .brand { font-size: 18px; }
-      .wallet-trigger { padding: 0 8px; font-size: 11.5px; }
-      .topbar-right .btn-accent { padding: 0 10px; font-size: 11.5px; }
       .main-container { padding: 14px 12px 36px; }
       .card { padding: 16px 14px; border-radius: 15px; }
       .channel-tab { font-size: 12px; padding: 10px 8px; }
+      .lock-stats-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div id="volton-slide-bar"></div>
   <div class="toast-box" id="toast-box"></div>
 
-  <div class="page-stage" id="page-stage">
-    <!-- TOPBAR -->
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand" onclick="slideTo('/index.html')">
-          <div class="brand-logo-wrap" id="brand-logo-wrap">
-            <img id="api-logo" src="" alt="VoltOn" />
+  <!-- MAIN CONTENT (Injected inside index.html shell) -->
+  <main class="main-container">
+    <nav class="nav-pills">
+      <button type="button" onclick="goToPage('deposit')" class="nav-pill" data-i18n="deposit">Dépôt</button>
+      <button type="button" class="nav-pill active" data-i18n="withdraw">Retirer</button>
+      <button type="button" onclick="goToPage('tip')" class="nav-pill" data-i18n="tips">Pourboires</button>
+      <button type="button" onclick="goToPage('vault')" class="nav-pill" data-i18n="vault">Coffre-fort</button>
+      <button type="button" onclick="goToPage('exchange')" class="nav-pill" data-i18n="exchange">Échanger</button>
+      <button type="button" onclick="goToPage('transactions')" class="nav-pill" data-i18n="transactions">Transactions</button>
+    </nav>
+
+    <div class="grid-2">
+      <!-- WITHDRAW CARD -->
+      <section class="card">
+        <div class="card-badge" data-i18n="badge_wdr">RETRAIT RAPIDE</div>
+        <h1 data-i18n="title">Retirer mes gains</h1>
+
+        <!-- WITHDRAWAL CONDITION PROGRESS BAR (Shown ONLY when set on account in Admin Panel) -->
+        <div class="condition-status-card" id="condition-card">
+          <div class="condition-top">
+            <span data-i18n="cond_lbl">Conditions de retrait :</span>
+            <strong id="condition-status" style="color:var(--accent);">$0.00 / $0.00</strong>
           </div>
-          <span>Volt<b>On</b></span>
-        </div>
-
-        <nav class="desktop-nav">
-          <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
-          <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
-          <a href="/sports.html" onclick="slideTo('/sports.html', event)" data-i18n="sports">Sports</a>
-          <a href="/my-bets.html" onclick="slideTo('/my-bets.html', event)" data-i18n="my_bets">Mes Paris</a>
-          <a href="/promotions.html" onclick="slideTo('/promotions.html', event)" data-i18n="promotions">Promotions</a>
-          <a href="/elite-club.html" onclick="slideTo('/elite-club.html', event)" data-i18n="elite_club">Club Élite</a>
-          <a href="/partners.html" onclick="slideTo('/partners.html', event)" data-i18n="partners">Partenaires</a>
-        </nav>
-
-        <div class="topbar-right">
-          <div class="dropdown-box" id="wallet-dropdown">
-            <button type="button" class="wallet-trigger" onclick="toggleDropdown('wallet-dropdown', event)">
-              <span class="cur-tag" id="top-cur-code">USDT</span>
-              <span id="top-cur-bal">0.00</span>
-              <svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-            <div class="dropdown-panel" id="top-wallet-menu"></div>
-          </div>
-
-          <button type="button" class="btn btn-accent" onclick="slideTo('/deposit.html')" data-i18n="deposit">Dépôt</button>
-
-          <div class="dropdown-box" id="profile-dropdown">
-            <button type="button" class="icon-pill" onclick="toggleDropdown('profile-dropdown', event)" aria-label="Profil">
-              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </button>
-            <div class="dropdown-panel profile-panel">
-              <div class="vip-mini-card">
-                <div style="display:flex;justify-content:space-between;font-size:12px;">
-                  <strong id="menu-username">Joueur</strong>
-                  <span id="menu-vip-tier" style="color:var(--accent);font-weight:900;">Bronze I</span>
-                </div>
-                <div class="progress-bar"><div class="progress-fill" id="menu-vip-bar" style="width:12%"></div></div>
-                <div style="font-size:10.5px;color:var(--text-secondary);margin-top:4px;" id="menu-vip-pct" data-i18n="vip_active">Progression VIP active</div>
-              </div>
-              <div style="padding:5px 10px;font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;">
-                <span data-i18n="total_balance">Solde total</span>
-                <strong id="menu-total-balance" style="color:#FFFFFF;">0.00 USDT</strong>
-              </div>
-              <div class="menu-link" onclick="slideTo('/deposit.html')" data-i18n="deposit">Dépôt</div>
-              <div class="menu-link active" onclick="slideTo('/withdraw.html')" data-i18n="withdraw">Retrait</div>
-              <div class="menu-link" onclick="slideTo('/exchange.html')" data-i18n="exchange">Échange</div>
-              <div class="menu-link" onclick="slideTo('/currency.html')" data-i18n="currency">Devises</div>
-              <div class="menu-link" onclick="slideTo('/vault.html')" data-i18n="vault">Coffre-fort</div>
-              <div class="menu-link" onclick="slideTo('/tip.html')" data-i18n="tips">Pourboires</div>
-              <div class="menu-link" onclick="slideTo('/transactions.html')" data-i18n="transactions">Transactions</div>
-              <div class="menu-link" onclick="slideTo('/my-bets.html')" data-i18n="my_bets">Mes Paris</div>
-              <div class="menu-link" onclick="slideTo('/rewards.html')" data-i18n="rewards">Récompenses</div>
-              <div class="menu-link" onclick="slideTo('/referrals.html')" data-i18n="refer_friend">Parrainage</div>
-              <div class="menu-link" onclick="slideTo('/stats.html')" data-i18n="my_stats">Statistiques</div>
-              <div class="menu-link" onclick="slideTo('/settings.html')" data-i18n="settings">Paramètres</div>
-              <hr style="border-color:var(--border-color);margin:6px 0;" />
-              <div class="menu-link danger" onclick="openLogoutConfirmModal()" data-i18n="logout">Se déconnecter</div>
-            </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="condition-progress-fill" style="width:0%;"></div>
           </div>
         </div>
-      </div>
-    </header>
 
-    <!-- MAIN CONTENT -->
-    <main class="main-container">
-      <nav class="nav-pills">
-        <a href="/deposit.html" onclick="slideTo('/deposit.html', event)" class="nav-pill" data-i18n="deposit">Dépôt</a>
-        <a href="/withdraw.html" onclick="closeMobileMenu()" class="nav-pill active" data-i18n="withdraw">Retirer</a>
-        <a href="/tip.html" onclick="slideTo('/tip.html', event)" class="nav-pill" data-i18n="tips">Pourboires</a>
-        <a href="/vault.html" onclick="slideTo('/vault.html', event)" class="nav-pill" data-i18n="vault">Coffre-fort</a>
-        <a href="/exchange.html" onclick="slideTo('/exchange.html', event)" class="nav-pill" data-i18n="exchange">Échanger</a>
-        <a href="/transactions.html" onclick="slideTo('/transactions.html', event)" class="nav-pill" data-i18n="transactions">Transactions</a>
-      </nav>
+        <!-- 1. LOCKED OVERLAY WHEN ACCOUNT VERIFICATION (FULL NAME + EMAIL) IS MISSING -->
+        <div class="lock-overlay-box kyc-mode" id="kyc-lock-box">
+          <div class="lock-icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <h4 data-i18n="kyc_lock_title">Vérification du compte requise</h4>
+          <p data-i18n="kyc_lock_desc">
+            Pour protéger vos fonds, vous devez enregistrer votre nom complet et vérifier votre adresse e-mail dans les paramètres avant d'effectuer un retrait.
+          </p>
+          <button type="button" class="btn btn-cyan btn-block" onclick="goToPage('settings')" data-i18n="go_settings_btn">Compléter la vérification</button>
+        </div>
 
-      <div class="grid-2">
-        <!-- WITHDRAW CARD -->
-        <section class="card">
-          <div class="card-badge" data-i18n="badge_wdr">RETRAIT RAPIDE</div>
-          <h1 data-i18n="title">Retirer mes gains</h1>
-
-          <!-- WAGER REQUIREMENT STATUS BAR -->
-          <div class="wager-status-card" id="wager-card">
-            <div class="wager-top">
-              <span data-i18n="wager_lbl">Condition de mise (Wager) :</span>
-              <strong id="wager-status" style="color:var(--accent);">$0.00 / $0.00</strong>
+        <!-- 2. LOCKED OVERLAY WHEN DEPOSIT PLAYTHROUGH CONDITION IS NOT COMPLETED -->
+        <div class="lock-overlay-box" id="condition-lock-box">
+          <div class="lock-icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <h4 data-i18n="lock_title">Retrait verrouillé — Conditions de retrait requises</h4>
+          <p data-i18n="lock_desc">
+            Le joueur doit jouer l'intégralité du solde déposé avant l'activation du retrait. Chaque mise effectuée est comptabilisée automatiquement.
+          </p>
+          <div class="lock-stats-row">
+            <div class="lock-stat-pill">
+              <small data-i18n="stat_played">Montant joué</small>
+              <strong id="cond-played-val" style="color:var(--accent);">$0.00</strong>
             </div>
-            <div class="progress-bar" style="margin-top:0;">
-              <div class="progress-fill" id="wager-progress-fill" style="width:100%;"></div>
+            <div class="lock-stat-pill">
+              <small data-i18n="stat_required">Solde requis</small>
+              <strong id="cond-required-val">$0.00</strong>
+            </div>
+            <div class="lock-stat-pill">
+              <small data-i18n="stat_remaining">Reste à jouer</small>
+              <strong id="cond-remaining-val" style="color:#FBBF24;">$0.00</strong>
             </div>
           </div>
+          <button type="button" class="btn btn-accent btn-block" onclick="goToPage('casino')" data-i18n="play_now_btn">Jouer maintenant pour activer le retrait</button>
+        </div>
 
-          <!-- LOCKED MESSAGE WHEN WAGER IS NOT COMPLETED -->
-          <div class="wager-lock-box" id="wager-lock-box">
-            <div class="lock-icon-circle">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-              </svg>
-            </div>
-            <h4 data-i18n="lock_title">Retrait verrouillé — Condition de mise requise</h4>
-            <p id="wager-lock-desc" data-i18n="lock_desc">Vous devez miser le montant requis avant de pouvoir effectuer un retrait.</p>
-            <div class="wager-remaining-pill" id="wager-remaining-pill">Reste à miser : $0.00</div>
-            <button type="button" class="btn btn-accent btn-block" onclick="slideTo('/casino.html')" data-i18n="play_now_btn">Jouer maintenant pour débloquer</button>
+        <!-- 3. UNLOCKED WITHDRAW FORM (Admin-Controlled Methods Only) -->
+        <div id="withdraw-form-area" style="display:none;">
+          <div id="no-admin-methods-box" class="empty-methods-box" style="display:none;">
+            <p data-i18n="no_methods_admin">Aucune méthode de retrait n'est configurée pour le moment dans l'administration.</p>
           </div>
 
-          <!-- UNLOCKED WITHDRAW FORM -->
-          <div id="withdraw-form-area">
-            <!-- 2 SEPARATE TABS: CRYPTO vs FIAT / BANK -->
-            <div class="channel-switch">
+          <div id="active-methods-wrapper">
+            <!-- 2 SEPARATE TABS: CRYPTO VS FIAT / BANK -->
+            <div class="channel-switch" id="channel-switch-row">
               <button type="button" class="channel-tab active" id="tab-crypto" onclick="switchWithdrawChannel('crypto')">
                 <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4h4.5a2 2 0 0 1 0 4h-4.5"/><line x1="11" y1="6.5" x2="11" y2="17.5"/></svg>
                 <span data-i18n="ch_crypto">Crypto</span>
@@ -1128,9 +710,7 @@
             <div id="crypto-fields">
               <div class="field-group">
                 <label class="field-label" for="wdr-crypto-select" data-i18n="lbl_crypto_coin">1. Devise & Réseau Crypto</label>
-                <select class="form-control" id="wdr-crypto-select" onchange="onSelectionChange()">
-                  <option value="">Chargement...</option>
-                </select>
+                <select class="form-control" id="wdr-crypto-select" onchange="onSelectionChange()"></select>
                 <div class="method-meta-hint">
                   <span id="crypto-min-txt"></span>
                   <span id="crypto-delay-txt" style="color:var(--cyan);font-weight:700;"></span>
@@ -1139,7 +719,7 @@
 
               <div class="field-group">
                 <label class="field-label" for="wdr-wallet-addr" data-i18n="lbl_wallet_addr">2. Adresse du portefeuille (Wallet Address)</label>
-                <input type="text" class="form-control mono" id="wdr-wallet-addr" placeholder="Ex: TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE" />
+                <input type="text" class="form-control mono" id="wdr-wallet-addr" data-i18n-placeholder="ph_wallet" placeholder="Adresse du portefeuille" />
               </div>
             </div>
 
@@ -1147,9 +727,7 @@
             <div id="bank-fields" style="display:none;">
               <div class="field-group">
                 <label class="field-label" for="wdr-bank-select" data-i18n="lbl_bank_name">1. Sélectionner votre Banque</label>
-                <select class="form-control" id="wdr-bank-select" onchange="onSelectionChange()">
-                  <option value="">Chargement des banques...</option>
-                </select>
+                <select class="form-control" id="wdr-bank-select" onchange="onSelectionChange()"></select>
                 <div class="method-meta-hint">
                   <span id="bank-min-txt"></span>
                   <span id="bank-delay-txt" style="color:var(--cyan);font-weight:700;"></span>
@@ -1158,12 +736,12 @@
 
               <div class="field-group">
                 <label class="field-label" for="wdr-bank-holder" data-i18n="lbl_bank_holder">2. Nom complet du titulaire du compte</label>
-                <input type="text" class="form-control" id="wdr-bank-holder" placeholder="Nom et Prénom" />
+                <input type="text" class="form-control" id="wdr-bank-holder" data-i18n-placeholder="ph_holder" placeholder="Nom et Prénom" />
               </div>
 
               <div class="field-group">
                 <label class="field-label" for="wdr-bank-iban" data-i18n="lbl_bank_iban">3. Numéro de compte (RIB / IBAN)</label>
-                <input type="text" class="form-control mono" id="wdr-bank-iban" placeholder="Ex: 230 780 0000000000000000 00" />
+                <input type="text" class="form-control mono" id="wdr-bank-iban" data-i18n-placeholder="ph_iban" placeholder="RIB / IBAN" />
               </div>
             </div>
 
@@ -1173,795 +751,789 @@
                 <span id="wdr-amt-label" data-i18n="amount">Montant à retirer</span>
                 <button type="button" class="max-link" onclick="fillMaxWithdraw()">MAX</button>
               </label>
-              <input type="number" class="form-control mono" id="wdr-amount" min="5" step="0.1" value="20" oninput="calcNetWdr()" />
+              <input type="number" class="form-control mono" id="wdr-amount" min="0" step="0.01" placeholder="0.00" oninput="calcNetWdr()" />
             </div>
 
             <!-- NETWORK / WITHDRAWAL FEES SUMMARY -->
             <div class="summary-box">
               <div class="summary-row">
-                <span id="fee-title-lbl" data-i18n="fee_lbl">Frais de réseau :</span>
-                <strong id="wdr-fee">$1.00</strong>
+                <span id="fee-title-lbl" data-i18n="fee_lbl_crypto">Frais de réseau :</span>
+                <strong id="wdr-fee">0.00</strong>
               </div>
               <div class="summary-row">
                 <span data-i18n="net_lbl">Montant net reçu :</span>
-                <strong id="wdr-net" style="color:var(--accent);">$19.00</strong>
+                <strong id="wdr-net" style="color:var(--accent);">0.00</strong>
               </div>
             </div>
 
             <button type="button" class="btn btn-accent btn-block" id="submit-wdr-btn" onclick="submitWithdraw()" data-i18n="submit">Demander le retrait</button>
           </div>
-        </section>
-
-        <!-- WITHDRAW HISTORY CARD -->
-        <section class="card">
-          <h3 data-i18n="history">Historique des retraits</h3>
-          <div class="table-scroller">
-            <table>
-              <thead>
-                <tr>
-                  <th data-i18n="col_method">Méthode</th>
-                  <th data-i18n="col_amount">Montant</th>
-                  <th data-i18n="col_status">Statut</th>
-                  <th data-i18n="col_date">Date</th>
-                </tr>
-              </thead>
-              <tbody id="withdrawals-history-body">
-                <tr>
-                  <td colspan="4" style="text-align:center;color:var(--text-secondary);padding:20px;" data-i18n="loading_txt">Chargement...</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <!-- GLOBAL FOOTER -->
-    <footer class="global-footer">
-      <div class="footer-bottom">
-        <div data-i18n="footer_copy">© 2026 VoltOn. Tous droits réservés.</div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="badge-18">18+</span>
-          <span>Provably Fair Verified</span>
         </div>
-      </div>
-    </footer>
-  </div>
+      </section>
 
-  <!-- MOBILE BOTTOM BAR -->
-  <nav class="mob-bar">
-    <button type="button" onclick="slideTo('/index.html')">
-      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span data-i18n="home">Accueil</span>
-    </button>
-    <button type="button" onclick="slideTo('/casino.html')">
-      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/><circle cx="12" cy="12" r="1.2"/></svg>
-      <span data-i18n="casino">Casino</span>
-    </button>
-    <button type="button" onclick="slideTo('/sports.html')">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
-      <span data-i18n="sports">Sports</span>
-    </button>
-    <button type="button" onclick="slideTo('/deposit.html')">
-      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-      <span data-i18n="deposit">Dépôt</span>
-    </button>
-    <button type="button" class="active" onclick="openMobileMenu()">
-      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      <span data-i18n="nav_menu">Menu</span>
-    </button>
-  </nav>
-
-  <!-- MOBILE SLIDE-UP NAVIGATION DRAWER -->
-  <div class="sheet-backdrop" id="mobile-sheet" onclick="if(event.target === this) closeMobileMenu()">
-    <div class="slide-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <span data-i18n="menu_title">Navigation VoltOn</span>
-        <button type="button" class="sheet-close" onclick="closeMobileMenu()" data-i18n="btn_close">Fermer</button>
-      </div>
-
-      <div class="sheet-group-title" data-i18n="menu_group_play">Jeux et Paris</div>
-      <div class="sheet-links">
-        <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
-        <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
-        <a href="/sports.html" onclick="slideTo('/sports.html', event)" data-i18n="sports">Sports</a>
-        <a href="/my-bets.html" onclick="slideTo('/my-bets.html', event)" data-i18n="my_bets">Mes Paris</a>
-      </div>
-
-      <div class="sheet-group-title" data-i18n="menu_group_wallet">Portefeuille</div>
-      <div class="sheet-links">
-        <a href="/deposit.html" onclick="slideTo('/deposit.html', event)" data-i18n="deposit">Dépôt</a>
-        <a href="/withdraw.html" class="active" onclick="closeMobileMenu()" data-i18n="withdraw">Retirer</a>
-        <a href="/exchange.html" onclick="slideTo('/exchange.html', event)" data-i18n="exchange">Échange</a>
-        <a href="/currency.html" onclick="slideTo('/currency.html', event)" data-i18n="currency">Devises</a>
-        <a href="/vault.html" onclick="slideTo('/vault.html', event)" data-i18n="vault">Coffre-fort</a>
-        <a href="/transactions.html" onclick="slideTo('/transactions.html', event)" data-i18n="transactions">Transactions</a>
-        <a href="/tip.html" onclick="slideTo('/tip.html', event)" data-i18n="tips">Pourboires</a>
-      </div>
-
-      <div class="sheet-group-title" data-i18n="menu_group_rewards">VIP et Partenaires</div>
-      <div class="sheet-links">
-        <a href="/promotions.html" onclick="slideTo('/promotions.html', event)" data-i18n="promotions">Promotions</a>
-        <a href="/rewards.html" onclick="slideTo('/rewards.html', event)" data-i18n="rewards">Récompenses</a>
-        <a href="/elite-club.html" onclick="slideTo('/elite-club.html', event)" data-i18n="elite_club">Club Élite</a>
-        <a href="/referrals.html" onclick="slideTo('/referrals.html', event)" data-i18n="refer_friend">Parrainage</a>
-        <a href="/partners.html" onclick="slideTo('/partners.html', event)" data-i18n="partners">Partenaires</a>
-        <a href="/partners-dashboard.html" onclick="slideTo('/partners-dashboard.html', event)" data-i18n="partners_dash">Espace Partenaire</a>
-        <a href="/stats.html" onclick="slideTo('/stats.html', event)" data-i18n="my_stats">Statistiques</a>
-        <a href="/settings.html" onclick="slideTo('/settings.html', event)" data-i18n="settings">Paramètres</a>
-      </div>
+      <!-- WITHDRAW HISTORY CARD -->
+      <section class="card">
+        <h3 data-i18n="history">Historique des retraits</h3>
+        <div class="table-scroller">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="col_method">Méthode</th>
+                <th data-i18n="col_amount">Montant</th>
+                <th data-i18n="col_status">Statut</th>
+                <th data-i18n="col_date">Date</th>
+              </tr>
+            </thead>
+            <tbody id="withdrawals-history-body">
+              <tr>
+                <td colspan="4" style="text-align:center;color:var(--text-secondary);padding:20px;" data-i18n="loading_txt">Chargement...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
-  </div>
-
-  <!-- MODAL: LOGOUT CONFIRMATION -->
-  <div class="modal-backdrop" id="logout-modal">
-    <div class="modal-box" style="text-align:center;">
-      <h3 style="font-size:16px;font-weight:900;margin-bottom:8px;" data-i18n="logout_confirm_title">Confirmation de déconnexion</h3>
-      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:18px;" data-i18n="logout_confirm_msg">Êtes-vous sûr de vouloir vous déconnecter ?</p>
-      <div style="display:flex;gap:10px;">
-        <button type="button" class="btn btn-dark btn-block" onclick="closeModal('logout-modal')" data-i18n="cancel">Annuler</button>
-        <button type="button" class="btn btn-danger btn-block" onclick="confirmLogoutSafe()" data-i18n="yes_confirm">Oui, confirmer</button>
-      </div>
-    </div>
-  </div>
+  </main>
 
   <script>
-    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
-    if (!token) {
-      window.location.href = '/index.html';
-    }
+    (function () {
+      const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
 
-    let activeCur = localStorage.getItem('volton_currency') || 'USDT';
-    let activeChannel = 'crypto'; // 'crypto' | 'bank'
-    let userWallets = [];
-    let cachedWithdrawals = [];
-    let cryptoMethods = [];
-    let bankMethods = [];
-    let isWagerLocked = false;
-
-    const FALLBACK_CRYPTO = [
-      { id: 'usdt-trc20', category: 'crypto', label: 'USDT (TRC20)', method_name: 'USDT', network: 'TRC20', currency: 'USDT', fee: 1, fee_type: 'fixed', min_amount: 10, delay: '~5 min' },
-      { id: 'usdt-bep20', category: 'crypto', label: 'USDT (BEP20)', method_name: 'USDT', network: 'BEP20', currency: 'USDT', fee: 0.5, fee_type: 'fixed', min_amount: 10, delay: '~3 min' },
-      { id: 'btc-main', category: 'crypto', label: 'Bitcoin (BTC)', method_name: 'BTC', network: 'Bitcoin', currency: 'BTC', fee: 1.5, fee_type: 'fixed', min_amount: 15, delay: '~15 min' },
-      { id: 'sol-main', category: 'crypto', label: 'Solana (SOL)', method_name: 'SOL', network: 'Solana', currency: 'SOL', fee: 0.5, fee_type: 'fixed', min_amount: 10, delay: '~2 min' }
-    ];
-
-    const FALLBACK_BANKS = [
-      { id: 'cih-bank', category: 'bank', label: 'CIH Bank', method_name: 'CIH Bank', network: 'Virement Bancaire', currency: 'USDT', fee: 1, fee_type: 'fixed', min_amount: 10, delay: '1h - 24h' },
-      { id: 'attijari-bank', category: 'bank', label: 'Attijariwafa Bank', method_name: 'Attijariwafa Bank', network: 'Virement Bancaire', currency: 'USDT', fee: 1, fee_type: 'fixed', min_amount: 10, delay: '1h - 24h' },
-      { id: 'bmce-bank', category: 'bank', label: 'Bank of Africa (BMCE)', method_name: 'Bank of Africa', network: 'Virement Bancaire', currency: 'USDT', fee: 1, fee_type: 'fixed', min_amount: 10, delay: '1h - 24h' }
-    ];
-
-    const I18N = {
-      fr: {
-        doc_title: 'VoltOn — Retirer',
-        home: 'Accueil', casino: 'Casino', sports: 'Sports', my_bets: 'Mes Paris',
-        promotions: 'Promotions', elite_club: 'Club Élite', partners: 'Partenaires',
-        partners_dash: 'Espace Partenaire', nav_menu: 'Menu', btn_close: 'Fermer',
-        menu_title: 'Navigation VoltOn', menu_group_play: 'Jeux et Paris',
-        menu_group_wallet: 'Portefeuille', menu_group_rewards: 'VIP et Partenaires',
-        deposit: 'Dépôt', withdraw: 'Retirer', exchange: 'Échanger', currency: 'Devises',
-        vault: 'Coffre-fort', tips: 'Pourboires', transactions: 'Transactions',
-        rewards: 'Récompenses', refer_friend: 'Parrainage', my_stats: 'Statistiques',
-        settings: 'Paramètres', logout: 'Se déconnecter', total_balance: 'Solde total',
-        vip_active: 'Progression VIP active', badge_wdr: 'RETRAIT RAPIDE',
-        title: 'Retirer mes gains', wager_lbl: 'Condition de mise (Wager) :',
-        lock_title: 'Retrait verrouillé — Wager non complété',
-        lock_desc: 'Vous devez miser le montant requis avant de pouvoir débloquer les retraits.',
-        rem_prefix: 'Reste à miser :', play_now_btn: 'Jouer maintenant pour débloquer',
-        ch_crypto: 'Crypto', ch_bank: 'Fiat / Banque',
-        lbl_crypto_coin: '1. Devise & Réseau Crypto',
-        lbl_wallet_addr: '2. Adresse du portefeuille (Wallet Address)',
-        lbl_bank_name: '1. Choisir votre Banque',
-        lbl_bank_holder: '2. Nom complet du titulaire',
-        lbl_bank_iban: '3. Numéro de compte (RIB / IBAN)',
-        amount: 'Montant à retirer',
-        fee_lbl_crypto: 'Frais de réseau :',
-        fee_lbl_bank: 'Frais de retrait :',
-        net_lbl: 'Montant net reçu :',
-        submit: 'Demander le retrait',
-        history: 'Historique des retraits',
-        col_method: 'Méthode', col_amount: 'Montant', col_status: 'Statut', col_date: 'Date',
-        loading_txt: 'Chargement...', empty_wdr: 'Aucun retrait', min_prefix: 'Min :',
-        enter_wallet: 'Veuillez saisir l’adresse de votre portefeuille',
-        enter_bank_holder: 'Veuillez saisir le nom complet du titulaire',
-        enter_bank_iban: 'Veuillez saisir votre numéro RIB / IBAN',
-        min_amt_err: 'Montant minimum :',
-        wdr_success: 'Demande de retrait soumise !',
-        net_error: 'Erreur réseau',
-        logout_confirm_title: 'Confirmation de déconnexion',
-        logout_confirm_msg: 'Êtes-vous sûr de vouloir vous déconnecter ?',
-        cancel: 'Annuler', yes_confirm: 'Oui, confirmer',
-        footer_copy: '© 2026 VoltOn. Tous droits réservés.'
-      },
-      en: {
-        doc_title: 'VoltOn — Withdraw',
-        home: 'Home', casino: 'Casino', sports: 'Sports', my_bets: 'My Bets',
-        promotions: 'Promotions', elite_club: 'Elite Club', partners: 'Partners',
-        partners_dash: 'Partner Portal', nav_menu: 'Menu', btn_close: 'Close',
-        menu_title: 'VoltOn Navigation', menu_group_play: 'Games & Sports',
-        menu_group_wallet: 'Wallet', menu_group_rewards: 'VIP & Partners',
-        deposit: 'Deposit', withdraw: 'Withdraw', exchange: 'Exchange', currency: 'Currency',
-        vault: 'Vault', tips: 'Tip', transactions: 'Transactions',
-        rewards: 'Rewards', refer_friend: 'Referrals', my_stats: 'Statistics',
-        settings: 'Settings', logout: 'Log Out', total_balance: 'Total Balance',
-        vip_active: 'VIP progress active', badge_wdr: 'FAST WITHDRAWAL',
-        title: 'Withdraw My Winnings', wager_lbl: 'Wagering Requirement:',
-        lock_title: 'Withdrawal Locked — Wagering Incomplete',
-        lock_desc: 'You must complete the required wager volume before withdrawing funds.',
-        rem_prefix: 'Remaining to wager:', play_now_btn: 'Play Now to Unlock',
-        ch_crypto: 'Crypto', ch_bank: 'Fiat / Bank',
-        lbl_crypto_coin: '1. Crypto Currency & Network',
-        lbl_wallet_addr: '2. Wallet Address',
-        lbl_bank_name: '1. Select Your Bank',
-        lbl_bank_holder: '2. Account Holder Full Name',
-        lbl_bank_iban: '3. Bank Account Number (RIB / IBAN)',
-        amount: 'Amount to Withdraw',
-        fee_lbl_crypto: 'Network Fee:',
-        fee_lbl_bank: 'Withdrawal Fee:',
-        net_lbl: 'Net Amount Received:',
-        submit: 'Request Withdrawal',
-        history: 'Withdrawal History',
-        col_method: 'Method', col_amount: 'Amount', col_status: 'Status', col_date: 'Date',
-        loading_txt: 'Loading...', empty_wdr: 'No withdrawals yet', min_prefix: 'Min:',
-        enter_wallet: 'Please enter your wallet address',
-        enter_bank_holder: 'Please enter account holder full name',
-        enter_bank_iban: 'Please enter your RIB / IBAN number',
-        min_amt_err: 'Minimum withdrawal:',
-        wdr_success: 'Withdrawal request submitted!',
-        net_error: 'Network error',
-        logout_confirm_title: 'Confirm Log Out',
-        logout_confirm_msg: 'Are you sure you want to log out?',
-        cancel: 'Cancel', yes_confirm: 'Yes, confirm',
-        footer_copy: '© 2026 VoltOn. All rights reserved.'
-      },
-      ar: {
-        doc_title: 'VoltOn — السحب',
-        home: 'الرئيسية', casino: 'الكازينو', sports: 'الرياضة', my_bets: 'رهاناتي',
-        promotions: 'العروض', elite_club: 'نادي النخبة', partners: 'الشركاء',
-        partners_dash: 'لوحة الشريك', nav_menu: 'القائمة', btn_close: 'إغلاق',
-        menu_title: 'قائمة VoltOn', menu_group_play: 'الألعاب والرهانات',
-        menu_group_wallet: 'المحفظة', menu_group_rewards: 'النخبة والشركاء',
-        deposit: 'إيداع', withdraw: 'سحب', exchange: 'تحويل', currency: 'العملات',
-        vault: 'الخزنة', tips: 'الإكراميات', transactions: 'المعاملات',
-        rewards: 'المكافآت', refer_friend: 'الإحالات', my_stats: 'الإحصائيات',
-        settings: 'الإعدادات', logout: 'تسجيل الخروج', total_balance: 'الرصيد الإجمالي',
-        vip_active: 'تقدم VIP نشط', badge_wdr: 'سحب سريع ومباشر',
-        title: 'سحب الأرباح من حسابك', wager_lbl: 'شرط التدوير (Wager) :',
-        lock_title: 'السحب مقفل حالياً — يجب إكمال شرط التدوير',
-        lock_desc: 'لقد قمت بإيداع رصيد ولم تكمل شرط اللعب (Wager) المطلوب لفتح السحب.',
-        rem_prefix: 'المبلغ المتبقي للتدوير :', play_now_btn: 'العب الآن لفتح السحب',
-        ch_crypto: 'كريبتو (Crypto)', ch_bank: 'تحويل بنكي (Fiat / Bank)',
-        lbl_crypto_coin: '1. اختر العملة والشبكة',
-        lbl_wallet_addr: '2. عنوان المحفظة (Wallet Address)',
-        lbl_bank_name: '1. اختر البنك',
-        lbl_bank_holder: '2. الاسم الكامل لصاحب الحساب البنكي',
-        lbl_bank_iban: '3. رقم الحساب البنكي (RIB / IBAN)',
-        amount: 'المبلغ المطلوب سحبه',
-        fee_lbl_crypto: 'رسوم الشبكة :',
-        fee_lbl_bank: 'رسوم السحب :',
-        net_lbl: 'المبلغ الصافي المستلم :',
-        submit: 'إرسال طلب السحب',
-        history: 'سجل طلبات السحب',
-        col_method: 'الوسيلة', col_amount: 'المبلغ', col_status: 'الحالة', col_date: 'التاريخ',
-        loading_txt: 'جاري التحميل...', empty_wdr: 'لا توجد طلبات سحب', min_prefix: 'الحد الأدنى :',
-        enter_wallet: 'يرجى إدخال عنوان المحفظة الرقمية',
-        enter_bank_holder: 'يرجى إدخال الاسم الكامل لصاحب الحساب',
-        enter_bank_iban: 'يرجى إدخال رقم الحساب البنكي RIB / IBAN',
-        min_amt_err: 'الحد الأدنى للسحب :',
-        wdr_success: 'تم إرسال طلب السحب بنجاح',
-        net_error: 'خطأ في الاتصال بالشبكة',
-        logout_confirm_title: 'تأكيد تسجيل الخروج',
-        logout_confirm_msg: 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
-        cancel: 'إلغاء', yes_confirm: 'نعم، تأكيد',
-        footer_copy: '© 2026 VoltOn. جميع الحقوق محفوظة.'
+      function goToPage(view, param, extraQuery) {
+        const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '') || 'home';
+        if (typeof window.navigate === 'function') {
+          window.navigate(cleanView, param || '', extraQuery || '');
+        } else {
+          window.location.href = cleanView === 'home' ? '/' : '/' + cleanView;
+        }
       }
-    };
+      window.goToPage = goToPage;
 
-    function getLang() {
-      const saved = localStorage.getItem('volton_lang') || 'fr';
-      return I18N[saved] ? saved : 'fr';
-    }
-
-    function t(key) {
-      const l = getLang();
-      return I18N[l][key] || I18N.fr[key] || key;
-    }
-
-    function esc(s) {
-      return String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showToast(msg, isError = false) {
-      const box = document.getElementById('toast-box');
-      if (!box) return;
-      const el = document.createElement('div');
-      el.className = 'toast-msg' + (isError ? ' error' : '');
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 3400);
-    }
-
-    function slideTo(url, event) {
-      if (event) event.preventDefault();
-      closeMobileMenu();
-      const bar = document.getElementById('volton-slide-bar');
-      if (bar) {
-        bar.classList.remove('active');
-        void bar.offsetWidth;
-        bar.classList.add('active');
-      }
-      const stage = document.getElementById('page-stage');
-      stage.classList.add('slide-leave');
-      setTimeout(() => { window.location.href = url; }, 240);
-    }
-
-    function openMobileMenu() { document.getElementById('mobile-sheet').classList.add('open'); }
-    function closeMobileMenu() { document.getElementById('mobile-sheet').classList.remove('open'); }
-
-    function toggleDropdown(id, e) {
-      e.stopPropagation();
-      ['wallet-dropdown', 'profile-dropdown'].forEach((otherId) => {
-        if (otherId !== id) document.getElementById(otherId)?.classList.remove('open');
-      });
-      document.getElementById(id)?.classList.toggle('open');
-    }
-
-    document.addEventListener('click', () => {
-      ['wallet-dropdown', 'profile-dropdown'].forEach((id) => {
-        document.getElementById(id)?.classList.remove('open');
-      });
-    });
-
-    function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
-
-    function openLogoutConfirmModal() {
-      document.getElementById('profile-dropdown')?.classList.remove('open');
-      document.getElementById('logout-modal').classList.add('open');
-    }
-
-    function confirmLogoutSafe() {
-      localStorage.removeItem('volton_token');
-      localStorage.removeItem('token');
-      closeModal('logout-modal');
-      window.location.href = '/index.html';
-    }
-
-    function selectTopCurrency(cur) {
-      activeCur = cur;
-      localStorage.setItem('volton_currency', cur);
-      renderTopWallets();
-      calcNetWdr();
-      document.getElementById('wallet-dropdown')?.classList.remove('open');
-    }
-
-    function renderTopWallets() {
-      if (!userWallets.length) {
-        document.getElementById('top-cur-code').textContent = activeCur;
-        document.getElementById('top-cur-bal').textContent = '0.00';
+      if (!token) {
+        goToPage('home');
         return;
       }
-      const w = userWallets.find((x) => x.currency === activeCur) || userWallets[0];
-      activeCur = w.currency;
-      const dec = ['BTC', 'ETH', 'SOL'].includes(activeCur) ? 5 : 2;
-      document.getElementById('top-cur-code').textContent = w.currency;
-      document.getElementById('top-cur-bal').textContent = Number(w.balance || 0).toFixed(dec);
-      document.getElementById('menu-total-balance').textContent = `${Number(w.balance || 0).toFixed(dec)} ${w.currency}`;
 
-      document.getElementById('top-wallet-menu').innerHTML = userWallets
-        .map((item) => {
-          const d = ['BTC', 'ETH', 'SOL'].includes(item.currency) ? 5 : 2;
-          return `
-            <button type="button" class="wallet-item ${item.currency === activeCur ? 'active' : ''}" onclick="selectTopCurrency('${esc(item.currency)}')">
-              <span>${esc(item.currency)}</span>
-              <span>${Number(item.balance || 0).toFixed(d)}</span>
-            </button>`;
-        })
-        .join('');
-    }
+      let activeCur = localStorage.getItem('volton_currency') || 'USDT';
+      let activeChannel = 'crypto';
+      let userWallets = [];
+      let cachedWithdrawals = [];
+      let cryptoMethods = [];
+      let bankMethods = [];
+      let isConditionLocked = false;
+      let isKycLocked = false;
 
-    /* =========================================================================
-       1. CLASSIFY METHODS INTO CRYPTO vs BANK (FROM ADMIN PANEL)
-       ========================================================================= */
-    function classifyAndNormalizeMethod(m, idx) {
-      const rawName = String(m.name || m.method_name || m.bank_name || m.title || m.label || `Method ${idx + 1}`).trim();
-      const network = String(m.network || m.chain || m.sub_label || '').trim();
-      const rawType = String(m.type || m.category || m.method_type || m.channel || '').toLowerCase();
-      const combined = `${rawName} ${network} ${rawType}`.toLowerCase();
-
-      const isBank = rawType === 'bank' || rawType === 'fiat' || rawType === 'wire'
-        || /bank|banque|virement|iban|rib|cih|attijari|bmce|barid|sgmb|cdm|cash|wafacash|fiat|mad|eur|usd/.test(combined);
-
-      const currency = String(m.currency || m.symbol || 'USDT').toUpperCase();
-      const feeVal = Number(m.fee ?? m.withdrawal_fee ?? m.fixed_fee ?? 1);
-      const feePct = Number(m.fee_percent ?? m.percentage_fee ?? 0);
-      const feeType = (String(m.fee_type || '').toLowerCase() === 'percent' || feePct > 0) ? 'percent' : 'fixed';
-      const minAmt = Number(m.min_amount ?? m.min_withdraw ?? m.min ?? 5);
-      const delayTxt = String(m.processing_time || m.delay || m.eta || '');
-
-      const label = (!isBank && network && !rawName.toLowerCase().includes(network.toLowerCase()))
-        ? `${rawName} (${network})`
-        : rawName;
-
-      return {
-        id: String(m.id ?? `${isBank ? 'bank' : 'crypto'}-${idx}`),
-        category: isBank ? 'bank' : 'crypto',
-        label,
-        method_name: rawName,
-        network: network || (isBank ? 'Bank Transfer' : rawName),
-        currency,
-        fee: feeType === 'percent' ? (feePct || feeVal) : (Number.isFinite(feeVal) ? feeVal : 1),
-        fee_type: feeType,
-        min_amount: Number.isFinite(minAmt) && minAmt > 0 ? minAmt : 5,
-        delay: delayTxt
+      const I18N = {
+        fr: {
+          doc_title: 'VoltOn — Retirer',
+          deposit: 'Dépôt',
+          withdraw: 'Retirer',
+          exchange: 'Échanger',
+          vault: 'Coffre-fort',
+          tips: 'Pourboires',
+          transactions: 'Transactions',
+          badge_wdr: 'RETRAIT RAPIDE',
+          title: 'Retirer mes gains',
+          cond_lbl: 'Conditions de retrait :',
+          kyc_lock_title: 'Vérification du compte requise',
+          kyc_lock_desc: "Pour protéger vos fonds, vous devez enregistrer votre nom complet et vérifier votre adresse e-mail dans les paramètres avant d'effectuer un retrait.",
+          go_settings_btn: 'Aller aux Paramètres pour vérifier',
+          lock_title: 'Retrait verrouillé — Conditions de retrait requises',
+          lock_desc: "Le joueur doit jouer l'intégralité du solde déposé avant l'activation du retrait. Chaque mise effectuée est comptabilisée automatiquement.",
+          stat_played: 'Montant joué',
+          stat_required: 'Solde requis',
+          stat_remaining: 'Reste à jouer',
+          play_now_btn: 'Jouer maintenant pour activer le retrait',
+          no_methods_admin: "Aucune méthode de retrait n'est active pour le moment dans l'administration.",
+          ch_crypto: 'Crypto',
+          ch_bank: 'Fiat / Banque',
+          lbl_crypto_coin: '1. Devise & Réseau Crypto',
+          lbl_wallet_addr: '2. Adresse du portefeuille (Wallet Address)',
+          ph_wallet: 'Adresse du portefeuille',
+          lbl_bank_name: '1. Choisir votre Banque',
+          lbl_bank_holder: '2. Nom complet du titulaire',
+          ph_holder: 'Nom et Prénom',
+          lbl_bank_iban: '3. Numéro de compte (RIB / IBAN)',
+          ph_iban: 'Numéro RIB / IBAN',
+          amount: 'Montant à retirer',
+          fee_lbl_crypto: 'Frais de réseau :',
+          fee_lbl_bank: 'Frais de retrait :',
+          net_lbl: 'Montant net reçu :',
+          submit: 'Demander le retrait',
+          history: 'Historique des retraits',
+          col_method: 'Méthode',
+          col_amount: 'Montant',
+          col_status: 'Statut',
+          col_date: 'Date',
+          loading_txt: 'Chargement...',
+          empty_wdr: 'Aucun retrait',
+          min_prefix: 'Min :',
+          enter_wallet: "Veuillez saisir l'adresse de votre portefeuille",
+          enter_bank_holder: 'Veuillez saisir le nom complet du titulaire',
+          enter_bank_iban: 'Veuillez saisir votre numéro RIB / IBAN',
+          min_amt_err: 'Montant minimum :',
+          wdr_success: 'Demande de retrait soumise avec succès',
+          net_error: 'Erreur réseau'
+        },
+        en: {
+          doc_title: 'VoltOn — Withdraw',
+          deposit: 'Deposit',
+          withdraw: 'Withdraw',
+          exchange: 'Exchange',
+          vault: 'Vault',
+          tips: 'Tip',
+          transactions: 'Transactions',
+          badge_wdr: 'FAST WITHDRAWAL',
+          title: 'Withdraw My Winnings',
+          cond_lbl: 'Withdrawal Conditions:',
+          kyc_lock_title: 'Account Verification Required',
+          kyc_lock_desc: 'To protect your funds, you must save your full name and verify your email address in Settings before making a withdrawal.',
+          go_settings_btn: 'Go to Settings to Verify',
+          lock_title: 'Withdrawal Locked — Withdrawal Conditions Required',
+          lock_desc: 'The player must play through the full deposited balance to activate withdrawals. Every bet placed is counted automatically.',
+          stat_played: 'Amount Played',
+          stat_required: 'Required Balance',
+          stat_remaining: 'Remaining',
+          play_now_btn: 'Play Now to Activate Withdrawal',
+          no_methods_admin: 'No withdrawal methods are currently configured in the admin panel.',
+          ch_crypto: 'Crypto',
+          ch_bank: 'Fiat / Bank',
+          lbl_crypto_coin: '1. Crypto Currency & Network',
+          lbl_wallet_addr: '2. Wallet Address',
+          ph_wallet: 'Enter wallet address',
+          lbl_bank_name: '1. Select Your Bank',
+          lbl_bank_holder: '2. Account Holder Full Name',
+          ph_holder: 'First and Last Name',
+          lbl_bank_iban: '3. Bank Account Number (RIB / IBAN)',
+          ph_iban: 'RIB / IBAN Number',
+          amount: 'Amount to Withdraw',
+          fee_lbl_crypto: 'Network Fee:',
+          fee_lbl_bank: 'Withdrawal Fee:',
+          net_lbl: 'Net Amount Received:',
+          submit: 'Request Withdrawal',
+          history: 'Withdrawal History',
+          col_method: 'Method',
+          col_amount: 'Amount',
+          col_status: 'Status',
+          col_date: 'Date',
+          loading_txt: 'Loading...',
+          empty_wdr: 'No withdrawals yet',
+          min_prefix: 'Min:',
+          enter_wallet: 'Please enter your wallet address',
+          enter_bank_holder: 'Please enter account holder full name',
+          enter_bank_iban: 'Please enter your RIB / IBAN number',
+          min_amt_err: 'Minimum withdrawal:',
+          wdr_success: 'Withdrawal request submitted!',
+          net_error: 'Network error'
+        },
+        ar: {
+          doc_title: 'VoltOn — السحب',
+          deposit: 'إيداع',
+          withdraw: 'سحب',
+          exchange: 'تحويل',
+          vault: 'الخزنة',
+          tips: 'الإكراميات',
+          transactions: 'المعاملات',
+          badge_wdr: 'سحب سريع ومباشر',
+          title: 'سحب الأرباح من حسابك',
+          cond_lbl: 'شروط السحب :',
+          kyc_lock_title: 'توثيق الحساب مطلوب قبل السحب',
+          kyc_lock_desc: 'لضمان أمان حسابك، يجب إدخال اسمك الكامل وتفعيل بريدك الإلكتروني من صفحة الإعدادات قبل تقديم طلب السحب.',
+          go_settings_btn: 'الذهاب إلى الإعدادات للتفعيل',
+          lock_title: 'السحب مغلق حالياً — شروط السحب غير مكتملة',
+          lock_desc: 'يجب على اللاعب اللعب بالرصيد المودع بشكل كامل لكي يتم تفعيل السحب. يتم احتساب كل رهان تقوم به تلقائياً.',
+          stat_played: 'المبلغ الملعوب',
+          stat_required: 'الرصيد المطلوب',
+          stat_remaining: 'المبلغ المتبقي',
+          play_now_btn: 'العب الآن لتفعيل السحب',
+          no_methods_admin: 'لا توجد وسائل سحب مفعّلة حالياً من لوحة التحكم.',
+          ch_crypto: 'كريبتو (Crypto)',
+          ch_bank: 'تحويل بنكي (Fiat / Bank)',
+          lbl_crypto_coin: '1. اختر العملة والشبكة',
+          lbl_wallet_addr: '2. عنوان المحفظة (Wallet Address)',
+          ph_wallet: 'أدخل عنوان المحفظة',
+          lbl_bank_name: '1. اختر البنك',
+          lbl_bank_holder: '2. الاسم الكامل لصاحب الحساب البنكي',
+          ph_holder: 'الاسم الكامل لصاحب الحساب',
+          lbl_bank_iban: '3. رقم الحساب البنكي (RIB / IBAN)',
+          ph_iban: 'رقم الحساب البنكي RIB / IBAN',
+          amount: 'المبلغ المطلوب سحبه',
+          fee_lbl_crypto: 'رسوم الشبكة :',
+          fee_lbl_bank: 'رسوم السحب :',
+          net_lbl: 'المبلغ الصافي المستلم :',
+          submit: 'إرسال طلب السحب',
+          history: 'سجل طلبات السحب',
+          col_method: 'الوسيلة',
+          col_amount: 'المبلغ',
+          col_status: 'الحالة',
+          col_date: 'التاريخ',
+          loading_txt: 'جاري التحميل...',
+          empty_wdr: 'لا توجد طلبات سحب',
+          min_prefix: 'الحد الأدنى :',
+          enter_wallet: 'يرجى إدخال عنوان المحفظة الرقمية',
+          enter_bank_holder: 'يرجى إدخال الاسم الكامل لصاحب الحساب',
+          enter_bank_iban: 'يرجى إدخال رقم الحساب البنكي RIB / IBAN',
+          min_amt_err: 'الحد الأدنى للسحب :',
+          wdr_success: 'تم إرسال طلب السحب بنجاح',
+          net_error: 'خطأ في الاتصال بالشبكة'
+        }
       };
-    }
 
-    function extractAllMethods(payload) {
-      if (!payload || typeof payload !== 'object') return [];
-      const lists = [
-        payload.withdraw_methods,
-        payload.withdrawMethods,
-        payload.withdrawal_methods,
-        payload.methods,
-        payload.payment_methods,
-        payload.banks,
-        payload.data?.withdraw_methods,
-        payload.data?.methods,
-        payload.data?.banks
-      ];
-      const results = [];
-      for (const list of lists) {
-        if (Array.isArray(list) && list.length) {
-          list.forEach((item, idx) => {
-            if (item && item.active !== false && item.enabled !== false && item.status !== 'disabled') {
-              results.push(classifyAndNormalizeMethod(item, idx));
-            }
-          });
+      function getLang() {
+        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'fr';
+        return I18N[saved] ? saved : 'fr';
+      }
+
+      function t(key) {
+        const l = getLang();
+        return I18N[l][key] || I18N.fr[key] || key;
+      }
+
+      function esc(s) {
+        return String(s ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg, isError) {
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+        const el = document.createElement('div');
+        el.className = 'toast-msg' + (isError ? ' error' : '');
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+
+      function syncParentWallets() {
+        if (typeof window.refreshUserWallets === 'function') {
+          window.refreshUserWallets();
+        }
+        if (typeof window.applyActiveWalletDisplay === 'function') {
+          window.applyActiveWalletDisplay();
         }
       }
-      return results;
-    }
 
-    function renderMethodDropdowns() {
-      const cryptoList = cryptoMethods.length ? cryptoMethods : FALLBACK_CRYPTO;
-      const bankList = bankMethods.length ? bankMethods : FALLBACK_BANKS;
+      /* =========================================================================
+         1. CLASSIFY ADMIN-CONFIGURED METHODS INTO CRYPTO vs BANK (NO FAKE FALLBACKS)
+         ========================================================================= */
+      function classifyAndNormalizeMethod(m, idx) {
+        const rawName = String(m.name || m.method_name || m.bank_name || m.title || m.label || `Method ${idx + 1}`).trim();
+        const network = String(m.network || m.chain || m.sub_label || '').trim();
+        const rawType = String(m.type || m.category || m.method_type || m.channel || '').toLowerCase();
+        const combined = `${rawName} ${network} ${rawType}`.toLowerCase();
 
-      const cSel = document.getElementById('wdr-crypto-select');
-      const bSel = document.getElementById('wdr-bank-select');
+        const isBank = rawType === 'bank' || rawType === 'fiat' || rawType === 'wire'
+          || /bank|banque|virement|iban|rib|cih|attijari|bmce|barid|sgmb|cdm|cash|wafacash|fiat|mad|eur|usd/.test(combined);
 
-      if (cSel) {
-        const prev = cSel.value;
-        cSel.innerHTML = cryptoList.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
-        if (prev && cryptoList.some((m) => m.id === prev)) cSel.value = prev;
+        const currency = String(m.currency || m.symbol || 'USDT').toUpperCase();
+        const feeVal = Number(m.fee ?? m.withdrawal_fee ?? m.fixed_fee ?? 0);
+        const feePct = Number(m.fee_percent ?? m.percentage_fee ?? 0);
+        const feeType = (String(m.fee_type || '').toLowerCase() === 'percent' || feePct > 0) ? 'percent' : 'fixed';
+        const minAmt = Number(m.min_amount ?? m.min_withdraw ?? m.min ?? 5);
+        const delayTxt = String(m.processing_time || m.delay || m.eta || '');
+
+        const label = (!isBank && network && !rawName.toLowerCase().includes(network.toLowerCase()))
+          ? `${rawName} (${network})`
+          : rawName;
+
+        return {
+          id: String(m.id ?? `${isBank ? 'bank' : 'crypto'}-${idx}`),
+          category: isBank ? 'bank' : 'crypto',
+          label,
+          method_name: rawName,
+          network: network || (isBank ? 'Bank Transfer' : rawName),
+          currency,
+          fee: feeType === 'percent' ? (feePct || feeVal) : (Number.isFinite(feeVal) ? feeVal : 0),
+          fee_type: feeType,
+          min_amount: Number.isFinite(minAmt) && minAmt > 0 ? minAmt : 5,
+          delay: delayTxt
+        };
       }
 
-      if (bSel) {
-        const prev = bSel.value;
-        bSel.innerHTML = bankList.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
-        if (prev && bankList.some((m) => m.id === prev)) bSel.value = prev;
-      }
-
-      onSelectionChange();
-    }
-
-    function switchWithdrawChannel(channel) {
-      activeChannel = channel === 'bank' ? 'bank' : 'crypto';
-      document.getElementById('tab-crypto').classList.toggle('active', activeChannel === 'crypto');
-      document.getElementById('tab-bank').classList.toggle('active', activeChannel === 'bank');
-
-      document.getElementById('crypto-fields').style.display = activeChannel === 'crypto' ? 'block' : 'none';
-      document.getElementById('bank-fields').style.display = activeChannel === 'bank' ? 'block' : 'none';
-
-      const feeTitle = document.getElementById('fee-title-lbl');
-      if (feeTitle) {
-        feeTitle.textContent = activeChannel === 'bank' ? t('fee_lbl_bank') : t('fee_lbl_crypto');
-      }
-
-      onSelectionChange();
-    }
-
-    function getSelectedMethodObj() {
-      if (activeChannel === 'bank') {
-        const list = bankMethods.length ? bankMethods : FALLBACK_BANKS;
-        const id = document.getElementById('wdr-bank-select')?.value;
-        return list.find((m) => m.id === id) || list[0];
-      }
-      const list = cryptoMethods.length ? cryptoMethods : FALLBACK_CRYPTO;
-      const id = document.getElementById('wdr-crypto-select')?.value;
-      return list.find((m) => m.id === id) || list[0];
-    }
-
-    function onSelectionChange() {
-      const m = getSelectedMethodObj();
-      if (!m) return;
-
-      const amtLabel = document.getElementById('wdr-amt-label');
-      if (amtLabel) amtLabel.textContent = `${t('amount')} (${m.currency})`;
-
-      const amtInp = document.getElementById('wdr-amount');
-      if (amtInp) amtInp.min = String(m.min_amount || 5);
-
-      if (activeChannel === 'crypto') {
-        document.getElementById('crypto-min-txt').textContent = `${t('min_prefix')} ${Number(m.min_amount).toFixed(2)} ${m.currency}`;
-        document.getElementById('crypto-delay-txt').textContent = m.delay || '';
-      } else {
-        document.getElementById('bank-min-txt').textContent = `${t('min_prefix')} ${Number(m.min_amount).toFixed(2)} ${m.currency}`;
-        document.getElementById('bank-delay-txt').textContent = m.delay || '';
-      }
-
-      calcNetWdr();
-    }
-
-    function computeFee(amt, m) {
-      if (!m || amt <= 0) return 0;
-      if (m.fee_type === 'percent') {
-        return Number(((amt * Number(m.fee || 0)) / 100).toFixed(4));
-      }
-      return Number(m.fee || 0);
-    }
-
-    function fillMaxWithdraw() {
-      const m = getSelectedMethodObj();
-      const targetCur = m?.currency || activeCur || 'USDT';
-      const w = userWallets.find((x) => x.currency === targetCur)
-        || userWallets.find((x) => x.currency === 'USDT')
-        || userWallets[0];
-      const maxBal = w ? Math.max(0, Number(w.balance || 0)) : 0;
-      const inp = document.getElementById('wdr-amount');
-      if (inp) {
-        inp.value = maxBal.toFixed(2);
-        calcNetWdr();
-      }
-    }
-
-    function calcNetWdr() {
-      const m = getSelectedMethodObj();
-      const cur = m?.currency || 'USDT';
-      const amt = Math.max(0, parseFloat(document.getElementById('wdr-amount').value) || 0);
-      const fee = computeFee(amt, m);
-      const net = Math.max(0, amt - fee);
-
-      document.getElementById('wdr-fee').textContent = `${fee.toFixed(2)} ${cur}`;
-      document.getElementById('wdr-net').textContent = `${net.toFixed(2)} ${cur}`;
-    }
-
-    /* =========================================================================
-       2. WAGER REQUIREMENT LOCK LOGIC
-       ========================================================================= */
-    function updateWagerLockState(wagered, required) {
-      const wag = Math.max(0, Number(wagered || 0));
-      const req = Math.max(0, Number(required || 0));
-      const remaining = Math.max(0, req - wag);
-      isWagerLocked = req > 0 && wag < req;
-
-      const card = document.getElementById('wager-card');
-      const statusEl = document.getElementById('wager-status');
-      const fillEl = document.getElementById('wager-progress-fill');
-      const lockBox = document.getElementById('wager-lock-box');
-      const formArea = document.getElementById('withdraw-form-area');
-      const remPill = document.getElementById('wager-remaining-pill');
-
-      statusEl.textContent = `$${wag.toFixed(2)} / $${req.toFixed(2)}`;
-      const pct = req > 0 ? Math.min(100, (wag / req) * 100) : 100;
-      fillEl.style.width = `${pct}%`;
-
-      if (isWagerLocked) {
-        card.classList.add('locked');
-        card.classList.remove('unlocked');
-        statusEl.style.color = '#FBBF24';
-        fillEl.style.background = 'linear-gradient(90deg, #F59E0B, #FBBF24)';
-        remPill.textContent = `${t('rem_prefix')} $${remaining.toFixed(2)}`;
-        lockBox.classList.add('show');
-        formArea.style.display = 'none';
-      } else {
-        card.classList.remove('locked');
-        card.classList.add('unlocked');
-        statusEl.style.color = 'var(--accent)';
-        fillEl.style.background = 'var(--accent-gradient)';
-        lockBox.classList.remove('show');
-        formArea.style.display = 'block';
-      }
-    }
-
-    function renderWithdrawalsTable() {
-      const l = getLang();
-      const body = document.getElementById('withdrawals-history-body');
-      if (!body) return;
-
-      if (!cachedWithdrawals.length) {
-        body.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);padding:20px;">${esc(t('empty_wdr'))}</td></tr>`;
-        return;
-      }
-
-      const locale = l === 'ar' ? 'ar-MA' : l === 'en' ? 'en-US' : 'fr-FR';
-      body.innerHTML = cachedWithdrawals
-        .map((w) => {
-          const st = String(w.status || 'pending').toLowerCase();
-          const dt = w.created_at ? new Date(w.created_at).toLocaleDateString(locale) : '-';
-          const cur = w.currency || 'USDT';
-          return `
-            <tr>
-              <td style="font-weight:700;color:#FFFFFF;">${esc(w.method_name || cur)}</td>
-              <td style="font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:800;">${Number(w.amount || 0).toFixed(2)} ${esc(cur)}</td>
-              <td><span class="badge st-${esc(st)}">${esc(w.status || 'pending')}</span></td>
-              <td style="font-family:'JetBrains Mono',monospace;color:var(--text-secondary);font-size:11.5px;">${esc(dt)}</td>
-            </tr>`;
-        })
-        .join('');
-    }
-
-    function applyGlobalLang() {
-      const l = getLang();
-      document.documentElement.lang = l;
-      document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-      document.title = t('doc_title');
-      document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const val = t(el.dataset.i18n);
-        if (val) el.textContent = val;
-      });
-      switchWithdrawChannel(activeChannel);
-      renderWithdrawalsTable();
-    }
-
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'volton_lang') applyGlobalLang();
-      if (e.key === 'volton_currency' && e.newValue) {
-        activeCur = e.newValue;
-        renderTopWallets();
-        calcNetWdr();
-      }
-    });
-
-    async function fetchAdminWithdrawConfig() {
-      let all = [];
-      try {
-        const bootRes = await fetch('/api/public/bootstrap');
-        if (bootRes && bootRes.ok) {
-          const boot = await bootRes.json();
-          if (boot.settings && boot.settings.logo_url) {
-            const logoEl = document.getElementById('api-logo');
-            if (logoEl) {
-              logoEl.src = boot.settings.logo_url;
-              document.getElementById('brand-logo-wrap')?.classList.add('has-img');
-            }
-          }
-          all.push(...extractAllMethods(boot));
-          if (boot.settings) all.push(...extractAllMethods(boot.settings));
-        }
-      } catch (e) {}
-
-      if (!all.length) {
-        const endpoints = ['/api/withdraw/methods', '/api/wallet/withdraw-methods', '/api/wallet/methods'];
-        for (const ep of endpoints) {
-          try {
-            const r = await fetch(ep, { headers: { Authorization: 'Bearer ' + token } });
-            if (r && r.ok) {
-              const json = await r.json();
-              const parsed = Array.isArray(json)
-                ? json.map(classifyAndNormalizeMethod)
-                : extractAllMethods(json);
-              if (parsed.length) {
-                all.push(...parsed);
-                break;
+      function extractAllMethods(payload) {
+        if (!payload || typeof payload !== 'object') return [];
+        const lists = [
+          payload.withdraw_methods,
+          payload.withdrawMethods,
+          payload.withdrawal_methods,
+          payload.methods,
+          payload.payment_methods,
+          payload.banks,
+          payload.data?.withdraw_methods,
+          payload.data?.methods,
+          payload.data?.banks
+        ];
+        const results = [];
+        for (const list of lists) {
+          if (Array.isArray(list) && list.length) {
+            list.forEach((item, idx) => {
+              if (item && item.active !== false && item.enabled !== false && item.status !== 'disabled') {
+                results.push(classifyAndNormalizeMethod(item, idx));
               }
-            }
-          } catch (e) {}
-        }
-      }
-
-      if (all.length) {
-        cryptoMethods = all.filter((m) => m.category === 'crypto');
-        bankMethods = all.filter((m) => m.category === 'bank');
-      }
-      renderMethodDropdowns();
-    }
-
-    async function initWithdraw() {
-      applyGlobalLang();
-      await fetchAdminWithdrawConfig();
-
-      try {
-        const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
-        if (meRes && meRes.ok) {
-          const me = await meRes.json();
-          if (me.user) {
-            document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
-            document.getElementById('menu-vip-tier').textContent = me.user.vip_tier || 'Bronze I';
-            const wag = Number(me.user.deposit_wagered || 0);
-            const req = Number(me.user.deposit_wager_required || 0) + Number(me.user.bonus_wager_required || 0);
-            updateWagerLockState(wag, req);
+            });
           }
-          userWallets = Array.isArray(me.wallets) ? me.wallets : [];
-          renderTopWallets();
-        } else if (meRes && meRes.status === 401) {
-          window.location.href = '/index.html';
+        }
+        return results;
+      }
+
+      function renderMethodDropdowns() {
+        const noMethodsBox = document.getElementById('no-admin-methods-box');
+        const activeWrapper = document.getElementById('active-methods-wrapper');
+        const switchRow = document.getElementById('channel-switch-row');
+        const tabCrypto = document.getElementById('tab-crypto');
+        const tabBank = document.getElementById('tab-bank');
+
+        const hasCrypto = cryptoMethods.length > 0;
+        const hasBank = bankMethods.length > 0;
+
+        if (!hasCrypto && !hasBank) {
+          if (noMethodsBox) noMethodsBox.style.display = 'block';
+          if (activeWrapper) activeWrapper.style.display = 'none';
           return;
         }
 
-        await loadWithdrawalsHistory();
-      } catch (e) {}
-    }
+        if (noMethodsBox) noMethodsBox.style.display = 'none';
+        if (activeWrapper) activeWrapper.style.display = 'block';
 
-    async function loadWithdrawalsHistory() {
-      try {
-        const res = await fetch('/api/transactions?type=withdraw', { headers: { Authorization: 'Bearer ' + token } });
-        if (!res.ok) return;
-        const data = await res.json();
-        cachedWithdrawals = (data.withdrawals || data.transactions || []).slice(0, 15);
-        renderWithdrawalsTable();
-      } catch (e) {}
-    }
-
-    async function submitWithdraw() {
-      if (isWagerLocked) {
-        return showToast(t('lock_title'), true);
-      }
-
-      const m = getSelectedMethodObj();
-      const amount = parseFloat(document.getElementById('wdr-amount').value) || 0;
-      const minAmt = Number(m?.min_amount || 5);
-      const currency = m?.currency || activeCur || 'USDT';
-      const fee = computeFee(amount, m);
-
-      let destination = '';
-      if (activeChannel === 'crypto') {
-        destination = document.getElementById('wdr-wallet-addr').value.trim();
-        if (!destination) return showToast(t('enter_wallet'), true);
-      } else {
-        const holder = document.getElementById('wdr-bank-holder').value.trim();
-        const iban = document.getElementById('wdr-bank-iban').value.trim();
-        if (!holder) return showToast(t('enter_bank_holder'), true);
-        if (!iban) return showToast(t('enter_bank_iban'), true);
-        destination = `${m?.method_name || 'Bank'} | ${holder} | ${iban}`;
-      }
-
-      if (amount < minAmt) {
-        return showToast(`${t('min_amt_err')} ${minAmt.toFixed(2)} ${currency}`, true);
-      }
-
-      const btn = document.getElementById('submit-wdr-btn');
-      btn.disabled = true;
-      try {
-        const res = await fetch('/api/wallet/withdraw', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: 'Bearer ' + token
-          },
-          body: JSON.stringify({
-            channel: activeChannel,
-            method_id: m?.id,
-            method_name: m?.method_name || m?.label || currency,
-            network: m?.network || '',
-            currency,
-            amount,
-            fee,
-            destination
-          })
-        });
-        const data = await res.json();
-        if (data.error) {
-          showToast(data.error, true);
-        } else {
-          showToast(t('wdr_success'));
-          document.getElementById('wdr-wallet-addr').value = '';
-          document.getElementById('wdr-bank-iban').value = '';
-          await initWithdraw();
+        if (switchRow) {
+          switchRow.style.display = (hasCrypto && hasBank) ? 'grid' : 'none';
         }
-      } catch (e) {
-        showToast(t('net_error'), true);
-      } finally {
-        btn.disabled = false;
-      }
-    }
+        if (tabCrypto) tabCrypto.style.display = hasCrypto ? 'flex' : 'none';
+        if (tabBank) tabBank.style.display = hasBank ? 'flex' : 'none';
 
-    document.addEventListener('DOMContentLoaded', initWithdraw);
+        const cSel = document.getElementById('wdr-crypto-select');
+        const bSel = document.getElementById('wdr-bank-select');
+
+        if (cSel) {
+          const prev = cSel.value;
+          cSel.innerHTML = cryptoMethods.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
+          if (prev && cryptoMethods.some((m) => m.id === prev)) cSel.value = prev;
+        }
+
+        if (bSel) {
+          const prev = bSel.value;
+          bSel.innerHTML = bankMethods.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
+          if (prev && bankMethods.some((m) => m.id === prev)) bSel.value = prev;
+        }
+
+        if (activeChannel === 'crypto' && !hasCrypto && hasBank) {
+          activeChannel = 'bank';
+        } else if (activeChannel === 'bank' && !hasBank && hasCrypto) {
+          activeChannel = 'crypto';
+        }
+
+        window.switchWithdrawChannel(activeChannel);
+      }
+
+      window.switchWithdrawChannel = function (channel) {
+        activeChannel = channel === 'bank' ? 'bank' : 'crypto';
+        document.getElementById('tab-crypto')?.classList.toggle('active', activeChannel === 'crypto');
+        document.getElementById('tab-bank')?.classList.toggle('active', activeChannel === 'bank');
+
+        const cryptoFields = document.getElementById('crypto-fields');
+        const bankFields = document.getElementById('bank-fields');
+        if (cryptoFields) cryptoFields.style.display = activeChannel === 'crypto' ? 'block' : 'none';
+        if (bankFields) bankFields.style.display = activeChannel === 'bank' ? 'block' : 'none';
+
+        const feeTitle = document.getElementById('fee-title-lbl');
+        if (feeTitle) {
+          feeTitle.textContent = activeChannel === 'bank' ? t('fee_lbl_bank') : t('fee_lbl_crypto');
+        }
+
+        window.onSelectionChange();
+      };
+
+      function getSelectedMethodObj() {
+        if (activeChannel === 'bank') {
+          const id = document.getElementById('wdr-bank-select')?.value;
+          return bankMethods.find((m) => m.id === id) || bankMethods[0] || null;
+        }
+        const id = document.getElementById('wdr-crypto-select')?.value;
+        return cryptoMethods.find((m) => m.id === id) || cryptoMethods[0] || null;
+      }
+
+      window.onSelectionChange = function () {
+        const m = getSelectedMethodObj();
+        if (!m) return;
+
+        const amtLabel = document.getElementById('wdr-amt-label');
+        if (amtLabel) amtLabel.textContent = `${t('amount')} (${m.currency})`;
+
+        const amtInp = document.getElementById('wdr-amount');
+        if (amtInp) {
+          amtInp.min = String(m.min_amount || 5);
+          if (!amtInp.value) {
+            amtInp.placeholder = Number(m.min_amount || 0).toFixed(2);
+          }
+        }
+
+        if (activeChannel === 'crypto') {
+          const minEl = document.getElementById('crypto-min-txt');
+          const delayEl = document.getElementById('crypto-delay-txt');
+          if (minEl) minEl.textContent = `${t('min_prefix')} ${Number(m.min_amount).toFixed(2)} ${m.currency}`;
+          if (delayEl) delayEl.textContent = m.delay || '';
+        } else {
+          const minEl = document.getElementById('bank-min-txt');
+          const delayEl = document.getElementById('bank-delay-txt');
+          if (minEl) minEl.textContent = `${t('min_prefix')} ${Number(m.min_amount).toFixed(2)} ${m.currency}`;
+          if (delayEl) delayEl.textContent = m.delay || '';
+        }
+
+        window.calcNetWdr();
+      };
+
+      function computeFee(amt, m) {
+        if (!m || amt <= 0) return 0;
+        if (m.fee_type === 'percent') {
+          return Number(((amt * Number(m.fee || 0)) / 100).toFixed(4));
+        }
+        return Number(m.fee || 0);
+      }
+
+      window.fillMaxWithdraw = function () {
+        const m = getSelectedMethodObj();
+        const targetCur = m?.currency || activeCur || 'USDT';
+        const w = userWallets.find((x) => x.currency === targetCur)
+          || userWallets.find((x) => x.currency === 'USDT')
+          || userWallets[0];
+        const maxBal = w ? Math.max(0, Number(w.balance || 0)) : 0;
+        const inp = document.getElementById('wdr-amount');
+        if (inp) {
+          inp.value = maxBal.toFixed(2);
+          window.calcNetWdr();
+        }
+      };
+
+      window.calcNetWdr = function () {
+        const m = getSelectedMethodObj();
+        const cur = m?.currency || activeCur || 'USDT';
+        const amt = Math.max(0, parseFloat(document.getElementById('wdr-amount')?.value) || 0);
+        const fee = computeFee(amt, m);
+        const net = Math.max(0, amt - fee);
+
+        const feeEl = document.getElementById('wdr-fee');
+        const netEl = document.getElementById('wdr-net');
+        if (feeEl) feeEl.textContent = `${fee.toFixed(2)} ${cur}`;
+        if (netEl) netEl.textContent = `${net.toFixed(2)} ${cur}`;
+      };
+
+      /* =========================================================================
+         2. WITHDRAWAL CONDITIONS & KYC GATE LOGIC
+         ========================================================================= */
+      function computeTotalUserBalance(wallets) {
+        if (!Array.isArray(wallets) || !wallets.length) return 0;
+        return wallets.reduce((sum, w) => sum + Math.max(0, Number(w.balance || 0)), 0);
+      }
+
+      function checkAccountKycStatus(userObj) {
+        const u = userObj || {};
+        const uid = String(u.id || '');
+        let cached = {};
+        try {
+          const raw = localStorage.getItem('volton_kyc_user_' + uid) || localStorage.getItem('volton_withdrawal_kyc');
+          if (raw) cached = JSON.parse(raw);
+        } catch (e) {}
+
+        const hasFullName = Boolean(
+          String(u.full_name || '').trim() ||
+          (cached.userId === uid && cached.fullNameLocked && String(cached.fullName || '').trim())
+        );
+        const hasVerifiedEmail = Boolean(
+          u.email_verified === 1 ||
+          u.email_verified === true ||
+          (cached.userId === uid && cached.emailVerified)
+        );
+
+        const resolvedName = String(u.full_name || cached.fullName || '').trim();
+        const holderInp = document.getElementById('wdr-bank-holder');
+        if (holderInp && resolvedName && !holderInp.value) {
+          holderInp.value = resolvedName;
+        }
+
+        return hasFullName && hasVerifiedEmail;
+      }
+
+      function applyWithdrawalGates(playedAmount, requiredAmount, totalBalance, kycVerified) {
+        const req = Math.max(0, Number(requiredAmount || 0));
+        let played = Math.max(0, Number(playedAmount || 0));
+
+        // If player lost their entire balance ($0.00 left), the playthrough condition is automatically satisfied
+        if (req > 0 && totalBalance <= 0.009) {
+          played = req;
+        }
+
+        const remaining = Math.max(0, req - played);
+        const hasActiveCondition = req > 0;
+        isConditionLocked = hasActiveCondition && played < req;
+        isKycLocked = !kycVerified;
+
+        const condCard = document.getElementById('condition-card');
+        const statusEl = document.getElementById('condition-status');
+        const fillEl = document.getElementById('condition-progress-fill');
+
+        const kycBox = document.getElementById('kyc-lock-box');
+        const condLockBox = document.getElementById('condition-lock-box');
+        const formArea = document.getElementById('withdraw-form-area');
+
+        // 1. Condition Bar: ONLY visible if admin set a condition on this account; completely hidden if removed!
+        if (condCard) {
+          if (!hasActiveCondition) {
+            condCard.classList.remove('visible', 'locked', 'unlocked');
+          } else {
+            condCard.classList.add('visible');
+            condCard.classList.toggle('locked', isConditionLocked);
+            condCard.classList.toggle('unlocked', !isConditionLocked);
+
+            const displayedPlayed = Math.min(req, played);
+            const pct = Math.min(100, (displayedPlayed / req) * 100);
+            if (statusEl) {
+              statusEl.textContent = `$${displayedPlayed.toFixed(2)} / $${req.toFixed(2)}`;
+              statusEl.style.color = isConditionLocked ? '#FBBF24' : 'var(--accent)';
+            }
+            if (fillEl) {
+              fillEl.style.width = `${pct}%`;
+              fillEl.style.background = isConditionLocked
+                ? 'linear-gradient(90deg, #F59E0B, #FBBF24)'
+                : 'var(--accent-gradient)';
+            }
+          }
+        }
+
+        // 2. Gate Priority: First KYC Verification, then Playthrough Condition, then Unlocked Form
+        if (isKycLocked) {
+          kycBox?.classList.add('show');
+          condLockBox?.classList.remove('show');
+          if (formArea) formArea.style.display = 'none';
+          return;
+        }
+
+        kycBox?.classList.remove('show');
+
+        if (isConditionLocked) {
+          const pVal = document.getElementById('cond-played-val');
+          const rVal = document.getElementById('cond-required-val');
+          const remVal = document.getElementById('cond-remaining-val');
+          if (pVal) pVal.textContent = `$${played.toFixed(2)}`;
+          if (rVal) rVal.textContent = `$${req.toFixed(2)}`;
+          if (remVal) remVal.textContent = `$${remaining.toFixed(2)}`;
+
+          condLockBox?.classList.add('show');
+          if (formArea) formArea.style.display = 'none';
+        } else {
+          condLockBox?.classList.remove('show');
+          if (formArea) formArea.style.display = 'block';
+        }
+      }
+
+      function renderWithdrawalsTable() {
+        const l = getLang();
+        const body = document.getElementById('withdrawals-history-body');
+        if (!body) return;
+
+        if (!cachedWithdrawals.length) {
+          body.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);padding:20px;">${esc(t('empty_wdr'))}</td></tr>`;
+          return;
+        }
+
+        const locale = l === 'ar' ? 'ar-MA' : l === 'en' ? 'en-US' : 'fr-FR';
+        body.innerHTML = cachedWithdrawals
+          .map((w) => {
+            const st = String(w.status || 'pending').toLowerCase();
+            const dt = w.created_at ? new Date(w.created_at).toLocaleDateString(locale) : '-';
+            const cur = w.currency || 'USDT';
+            return `
+              <tr>
+                <td style="font-weight:700;color:#FFFFFF;">${esc(w.method_name || cur)}</td>
+                <td style="font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:800;">${Number(w.amount || 0).toFixed(2)} ${esc(cur)}</td>
+                <td><span class="badge st-${esc(st)}">${esc(w.status || 'pending')}</span></td>
+                <td style="font-family:'JetBrains Mono',monospace;color:var(--text-secondary);font-size:11.5px;">${esc(dt)}</td>
+              </tr>`;
+          })
+          .join('');
+      }
+
+      function applyGlobalLang() {
+        const l = getLang();
+        document.documentElement.lang = l;
+        document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+        document.title = t('doc_title');
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const val = t(el.dataset.i18n);
+          if (val) el.textContent = val;
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const val = t(el.dataset.i18nPlaceholder);
+          if (val) el.placeholder = val;
+        });
+        window.switchWithdrawChannel(activeChannel);
+        renderWithdrawalsTable();
+      }
+
+      function onStorageChange(e) {
+        if (e.key === 'volton_lang') applyGlobalLang();
+        if (e.key === 'volton_currency' && e.newValue) {
+          activeCur = e.newValue;
+          window.calcNetWdr();
+        }
+      }
+      window.addEventListener('storage', onStorageChange);
+
+      // Cleanup hook called by index.html before leaving this subpage
+      window.__voltonCleanupSubpage = function () {
+        window.removeEventListener('storage', onStorageChange);
+      };
+
+      async function fetchAdminWithdrawConfig() {
+        let all = [];
+        try {
+          const bootRes = await fetch('/api/public/bootstrap');
+          if (bootRes && bootRes.ok) {
+            const boot = await bootRes.json();
+            all.push(...extractAllMethods(boot));
+            if (boot.settings) all.push(...extractAllMethods(boot.settings));
+          }
+        } catch (e) {}
+
+        if (!all.length) {
+          const endpoints = ['/api/withdraw/methods', '/api/wallet/withdraw-methods', '/api/wallet/methods'];
+          for (const ep of endpoints) {
+            try {
+              const r = await fetch(ep, { headers: { Authorization: 'Bearer ' + token } });
+              if (r && r.ok) {
+                const json = await r.json();
+                const parsed = Array.isArray(json)
+                  ? json.map(classifyAndNormalizeMethod)
+                  : extractAllMethods(json);
+                if (parsed.length) {
+                  all.push(...parsed);
+                  break;
+                }
+              }
+            } catch (e) {}
+          }
+        }
+
+        cryptoMethods = all.filter((m) => m.category === 'crypto');
+        bankMethods = all.filter((m) => m.category === 'bank');
+        renderMethodDropdowns();
+      }
+
+      async function loadWithdrawalsHistory() {
+        try {
+          const res = await fetch('/api/transactions?type=withdraw', { headers: { Authorization: 'Bearer ' + token } });
+          if (!res.ok) return;
+          const data = await res.json();
+          cachedWithdrawals = (data.withdrawals || data.transactions || []).slice(0, 15);
+          renderWithdrawalsTable();
+        } catch (e) {}
+      }
+
+      async function initWithdraw() {
+        applyGlobalLang();
+        await fetchAdminWithdrawConfig();
+
+        try {
+          const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+          if (meRes && meRes.ok) {
+            const me = await meRes.json();
+            userWallets = Array.isArray(me.wallets) ? me.wallets : [];
+            const totalBalance = computeTotalUserBalance(userWallets);
+
+            if (me.user) {
+              const wag = Number(me.user.deposit_wagered || 0);
+              const req = Number(me.user.deposit_wager_required || 0) + Number(me.user.bonus_wager_required || 0);
+              const kycOk = checkAccountKycStatus(me.user);
+              applyWithdrawalGates(wag, req, totalBalance, kycOk);
+            }
+          } else if (meRes && meRes.status === 401) {
+            goToPage('home');
+            return;
+          }
+
+          await loadWithdrawalsHistory();
+        } catch (e) {}
+      }
+
+      window.submitWithdraw = async function () {
+        if (isKycLocked) {
+          showToast(t('kyc_lock_title'), true);
+          goToPage('settings');
+          return;
+        }
+        if (isConditionLocked) {
+          return showToast(t('lock_title'), true);
+        }
+
+        const m = getSelectedMethodObj();
+        if (!m) {
+          return showToast(t('no_methods_admin'), true);
+        }
+
+        const amount = parseFloat(document.getElementById('wdr-amount').value) || 0;
+        const minAmt = Number(m.min_amount || 5);
+        const currency = m.currency || activeCur || 'USDT';
+        const fee = computeFee(amount, m);
+
+        let destination = '';
+        if (activeChannel === 'crypto') {
+          destination = document.getElementById('wdr-wallet-addr').value.trim();
+          if (!destination) return showToast(t('enter_wallet'), true);
+        } else {
+          const holder = document.getElementById('wdr-bank-holder').value.trim();
+          const iban = document.getElementById('wdr-bank-iban').value.trim();
+          if (!holder) return showToast(t('enter_bank_holder'), true);
+          if (!iban) return showToast(t('enter_bank_iban'), true);
+          destination = `${m.method_name || 'Bank'} | ${holder} | ${iban}`;
+        }
+
+        if (amount < minAmt) {
+          return showToast(`${t('min_amt_err')} ${minAmt.toFixed(2)} ${currency}`, true);
+        }
+
+        const btn = document.getElementById('submit-wdr-btn');
+        if (btn) btn.disabled = true;
+        try {
+          const res = await fetch('/api/wallet/withdraw', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + token
+            },
+            body: JSON.stringify({
+              channel: activeChannel,
+              method_id: m.id,
+              method_name: m.method_name || m.label || currency,
+              network: m.network || '',
+              currency,
+              amount,
+              fee,
+              destination
+            })
+          });
+          const data = await res.json();
+          if (data.error) {
+            showToast(data.error, true);
+          } else {
+            showToast(t('wdr_success'));
+            document.getElementById('wdr-wallet-addr').value = '';
+            document.getElementById('wdr-bank-iban').value = '';
+            document.getElementById('wdr-amount').value = '';
+            window.calcNetWdr();
+            syncParentWallets();
+            await initWithdraw();
+          }
+        } catch (e) {
+          showToast(t('net_error'), true);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      };
+
+      initWithdraw();
+    })();
   </script>
 </body>
 </html>

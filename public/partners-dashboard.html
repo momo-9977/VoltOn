@@ -1,12 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VoltOn Partners — Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-body: #090C10;
@@ -20,7 +17,6 @@
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
 
-      /* Global Tier-1 Accent: Emerald Volt + Electric Cyan */
       --accent: #00E701;
       --accent-hover: #2BFF2C;
       --accent-dark: #00B801;
@@ -33,8 +29,6 @@
 
       --amber: #F59E0B;
       --danger: #EF4444;
-
-      --topbar-h: 58px;
       --transition: 0.24s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
@@ -51,7 +45,6 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 13.5px;
       line-height: 1.5;
-      min-height: 100vh;
       overflow-x: hidden;
     }
 
@@ -69,161 +62,65 @@
       outline: none;
     }
 
-    /* Top Slide Progress Bar */
-    #volton-slide-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      width: 0%;
-      z-index: 10000;
-      background: linear-gradient(90deg, var(--cyan), var(--accent), #FFFFFF);
-      box-shadow: 0 0 12px var(--accent-glow);
-      opacity: 0;
-      transition: opacity 0.15s ease;
+    @keyframes partnerFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    #volton-slide-bar.active {
-      opacity: 1;
-      animation: topSlideProgress 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes topSlideProgress {
-      0% { width: 0%; }
-      100% { width: 100%; }
-    }
-
-    /* Page Slide Transition */
-    .page-stage {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      animation: pageSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .page-stage.slide-leave {
-      animation: pageSlideOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
-      pointer-events: none;
-    }
-
-    @keyframes pageSlideIn {
-      from { opacity: 0; transform: translateX(22px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-
-    @keyframes pageSlideOut {
-      from { opacity: 1; transform: translateX(0); }
-      to { opacity: 0; transform: translateX(-22px); }
-    }
-
-    /* ================= TOPBAR ================= */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 120;
-      height: var(--topbar-h);
-      background: rgba(15, 20, 28, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .topbar-inner {
-      max-width: 1360px;
-      height: 100%;
+    /* ================= MAIN CONTAINER ================= */
+    .partner-container {
+      width: 100%;
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 0 16px;
+      padding: 20px 16px 40px;
+    }
+
+    .page-header {
+      background:
+        radial-gradient(circle at 92% 15%, rgba(0, 231, 1, 0.12), transparent 50%),
+        radial-gradient(circle at 8% 85%, rgba(6, 182, 212, 0.1), transparent 48%),
+        var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
     }
 
-    .brand {
+    .page-title-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
       font-size: 21px;
       font-weight: 900;
-      letter-spacing: -0.6px;
-      cursor: pointer;
-      user-select: none;
       color: #FFFFFF;
-      flex-shrink: 0;
-    }
-
-    .brand-logo-wrap {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .brand-logo-wrap.has-img {
-      display: flex;
-    }
-
-    .brand-logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .brand span b {
-      color: var(--accent);
-      font-weight: 900;
+      letter-spacing: -0.3px;
     }
 
     .partner-tag {
       background: rgba(0, 231, 1, 0.12);
       border: 1px solid rgba(0, 231, 1, 0.32);
       color: var(--accent);
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 800;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 99px;
       letter-spacing: 0.6px;
       text-transform: uppercase;
     }
 
-    /* Desktop Top Navigation */
-    .desktop-nav {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .desktop-nav a {
-      color: var(--text-secondary);
+    .page-sub {
       font-size: 13px;
-      font-weight: 700;
-      padding: 8px 13px;
-      border-radius: 9px;
-      transition: var(--transition);
-      white-space: nowrap;
-    }
-
-    .desktop-nav a:hover {
-      color: #FFFFFF;
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .desktop-nav a.active {
-      color: #050806;
-      background: var(--accent-gradient);
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
+      color: var(--text-secondary);
+      margin-top: 4px;
     }
 
     .partner-pill {
@@ -231,13 +128,13 @@
       align-items: center;
       gap: 6px;
       height: 36px;
-      padding: 0 12px;
+      padding: 0 14px;
       border-radius: 10px;
       background: var(--bg-card);
       border: 1px solid rgba(0, 231, 1, 0.3);
       color: var(--accent);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       white-space: nowrap;
     }
@@ -293,43 +190,6 @@
       opacity: 0.6;
       cursor: not-allowed;
       transform: none;
-    }
-
-    /* ================= MAIN CONTAINER ================= */
-    .main-container {
-      width: 100%;
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 22px 16px 46px;
-      flex: 1;
-    }
-
-    .page-header {
-      background: radial-gradient(circle at 92% 15%, rgba(0, 231, 1, 0.12), transparent 50%),
-                  radial-gradient(circle at 8% 85%, rgba(6, 182, 212, 0.1), transparent 48%),
-                  var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 18px;
-      padding: 20px 22px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .page-title {
-      font-size: 21px;
-      font-weight: 900;
-      color: #FFFFFF;
-      letter-spacing: -0.3px;
-    }
-
-    .page-sub {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-top: 3px;
     }
 
     /* Partner Sub-Navigation Tabs */
@@ -475,7 +335,7 @@
       align-items: center;
     }
 
-    input[type="text"] {
+    .partner-input {
       width: 100%;
       height: 40px;
       background: var(--bg-input);
@@ -487,7 +347,7 @@
       transition: border-color 0.2s;
     }
 
-    input[type="text"]:focus {
+    .partner-input:focus {
       border-color: var(--accent);
     }
 
@@ -499,28 +359,29 @@
       background: var(--bg-card);
     }
 
-    table {
+    .partner-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 12.5px;
     }
 
-    th, td {
+    .partner-table th,
+    .partner-table td {
       padding: 11px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       text-align: start;
       white-space: nowrap;
     }
 
-    tbody tr:last-child td {
+    .partner-table tbody tr:last-child td {
       border-bottom: none;
     }
 
-    tbody tr:hover {
+    .partner-table tbody tr:hover {
       background: rgba(255, 255, 255, 0.025);
     }
 
-    th {
+    .partner-table th {
       background: var(--bg-elevated);
       color: var(--text-secondary);
       font-size: 11px;
@@ -582,225 +443,19 @@
       font-size: 12.5px;
       font-weight: 800;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
-      animation: pageSlideIn 0.22s ease;
-    }
-
-    /* ================= FOOTER ================= */
-    .global-footer {
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-color);
-      padding: 20px 16px;
-      margin-top: auto;
-    }
-
-    .footer-bottom {
-      max-width: 1220px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .badge-18 {
-      border: 1px solid var(--border-strong);
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 800;
-      color: #FFFFFF;
-      font-size: 11px;
-    }
-
-    /* ================= MOBILE BOTTOM BAR (SVG ICONS + LABELS) ================= */
-    .mob-bar {
-      display: none;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 60px;
-      background: rgba(15, 20, 28, 0.97);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border-color);
-      justify-content: space-around;
-      align-items: center;
-      z-index: 150;
-      padding: 0 4px;
-    }
-
-    .mob-bar button {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 6px 4px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: color 0.2s, background 0.2s;
-    }
-
-    .mob-bar button svg {
-      width: 19px;
-      height: 19px;
-      stroke: currentColor;
-      stroke-width: 2;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .mob-bar button.active {
-      color: var(--accent);
-    }
-
-    .mob-bar button.active svg {
-      filter: drop-shadow(0 0 6px var(--accent-glow));
-    }
-
-    /* ================= MOBILE SLIDE-UP MENU SHEET ================= */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 12, 16, 0.76);
-      backdrop-filter: blur(6px);
-      z-index: 320;
-      display: none;
-      align-items: flex-end;
-    }
-
-    .sheet-backdrop.open {
-      display: flex;
-    }
-
-    .slide-sheet {
-      width: 100%;
-      max-height: 84vh;
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-strong);
-      border-radius: 22px 22px 0 0;
-      padding: 14px 16px 28px;
-      overflow-y: auto;
-      animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes sheetSlideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-
-    .sheet-handle {
-      width: 40px;
-      height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.18);
-      margin: 0 auto 14px;
-    }
-
-    .sheet-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .sheet-head span {
-      font-size: 14.5px;
-      font-weight: 900;
-    }
-
-    .sheet-close {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: #FFFFFF;
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .sheet-group-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-      margin: 12px 0 8px;
-    }
-
-    .sheet-links {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .sheet-links a, .sheet-links button {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: #FFFFFF;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      text-align: inherit;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    .sheet-links a.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(0, 231, 1, 0.08);
+      animation: partnerFadeIn 0.22s ease;
     }
 
     /* ================= MOBILE RESPONSIVE ================= */
     @media (max-width: 960px) {
-      .desktop-nav {
-        display: none;
-      }
-      .mob-bar {
-        display: flex;
-      }
-      .global-footer {
-        padding-bottom: 78px;
-      }
       .kpi-grid-5 {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
     @media (max-width: 680px) {
-      :root {
-        --topbar-h: 54px;
-      }
-      body {
-        font-size: 12.5px;
-      }
-      .topbar-inner {
-        padding: 0 11px;
-        gap: 7px;
-      }
-      .brand {
-        font-size: 19px;
-      }
-      .partner-tag, .partner-pill {
-        display: none;
-      }
-      .main-container {
-        padding: 13px 10px 30px;
+      .partner-container {
+        padding: 13px 10px 28px;
       }
       .page-header {
         padding: 15px 14px;
@@ -827,868 +482,707 @@
   </style>
 </head>
 <body>
-  <div id="volton-slide-bar"></div>
   <div class="toast-box" id="toast-box"></div>
 
-  <div class="page-stage" id="page-stage">
-    <!-- TOPBAR (No Language Toggle Here — Controlled Globally from Homepage) -->
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand" onclick="slideTo('/index.html')">
-          <div class="brand-logo-wrap" id="brand-logo-wrap">
-            <img id="api-logo" src="" alt="VoltOn" />
-          </div>
-          <span>Volt<b>On</b></span>
+  <!-- Main Content (Injected inside index.html shell) -->
+  <main class="partner-container">
+    <div class="page-header">
+      <div>
+        <div class="page-title-row">
+          <h1 class="page-title" data-i18n="page_title">Tableau de Bord Partenaire</h1>
           <span class="partner-tag">PARTNERS</span>
         </div>
-
-        <!-- Desktop Top Navigation -->
-        <nav class="desktop-nav">
-          <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
-          <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
-          <a href="/sports.html" onclick="slideTo('/sports.html', event)" data-i18n="sports">Sports</a>
-          <a href="/promotions.html" onclick="slideTo('/promotions.html', event)" data-i18n="promotions">Promotions</a>
-          <a href="/elite-club.html" onclick="slideTo('/elite-club.html', event)" data-i18n="elite_club">Club Élite</a>
-          <a href="/partners.html" onclick="slideTo('/partners.html', event)" data-i18n="partners">Partenaires</a>
-          <a href="/partners-dashboard.html" class="active" onclick="slideTo('/partners-dashboard.html', event)" data-i18n="partners_dash">Espace Partenaire</a>
-        </nav>
-
-        <!-- Right Controls -->
-        <div class="topbar-right">
-          <span class="partner-pill" id="partner-badge-name">...</span>
-          <a href="/index.html" onclick="slideTo('/index.html', event)" class="btn btn-dark" data-i18n="player_account">Compte Joueur</a>
-        </div>
+        <p class="page-sub" data-i18n="page_sub">Suivez vos performances d'affiliation, vos campagnes et vos commissions en temps réel.</p>
       </div>
-    </header>
-
-    <!-- MAIN CONTENT -->
-    <main class="main-container">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title" data-i18n="page_title">Tableau de Bord Partenaire</h1>
-          <p class="page-sub" data-i18n="page_sub">Suivez vos performances d'affiliation, vos campagnes et vos commissions en temps réel.</p>
-        </div>
-      </div>
-
-      <!-- Partner Sub-Navigation Tabs -->
-      <div class="partner-tabs">
-        <button type="button" class="ptab-btn active" id="ptab-dashboard" onclick="switchPartnerTab('dashboard')" data-i18n="tab_dashboard">Dashboard</button>
-        <button type="button" class="ptab-btn" id="ptab-datacenter" onclick="switchPartnerTab('datacenter')" data-i18n="tab_datacenter">Data Center</button>
-        <button type="button" class="ptab-btn" id="ptab-players" onclick="switchPartnerTab('players')" data-i18n="tab_players">Mes Joueurs</button>
-        <button type="button" class="ptab-btn" id="ptab-affiliates" onclick="switchPartnerTab('affiliates')" data-i18n="tab_affiliates">Sous-Affiliés</button>
-        <button type="button" class="ptab-btn" id="ptab-campaign" onclick="switchPartnerTab('campaign')" data-i18n="tab_campaign">Mes Campagnes</button>
-        <button type="button" class="ptab-btn" id="ptab-payments" onclick="switchPartnerTab('payments')" data-i18n="tab_payments">Paiements</button>
-      </div>
-
-      <!-- Dynamic Tab View -->
-      <div id="partner-main">
-        <div class="card" style="text-align:center;padding:34px 20px;color:var(--text-secondary);" data-i18n="loading">Chargement de l'espace partenaire...</div>
-      </div>
-    </main>
-
-    <!-- GLOBAL FOOTER -->
-    <footer class="global-footer">
-      <div class="footer-bottom">
-        <div data-i18n="footer_copy">© 2026 VoltOn Partners. Tous droits réservés.</div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="badge-18">18+</span>
-          <span>Affiliate Program</span>
-        </div>
-      </div>
-    </footer>
-  </div>
-
-  <!-- MOBILE BOTTOM NAVIGATION BAR (SVG Icons + Translated Labels) -->
-  <nav class="mob-bar">
-    <button type="button" onclick="slideTo('/index.html')">
-      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span data-i18n="home">Accueil</span>
-    </button>
-    <button type="button" onclick="slideTo('/casino.html')">
-      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/><circle cx="12" cy="12" r="1.2"/></svg>
-      <span data-i18n="casino">Casino</span>
-    </button>
-    <button type="button" onclick="slideTo('/sports.html')">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
-      <span data-i18n="sports">Sports</span>
-    </button>
-    <button type="button" onclick="slideTo('/partners.html')">
-      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      <span data-i18n="partners">Partenaires</span>
-    </button>
-    <button type="button" class="active" onclick="openMobileMenu()">
-      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      <span data-i18n="nav_menu">Menu</span>
-    </button>
-  </nav>
-
-  <!-- MOBILE SLIDE-UP NAVIGATION DRAWER -->
-  <div class="sheet-backdrop" id="mobile-sheet" onclick="if(event.target === this) closeMobileMenu()">
-    <div class="slide-sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <span data-i18n="menu_title">Navigation VoltOn</span>
-        <button type="button" class="sheet-close" onclick="closeMobileMenu()" data-i18n="btn_close">Fermer</button>
-      </div>
-
-      <div class="sheet-group-title" data-i18n="menu_group_partner">Sections Partenaire</div>
-      <div class="sheet-links">
-        <button type="button" onclick="closeMobileMenu(); switchPartnerTab('dashboard')" data-i18n="tab_dashboard">Dashboard</button>
-        <button type="button" onclick="closeMobileMenu(); switchPartnerTab('datacenter')" data-i18n="tab_datacenter">Data Center</button>
-        <button type="button" onclick="closeMobileMenu(); switchPartnerTab('players')" data-i18n="tab_players">Mes Joueurs</button>
-        <button type="button" onclick="closeMobileMenu(); switchPartnerTab('affiliates')" data-i18n="tab_affiliates">Sous-Affiliés</button>
-        <button type="button" onclick="closeMobileMenu(); switchPartnerTab('campaign')" data-i18n="tab_campaign">Mes Campagnes</button>
-        <button type="button" onclick="closeMobileMenu(); switchPartnerTab('payments')" data-i18n="tab_payments">Paiements</button>
-      </div>
-
-      <div class="sheet-group-title" data-i18n="menu_group_play">Jeux et Paris</div>
-      <div class="sheet-links">
-        <a href="/index.html" onclick="slideTo('/index.html', event)" data-i18n="home">Accueil</a>
-        <a href="/casino.html" onclick="slideTo('/casino.html', event)" data-i18n="casino">Casino</a>
-        <a href="/sports.html" onclick="slideTo('/sports.html', event)" data-i18n="sports">Sports</a>
-        <a href="/my-bets.html" onclick="slideTo('/my-bets.html', event)" data-i18n="my_bets">Mes Paris</a>
-      </div>
-
-      <div class="sheet-group-title" data-i18n="menu_group_wallet">Portefeuille & VIP</div>
-      <div class="sheet-links">
-        <a href="/deposit.html" onclick="slideTo('/deposit.html', event)" data-i18n="deposit">Dépôt</a>
-        <a href="/withdraw.html" onclick="slideTo('/withdraw.html', event)" data-i18n="withdraw">Retrait</a>
-        <a href="/promotions.html" onclick="slideTo('/promotions.html', event)" data-i18n="promotions">Promotions</a>
-        <a href="/elite-club.html" onclick="slideTo('/elite-club.html', event)" data-i18n="elite_club">Club Élite</a>
-        <a href="/partners.html" onclick="slideTo('/partners.html', event)" data-i18n="partners">Partenaires</a>
-        <a href="/partners-dashboard.html" class="active" onclick="closeMobileMenu()" data-i18n="partners_dash">Espace Partenaire</a>
-      </div>
+      <span class="partner-pill" id="partner-badge-name">...</span>
     </div>
-  </div>
+
+    <!-- Partner Sub-Navigation Tabs -->
+    <div class="partner-tabs">
+      <button type="button" class="ptab-btn active" id="ptab-dashboard" onclick="switchPartnerTab('dashboard')" data-i18n="tab_dashboard">Dashboard</button>
+      <button type="button" class="ptab-btn" id="ptab-datacenter" onclick="switchPartnerTab('datacenter')" data-i18n="tab_datacenter">Data Center</button>
+      <button type="button" class="ptab-btn" id="ptab-players" onclick="switchPartnerTab('players')" data-i18n="tab_players">Mes Joueurs</button>
+      <button type="button" class="ptab-btn" id="ptab-affiliates" onclick="switchPartnerTab('affiliates')" data-i18n="tab_affiliates">Sous-Affiliés</button>
+      <button type="button" class="ptab-btn" id="ptab-campaign" onclick="switchPartnerTab('campaign')" data-i18n="tab_campaign">Mes Campagnes</button>
+      <button type="button" class="ptab-btn" id="ptab-payments" onclick="switchPartnerTab('payments')" data-i18n="tab_payments">Paiements</button>
+    </div>
+
+    <!-- Dynamic Tab View -->
+    <div id="partner-main">
+      <div class="card" style="text-align:center;padding:34px 20px;color:var(--text-secondary);" data-i18n="loading">Chargement de l'espace partenaire...</div>
+    </div>
+  </main>
 
   <script>
-    const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
-    let pData = null;
-    let activePartnerTab = 'dashboard';
+    (function () {
+      const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      let pData = null;
+      let activePartnerTab = 'dashboard';
+      let lastErrorMessage = '';
 
-    const I18N = {
-      fr: {
-        doc_title: 'VoltOn Partners — Dashboard',
-        home: 'Accueil',
-        casino: 'Casino',
-        sports: 'Sports',
-        my_bets: 'Mes Paris',
-        promotions: 'Promotions',
-        elite_club: 'Club Élite',
-        partners: 'Partenaires',
-        partners_dash: 'Espace Partenaire',
-        player_account: 'Compte Joueur',
-        deposit: 'Dépôt',
-        withdraw: 'Retrait',
-        nav_menu: 'Menu',
-        btn_close: 'Fermer',
-        menu_title: 'Navigation VoltOn',
-        menu_group_partner: 'Sections Partenaire',
-        menu_group_play: 'Jeux et Paris',
-        menu_group_wallet: 'Portefeuille & VIP',
-        page_title: 'Tableau de Bord Partenaire',
-        page_sub: "Suivez vos performances d'affiliation, vos campagnes et vos commissions en temps réel.",
-        tab_dashboard: 'Dashboard',
-        tab_datacenter: 'Data Center',
-        tab_players: 'Mes Joueurs',
-        tab_affiliates: 'Sous-Affiliés',
-        tab_campaign: 'Mes Campagnes',
-        tab_payments: 'Paiements',
-        loading: "Chargement de l'espace partenaire...",
-        total_earnings: 'Gains Totaux',
-        avail_balance: 'Solde Disponible',
-        my_campaign: 'Ma Campagne',
-        get_links: 'Obtenir des liens',
-        clicks: 'Clics',
-        signups: 'Inscriptions',
-        ftds: 'Premiers Dépôts (FTD)',
-        earnings: 'Commissions',
-        dc_title: 'Data Center — Résumé des Performances',
-        deposits_amt: 'Volume des Dépôts',
-        conv_rate: 'Taux de Conversion',
-        perf_breakdown: 'Détail par Campagne',
-        th_campaign: 'Campagne',
-        th_link: 'Lien de suivi',
-        th_clicks: 'Clics',
-        th_signups: 'Inscriptions',
-        th_comm: 'Commission',
-        players_title: 'Mes Joueurs Invités',
-        th_username: "Nom d'utilisateur",
-        th_vip: 'Niveau VIP',
-        th_tot_dep: 'Total Dépôts',
-        th_tot_wag: 'Total Misé',
-        th_reg_date: "Date d'inscription",
-        empty_players: 'Aucun joueur invité pour le moment.',
-        aff_title: 'Mes Sous-Affiliés',
-        th_partner: 'Partenaire',
-        th_status: 'Statut',
-        th_gen_earn: 'Gains générés',
-        th_date: 'Date',
-        empty_aff: 'Aucun sous-affilié actif.',
-        camp_title: 'Mes Campagnes & Liens de Suivi',
-        create_link_title: 'Créer un nouveau lien de suivi',
-        ph_camp_name: 'Nom de campagne (Ex: TikTok Maroc)',
-        ph_camp_slug: 'Slug personnalisé (Ex: volt21)',
-        btn_create_link: 'Créer le lien',
-        th_aff_url: "URL d'affiliation",
-        th_action: 'Action',
-        btn_copy: 'Copier',
-        pay_title: 'Paiements & Retraits',
-        pay_desc: 'Les fonds retirés sont crédités instantanément sur votre solde principal VoltOn (USDT).',
-        btn_withdraw: 'Transférer vers mon compte principal',
-        pay_history: 'Historique des Retraits Partenaire',
-        th_ref: 'Référence',
-        th_amount: 'Montant',
-        th_details: 'Détails',
-        empty_payments: 'Aucun retrait effectué pour le moment.',
-        access_denied_title: 'Accès Partenaire en attente',
-        access_denied_msg: "Votre compte partenaire n'est pas encore approuvé par l'administrateur.",
-        back_partners: 'Retour aux informations Partenaires',
-        toast_copied: 'Lien d’affiliation copié',
-        toast_net_err: 'Erreur de connexion au serveur',
-        toast_need_name: 'Veuillez saisir un nom de campagne',
-        toast_link_created: 'Nouveau lien de suivi créé',
-        toast_link_err: 'Erreur lors de la création du lien',
-        toast_withdraw_err: 'Erreur lors du retrait',
-        footer_copy: '© 2026 VoltOn Partners. Tous droits réservés.'
-      },
-      en: {
-        doc_title: 'VoltOn Partners — Dashboard',
-        home: 'Home',
-        casino: 'Casino',
-        sports: 'Sports',
-        my_bets: 'My Bets',
-        promotions: 'Promotions',
-        elite_club: 'Elite Club',
-        partners: 'Partners',
-        partners_dash: 'Partner Portal',
-        player_account: 'Player Account',
-        deposit: 'Deposit',
-        withdraw: 'Withdraw',
-        nav_menu: 'Menu',
-        btn_close: 'Close',
-        menu_title: 'VoltOn Navigation',
-        menu_group_partner: 'Partner Sections',
-        menu_group_play: 'Games & Sports',
-        menu_group_wallet: 'Wallet & VIP',
-        page_title: 'Partner Dashboard',
-        page_sub: 'Track your affiliate performance, campaigns, and commissions in real time.',
-        tab_dashboard: 'Dashboard',
-        tab_datacenter: 'Data Center',
-        tab_players: 'My Players',
-        tab_affiliates: 'Sub-Affiliates',
-        tab_campaign: 'My Campaigns',
-        tab_payments: 'Payments',
-        loading: 'Loading partner portal...',
-        total_earnings: 'Total Earnings',
-        avail_balance: 'Available Balance',
-        my_campaign: 'Campaign Overview',
-        get_links: 'Get Links',
-        clicks: 'Clicks',
-        signups: 'Signups',
-        ftds: 'First Time Deposits (FTD)',
-        earnings: 'Commissions',
-        dc_title: 'Data Center — Performance Summary',
-        deposits_amt: 'Deposits Volume',
-        conv_rate: 'Conversion Rate',
-        perf_breakdown: 'Campaign Breakdown',
-        th_campaign: 'Campaign',
-        th_link: 'Tracking Link',
-        th_clicks: 'Clicks',
-        th_signups: 'Signups',
-        th_comm: 'Commission',
-        players_title: 'Referred Players',
-        th_username: 'Username',
-        th_vip: 'VIP Tier',
-        th_tot_dep: 'Total Deposits',
-        th_tot_wag: 'Total Wagered',
-        th_reg_date: 'Registration Date',
-        empty_players: 'No referred players yet.',
-        aff_title: 'Sub-Affiliates',
-        th_partner: 'Partner',
-        th_status: 'Status',
-        th_gen_earn: 'Generated Earnings',
-        th_date: 'Date',
-        empty_aff: 'No active sub-affiliates yet.',
-        camp_title: 'My Campaigns & Tracking Links',
-        create_link_title: 'Create a New Tracking Link',
-        ph_camp_name: 'Campaign Name (e.g. TikTok Morocco)',
-        ph_camp_slug: 'Custom Slug (e.g. volt21)',
-        btn_create_link: 'Create Link',
-        th_aff_url: 'Affiliate URL',
-        th_action: 'Action',
-        btn_copy: 'Copy',
-        pay_title: 'Payments & Withdrawals',
-        pay_desc: 'Withdrawn funds are credited instantly to your main VoltOn balance (USDT).',
-        btn_withdraw: 'Transfer to Main Account',
-        pay_history: 'Partner Withdrawal History',
-        th_ref: 'Reference',
-        th_amount: 'Amount',
-        th_details: 'Details',
-        empty_payments: 'No withdrawals made yet.',
-        access_denied_title: 'Partner Access Pending',
-        access_denied_msg: 'Your partner account has not been approved by an administrator yet.',
-        back_partners: 'Back to Partners Info',
-        toast_copied: 'Affiliate link copied',
-        toast_net_err: 'Server connection error',
-        toast_need_name: 'Please enter a campaign name',
-        toast_link_created: 'New tracking link created',
-        toast_link_err: 'Error creating tracking link',
-        toast_withdraw_err: 'Withdrawal error',
-        footer_copy: '© 2026 VoltOn Partners. All rights reserved.'
-      },
-      ar: {
-        doc_title: 'VoltOn Partners — لوحة الشريك',
-        home: 'الرئيسية',
-        casino: 'الكازينو',
-        sports: 'الرياضة',
-        my_bets: 'رهاناتي',
-        promotions: 'العروض',
-        elite_club: 'نادي النخبة',
-        partners: 'الشركاء',
-        partners_dash: 'لوحة الشريك',
-        player_account: 'حساب اللاعب',
-        deposit: 'إيداع',
-        withdraw: 'سحب',
-        nav_menu: 'القائمة',
-        btn_close: 'إغلاق',
-        menu_title: 'قائمة VoltOn',
-        menu_group_partner: 'أقسام الشريك',
-        menu_group_play: 'الألعاب والرهانات',
-        menu_group_wallet: 'المحفظة والنخبة',
-        page_title: 'لوحة تحكم الشريك',
-        page_sub: 'تابع أداء الإحالات، حملاتك التسويقية وأرباحك في الوقت الفعلي.',
-        tab_dashboard: 'لوحة القيادة',
-        tab_datacenter: 'مركز البيانات',
-        tab_players: 'لاعبيني',
-        tab_affiliates: 'الشركاء الفرعيون',
-        tab_campaign: 'حملاتي',
-        tab_payments: 'المدفوعات',
-        loading: 'جاري تحميل مساحة الشريك...',
-        total_earnings: 'إجمالي الأرباح',
-        avail_balance: 'الرصيد المتاح للسحب',
-        my_campaign: 'ملخص الحملة',
-        get_links: 'الحصول على الروابط',
-        clicks: 'النقرات',
-        signups: 'التسجيلات',
-        ftds: 'أول إيداع (FTD)',
-        earnings: 'الأرباح',
-        dc_title: 'مركز البيانات — ملخص الأداء',
-        deposits_amt: 'حجم الإيداعات',
-        conv_rate: 'معدل التحويل',
-        perf_breakdown: 'تفاصيل أداء الحملات',
-        th_campaign: 'الحملة',
-        th_link: 'رابط التتبع',
-        th_clicks: 'النقرات',
-        th_signups: 'التسجيلات',
-        th_comm: 'العمولة',
-        players_title: 'اللاعبون المدعوون',
-        th_username: 'اسم المستخدم',
-        th_vip: 'مستوى VIP',
-        th_tot_dep: 'إجمالي الإيداعات',
-        th_tot_wag: 'إجمالي الرهانات',
-        th_reg_date: 'تاريخ التسجيل',
-        empty_players: 'لا يوجد لاعبون مسجلون عبر رابطك حالياً.',
-        aff_title: 'الشركاء الفرعيون',
-        th_partner: 'الشريك',
-        th_status: 'الحالة',
-        th_gen_earn: 'الأرباح المحققة',
-        th_date: 'التاريخ',
-        empty_aff: 'لا يوجد شركاء فرعيون نشطون حالياً.',
-        camp_title: 'حملاتي وروابط الإحالة',
-        create_link_title: 'إنشاء رابط تتبع جديد',
-        ph_camp_name: 'اسم الحملة (مثال: تيك توك المغرب)',
-        ph_camp_slug: 'رمز مخصص (مثال: volt21)',
-        btn_create_link: 'إنشاء الرابط',
-        th_aff_url: 'رابط الإحالة',
-        th_action: 'إجراء',
-        btn_copy: 'نسخ',
-        pay_title: 'المدفوعات والسحب',
-        pay_desc: 'يتم تحويل الأرباح المسحوبة فوراً إلى رصيدك الرئيسي في VoltOn بعملة USDT.',
-        btn_withdraw: 'سحب إلى حسابي الرئيسي',
-        pay_history: 'سجل سحوبات الشريك',
-        th_ref: 'المرجع',
-        th_amount: 'المبلغ',
-        th_details: 'التفاصيل',
-        empty_payments: 'لم يتم إجراء أي عملية سحب بعد.',
-        access_denied_title: 'حساب الشريك قيد المراجعة',
-        access_denied_msg: 'حساب الشريك الخاص بك لم يتم تفعيله بعد من طرف الإدارة.',
-        back_partners: 'العودة إلى صفحة الشركاء',
-        toast_copied: 'تم نسخ رابط الإحالة بنجاح',
-        toast_net_err: 'خطأ في الاتصال بالخادم',
-        toast_need_name: 'يرجى إدخال اسم الحملة',
-        toast_link_created: 'تم إنشاء رابط التتبع الجديد بنجاح',
-        toast_link_err: 'خطأ أثناء إنشاء الرابط',
-        toast_withdraw_err: 'خطأ أثناء السحب',
-        footer_copy: '© 2026 VoltOn Partners. جميع الحقوق محفوظة.'
-      }
-    };
-
-    function getLang() {
-      const saved = localStorage.getItem('volton_lang') || 'fr';
-      return I18N[saved] ? saved : 'fr';
-    }
-
-    function t(key) {
-      const l = getLang();
-      return I18N[l][key] || I18N.fr[key] || key;
-    }
-
-    function esc(s) {
-      return String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showToast(msg) {
-      const box = document.getElementById('toast-box');
-      if (!box) return;
-      const el = document.createElement('div');
-      el.className = 'toast-msg';
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 3400);
-    }
-
-    function slideTo(url, event) {
-      if (event) event.preventDefault();
-      closeMobileMenu();
-      const bar = document.getElementById('volton-slide-bar');
-      if (bar) {
-        bar.classList.remove('active');
-        void bar.offsetWidth;
-        bar.classList.add('active');
-      }
-      const stage = document.getElementById('page-stage');
-      stage.classList.add('slide-leave');
-      setTimeout(() => {
-        window.location.href = url;
-      }, 240);
-    }
-
-    function openMobileMenu() {
-      document.getElementById('mobile-sheet').classList.add('open');
-    }
-
-    function closeMobileMenu() {
-      document.getElementById('mobile-sheet').classList.remove('open');
-    }
-
-    function applyGlobalLang() {
-      const l = getLang();
-      document.documentElement.lang = l;
-      document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-      document.title = t('doc_title');
-      document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const val = t(el.dataset.i18n);
-        if (val) el.textContent = val;
-      });
-      if (pData) {
-        switchPartnerTab(activePartnerTab);
-      } else {
-        renderAccessDenied();
-      }
-    }
-
-    function copyTrackingUrl(url) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(() => showToast(t('toast_copied')));
-      } else {
-        const tmp = document.createElement('input');
-        tmp.value = url;
-        document.body.appendChild(tmp);
-        tmp.select();
-        document.execCommand('copy');
-        tmp.remove();
-        showToast(t('toast_copied'));
-      }
-    }
-
-    let lastErrorMessage = '';
-
-    function renderAccessDenied() {
-      if (!lastErrorMessage) return;
-      document.getElementById('partner-badge-name').textContent = 'Pending';
-      document.getElementById('partner-main').innerHTML = `
-        <div class="card" style="text-align:center;padding:36px 20px;">
-          <h3 style="font-size:17px;font-weight:900;margin-bottom:8px;color:var(--accent);">${esc(t('access_denied_title'))}</h3>
-          <p style="color:var(--text-secondary);max-width:460px;margin:0 auto 18px;">${esc(lastErrorMessage || t('access_denied_msg'))}</p>
-          <a href="/partners.html" onclick="slideTo('/partners.html', event)" class="btn btn-accent">${esc(t('back_partners'))}</a>
-        </div>
-      `;
-    }
-
-    async function loadPartnerData() {
-      applyGlobalLang();
-      if (!token) {
-        window.location.href = '/partners.html';
-        return;
-      }
-
-      try {
-        const [bootRes, dashRes] = await Promise.all([
-          fetch('/api/public/bootstrap'),
-          fetch('/api/partners/dashboard', { headers: { Authorization: 'Bearer ' + token } })
-        ]);
-
-        if (bootRes.ok) {
-          const boot = await bootRes.json();
-          if (boot.settings && boot.settings.logo_url) {
-            const logoEl = document.getElementById('api-logo');
-            if (logoEl) {
-              logoEl.src = boot.settings.logo_url;
-              document.getElementById('brand-logo-wrap')?.classList.add('has-img');
-            }
-          }
+      function goToPage(view, param, extraQuery) {
+        const cleanView = String(view || 'partners').replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
+        if (typeof window.navigate === 'function') {
+          window.navigate(cleanView, param || '', extraQuery || '');
+        } else {
+          window.location.href = cleanView === 'home' ? '/' : '/' + cleanView;
         }
+      }
+      window.goToPage = goToPage;
 
-        const res = await dashRes.json();
+      const I18N = {
+        fr: {
+          doc_title: 'VoltOn Partners — Dashboard',
+          page_title: 'Tableau de Bord Partenaire',
+          page_sub: "Suivez vos performances d'affiliation, vos campagnes et vos commissions en temps réel.",
+          tab_dashboard: 'Dashboard',
+          tab_datacenter: 'Data Center',
+          tab_players: 'Mes Joueurs',
+          tab_affiliates: 'Sous-Affiliés',
+          tab_campaign: 'Mes Campagnes',
+          tab_payments: 'Paiements',
+          loading: "Chargement de l'espace partenaire...",
+          total_earnings: 'Gains Totaux',
+          avail_balance: 'Solde Disponible',
+          my_campaign: 'Ma Campagne',
+          get_links: 'Obtenir des liens',
+          clicks: 'Clics',
+          signups: 'Inscriptions',
+          ftds: 'Premiers Dépôts (FTD)',
+          earnings: 'Commissions',
+          dc_title: 'Data Center — Résumé des Performances',
+          deposits_amt: 'Volume des Dépôts',
+          conv_rate: 'Taux de Conversion',
+          perf_breakdown: 'Détail par Campagne',
+          th_campaign: 'Campagne',
+          th_link: 'Lien de suivi',
+          th_clicks: 'Clics',
+          th_signups: 'Inscriptions',
+          th_comm: 'Commission',
+          players_title: 'Mes Joueurs Invités',
+          th_username: "Nom d'utilisateur",
+          th_vip: 'Niveau VIP',
+          th_tot_dep: 'Total Dépôts',
+          th_tot_wag: 'Total Misé',
+          th_reg_date: "Date d'inscription",
+          empty_players: 'Aucun joueur invité pour le moment.',
+          aff_title: 'Mes Sous-Affiliés',
+          th_partner: 'Partenaire',
+          th_status: 'Statut',
+          th_gen_earn: 'Gains générés',
+          th_date: 'Date',
+          empty_aff: 'Aucun sous-affilié actif.',
+          camp_title: 'Mes Campagnes & Liens de Suivi',
+          create_link_title: 'Créer un nouveau lien de suivi',
+          ph_camp_name: 'Nom de campagne (Ex: TikTok Maroc)',
+          ph_camp_slug: 'Slug personnalisé (Ex: volt21)',
+          btn_create_link: 'Créer le lien',
+          th_aff_url: "URL d'affiliation",
+          th_action: 'Action',
+          btn_copy: 'Copier',
+          pay_title: 'Paiements & Retraits',
+          pay_desc: 'Les fonds retirés sont crédités instantanément sur votre solde principal VoltOn (USDT).',
+          btn_withdraw: 'Transférer vers mon compte principal',
+          pay_history: 'Historique des Retraits Partenaire',
+          th_ref: 'Référence',
+          th_amount: 'Montant',
+          th_details: 'Détails',
+          empty_payments: 'Aucun retrait effectué pour le moment.',
+          access_denied_title: 'Accès Partenaire en attente',
+          access_denied_msg: "Votre compte partenaire n'est pas encore approuvé par l'administrateur.",
+          back_partners: 'Retour aux informations Partenaires',
+          toast_copied: 'Lien d’affiliation copié',
+          toast_net_err: 'Erreur de connexion au serveur',
+          toast_need_name: 'Veuillez saisir un nom de campagne',
+          toast_link_created: 'Nouveau lien de suivi créé',
+          toast_link_err: 'Erreur lors de la création du lien',
+          toast_withdraw_err: 'Erreur lors du retrait'
+        },
+        en: {
+          doc_title: 'VoltOn Partners — Dashboard',
+          page_title: 'Partner Dashboard',
+          page_sub: 'Track your affiliate performance, campaigns, and commissions in real time.',
+          tab_dashboard: 'Dashboard',
+          tab_datacenter: 'Data Center',
+          tab_players: 'My Players',
+          tab_affiliates: 'Sub-Affiliates',
+          tab_campaign: 'My Campaigns',
+          tab_payments: 'Payments',
+          loading: 'Loading partner portal...',
+          total_earnings: 'Total Earnings',
+          avail_balance: 'Available Balance',
+          my_campaign: 'Campaign Overview',
+          get_links: 'Get Links',
+          clicks: 'Clicks',
+          signups: 'Signups',
+          ftds: 'First Time Deposits (FTD)',
+          earnings: 'Commissions',
+          dc_title: 'Data Center — Performance Summary',
+          deposits_amt: 'Deposits Volume',
+          conv_rate: 'Conversion Rate',
+          perf_breakdown: 'Campaign Breakdown',
+          th_campaign: 'Campaign',
+          th_link: 'Tracking Link',
+          th_clicks: 'Clicks',
+          th_signups: 'Signups',
+          th_comm: 'Commission',
+          players_title: 'Referred Players',
+          th_username: 'Username',
+          th_vip: 'VIP Tier',
+          th_tot_dep: 'Total Deposits',
+          th_tot_wag: 'Total Wagered',
+          th_reg_date: 'Registration Date',
+          empty_players: 'No referred players yet.',
+          aff_title: 'Sub-Affiliates',
+          th_partner: 'Partner',
+          th_status: 'Status',
+          th_gen_earn: 'Generated Earnings',
+          th_date: 'Date',
+          empty_aff: 'No active sub-affiliates yet.',
+          camp_title: 'My Campaigns & Tracking Links',
+          create_link_title: 'Create a New Tracking Link',
+          ph_camp_name: 'Campaign Name (e.g. TikTok Morocco)',
+          ph_camp_slug: 'Custom Slug (e.g. volt21)',
+          btn_create_link: 'Create Link',
+          th_aff_url: 'Affiliate URL',
+          th_action: 'Action',
+          btn_copy: 'Copy',
+          pay_title: 'Payments & Withdrawals',
+          pay_desc: 'Withdrawn funds are credited instantly to your main VoltOn balance (USDT).',
+          btn_withdraw: 'Transfer to Main Account',
+          pay_history: 'Partner Withdrawal History',
+          th_ref: 'Reference',
+          th_amount: 'Amount',
+          th_details: 'Details',
+          empty_payments: 'No withdrawals made yet.',
+          access_denied_title: 'Partner Access Pending',
+          access_denied_msg: 'Your partner account has not been approved by an administrator yet.',
+          back_partners: 'Back to Partners Info',
+          toast_copied: 'Affiliate link copied',
+          toast_net_err: 'Server connection error',
+          toast_need_name: 'Please enter a campaign name',
+          toast_link_created: 'New tracking link created',
+          toast_link_err: 'Error creating tracking link',
+          toast_withdraw_err: 'Withdrawal error'
+        },
+        ar: {
+          doc_title: 'VoltOn Partners — لوحة الشريك',
+          page_title: 'لوحة تحكم الشريك',
+          page_sub: 'تابع أداء الإحالات، حملاتك التسويقية وأرباحك في الوقت الفعلي.',
+          tab_dashboard: 'لوحة القيادة',
+          tab_datacenter: 'مركز البيانات',
+          tab_players: 'لاعبيني',
+          tab_affiliates: 'الشركاء الفرعيون',
+          tab_campaign: 'حملاتي',
+          tab_payments: 'المدفوعات',
+          loading: 'جاري تحميل مساحة الشريك...',
+          total_earnings: 'إجمالي الأرباح',
+          avail_balance: 'الرصيد المتاح للسحب',
+          my_campaign: 'ملخص الحملة',
+          get_links: 'الحصول على الروابط',
+          clicks: 'النقرات',
+          signups: 'التسجيلات',
+          ftds: 'أول إيداع (FTD)',
+          earnings: 'الأرباح',
+          dc_title: 'مركز البيانات — ملخص الأداء',
+          deposits_amt: 'حجم الإيداعات',
+          conv_rate: 'معدل التحويل',
+          perf_breakdown: 'تفاصيل أداء الحملات',
+          th_campaign: 'الحملة',
+          th_link: 'رابط التتبع',
+          th_clicks: 'النقرات',
+          th_signups: 'التسجيلات',
+          th_comm: 'العمولة',
+          players_title: 'اللاعبون المدعوون',
+          th_username: 'اسم المستخدم',
+          th_vip: 'مستوى VIP',
+          th_tot_dep: 'إجمالي الإيداعات',
+          th_tot_wag: 'إجمالي الرهانات',
+          th_reg_date: 'تاريخ التسجيل',
+          empty_players: 'لا يوجد لاعبون مسجلون عبر رابطك حالياً.',
+          aff_title: 'الشركاء الفرعيون',
+          th_partner: 'الشريك',
+          th_status: 'الحالة',
+          th_gen_earn: 'الأرباح المحققة',
+          th_date: 'التاريخ',
+          empty_aff: 'لا يوجد شركاء فرعيون نشطون حالياً.',
+          camp_title: 'حملاتي وروابط الإحالة',
+          create_link_title: 'إنشاء رابط تتبع جديد',
+          ph_camp_name: 'اسم الحملة (مثال: تيك توك المغرب)',
+          ph_camp_slug: 'رمز مخصص (مثال: volt21)',
+          btn_create_link: 'إنشاء الرابط',
+          th_aff_url: 'رابط الإحالة',
+          th_action: 'إجراء',
+          btn_copy: 'نسخ',
+          pay_title: 'المدفوعات والسحب',
+          pay_desc: 'يتم تحويل الأرباح المسحوبة فوراً إلى رصيدك الرئيسي في VoltOn بعملة USDT.',
+          btn_withdraw: 'سحب إلى حسابي الرئيسي',
+          pay_history: 'سجل سحوبات الشريك',
+          th_ref: 'المرجع',
+          th_amount: 'المبلغ',
+          th_details: 'التفاصيل',
+          empty_payments: 'لم يتم إجراء أي عملية سحب بعد.',
+          access_denied_title: 'حساب الشريك قيد المراجعة',
+          access_denied_msg: 'حساب الشريك الخاص بك لم يتم تفعيله بعد من طرف الإدارة.',
+          back_partners: 'العودة إلى صفحة الشركاء',
+          toast_copied: 'تم نسخ رابط الإحالة بنجاح',
+          toast_net_err: 'خطأ في الاتصال بالخادم',
+          toast_need_name: 'يرجى إدخال اسم الحملة',
+          toast_link_created: 'تم إنشاء رابط التتبع الجديد بنجاح',
+          toast_link_err: 'خطأ أثناء إنشاء الرابط',
+          toast_withdraw_err: 'خطأ أثناء السحب'
+        }
+      };
 
-        if (!dashRes.ok || res.error) {
-          lastErrorMessage = res.error || t('access_denied_msg');
+      function getLang() {
+        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'ar';
+        return I18N[saved] ? saved : 'ar';
+      }
+
+      function t(key) {
+        const l = getLang();
+        return I18N[l][key] || I18N.fr[key] || key;
+      }
+
+      function esc(s) {
+        return String(s ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+        const el = document.createElement('div');
+        el.className = 'toast-msg';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+
+      function applyGlobalLang() {
+        const l = getLang();
+        document.documentElement.lang = l;
+        document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+        document.title = t('doc_title');
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const val = t(el.dataset.i18n);
+          if (val) el.textContent = val;
+        });
+        if (pData) {
+          window.switchPartnerTab(activePartnerTab);
+        } else {
           renderAccessDenied();
+        }
+      }
+
+      window.copyTrackingUrl = function (url) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => showToast(t('toast_copied')));
+        } else {
+          const tmp = document.createElement('input');
+          tmp.value = url;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          tmp.remove();
+          showToast(t('toast_copied'));
+        }
+      };
+
+      function renderAccessDenied() {
+        if (!lastErrorMessage) return;
+        const badge = document.getElementById('partner-badge-name');
+        const main = document.getElementById('partner-main');
+        if (badge) badge.textContent = 'Pending';
+        if (main) {
+          main.innerHTML = `
+            <div class="card" style="text-align:center;padding:36px 20px;">
+              <h3 style="font-size:17px;font-weight:900;margin-bottom:8px;color:var(--accent);">${esc(t('access_denied_title'))}</h3>
+              <p style="color:var(--text-secondary);max-width:460px;margin:0 auto 18px;">${esc(lastErrorMessage || t('access_denied_msg'))}</p>
+              <button type="button" class="btn btn-accent" onclick="goToPage('partners')">${esc(t('back_partners'))}</button>
+            </div>
+          `;
+        }
+      }
+
+      async function loadPartnerData() {
+        applyGlobalLang();
+        if (!token) {
+          goToPage('partners');
           return;
         }
 
-        lastErrorMessage = '';
-        pData = res;
-        document.getElementById('partner-badge-name').textContent = `${res.partner.username} (${res.partner.commission_rate}%)`;
-        switchPartnerTab(activePartnerTab);
-      } catch (e) {
-        showToast(t('toast_net_err'));
+        try {
+          const dashRes = await fetch('/api/partners/dashboard', {
+            headers: { Authorization: 'Bearer ' + token }
+          });
+
+          const res = await dashRes.json();
+
+          if (!dashRes.ok || res.error) {
+            lastErrorMessage = res.error || t('access_denied_msg');
+            renderAccessDenied();
+            return;
+          }
+
+          lastErrorMessage = '';
+          pData = res;
+          const badge = document.getElementById('partner-badge-name');
+          if (badge) {
+            badge.textContent = `${res.partner.username} (${res.partner.commission_rate}%)`;
+          }
+          window.switchPartnerTab(activePartnerTab);
+        } catch (e) {
+          showToast(t('toast_net_err'));
+        }
       }
-    }
 
-    function switchPartnerTab(tab) {
-      activePartnerTab = tab;
-      ['dashboard', 'datacenter', 'players', 'affiliates', 'campaign', 'payments'].forEach((item) => {
-        const btn = document.getElementById('ptab-' + item);
-        if (btn) btn.classList.toggle('active', item === tab);
-      });
+      window.switchPartnerTab = function (tab) {
+        activePartnerTab = tab;
+        ['dashboard', 'datacenter', 'players', 'affiliates', 'campaign', 'payments'].forEach((item) => {
+          const btn = document.getElementById('ptab-' + item);
+          if (btn) btn.classList.toggle('active', item === tab);
+        });
 
-      if (!pData) return;
-      const main = document.getElementById('partner-main');
+        if (!pData) return;
+        const main = document.getElementById('partner-main');
+        if (!main) return;
 
-      if (tab === 'dashboard') {
-        main.innerHTML = `
-          <div class="kpi-grid-2">
-            <div class="stat-box surface-box">
-              <div class="stat-label">${esc(t('total_earnings'))}</div>
-              <div class="stat-value lg accent">$${Number(pData.partner.total_earned || 0).toFixed(2)}</div>
-            </div>
-            <div class="stat-box surface-box">
-              <div class="stat-label">${esc(t('avail_balance'))}</div>
-              <div class="stat-value lg cyan">$${Number(pData.partner.balance || 0).toFixed(2)}</div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">${esc(t('my_campaign'))}</h3>
-              <button type="button" class="btn btn-accent btn-sm" onclick="switchPartnerTab('campaign')">${esc(t('get_links'))}</button>
-            </div>
-            <div class="kpi-grid-4">
-              <div class="stat-box">
-                <div class="stat-label">${esc(t('clicks'))}</div>
-                <div class="stat-value">${Number(pData.summary.clicks || 0)}</div>
+        if (tab === 'dashboard') {
+          main.innerHTML = `
+            <div class="kpi-grid-2">
+              <div class="stat-box surface-box">
+                <div class="stat-label">${esc(t('total_earnings'))}</div>
+                <div class="stat-value lg accent">$${Number(pData.partner.total_earned || 0).toFixed(2)}</div>
               </div>
-              <div class="stat-box">
-                <div class="stat-label">${esc(t('signups'))}</div>
-                <div class="stat-value">${Number(pData.summary.signups || 0)}</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-label">${esc(t('ftds'))}</div>
-                <div class="stat-value cyan">${Number(pData.summary.ftds || 0)}</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-label">${esc(t('earnings'))}</div>
-                <div class="stat-value accent">$${Number(pData.partner.total_earned || 0).toFixed(2)}</div>
+              <div class="stat-box surface-box">
+                <div class="stat-label">${esc(t('avail_balance'))}</div>
+                <div class="stat-value lg cyan">$${Number(pData.partner.balance || 0).toFixed(2)}</div>
               </div>
             </div>
-          </div>
-        `;
-      } else if (tab === 'datacenter') {
-        main.innerHTML = `
-          <h2 class="card-title" style="font-size:17px;margin-bottom:14px;">${esc(t('dc_title'))}</h2>
-          <div class="kpi-grid-5">
-            <div class="stat-box surface-box"><div class="stat-label">${esc(t('clicks'))}</div><div class="stat-value">${Number(pData.summary.clicks || 0)}</div></div>
-            <div class="stat-box surface-box"><div class="stat-label">${esc(t('signups'))}</div><div class="stat-value">${Number(pData.summary.signups || 0)}</div></div>
-            <div class="stat-box surface-box"><div class="stat-label">${esc(t('ftds'))}</div><div class="stat-value cyan">${Number(pData.summary.ftds || 0)}</div></div>
-            <div class="stat-box surface-box"><div class="stat-label">${esc(t('deposits_amt'))}</div><div class="stat-value accent">$${Number(pData.summary.deposits_amount || 0).toFixed(2)}</div></div>
-            <div class="stat-box surface-box"><div class="stat-label">${esc(t('conv_rate'))}</div><div class="stat-value accent">${Number(pData.summary.conversion_rate || 0)}%</div></div>
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">${esc(t('perf_breakdown'))}</h3>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">${esc(t('my_campaign'))}</h3>
+                <button type="button" class="btn btn-accent btn-sm" onclick="switchPartnerTab('campaign')">${esc(t('get_links'))}</button>
+              </div>
+              <div class="kpi-grid-4">
+                <div class="stat-box">
+                  <div class="stat-label">${esc(t('clicks'))}</div>
+                  <div class="stat-value">${Number(pData.summary.clicks || 0)}</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">${esc(t('signups'))}</div>
+                  <div class="stat-value">${Number(pData.summary.signups || 0)}</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">${esc(t('ftds'))}</div>
+                  <div class="stat-value cyan">${Number(pData.summary.ftds || 0)}</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">${esc(t('earnings'))}</div>
+                  <div class="stat-value accent">$${Number(pData.partner.total_earned || 0).toFixed(2)}</div>
+                </div>
+              </div>
             </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>${esc(t('th_campaign'))}</th>
-                    <th>${esc(t('th_link'))}</th>
-                    <th>${esc(t('th_clicks'))}</th>
-                    <th>${esc(t('th_signups'))}</th>
-                    <th>${esc(t('th_comm'))}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${(pData.links || [])
-                    .map(
-                      (l) => `
+          `;
+        } else if (tab === 'datacenter') {
+          main.innerHTML = `
+            <h2 class="card-title" style="font-size:17px;margin-bottom:14px;">${esc(t('dc_title'))}</h2>
+            <div class="kpi-grid-5">
+              <div class="stat-box surface-box"><div class="stat-label">${esc(t('clicks'))}</div><div class="stat-value">${Number(pData.summary.clicks || 0)}</div></div>
+              <div class="stat-box surface-box"><div class="stat-label">${esc(t('signups'))}</div><div class="stat-value">${Number(pData.summary.signups || 0)}</div></div>
+              <div class="stat-box surface-box"><div class="stat-label">${esc(t('ftds'))}</div><div class="stat-value cyan">${Number(pData.summary.ftds || 0)}</div></div>
+              <div class="stat-box surface-box"><div class="stat-label">${esc(t('deposits_amt'))}</div><div class="stat-value accent">$${Number(pData.summary.deposits_amount || 0).toFixed(2)}</div></div>
+              <div class="stat-box surface-box"><div class="stat-label">${esc(t('conv_rate'))}</div><div class="stat-value accent">${Number(pData.summary.conversion_rate || 0)}%</div></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">${esc(t('perf_breakdown'))}</h3>
+              </div>
+              <div class="table-wrap">
+                <table class="partner-table">
+                  <thead>
                     <tr>
-                      <td><strong>${esc(l.campaign_name)}</strong></td>
-                      <td><span class="url-code">${esc(window.location.origin)}/r/${esc(l.slug)}</span></td>
-                      <td class="mono">${Number(l.clicks || 0)}</td>
-                      <td class="mono">${Number(l.signups || 0)}</td>
-                      <td class="mono" style="color:var(--accent);font-weight:800;">${Number(pData.partner.commission_rate || 0)}%</td>
-                    </tr>`
-                    )
-                    .join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else if (tab === 'players') {
-        const players = pData.players || [];
-        main.innerHTML = `
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">${esc(t('players_title'))} (${players.length})</h3>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>${esc(t('th_username'))}</th>
-                    <th>${esc(t('th_vip'))}</th>
-                    <th>${esc(t('th_tot_dep'))}</th>
-                    <th>${esc(t('th_tot_wag'))}</th>
-                    <th>${esc(t('th_reg_date'))}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${
-                    players.length === 0
-                      ? `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:24px;">${esc(t('empty_players'))}</td></tr>`
-                      : players
-                          .map(
-                            (pl) => `
-                    <tr>
-                      <td><strong>${esc(pl.username)}</strong></td>
-                      <td><span style="color:var(--accent);font-weight:800;">${esc(pl.vip_tier || 'Bronze I')}</span></td>
-                      <td class="mono" style="color:var(--accent);font-weight:800;">$${Number(pl.total_deposits || 0).toFixed(2)}</td>
-                      <td class="mono">$${Number(pl.total_wagered || 0).toFixed(2)}</td>
-                      <td style="color:var(--text-secondary);font-size:12px;">${pl.created_at ? new Date(pl.created_at).toLocaleDateString() : '-'}</td>
-                    </tr>`
-                          )
-                          .join('')
-                  }
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else if (tab === 'affiliates') {
-        const subs = pData.subAffiliates || [];
-        main.innerHTML = `
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">${esc(t('aff_title'))} (${subs.length})</h3>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>${esc(t('th_partner'))}</th>
-                    <th>${esc(t('th_status'))}</th>
-                    <th>${esc(t('th_gen_earn'))}</th>
-                    <th>${esc(t('th_date'))}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${
-                    subs.length === 0
-                      ? `<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);padding:24px;">${esc(t('empty_aff'))}</td></tr>`
-                      : subs
-                          .map(
-                            (sa) => `
-                    <tr>
-                      <td><strong>${esc(sa.username)}</strong></td>
-                      <td><span class="status-pill">${esc(sa.partner_status)}</span></td>
-                      <td class="mono" style="color:var(--accent);font-weight:800;">$${Number(sa.partner_total_earned || 0).toFixed(2)}</td>
-                      <td style="color:var(--text-secondary);font-size:12px;">${sa.created_at ? new Date(sa.created_at).toLocaleDateString() : '-'}</td>
-                    </tr>`
-                          )
-                          .join('')
-                  }
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else if (tab === 'campaign') {
-        const links = pData.links || [];
-        main.innerHTML = `
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">${esc(t('create_link_title'))}</h3>
-            </div>
-            <div class="create-link-grid">
-              <input type="text" id="new-camp-name" placeholder="${esc(t('ph_camp_name'))}" />
-              <input type="text" id="new-camp-slug" placeholder="${esc(t('ph_camp_slug'))}" />
-              <button type="button" class="btn btn-accent" id="create-link-btn" onclick="createPartnerLink()">${esc(t('btn_create_link'))}</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">${esc(t('camp_title'))} (${links.length})</h3>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>${esc(t('th_campaign'))}</th>
-                    <th>${esc(t('th_aff_url'))}</th>
-                    <th>${esc(t('th_clicks'))}</th>
-                    <th>${esc(t('th_action'))}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${links
-                    .map((l) => {
-                      const fullUrl = `${window.location.origin}/r/${l.slug}`;
-                      return `
+                      <th>${esc(t('th_campaign'))}</th>
+                      <th>${esc(t('th_link'))}</th>
+                      <th>${esc(t('th_clicks'))}</th>
+                      <th>${esc(t('th_signups'))}</th>
+                      <th>${esc(t('th_comm'))}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${(pData.links || [])
+                      .map(
+                        (l) => `
                       <tr>
                         <td><strong>${esc(l.campaign_name)}</strong></td>
-                        <td><span class="url-code">${esc(fullUrl)}</span></td>
-                        <td><strong class="mono" style="color:var(--accent);font-size:15px;">${Number(l.clicks || 0)}</strong></td>
-                        <td><button type="button" class="btn btn-dark btn-sm" onclick="copyTrackingUrl('${esc(fullUrl)}')">${esc(t('btn_copy'))}</button></td>
-                      </tr>`;
-                    })
-                    .join('')}
-                </tbody>
-              </table>
+                        <td><span class="url-code">${esc(window.location.origin)}/r/${esc(l.slug)}</span></td>
+                        <td class="mono">${Number(l.clicks || 0)}</td>
+                        <td class="mono">${Number(l.signups || 0)}</td>
+                        <td class="mono" style="color:var(--accent);font-weight:800;">${Number(pData.partner.commission_rate || 0)}%</td>
+                      </tr>`
+                      )
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
-        `;
-      } else if (tab === 'payments') {
-        const payments = pData.payments || [];
-        main.innerHTML = `
-          <div class="card" style="text-align:center;padding:28px 20px;">
-            <div class="stat-label">${esc(t('avail_balance'))}</div>
-            <div class="stat-value lg accent" style="margin:8px 0 10px;font-size:36px;">$${Number(pData.partner.balance || 0).toFixed(2)}</div>
-            <p style="font-size:12.5px;color:var(--text-secondary);max-width:480px;margin:0 auto 16px;">${esc(t('pay_desc'))}</p>
-            <button type="button" class="btn btn-accent" id="withdraw-partner-btn" onclick="withdrawPartnerFunds()">${esc(t('btn_withdraw'))}</button>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">${esc(t('pay_history'))}</h3>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>${esc(t('th_ref'))}</th>
-                    <th>${esc(t('th_amount'))}</th>
-                    <th>${esc(t('th_details'))}</th>
-                    <th>${esc(t('th_status'))}</th>
-                    <th>${esc(t('th_date'))}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${
-                    payments.length === 0
-                      ? `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:24px;">${esc(t('empty_payments'))}</td></tr>`
-                      : payments
-                          .map(
-                            (p) => `
+          `;
+        } else if (tab === 'players') {
+          const players = pData.players || [];
+          main.innerHTML = `
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">${esc(t('players_title'))} (${players.length})</h3>
+              </div>
+              <div class="table-wrap">
+                <table class="partner-table">
+                  <thead>
                     <tr>
-                      <td class="mono"><strong>${esc(p.reference_id)}</strong></td>
-                      <td class="mono" style="color:var(--accent);font-weight:800;">+$${Number(p.amount || 0).toFixed(2)}</td>
-                      <td>${esc(p.details || '-')}</td>
-                      <td><span class="status-pill">${esc(p.status)}</span></td>
-                      <td style="color:var(--text-secondary);font-size:12px;">${p.created_at ? new Date(p.created_at).toLocaleString() : '-'}</td>
-                    </tr>`
-                          )
-                          .join('')
-                  }
-                </tbody>
-              </table>
+                      <th>${esc(t('th_username'))}</th>
+                      <th>${esc(t('th_vip'))}</th>
+                      <th>${esc(t('th_tot_dep'))}</th>
+                      <th>${esc(t('th_tot_wag'))}</th>
+                      <th>${esc(t('th_reg_date'))}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${
+                      players.length === 0
+                        ? `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:24px;">${esc(t('empty_players'))}</td></tr>`
+                        : players
+                            .map(
+                              (pl) => `
+                      <tr>
+                        <td><strong>${esc(pl.username)}</strong></td>
+                        <td><span style="color:var(--accent);font-weight:800;">${esc(pl.vip_tier || 'Bronze I')}</span></td>
+                        <td class="mono" style="color:var(--accent);font-weight:800;">$${Number(pl.total_deposits || 0).toFixed(2)}</td>
+                        <td class="mono">$${Number(pl.total_wagered || 0).toFixed(2)}</td>
+                        <td style="color:var(--text-secondary);font-size:12px;">${pl.created_at ? new Date(pl.created_at).toLocaleDateString() : '-'}</td>
+                      </tr>`
+                            )
+                            .join('')
+                    }
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
-        `;
+          `;
+        } else if (tab === 'affiliates') {
+          const subs = pData.subAffiliates || [];
+          main.innerHTML = `
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">${esc(t('aff_title'))} (${subs.length})</h3>
+              </div>
+              <div class="table-wrap">
+                <table class="partner-table">
+                  <thead>
+                    <tr>
+                      <th>${esc(t('th_partner'))}</th>
+                      <th>${esc(t('th_status'))}</th>
+                      <th>${esc(t('th_gen_earn'))}</th>
+                      <th>${esc(t('th_date'))}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${
+                      subs.length === 0
+                        ? `<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);padding:24px;">${esc(t('empty_aff'))}</td></tr>`
+                        : subs
+                            .map(
+                              (sa) => `
+                      <tr>
+                        <td><strong>${esc(sa.username)}</strong></td>
+                        <td><span class="status-pill">${esc(sa.partner_status)}</span></td>
+                        <td class="mono" style="color:var(--accent);font-weight:800;">$${Number(sa.partner_total_earned || 0).toFixed(2)}</td>
+                        <td style="color:var(--text-secondary);font-size:12px;">${sa.created_at ? new Date(sa.created_at).toLocaleDateString() : '-'}</td>
+                      </tr>`
+                            )
+                            .join('')
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else if (tab === 'campaign') {
+          const links = pData.links || [];
+          main.innerHTML = `
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">${esc(t('create_link_title'))}</h3>
+              </div>
+              <div class="create-link-grid">
+                <input type="text" class="partner-input" id="new-camp-name" placeholder="${esc(t('ph_camp_name'))}" />
+                <input type="text" class="partner-input" id="new-camp-slug" placeholder="${esc(t('ph_camp_slug'))}" />
+                <button type="button" class="btn btn-accent" id="create-link-btn" onclick="createPartnerLink()">${esc(t('btn_create_link'))}</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">${esc(t('camp_title'))} (${links.length})</h3>
+              </div>
+              <div class="table-wrap">
+                <table class="partner-table">
+                  <thead>
+                    <tr>
+                      <th>${esc(t('th_campaign'))}</th>
+                      <th>${esc(t('th_aff_url'))}</th>
+                      <th>${esc(t('th_clicks'))}</th>
+                      <th>${esc(t('th_action'))}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${links
+                      .map((l) => {
+                        const fullUrl = `${window.location.origin}/r/${l.slug}`;
+                        return `
+                        <tr>
+                          <td><strong>${esc(l.campaign_name)}</strong></td>
+                          <td><span class="url-code">${esc(fullUrl)}</span></td>
+                          <td><strong class="mono" style="color:var(--accent);font-size:15px;">${Number(l.clicks || 0)}</strong></td>
+                          <td><button type="button" class="btn btn-dark btn-sm" onclick="copyTrackingUrl('${esc(fullUrl)}')">${esc(t('btn_copy'))}</button></td>
+                        </tr>`;
+                      })
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else if (tab === 'payments') {
+          const payments = pData.payments || [];
+          main.innerHTML = `
+            <div class="card" style="text-align:center;padding:28px 20px;">
+              <div class="stat-label">${esc(t('avail_balance'))}</div>
+              <div class="stat-value lg accent" style="margin:8px 0 10px;font-size:36px;">$${Number(pData.partner.balance || 0).toFixed(2)}</div>
+              <p style="font-size:12.5px;color:var(--text-secondary);max-width:480px;margin:0 auto 16px;">${esc(t('pay_desc'))}</p>
+              <button type="button" class="btn btn-accent" id="withdraw-partner-btn" onclick="withdrawPartnerFunds()">${esc(t('btn_withdraw'))}</button>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">${esc(t('pay_history'))}</h3>
+              </div>
+              <div class="table-wrap">
+                <table class="partner-table">
+                  <thead>
+                    <tr>
+                      <th>${esc(t('th_ref'))}</th>
+                      <th>${esc(t('th_amount'))}</th>
+                      <th>${esc(t('th_details'))}</th>
+                      <th>${esc(t('th_status'))}</th>
+                      <th>${esc(t('th_date'))}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${
+                      payments.length === 0
+                        ? `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:24px;">${esc(t('empty_payments'))}</td></tr>`
+                        : payments
+                            .map(
+                              (p) => `
+                      <tr>
+                        <td class="mono"><strong>${esc(p.reference_id)}</strong></td>
+                        <td class="mono" style="color:var(--accent);font-weight:800;">+$${Number(p.amount || 0).toFixed(2)}</td>
+                        <td>${esc(p.details || '-')}</td>
+                        <td><span class="status-pill">${esc(p.status)}</span></td>
+                        <td style="color:var(--text-secondary);font-size:12px;">${p.created_at ? new Date(p.created_at).toLocaleString() : '-'}</td>
+                      </tr>`
+                            )
+                            .join('')
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+      };
+
+      window.createPartnerLink = async function () {
+        const campaign_name = document.getElementById('new-camp-name')?.value.trim();
+        const custom_slug = document.getElementById('new-camp-slug')?.value.trim();
+        if (!campaign_name) {
+          return showToast(t('toast_need_name'));
+        }
+
+        const btn = document.getElementById('create-link-btn');
+        if (btn) btn.disabled = true;
+        try {
+          const res = await fetch('/api/partners/links', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({ campaign_name, custom_slug })
+          }).then((r) => r.json());
+
+          if (res.error) return showToast(res.error);
+          showToast(t('toast_link_created'));
+          activePartnerTab = 'campaign';
+          await loadPartnerData();
+        } catch (e) {
+          showToast(t('toast_link_err'));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      };
+
+      window.withdrawPartnerFunds = async function () {
+        const btn = document.getElementById('withdraw-partner-btn');
+        if (btn) btn.disabled = true;
+        try {
+          const res = await fetch('/api/partners/withdraw', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + token }
+          }).then((r) => r.json());
+
+          if (res.error) return showToast(res.error);
+          const amt = Number(res.transferred || 0).toFixed(2);
+          const l = getLang();
+          const msg =
+            l === 'ar'
+              ? `تم تحويل $${amt} بنجاح إلى رصيدك الرئيسي`
+              : l === 'en'
+              ? `$${amt} transferred to your main balance`
+              : `$${amt} transférés vers votre solde principal`;
+          showToast(msg);
+
+          if (typeof window.refreshUserWallets === 'function') {
+            window.refreshUserWallets();
+          }
+          if (typeof window.applyActiveWalletDisplay === 'function') {
+            window.applyActiveWalletDisplay();
+          }
+
+          activePartnerTab = 'payments';
+          await loadPartnerData();
+        } catch (e) {
+          showToast(t('toast_withdraw_err'));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      };
+
+      function onStorageChange(e) {
+        if (e.key === 'volton_lang') {
+          applyGlobalLang();
+        }
       }
-    }
+      window.addEventListener('storage', onStorageChange);
 
-    async function createPartnerLink() {
-      const campaign_name = document.getElementById('new-camp-name')?.value.trim();
-      const custom_slug = document.getElementById('new-camp-slug')?.value.trim();
-      if (!campaign_name) {
-        return showToast(t('toast_need_name'));
-      }
+      // Cleanup hook called by index.html before leaving this subpage
+      window.__voltonCleanupSubpage = function () {
+        window.removeEventListener('storage', onStorageChange);
+      };
 
-      const btn = document.getElementById('create-link-btn');
-      if (btn) btn.disabled = true;
-      try {
-        const res = await fetch('/api/partners/links', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-          body: JSON.stringify({ campaign_name, custom_slug })
-        }).then((r) => r.json());
-
-        if (res.error) return showToast(res.error);
-        showToast(t('toast_link_created'));
-        activePartnerTab = 'campaign';
-        await loadPartnerData();
-      } catch (e) {
-        showToast(t('toast_link_err'));
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    async function withdrawPartnerFunds() {
-      const btn = document.getElementById('withdraw-partner-btn');
-      if (btn) btn.disabled = true;
-      try {
-        const res = await fetch('/api/partners/withdraw', {
-          method: 'POST',
-          headers: { Authorization: 'Bearer ' + token }
-        }).then((r) => r.json());
-
-        if (res.error) return showToast(res.error);
-        const amt = Number(res.transferred || 0).toFixed(2);
-        const l = getLang();
-        const msg =
-          l === 'ar'
-            ? `تم تحويل $${amt} بنجاح إلى رصيدك الرئيسي`
-            : l === 'en'
-            ? `$${amt} transferred to your main balance`
-            : `$${amt} transférés vers votre solde principal`;
-        showToast(msg);
-        activePartnerTab = 'payments';
-        await loadPartnerData();
-      } catch (e) {
-        showToast(t('toast_withdraw_err'));
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    // Sync language changes from Homepage or other tabs immediately
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'volton_lang') {
-        applyGlobalLang();
-      }
-    });
-
-    document.addEventListener('DOMContentLoaded', loadPartnerData);
+      loadPartnerData();
+    })();
   </script>
 </body>
 </html>
