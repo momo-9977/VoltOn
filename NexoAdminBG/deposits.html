@@ -4,251 +4,337 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NexoAdminBG — إدارة طلبات الإيداع (Deposits)</title>
+  <link rel="stylesheet" href="/css/style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --nexo-bg: #07090F;
-      --nexo-surface: #0D111A;
-      --nexo-card: #131926;
-      --nexo-elevated: #1A2234;
-      --nexo-input: #090C13;
-      --nexo-border: rgba(255, 255, 255, 0.08);
-      --nexo-border-strong: rgba(255, 255, 255, 0.16);
-
-      --text-main: #F8FAFC;
-      --text-sub: #94A3B8;
-      --text-dim: #64748B;
-
-      --nexo-gold: #F59E0B;
-      --nexo-gold-hover: #FBBF24;
-      --nexo-gold-grad: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-      --nexo-blue: #3B82F6;
-      --nexo-green: #10B981;
-      --nexo-red: #EF4444;
-
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --topbar-h: 58px;
-      --sidebar-w: 245px;
-      --transition: 0.2s ease;
+      --bg-obsidian: #050505;
+      --bg-surface: #0B0B0C;
+      --bg-card: #111113;
+      --bg-elevated: #18181B;
+      --diamond-border: rgba(255, 255, 255, 0.12);
+      --diamond-glow: rgba(255, 255, 255, 0.28);
+      --pure-white: #FFFFFF;
+      --muted-silver: #9CA3AF;
+      --money-plus: #10B981;
+      --money-plus-bg: rgba(16, 185, 129, 0.12);
+      --money-minus: #EF4444;
+      --money-minus-bg: rgba(239, 68, 68, 0.12);
+      --gold: #F59E0B;
+      --info: #38BDF8;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
+    @view-transition {
+      navigation: auto;
     }
 
-    html, body {
-      background: var(--nexo-bg);
-      color: var(--text-main);
-      font-family: 'Cairo', sans-serif;
-      font-size: 13.5px;
-      line-height: 1.55;
+    ::view-transition-old(main-stage) {
+      animation: pageSlideOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::view-transition-new(main-stage) {
+      animation: pageSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageSlideOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(32px); }
+    }
+
+    @keyframes pageSlideIn {
+      from { opacity: 0; transform: translateX(-32px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: radial-gradient(circle at 15% 0%, #161618 0%, var(--bg-obsidian) 55%) !important;
+      color: var(--pure-white) !important;
+      font-family: 'Cairo', sans-serif !important;
+      font-size: 13px;
       min-height: 100vh;
       overflow-x: hidden;
     }
 
-    button, input, select, textarea {
-      font-family: inherit;
-      outline: none;
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
     }
 
-    /* TOPBAR */
-    .nexo-topbar {
-      position: fixed;
+    /* ================= SIDEBAR (DIAMOND MONOCHROME) ================= */
+    .sidebar {
+      view-transition-name: admin-sidebar;
+      width: 260px !important;
+      background: var(--bg-surface) !important;
+      border-left: 1px solid var(--diamond-border) !important;
+      border-right: none !important;
+      padding: 18px 12px !important;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+      position: sticky;
       top: 0;
-      left: 0;
-      right: 0;
-      height: var(--topbar-h);
-      background: rgba(13, 17, 26, 0.95);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--nexo-border);
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 99px; }
+
+    .sidebar-brand-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
-      z-index: 1000;
+      padding: 6px 10px 16px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--diamond-border);
     }
 
-    .topbar-group {
+    .sidebar-brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--pure-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .diamond-badge {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar a {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px !important;
+      border-radius: 10px !important;
+      color: var(--muted-silver) !important;
+      text-decoration: none !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar a:hover {
+      background: var(--bg-elevated) !important;
+      color: var(--pure-white) !important;
+      border-color: var(--diamond-border);
+    }
+
+    .sidebar a.active {
+      background: var(--pure-white) !important;
+      color: var(--bg-obsidian) !important;
+      font-weight: 900 !important;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.16);
+    }
+
+    .side-link-inner {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .nexo-brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 18px;
-      font-weight: 900;
-      color: var(--text-main);
-      text-decoration: none;
+    .side-link-inner svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      flex-shrink: 0;
     }
 
-    .nexo-brand-badge {
+    .side-pill {
+      font-family: 'JetBrains Mono', monospace;
       font-size: 10.5px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 99px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: var(--nexo-gold-hover);
-    }
-
-    .icon-btn {
-      width: 35px;
-      height: 35px;
-      border-radius: var(--radius-sm);
-      background: var(--nexo-card);
-      border: 1px solid var(--nexo-border);
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    .icon-btn:hover {
-      background: var(--nexo-elevated);
-      border-color: var(--nexo-gold);
-      color: var(--nexo-gold);
-    }
-
-    /* SHELL & SIDEBAR */
-    .nexo-shell {
-      display: flex;
-      padding-top: var(--topbar-h);
-      min-height: 100vh;
-    }
-
-    .nexo-sidebar {
-      width: var(--sidebar-w);
-      background: var(--nexo-surface);
-      border-left: 1px solid var(--nexo-border);
-      position: fixed;
-      top: var(--topbar-h);
-      right: 0;
-      bottom: 0;
-      overflow-y: auto;
-      padding: 14px 10px 28px;
-      z-index: 950;
-      transition: transform var(--transition);
-    }
-
-    .side-label {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--text-dim);
-      padding: 8px 10px 5px;
-    }
-
-    .side-nav-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      color: var(--text-sub);
       font-weight: 700;
-      font-size: 13px;
-      text-decoration: none;
-      margin-bottom: 4px;
-      transition: var(--transition);
-      cursor: pointer;
-    }
-
-    .side-nav-item:hover, .side-nav-item.active {
-      background: var(--nexo-elevated);
-      color: var(--text-main);
-    }
-
-    .side-nav-item.active {
-      border-right: 3px solid var(--nexo-gold);
-      color: var(--nexo-gold-hover);
-    }
-
-    .side-count {
-      background: rgba(245, 158, 11, 0.16);
-      color: var(--nexo-gold-hover);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      font-size: 11px;
-      font-weight: 800;
       padding: 1px 7px;
       border-radius: 99px;
+      background: var(--bg-elevated);
+      color: var(--pure-white);
+      border: 1px solid var(--diamond-border);
     }
 
-    .nexo-content {
-      flex: 1;
-      margin-right: var(--sidebar-w);
-      padding: 20px;
-      min-width: 0;
+    .sidebar a.active .side-pill {
+      background: var(--bg-obsidian);
+      color: var(--pure-white);
     }
 
-    /* HEADER & STATS */
-    .page-header {
+    /* ================= TOP NOTIFICATION SYSTEM ================= */
+    #top-notify-stack {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 92%;
+      max-width: 440px;
+      pointer-events: none;
+    }
+
+    .diamond-toast {
+      pointer-events: auto;
+      position: relative;
+      overflow: hidden;
+      background: rgba(14, 14, 16, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--diamond-glow);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      border-radius: 13px;
+      padding: 12px 16px;
+      color: var(--pure-white);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 18px;
+      animation: toastDrop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
-    .page-header h1 {
-      font-size: 20px;
+    .diamond-toast.closing {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+
+    .toast-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pure-white);
+      flex-shrink: 0;
+    }
+
+    .diamond-toast.plus .toast-indicator { background: var(--money-plus); box-shadow: 0 0 12px var(--money-plus); }
+    .diamond-toast.minus .toast-indicator { background: var(--money-minus); box-shadow: 0 0 12px var(--money-minus); }
+
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      height: 2.5px;
+      width: 100%;
+      background: var(--pure-white);
+      transform-origin: right;
+    }
+
+    .diamond-toast.plus .toast-progress { background: var(--money-plus); }
+    .diamond-toast.minus .toast-progress { background: var(--money-minus); }
+
+    @keyframes toastDrop {
+      from { opacity: 0; transform: translateY(-20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ================= MAIN CONTENT AREA ================= */
+    .main-content {
+      view-transition-name: main-stage;
+      flex: 1;
+      padding: 24px 28px !important;
+      max-width: 1460px;
+      min-width: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .main-content.slide-enter {
+      opacity: 0;
+      transform: translateX(-28px);
+    }
+
+    .main-content.slide-leave {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--diamond-border);
+    }
+
+    .page-header h2 {
+      font-size: 21px;
       font-weight: 900;
+      letter-spacing: -0.3px;
     }
 
     .page-header p {
+      color: var(--muted-silver);
       font-size: 12.5px;
-      color: var(--text-sub);
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .stat-box {
-      background: var(--nexo-surface);
-      border: 1px solid var(--nexo-border);
-      border-radius: var(--radius-md);
-      padding: 14px;
-    }
-
-    .stat-title {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-sub);
-      margin-bottom: 6px;
-    }
-
-    .stat-num {
-      font-size: 20px;
-      font-weight: 900;
-    }
-
-    .stat-meta {
-      font-size: 11px;
-      color: var(--text-dim);
       margin-top: 3px;
     }
 
-    /* PANEL & FILTERS */
-    .nexo-panel {
-      background: var(--nexo-surface);
-      border: 1px solid var(--nexo-border-strong);
-      border-radius: var(--radius-lg);
-      padding: 16px;
+    /* ================= KPI CARDS ================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(145deg, #131316 0%, #0A0A0C 100%);
+      border: 1px solid var(--diamond-border);
+      border-radius: 14px;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      transition: border-color 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--muted-silver);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--pure-white);
+    }
+
+    .kpi-meta {
+      font-size: 11px;
+      color: var(--muted-silver);
+    }
+
+    /* ================= PANEL & FILTERS ================= */
+    .panel {
+      background: linear-gradient(145deg, #131316 0%, #0A0A0C 100%);
+      border: 1px solid var(--diamond-border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
 
     .toolbar {
@@ -264,27 +350,28 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      background: var(--nexo-input);
+      background: var(--bg-obsidian);
       padding: 4px;
       border-radius: 10px;
-      border: 1px solid var(--nexo-border);
+      border: 1px solid var(--diamond-border);
     }
 
     .filter-pill {
       border: none;
       background: transparent;
-      color: var(--text-sub);
+      color: var(--muted-silver);
       font-size: 12px;
       font-weight: 800;
+      font-family: 'Cairo', sans-serif;
       padding: 6px 12px;
       border-radius: 8px;
       cursor: pointer;
-      transition: var(--transition);
+      transition: all 0.2s ease;
     }
 
     .filter-pill.active {
-      background: var(--nexo-gold-grad);
-      color: #07090F;
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
     }
 
     .search-box {
@@ -295,33 +382,38 @@
     }
 
     input[type="text"], select, textarea {
-      background: var(--nexo-input);
-      border: 1px solid var(--nexo-border-strong);
-      border-radius: var(--radius-sm);
-      padding: 8px 11px;
-      color: var(--text-main);
+      background: var(--bg-obsidian);
+      border: 1px solid var(--diamond-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: var(--pure-white);
       font-size: 12.5px;
+      font-family: 'Cairo', sans-serif;
+      outline: none;
+      transition: 0.2s;
     }
 
     input:focus, select:focus, textarea:focus {
-      border-color: var(--nexo-gold);
+      border-color: var(--pure-white);
+      background: var(--bg-elevated);
     }
 
-    /* BUTTONS & BADGES */
+    /* ================= BUTTONS & BADGES ================= */
     .btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 800;
+      font-size: 12.5px;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 12px;
-      font-weight: 800;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: var(--transition);
-      white-space: nowrap;
+      gap: 7px;
       text-decoration: none;
+      white-space: nowrap;
     }
 
     .btn:disabled {
@@ -330,46 +422,53 @@
     }
 
     .btn-sm {
-      padding: 5px 10px;
+      padding: 6px 11px;
       font-size: 11.5px;
+      border-radius: 8px;
+    }
+
+    .btn-white {
+      background: var(--pure-white);
+      color: var(--bg-obsidian);
+      box-shadow: 0 8px 22px rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-white:hover:not(:disabled) {
+      background: #E5E7EB;
+      transform: translateY(-1px);
     }
 
     .btn-dark {
-      background: var(--nexo-card);
-      border-color: var(--nexo-border-strong);
-      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--diamond-border);
+      color: var(--pure-white);
     }
 
-    .btn-dark:hover {
-      background: var(--nexo-elevated);
-      border-color: var(--nexo-blue);
-    }
-
-    .btn-gold {
-      background: var(--nexo-gold-grad);
-      color: #07090F;
+    .btn-dark:hover:not(:disabled) {
+      background: var(--bg-elevated);
+      border-color: var(--diamond-glow);
     }
 
     .btn-ok {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: #34D399;
+      background: var(--money-plus-bg);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--money-plus);
     }
 
     .btn-ok:hover:not(:disabled) {
-      background: var(--nexo-green);
-      color: #07090F;
+      background: var(--money-plus);
+      color: var(--bg-obsidian);
     }
 
     .btn-no {
-      background: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.4);
-      color: #FCA5A5;
+      background: var(--money-minus-bg);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: var(--money-minus);
     }
 
     .btn-no:hover:not(:disabled) {
-      background: var(--nexo-red);
-      color: #FFFFFF;
+      background: var(--money-minus);
+      color: var(--pure-white);
     }
 
     .status-badge {
@@ -382,77 +481,83 @@
     }
 
     .st-pending {
-      background: rgba(245, 158, 11, 0.15);
-      color: #FBBF24;
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
       border: 1px solid rgba(245, 158, 11, 0.35);
     }
 
     .st-approved {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34D399;
+      background: var(--money-plus-bg);
+      color: var(--money-plus);
       border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
     .st-rejected {
-      background: rgba(239, 68, 68, 0.15);
-      color: #FCA5A5;
+      background: var(--money-minus-bg);
+      color: var(--money-minus);
       border: 1px solid rgba(239, 68, 68, 0.35);
     }
 
     .kind-tag {
+      font-family: 'JetBrains Mono', monospace;
       font-size: 10.5px;
-      font-weight: 800;
+      font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
-      background: var(--nexo-card);
-      border: 1px solid var(--nexo-border);
-      color: var(--text-sub);
+      background: var(--bg-elevated);
+      border: 1px solid var(--diamond-border);
+      color: #E4E4E7;
     }
 
-    /* TABLE */
+    /* ================= TABLE ================= */
     .table-wrap {
       overflow-x: auto;
+      border: 1px solid var(--diamond-border);
+      border-radius: 12px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12.5px;
+      min-width: 880px;
     }
 
     th {
-      text-align: right;
-      padding: 10px;
-      color: var(--text-dim);
-      font-size: 11px;
+      background: var(--bg-surface);
+      color: var(--muted-silver);
+      font-size: 11.5px;
       font-weight: 800;
-      border-bottom: 1px solid var(--nexo-border);
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--diamond-border);
       white-space: nowrap;
     }
 
     td {
-      padding: 11px 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       vertical-align: middle;
+      font-size: 12.5px;
     }
 
     tr:hover td {
-      background: rgba(255, 255, 255, 0.02);
+      background: rgba(255, 255, 255, 0.025);
     }
 
     .amt-val {
-      font-weight: 900;
-      color: var(--nexo-gold-hover);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      color: var(--money-plus);
     }
 
     .ref-code {
-      font-family: monospace;
+      font-family: 'JetBrains Mono', monospace;
       font-size: 11.5px;
-      color: #E2E8F0;
-      background: var(--nexo-input);
-      padding: 2px 7px;
+      color: #E4E4E7;
+      background: var(--bg-obsidian);
+      padding: 2px 8px;
       border-radius: 6px;
-      border: 1px solid var(--nexo-border);
+      border: 1px solid var(--diamond-border);
       display: inline-block;
       max-width: 155px;
       overflow: hidden;
@@ -467,79 +572,63 @@
       flex-wrap: wrap;
     }
 
-    /* MODALS */
-    .modal-backdrop {
+    /* ================= MODALS ================= */
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(7, 9, 15, 0.78);
-      backdrop-filter: blur(8px);
+      z-index: 3000;
+      background: rgba(5, 5, 5, 0.88);
+      backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px;
-      z-index: 2000;
+      padding: 16px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-bg.open { display: flex; }
 
-    .modal-card {
+    .modal-box {
       width: 100%;
       max-width: 550px;
       max-height: 90vh;
       overflow-y: auto;
-      background: var(--nexo-surface);
-      border: 1px solid var(--nexo-border-strong);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      background: var(--bg-surface);
+      border: 1px solid var(--diamond-glow);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
 
     .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--diamond-border);
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--nexo-border);
-    }
-
-    .modal-head h3 {
-      font-size: 15px;
+      align-items: center;
       font-weight: 900;
+      font-size: 14px;
     }
 
-    .modal-x {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--nexo-border);
-      background: var(--nexo-card);
-      color: var(--text-sub);
-      cursor: pointer;
-    }
+    .modal-body { padding: 18px; }
 
     .meta-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      background: var(--nexo-card);
-      border: 1px solid var(--nexo-border);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--diamond-border);
+      border-radius: 12px;
+      padding: 12px;
       margin-bottom: 14px;
       font-size: 12px;
     }
 
-    .meta-grid span {
-      color: var(--text-dim);
-    }
+    .meta-grid span { color: var(--muted-silver); }
 
     .receipt-box {
-      background: var(--nexo-input);
-      border: 1px solid var(--nexo-border-strong);
-      border-radius: var(--radius-md);
+      background: var(--bg-obsidian);
+      border: 1px solid var(--diamond-border);
+      border-radius: 12px;
       padding: 10px;
       text-align: center;
       margin-bottom: 14px;
@@ -552,151 +641,68 @@
       object-fit: contain;
     }
 
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 18px;
-      background: var(--nexo-elevated);
-      border: 1px solid var(--nexo-gold);
-      color: var(--text-main);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 800;
-      opacity: 0;
-      transform: translateY(18px);
-      transition: all 0.25s ease;
-      z-index: 3000;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .side-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(7, 9, 15, 0.6);
-      z-index: 940;
-    }
-
-    .side-backdrop.open {
-      display: block;
-    }
-
     @media (max-width: 1024px) {
-      .stats-row {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
-    @media (max-width: 768px) {
-      .nexo-sidebar {
-        transform: translateX(100%);
+    @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
+      .sidebar {
+        width: 100% !important;
+        height: auto;
+        position: relative;
+        flex-direction: row;
+        overflow-x: auto;
+        border-left: none !important;
+        border-bottom: 1px solid var(--diamond-border) !important;
       }
-      .nexo-sidebar.open {
-        transform: translateX(0);
-      }
-      .nexo-content {
-        margin-right: 0;
-        padding: 14px 10px;
-      }
-      .stats-row {
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-      .meta-grid {
-        grid-template-columns: 1fr;
-      }
+      .sidebar-brand-box { border-bottom: none; margin-bottom: 0; padding: 4px 8px; }
+      .meta-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="side-backdrop" id="side-backdrop" onclick="toggleSidebar()"></div>
 
-  <header class="nexo-topbar">
-    <div class="topbar-group">
-      <button type="button" class="icon-btn" onclick="toggleSidebar()" title="القائمة">☰</button>
-      <a href="/admin.html" class="nexo-brand">
-        <span>NexoAdmin<span style="color:var(--nexo-gold)">BG</span></span>
-        <span class="nexo-brand-badge">DEPOSITS</span>
-      </a>
-    </div>
-    <div class="topbar-group">
-      <button type="button" class="btn btn-dark btn-sm" onclick="fetchDeposits()">↻ تحديث</button>
-      <a href="/admin.html" class="btn btn-gold btn-sm">لوحة الإدارة</a>
-    </div>
-  </header>
+  <div id="top-notify-stack"></div>
 
-  <div class="nexo-shell">
-    <aside class="nexo-sidebar" id="nexo-sidebar">
-      <div class="side-label">الرئيسية والإدارة</div>
-      <a class="side-nav-item" href="/admin.html">
-        <span>نظرة عامة</span>
-      </a>
-      <a class="side-nav-item" href="/admin-users.html">
-        <span>المستخدمون</span>
-      </a>
-      <a class="side-nav-item" href="/admin-games.html">
-        <span>الألعاب</span>
-      </a>
+  <div class="app-shell">
+    <aside class="sidebar" id="admin-sidebar"></aside>
 
-      <div class="side-label">العمليات المالية</div>
-      <a class="side-nav-item active" href="/admin-deposits.html">
-        <span>طلبات الإيداع</span>
-        <span class="side-count" id="side-pending-badge">0</span>
-      </a>
-      <a class="side-nav-item" href="/admin-withdrawals.html">
-        <span>طلبات السحب</span>
-      </a>
-      <a class="side-nav-item" href="/admin-payment-methods.html">
-        <span>طرق الدفع</span>
-      </a>
-
-      <div class="side-label">الدعم والنظام</div>
-      <a class="side-nav-item" href="/admin-support.html">
-        <span>الدعم الفني</span>
-      </a>
-      <a class="side-nav-item" href="/admin-settings.html">
-        <span>إعدادات المنصة</span>
-      </a>
-      <a class="side-nav-item" href="/">الرجوع للموقع</a>
-    </aside>
-
-    <main class="nexo-content">
+    <main class="main-content" id="main-stage">
       <div class="page-header">
         <div>
-          <h1>إدارة طلبات الإيداع</h1>
+          <h2>إدارة طلبات الإيداع — VoltOn</h2>
           <p>مراجعة طلبات الإيداع الواردة، فحص الإيصالات وبيانات التحويل، وتأكيد أو رفض الطلبات.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-white" onclick="fetchDeposits()">↻ تحديث الطلبات</button>
         </div>
       </div>
 
-      <section class="stats-row">
-        <div class="stat-box">
-          <div class="stat-title">قيد المراجعة</div>
-          <div class="stat-num" id="st-pending" style="color:var(--nexo-gold-hover);">0</div>
-          <div class="stat-meta" id="st-pending-amt">0.00</div>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">قيد المراجعة</span>
+          <span class="kpi-val" style="color:var(--gold);" id="st-pending">0</span>
+          <span class="kpi-meta" id="st-pending-amt">0.00</span>
         </div>
-        <div class="stat-box">
-          <div class="stat-title">مقبولة</div>
-          <div class="stat-num" id="st-approved" style="color:var(--nexo-green);">0</div>
-          <div class="stat-meta" id="st-approved-amt">0.00</div>
+        <div class="kpi-card">
+          <span class="kpi-label">مقبولة</span>
+          <span class="kpi-val" style="color:var(--money-plus);" id="st-approved">0</span>
+          <span class="kpi-meta" id="st-approved-amt">0.00</span>
         </div>
-        <div class="stat-box">
-          <div class="stat-title">مرفوضة</div>
-          <div class="stat-num" id="st-rejected" style="color:var(--nexo-red);">0</div>
-          <div class="stat-meta">تم رفضها</div>
+        <div class="kpi-card">
+          <span class="kpi-label">مرفوضة</span>
+          <span class="kpi-val" style="color:var(--money-minus);" id="st-rejected">0</span>
+          <span class="kpi-meta">تم رفضها</span>
         </div>
-        <div class="stat-box">
-          <div class="stat-title">إجمالي الطلبات</div>
-          <div class="stat-num" id="st-total">0</div>
-          <div class="stat-meta">جميع العمليات</div>
+        <div class="kpi-card">
+          <span class="kpi-label">إجمالي الطلبات</span>
+          <span class="kpi-val" id="st-total">0</span>
+          <span class="kpi-meta">جميع العمليات</span>
         </div>
-      </section>
+      </div>
 
-      <section class="nexo-panel">
+      <div class="panel">
         <div class="toolbar">
           <div class="filter-pills" id="status-pills">
             <button type="button" class="filter-pill active" data-st="all" onclick="filterStatus('all')">الكل</button>
@@ -731,58 +737,63 @@
               </tr>
             </thead>
             <tbody id="deposits-rows">
-              <tr><td colspan="9" style="text-align:center;color:var(--text-dim);padding:24px;">جاري تحميل الطلبات...</td></tr>
+              <tr><td colspan="9" style="text-align:center;color:var(--muted-silver);padding:24px;">جاري تحميل الطلبات...</td></tr>
             </tbody>
           </table>
         </div>
-      </section>
+      </div>
     </main>
   </div>
 
   <!-- MODAL: الإيصال والتفاصيل -->
-  <div class="modal-backdrop" id="details-modal">
-    <div class="modal-card">
+  <div class="modal-bg" id="details-modal" onclick="if(event.target===this) closeModal('details-modal')">
+    <div class="modal-box">
       <div class="modal-head">
-        <h3 id="details-title">تفاصيل طلب الإيداع</h3>
-        <button type="button" class="modal-x" onclick="closeModal('details-modal')">✕</button>
+        <span id="details-title">تفاصيل طلب الإيداع</span>
+        <button type="button" class="btn btn-dark btn-sm" onclick="closeModal('details-modal')">✕</button>
       </div>
-      <div class="meta-grid" id="details-meta"></div>
-      <div class="receipt-box" id="details-receipt"></div>
-      <div id="details-actions" style="display:flex;gap:8px;justify-content:flex-end;"></div>
+      <div class="modal-body">
+        <div class="meta-grid" id="details-meta"></div>
+        <div class="receipt-box" id="details-receipt"></div>
+        <div id="details-actions" style="display:flex;gap:8px;justify-content:flex-end;"></div>
+      </div>
     </div>
   </div>
 
   <!-- MODAL: رفض الطلب -->
-  <div class="modal-backdrop" id="reject-modal">
-    <div class="modal-card" style="max-width:420px;">
+  <div class="modal-bg" id="reject-modal" onclick="if(event.target===this) closeModal('reject-modal')">
+    <div class="modal-box" style="max-width:420px;">
       <div class="modal-head">
-        <h3>رفض طلب الإيداع</h3>
-        <button type="button" class="modal-x" onclick="closeModal('reject-modal')">✕</button>
+        <span>رفض طلب الإيداع</span>
+        <button type="button" class="btn btn-dark btn-sm" onclick="closeModal('reject-modal')">✕</button>
       </div>
-      <p style="font-size:12px;color:var(--text-sub);margin-bottom:10px;" id="reject-summary"></p>
-      <label for="reject-reason" style="display:block;font-size:12px;font-weight:700;color:var(--text-sub);margin-bottom:6px;">سبب الرفض (اختياري)</label>
-      <textarea id="reject-reason" rows="3" placeholder="اكتب سبب الرفض إن وجد..." style="width:100%;margin-bottom:14px;"></textarea>
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="btn btn-dark" style="flex:1;" onclick="closeModal('reject-modal')">إلغاء</button>
-        <button type="button" class="btn btn-no" style="flex:1;" id="confirm-reject-action">تأكيد الرفض</button>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--muted-silver);margin-bottom:10px;" id="reject-summary"></p>
+        <label for="reject-reason" style="display:block;font-size:12px;font-weight:700;color:#D4D4D8;margin-bottom:6px;">سبب الرفض (اختياري)</label>
+        <textarea id="reject-reason" rows="3" placeholder="اكتب سبب الرفض إن وجد..." style="width:100%;margin-bottom:14px;"></textarea>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-dark" style="flex:1;" onclick="closeModal('reject-modal')">إلغاء</button>
+          <button type="button" class="btn btn-no" style="flex:1;" id="confirm-reject-action">تأكيد الرفض</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast-msg"></div>
-
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
   <script>
     let depositsList = [];
     let selectedStatus = 'all';
     let isMutatingRequest = false;
 
-    function escapeHtml(val) {
-      return String(val ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function esc(s) {
+      return window.AdminApp && typeof AdminApp.escapeHtml === 'function'
+        ? AdminApp.escapeHtml(s)
+        : String(s ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
     }
 
     function sanitizeUrl(url) {
@@ -794,18 +805,130 @@
       return '';
     }
 
-    function notify(msg) {
-      const el = document.getElementById('toast-msg');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove('show'), 2800);
+    const ALL_ADMIN_PAGES = [
+      { href: 'dashboard.html', label: 'لوحة القيادة', icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>' },
+      { href: 'users.html', label: 'المستخدمون', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>' },
+      { href: 'add-games.html', label: 'إضافة لعبة جديدة', icon: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>' },
+      { href: 'games.html', label: 'إدارة الألعاب', icon: '<rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/>' },
+      { href: 'sports.html', label: 'الرهانات الرياضية', icon: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>' },
+      { href: 'deposits.html', label: 'الإيداعات', badgeId: 'badge-dep', icon: '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>' },
+      { href: 'withdrawals.html', label: 'السحوبات', badgeId: 'badge-wd', icon: '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>' },
+      { href: 'payment-methods.html', label: 'طرق الدفع', icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
+      { href: 'promotions-cms.html', label: 'إدارة العروض CMS', icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
+      { href: 'promos.html', label: 'أكواد البرومو', icon: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>' },
+      { href: 'partners-requests.html', label: 'طلبات الشركاء', badgeId: 'badge-part', icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>' },
+      { href: 'support-chat.html', label: 'الدعم والشات المباشر', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
+      { href: 'security-antifraud.html', label: 'الحماية ومكافحة الاحتيال', icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+      { href: 'settings.html', label: 'الإعدادات العامة', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
+    ];
+
+    function buildDiamondSidebar(activeHref) {
+      const side = document.getElementById('admin-sidebar');
+      if (!side) return;
+      side.innerHTML = `
+        <div class="sidebar-brand-box">
+          <div class="sidebar-brand-title"><span>VoltOn</span><span class="diamond-badge">DIAMOND</span></div>
+        </div>
+        ${ALL_ADMIN_PAGES.map(p => `
+          <a href="/NexoAdminBG/${p.href}" data-slide-link class="${p.href === activeHref ? 'active' : ''}">
+            <span class="side-link-inner">
+              <svg viewBox="0 0 24 24">${p.icon}</svg>
+              <span>${p.label}</span>
+            </span>
+            ${p.badgeId ? `<span class="side-pill" id="${p.badgeId}">0</span>` : ''}
+          </a>
+        `).join('')}
+      `;
+    }
+    buildDiamondSidebar('deposits.html');
+
+    function navigateWithSlide(href) {
+      const stage = document.getElementById('main-stage');
+      sessionStorage.setItem('nexo_slide_transition', '1');
+      if (stage) {
+        stage.classList.add('slide-leave');
+        setTimeout(() => { window.location.href = href; }, 190);
+      } else {
+        window.location.href = href;
+      }
     }
 
-    function toggleSidebar() {
-      document.getElementById('nexo-sidebar').classList.toggle('open');
-      document.getElementById('side-backdrop').classList.toggle('open');
+    function initSlideNavigation() {
+      const stage = document.getElementById('main-stage');
+      if (stage && sessionStorage.getItem('nexo_slide_transition') === '1') {
+        sessionStorage.removeItem('nexo_slide_transition');
+        stage.classList.add('slide-enter');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => stage.classList.remove('slide-enter'));
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[data-slide-link]');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || link.target === '_blank') return;
+        if (href.endsWith('deposits.html')) {
+          e.preventDefault();
+          return;
+        }
+        e.preventDefault();
+        navigateWithSlide(href);
+      });
+    }
+    initSlideNavigation();
+
+    function showDiamondNotification(title, subtitle, type = 'bw') {
+      const stack = document.getElementById('top-notify-stack');
+      const toast = document.createElement('div');
+      toast.className = `diamond-toast ${type}`;
+      toast.innerHTML = `
+        <div style="display:flex;align-items:center;gap:11px;">
+          <span class="toast-indicator"></span>
+          <div>
+            <div style="font-size:13px;font-weight:900;">${esc(title)}</div>
+            <div style="font-size:11.5px;color:#A1A1AA;">${esc(subtitle)}</div>
+          </div>
+        </div>
+        <button type="button" style="background:none;border:none;color:#9CA3AF;cursor:pointer;font-weight:900;font-size:14px;" onclick="this.parentElement.remove()">✕</button>
+        <div class="toast-progress"></div>
+      `;
+
+      const bar = toast.querySelector('.toast-progress');
+      let hideTimer = null;
+
+      const startCountdown = () => {
+        clearTimeout(hideTimer);
+        bar.style.transition = 'none';
+        bar.style.transform = 'scaleX(1)';
+        void bar.offsetWidth;
+        bar.style.transition = 'transform 3s linear';
+        bar.style.transform = 'scaleX(0)';
+
+        hideTimer = setTimeout(() => {
+          toast.classList.add('closing');
+          setTimeout(() => toast.remove(), 260);
+        }, 3000);
+      };
+
+      toast.addEventListener('mouseenter', () => {
+        clearTimeout(hideTimer);
+        bar.style.transition = 'none';
+        bar.style.transform = 'scaleX(1)';
+      });
+
+      toast.addEventListener('mouseleave', () => {
+        startCountdown();
+      });
+
+      stack.prepend(toast);
+      startCountdown();
+    }
+
+    function notify(msg, type = 'info') {
+      const mapped = type === 'success' ? 'plus' : (type === 'error' || type === 'warning') ? 'minus' : 'bw';
+      const title = type === 'success' ? 'تمت العملية بنجاح (+)' : (type === 'error' || type === 'warning') ? 'تنبيه النظام (-)' : 'إشعار النظام';
+      showDiamondNotification(title, msg, mapped);
     }
 
     function openModal(id) {
@@ -818,12 +941,30 @@
 
     function getAuthToken() {
       return (
-        localStorage.getItem('volton_admin_token') ||
         localStorage.getItem('nexo_admin_token') ||
+        localStorage.getItem('admin_token') ||
+        localStorage.getItem('volton_admin_token') ||
         localStorage.getItem('volton_token') ||
         localStorage.getItem('token') ||
         ''
       );
+    }
+
+    async function syncSidebarBadges() {
+      try {
+        const tok = getAuthToken();
+        const res = await fetch('/api/admin/overview', {
+          headers: tok ? { Authorization: 'Bearer ' + tok } : {}
+        });
+        if (!res.ok) return;
+        const d = await res.json();
+        const bDep = document.getElementById('badge-dep');
+        const bWd = document.getElementById('badge-wd');
+        const bPart = document.getElementById('badge-part');
+        if (bDep) bDep.textContent = d.pending_deposits_count || 0;
+        if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
+        if (bPart) bPart.textContent = d.partner_requests_count || 0;
+      } catch (e) {}
     }
 
     function filterStatus(st) {
@@ -846,7 +987,8 @@
       document.getElementById('st-approved-amt').textContent = sum(approved).toFixed(2);
       document.getElementById('st-rejected').textContent = rejected.length;
       document.getElementById('st-total').textContent = rows.length;
-      document.getElementById('side-pending-badge').textContent = pending.length;
+      const bDep = document.getElementById('badge-dep');
+      if (bDep) bDep.textContent = pending.length;
     }
 
     function badgeFor(st) {
@@ -872,21 +1014,20 @@
       });
 
       if (!items.length) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--text-dim);padding:24px;">لا توجد طلبات إيداع لعرضها.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted-silver);padding:24px;">لا توجد طلبات إيداع لعرضها.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = items.map(d => {
         const safeId = Number(d.id);
-        const dKind = escapeHtml((d.method_type || d.type || 'fiat').toUpperCase());
-        const methodName = escapeHtml(d.method_name || d.method || 'وسيلة إيداع');
-        const username = escapeHtml(d.username || 'مستخدم');
-        const email = escapeHtml(d.email || '');
-        const currency = escapeHtml(d.currency || 'USDT');
-        const refRaw = d.reference || d.txid || d.tx_hash || '—';
-        const refVal = escapeHtml(refRaw);
+        const dKind = esc((d.method_type || d.type || 'fiat').toUpperCase());
+        const methodName = esc(d.method_name || d.method || 'وسيلة إيداع');
+        const username = esc(d.username || 'مستخدم');
+        const email = esc(d.email || '');
+        const currency = esc(d.currency || 'USDT');
+        const refVal = esc(d.reference || d.txid || d.tx_hash || '—');
         const receiptSrc = sanitizeUrl(d.receipt_url || d.proof_url || d.receipt || '');
-        const dateVal = escapeHtml(d.created_at || d.date || '—');
+        const dateVal = esc(d.created_at || d.date || '—');
 
         const receiptBtn = receiptSrc
           ? `<button type="button" class="btn btn-dark btn-sm" onclick="openDetails(${safeId})">🖼️ الإيصال</button>`
@@ -897,14 +1038,14 @@
             <button type="button" class="btn btn-ok btn-sm" ${isMutatingRequest ? 'disabled' : ''} onclick="approveRequest(${safeId})">✓ قبول</button>
             <button type="button" class="btn btn-no btn-sm" ${isMutatingRequest ? 'disabled' : ''} onclick="openReject(${safeId})">✕ رفض</button>
           `
-          : `<span style="font-size:11px;color:var(--text-dim);">مغلق</span>`;
+          : `<span style="font-size:11px;color:var(--muted-silver);">مغلق</span>`;
 
         return `
           <tr>
             <td><strong>#${safeId}</strong></td>
             <td>
               <div style="font-weight:800;">${username}</div>
-              <div style="font-size:11px;color:var(--text-dim);">${email}</div>
+              <div style="font-size:11px;color:var(--muted-silver);">${email}</div>
             </td>
             <td>
               <span class="kind-tag">${dKind}</span>
@@ -913,7 +1054,7 @@
             <td><span class="amt-val">${Number(d.amount || 0).toFixed(2)} ${currency}</span></td>
             <td><span class="ref-code" title="${refVal}">${refVal}</span></td>
             <td>${receiptBtn}</td>
-            <td style="color:var(--text-sub);white-space:nowrap;">${dateVal}</td>
+            <td style="color:var(--muted-silver);white-space:nowrap;">${dateVal}</td>
             <td>${badgeFor(d.status)}</td>
             <td><div class="action-btns">${actions}</div></td>
           </tr>
@@ -926,23 +1067,23 @@
       if (!d) return;
 
       const safeId = Number(d.id);
-      const methodName = escapeHtml(d.method_name || d.method || '—');
-      const username = escapeHtml(d.username || '—');
-      const currency = escapeHtml(d.currency || 'USDT');
-      const refVal = escapeHtml(d.reference || d.txid || d.tx_hash || '—');
+      const methodName = esc(d.method_name || d.method || '—');
+      const username = esc(d.username || '—');
+      const currency = esc(d.currency || 'USDT');
+      const refVal = esc(d.reference || d.txid || d.tx_hash || '—');
       const receiptSrc = sanitizeUrl(d.receipt_url || d.proof_url || d.receipt || '');
 
       document.getElementById('details-title').textContent = `طلب إيداع #${safeId}`;
       document.getElementById('details-meta').innerHTML = `
         <div><span>المستخدم:</span> <strong>${username}</strong></div>
-        <div><span>المبلغ:</span> <strong style="color:var(--nexo-gold-hover);">${Number(d.amount || 0).toFixed(2)} ${currency}</strong></div>
+        <div><span>المبلغ:</span> <strong style="color:var(--money-plus);">${Number(d.amount || 0).toFixed(2)} ${currency}</strong></div>
         <div><span>الوسيلة:</span> <strong>${methodName}</strong></div>
         <div><span>المرجع / TxID:</span> <strong style="word-break:break-all;">${refVal}</strong></div>
       `;
 
       const box = document.getElementById('details-receipt');
       if (receiptSrc) {
-        const safeHref = escapeHtml(receiptSrc);
+        const safeHref = esc(receiptSrc);
         box.innerHTML = `
           <img src="${safeHref}" alt="إيصال #${safeId}" />
           <div style="margin-top:8px;">
@@ -950,7 +1091,7 @@
           </div>
         `;
       } else {
-        box.innerHTML = `<div style="padding:26px 12px;color:var(--text-sub);">لا توجد صورة إيصال مرفقة لهذا الطلب.</div>`;
+        box.innerHTML = `<div style="padding:26px 12px;color:var(--muted-silver);">لا توجد صورة إيصال مرفقة لهذا الطلب.</div>`;
       }
 
       const act = document.getElementById('details-actions');
@@ -993,13 +1134,13 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          notify(data.error || data.message || 'تعذر قبول الطلب');
+          notify(data.error || data.message || 'تعذر قبول الطلب', 'error');
           return;
         }
-        notify(`تم قبول طلب الإيداع #${id}`);
+        notify(`تم قبول طلب الإيداع #${id}`, 'success');
         await fetchDeposits();
       } catch (e) {
-        notify('خطأ في الاتصال بالسيرفر');
+        notify('خطأ في الاتصال بالسيرفر', 'error');
       } finally {
         isMutatingRequest = false;
         renderTable();
@@ -1025,13 +1166,13 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          notify(data.error || data.message || 'تعذر رفض الطلب');
+          notify(data.error || data.message || 'تعذر رفض الطلب', 'error');
           return;
         }
-        notify(`تم رفض طلب الإيداع #${id}`);
+        notify(`تم رفض طلب الإيداع #${id}`, 'warning');
         await fetchDeposits();
       } catch (e) {
-        notify('خطأ في الاتصال بالسيرفر');
+        notify('خطأ في الاتصال بالسيرفر', 'error');
       } finally {
         isMutatingRequest = false;
         renderTable();
@@ -1046,9 +1187,8 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          const errMsg = escapeHtml(data.error || data.message || 'تعذر جلب طلبات الإيداع من السيرفر');
           document.getElementById('deposits-rows').innerHTML =
-            `<tr><td colspan="9" style="text-align:center;color:var(--nexo-red);padding:24px;">${errMsg}</td></tr>`;
+            `<tr><td colspan="9" style="text-align:center;color:var(--money-minus);padding:24px;">${esc(data.error || data.message || 'تعذر جلب طلبات الإيداع من السيرفر')}</td></tr>`;
           return;
         }
         depositsList = Array.isArray(data) ? data : (data.deposits || data.data || []);
@@ -1056,11 +1196,34 @@
         renderTable();
       } catch (e) {
         document.getElementById('deposits-rows').innerHTML =
-          `<tr><td colspan="9" style="text-align:center;color:var(--nexo-red);padding:24px;">تعذر الاتصال بـ /api/admin/deposits</td></tr>`;
+          `<tr><td colspan="9" style="text-align:center;color:var(--money-minus);padding:24px;">تعذر الاتصال بـ /api/admin/deposits</td></tr>`;
       }
     }
 
-    document.addEventListener('DOMContentLoaded', fetchDeposits);
+    document.addEventListener('DOMContentLoaded', () => {
+      fetchDeposits();
+      syncSidebarBadges();
+
+      if (typeof io === 'function') {
+        try {
+          const s = io();
+          s.on('nexoadmin:update', (d) => {
+            if (!d) return syncSidebarBadges();
+            const bDep = document.getElementById('badge-dep');
+            const bWd = document.getElementById('badge-wd');
+            const bPart = document.getElementById('badge-part');
+            if (bDep) bDep.textContent = d.pending_deposits_count || 0;
+            if (bWd) bWd.textContent = d.pending_withdrawals_count || 0;
+            if (bPart) bPart.textContent = d.partner_requests_count || 0;
+            fetchDeposits();
+          });
+          s.on('new_deposit', (info) => {
+            showDiamondNotification('إيداع جديد (+)', `${info?.username || 'لاعب'} أرسل إيداعاً بقيمة $${info?.amount || ''}`, 'plus');
+            fetchDeposits();
+          });
+        } catch (e) {}
+      }
+    });
   </script>
 </body>
 </html>
