@@ -20,15 +20,10 @@
       --text-muted: #778594;
 
       --accent: #A7C4B2;
-      --accent-hover: #C0D8CA;
-      --accent-dark: #829F8D;
-      --accent-gradient: linear-gradient(135deg, #C0D8CA 0%, #8EAD9B 100%);
-      --accent-glow: rgba(167, 196, 178, 0.14);
-
-      /* Unified Sapphire Sky Blue Palette (Matches Deposit Page) */
       --hero-accent: #38BDF8;
+      --hero-accent-dark: #0284C7;
       --hero-accent-soft: rgba(56, 189, 248, 0.12);
-      --hero-accent-border: rgba(56, 189, 248, 0.32);
+      --hero-accent-border: rgba(56, 189, 248, 0.34);
 
       --cyan: #38BDF8;
       --amber: #F59E0B;
@@ -54,7 +49,7 @@
       max-width: 100%;
       min-height: 100%;
       background:
-        radial-gradient(ellipse at 50% -18%, rgba(56, 189, 248, 0.075), transparent 48%),
+        radial-gradient(ellipse at 50% -15%, rgba(56, 189, 248, 0.08), transparent 50%),
         var(--bg-body);
       color: var(--text-primary);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -93,12 +88,12 @@
       50% { opacity: 0.45; transform: scale(0.8); }
     }
 
-    /* ================= MAIN CONTAINER (EXACT DEPOSIT DIMENSIONS) ================= */
+    /* ================= MOBILE-FIRST CONTAINER ================= */
     .withdraw-container {
       width: 100%;
-      max-width: 1240px;
+      max-width: 680px;
       margin-inline: auto;
-      padding: 22px clamp(12px, 2.2vw, 28px) 44px;
+      padding: 14px 12px 44px;
       color: var(--text-primary);
       font-size: 14px;
       line-height: 1.55;
@@ -106,24 +101,25 @@
       animation: wdrSlideIn 0.24s ease;
     }
 
-    /* Navigation Pills (Unified Theme) */
+    /* Navigation Pills (Swipeable on All Phones) */
     .nav-pills {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       padding-bottom: 6px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       scrollbar-width: none;
     }
     .nav-pills::-webkit-scrollbar { display: none; }
 
     .nav-pill {
-      padding: 9px 16px;
+      padding: 8px 14px;
       border-radius: 11px;
-      background: rgba(20, 29, 39, 0.92);
+      background: rgba(20, 29, 39, 0.94);
       border: 1px solid var(--border-strong);
       color: var(--text-secondary);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       white-space: nowrap;
       flex-shrink: 0;
@@ -145,11 +141,11 @@
       box-shadow: 0 6px 18px rgba(56, 189, 248, 0.22);
     }
 
-    /* Grid & Panel Cards (Exact Match with Deposit Page) */
+    /* Mobile-First Stacked Grid (1 Column on All Phones & Tablets, 2 Columns Only on Wide Desktop) */
     .withdraw-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.76fr);
-      gap: 20px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
       align-items: start;
       width: 100%;
     }
@@ -158,27 +154,27 @@
       width: 100%;
       min-width: 0;
       max-width: 100%;
-      padding: clamp(15px, 2vw, 24px);
+      padding: 16px;
       border: 1px solid rgba(220, 232, 242, 0.11);
-      border-radius: 22px;
-      background: linear-gradient(155deg, rgba(20, 29, 39, 0.98), rgba(13, 20, 28, 0.98));
-      box-shadow: 0 22px 65px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+      border-radius: 20px;
+      background: linear-gradient(160deg, rgba(20, 29, 39, 0.98), rgba(13, 20, 28, 0.99));
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.025);
       position: relative;
-      overflow: visible;
+      overflow: hidden;
     }
 
-    /* Hero Header Frame (Exact Match with Deposit Page) */
+    /* Hero Header Frame */
     .panel-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
-      padding: 15px 18px;
-      margin-bottom: 20px;
-      border-radius: 16px;
+      gap: 10px;
+      padding: 14px 15px;
+      margin-bottom: 18px;
+      border-radius: 15px;
       background:
-        radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.15), transparent 62%),
         linear-gradient(125deg, rgba(24, 34, 48, 0.96), rgba(14, 21, 30, 0.98));
       border: 1px solid var(--hero-accent-border);
     }
@@ -186,15 +182,15 @@
     .panel-head-title {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       min-width: 0;
       flex: 1 1 200px;
     }
 
     .panel-head-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
       background: var(--hero-accent-soft);
       border: 1px solid var(--hero-accent-border);
       color: var(--hero-accent);
@@ -202,19 +198,18 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.15);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.15);
     }
 
     .panel-head h1 {
-      font-size: clamp(16px, 1.5vw, 19px);
+      font-size: clamp(16px, 4.2vw, 19px);
       font-weight: 900;
-      letter-spacing: -0.2px;
       color: #FFFFFF;
       line-height: 1.3;
     }
 
     .panel-head p {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text-secondary);
       margin-top: 2px;
@@ -222,7 +217,7 @@
     }
 
     .panel-head h2 {
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 900;
       color: #FFFFFF;
       line-height: 1.3;
@@ -242,9 +237,9 @@
       background: var(--hero-accent-soft);
       border: 1px solid var(--hero-accent-border);
       color: var(--hero-accent);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 99px;
       white-space: nowrap;
       flex-shrink: 0;
@@ -263,7 +258,7 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: rgba(8, 14, 21, 0.72);
+      background: rgba(8, 14, 21, 0.75);
       border: 1px solid var(--border-strong);
       color: var(--text-secondary);
       display: inline-flex;
@@ -300,7 +295,7 @@
       flex-shrink: 0;
     }
 
-    /* Step Labels (Exact Match with Deposit Page) */
+    /* Step Labels */
     .field-label {
       display: flex;
       align-items: center;
@@ -342,11 +337,11 @@
       display: none;
       background: linear-gradient(155deg, rgba(25, 36, 47, 0.94), rgba(16, 24, 33, 0.96));
       border: 1px solid var(--border-strong);
-      border-radius: 15px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
     .condition-status-card.visible { display: flex; }
@@ -401,10 +396,10 @@
         radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.13), transparent 65%),
         linear-gradient(155deg, rgba(24, 34, 45, 0.96), rgba(13, 20, 28, 0.98));
       border: 1px solid rgba(245, 158, 11, 0.38);
-      border-radius: 18px;
-      padding: 24px 18px;
+      border-radius: 16px;
+      padding: 22px 16px;
       text-align: center;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
       animation: wdrSlideIn 0.24s ease;
     }
@@ -419,8 +414,8 @@
     }
 
     .lock-icon-circle {
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
       border-radius: 14px;
       background: rgba(245, 158, 11, 0.14);
       border: 1px solid rgba(245, 158, 11, 0.38);
@@ -428,7 +423,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 13px;
+      margin-bottom: 12px;
     }
 
     .lock-overlay-box.kyc-mode .lock-icon-circle {
@@ -438,7 +433,7 @@
     }
 
     .lock-overlay-box h4 {
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 900;
       color: #FFFFFF;
       margin-bottom: 8px;
@@ -450,14 +445,14 @@
       font-weight: 600;
       color: var(--text-secondary);
       line-height: 1.65;
-      max-width: 460px;
+      max-width: 440px;
       margin: 0 auto 16px;
     }
 
     .lock-stats-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 9px;
+      gap: 8px;
       margin-bottom: 16px;
     }
 
@@ -465,13 +460,13 @@
       background: var(--bg-input);
       border: 1px solid var(--border-strong);
       border-radius: 12px;
-      padding: 11px 8px;
+      padding: 10px 7px;
       min-width: 0;
     }
 
     .lock-stat-pill small {
       display: block;
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-secondary);
       font-weight: 700;
       margin-bottom: 3px;
@@ -479,41 +474,44 @@
 
     .lock-stat-pill strong {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       color: #FFFFFF;
     }
 
-    /* CHANNEL TABS (MATCHES DEPOSIT .category-switch EXACTLY) */
+    /* CHANNEL TABS (MOBILE-FIRST, ZERO OVERFLOW) */
     .channel-switch {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-      gap: 8px;
-      background: rgba(5, 10, 15, 0.58);
+      gap: 7px;
+      background: rgba(5, 10, 15, 0.62);
       border: 1px solid var(--border-color);
       padding: 5px;
       border-radius: 14px;
       width: 100%;
-      margin-bottom: 4px;
     }
 
     .channel-tab {
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-secondary);
-      padding: 12px 10px;
+      padding: 10px 7px;
       border-radius: 11px;
       cursor: pointer;
       transition: var(--transition);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      text-align: start;
+      gap: 6px;
+      text-align: center;
       min-width: 0;
       width: 100%;
-      font-size: 13.5px;
+      font-size: clamp(11.5px, 3.2vw, 13px);
       font-weight: 900;
+      line-height: 1.25;
+      overflow-wrap: break-word;
+      word-break: break-word;
     }
 
     .channel-tab:hover {
@@ -522,10 +520,10 @@
     }
 
     .channel-tab-icon {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 9px;
-      background: rgba(255, 255, 255, 0.035);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border-color);
       color: var(--text-secondary);
       display: flex;
@@ -536,19 +534,19 @@
     }
 
     .channel-tab.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.13), rgba(255, 255, 255, 0.03));
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(255, 255, 255, 0.03));
       color: var(--hero-accent);
-      border-color: rgba(56, 189, 248, 0.42);
+      border-color: rgba(56, 189, 248, 0.44);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
     }
 
     .channel-tab.active .channel-tab-icon {
-      background: rgba(56, 189, 248, 0.15);
-      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.38);
       color: var(--hero-accent);
     }
 
-    /* FORM FIELDS (UNIFIED WITH DEPOSIT PAGE) */
+    /* FORM FIELDS */
     .field-group {
       margin-top: 16px;
       display: flex;
@@ -563,17 +561,18 @@
     .amt-right-meta {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      flex-wrap: wrap;
     }
 
     .avail-bal-pill {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-secondary);
       font-weight: 700;
       background: var(--bg-input);
       border: 1px solid var(--border-color);
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 8px;
     }
     .avail-bal-pill strong { color: var(--hero-accent); font-weight: 800; }
@@ -600,12 +599,12 @@
     .form-control {
       width: 100%;
       min-height: 50px;
-      background: rgba(8, 14, 21, 0.78);
+      background: rgba(8, 14, 21, 0.82);
       border: 1px solid var(--border-strong);
       color: #FFFFFF;
       padding: 12px 14px;
       border-radius: 12px;
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 700;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
@@ -624,10 +623,10 @@
 
     .form-control:focus {
       border-color: var(--hero-accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.11);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
     }
 
-    /* Amount Input Box (Exact Match with Deposit .input-box) */
+    /* Amount Input Box */
     .input-box {
       display: flex;
       align-items: stretch;
@@ -641,7 +640,7 @@
 
     .input-box:focus-within {
       border-color: var(--hero-accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.13);
     }
 
     .input-box .input-field {
@@ -667,7 +666,7 @@
       font-size: 13px;
       font-weight: 900;
       color: var(--hero-accent);
-      background: rgba(56, 189, 248, 0.10);
+      background: rgba(56, 189, 248, 0.11);
       border-inline-start: 1px solid rgba(220, 232, 242, 0.14);
       flex-shrink: 0;
       user-select: none;
@@ -697,12 +696,12 @@
       line-height: 1.6;
     }
 
-    /* SUMMARY BOX (Matches Deposit .details-box) */
+    /* SUMMARY BOX */
     .summary-box {
       background: linear-gradient(155deg, rgba(25, 36, 47, 0.94), rgba(16, 24, 33, 0.96));
       border: 1px solid var(--border-strong);
       border-radius: 15px;
-      padding: 15px;
+      padding: 14px 15px;
       margin-top: 16px;
       font-size: 13px;
     }
@@ -712,19 +711,19 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
 
     .summary-row:last-child {
       margin-bottom: 0;
-      padding-top: 10px;
+      padding-top: 9px;
       border-top: 1px solid var(--border-color);
     }
 
     .summary-row span { color: var(--text-secondary); font-weight: 700; }
     .summary-row strong { font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #FFFFFF; }
 
-    /* PRIMARY SUBMIT BUTTON (Exact Match with Deposit .btn-submit) */
+    /* PRIMARY SUBMIT BUTTON */
     .btn-submit {
       width: 100%;
       min-height: 52px;
@@ -738,7 +737,7 @@
       font-weight: 900;
       cursor: pointer;
       transition: var(--transition);
-      box-shadow: 0 9px 24px rgba(56, 189, 248, 0.22);
+      box-shadow: 0 9px 24px rgba(56, 189, 248, 0.24);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -757,7 +756,7 @@
       box-shadow: none;
     }
 
-    /* HISTORY TABLE (Exact Match with Deposit .table-wrap) */
+    /* HISTORY TABLE (FULL-WIDTH ON MOBILE, NEVER SQUISHED) */
     .table-wrap {
       width: 100%;
       max-width: 100%;
@@ -765,18 +764,18 @@
       -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border-color);
       border-radius: 13px;
-      background: rgba(7, 13, 19, 0.28);
+      background: rgba(7, 13, 19, 0.34);
     }
 
     table {
       width: 100%;
-      min-width: 340px;
+      min-width: 310px;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     th, td {
-      padding: 12px 10px;
+      padding: 11px 10px;
       border-bottom: 1px solid var(--border-color);
       text-align: start;
       vertical-align: middle;
@@ -784,10 +783,10 @@
 
     th {
       color: var(--text-secondary);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       white-space: nowrap;
-      background: rgba(255, 255, 255, 0.02);
+      background: rgba(255, 255, 255, 0.025);
     }
 
     tbody tr:last-child td { border-bottom: none; }
@@ -816,7 +815,7 @@
       color: var(--danger);
     }
 
-    /* TOAST (Exact Match with Deposit .deposit-toast-box) */
+    /* TOAST */
     .toast-box {
       position: fixed;
       top: 68px;
@@ -845,74 +844,48 @@
       color: #FCA5A5;
     }
 
-    /* ================= TABLET & MOBILE RESPONSIVE (EXACT DEPOSIT BREAKPOINTS) ================= */
-    @media (max-width: 960px) {
+    /* Tablet / Medium Screen Polish */
+    @media (min-width: 768px) {
+      .withdraw-container {
+        padding: 24px 20px 52px;
+      }
+      .panel-card {
+        padding: 24px;
+        border-radius: 22px;
+      }
+      .channel-tab {
+        flex-direction: row;
+        padding: 12px 10px;
+        gap: 8px;
+      }
+    }
+
+    /* Wide Desktop Only (>= 1180px so Safari 980px fallback NEVER triggers 2-col on phones) */
+    @media (min-width: 1180px) {
+      .withdraw-container {
+        max-width: 1180px;
+      }
       .withdraw-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 16px;
+        grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+        gap: 20px;
       }
     }
 
     @media (max-width: 640px) {
-      .withdraw-container {
-        padding: 12px 10px 30px;
-      }
-      .panel-card {
-        padding: 14px;
-        border-radius: 18px;
-      }
-      .panel-head {
-        padding: 13px 14px;
-        margin-bottom: 16px;
-        gap: 10px;
-      }
-      .panel-head-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 11px;
-      }
-      .panel-head h1 {
-        font-size: 16.5px;
-      }
-      .panel-head p {
-        font-size: 12px;
-      }
-      .status-pill {
-        padding: 4px 10px;
-        font-size: 11px;
-      }
-
-      .channel-switch {
-        gap: 6px;
-        padding: 4px;
-      }
-      .channel-tab {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        padding: 10px 6px;
-        gap: 6px;
-        font-size: 12px;
-      }
-      .channel-tab-icon {
-        width: 32px;
-        height: 32px;
-      }
-
-      /* Prevent iOS Safari zoom on input focus */
       .form-control,
       .input-box .input-field {
         font-size: 16px;
       }
-
-      .lock-stats-row {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
       .toast-box {
         left: 10px;
         right: 10px;
         top: 60px;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .lock-stats-row {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
   </style>
@@ -920,7 +893,6 @@
 <body>
   <div class="toast-box" id="toast-box"></div>
 
-  <!-- MAIN CONTENT (Injected inside index.html shell or standalone) -->
   <main class="withdraw-container">
     <nav class="nav-pills">
       <button type="button" onclick="goToPage('deposit')" class="nav-pill" data-i18n="deposit">إيداع</button>
@@ -1123,7 +1095,7 @@
             </thead>
             <tbody id="withdrawals-history-body">
               <tr>
-                <td colspan="4" style="text-align:center;color:var(--text-muted);padding:28px 0;" data-i18n="loading_txt">جاري التحميل...</td>
+                <td colspan="4" style="text-align:center;color:var(--text-muted);padding:26px 0;" data-i18n="loading_txt">جاري التحميل...</td>
               </tr>
             </tbody>
           </table>
@@ -1413,7 +1385,7 @@
       }
 
       /* =========================================================================
-1. CLASSIFY ADMIN-CONFIGURED METHODS + DYNAMIC ADMIN FIELDS
+         1. CLASSIFY ADMIN-CONFIGURED METHODS + DYNAMIC ADMIN FIELDS
          ========================================================================= */
       function isMethodEnabled(item) {
         if (!item || typeof item !== 'object') return false;
@@ -1780,7 +1752,7 @@
       };
 
       /* =========================================================================
-2. WITHDRAWAL CONDITIONS & KYC GATE LOGIC
+         2. WITHDRAWAL CONDITIONS & KYC GATE LOGIC
          ========================================================================= */
       function computeTotalUserBalance(wallets) {
         if (!Array.isArray(wallets) || !wallets.length) return 0;
@@ -1902,7 +1874,7 @@
         if (!body) return;
 
         if (!cachedWithdrawals.length) {
-          body.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:28px 0;">${esc(t('empty_wdr'))}</td></tr>`;
+          body.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:26px 0;">${esc(t('empty_wdr'))}</td></tr>`;
           return;
         }
 
@@ -1915,9 +1887,9 @@
             return `
               <tr>
                 <td style="font-weight:800;color:#FFFFFF;">${esc(w.method_name || cur)}</td>
-                <td style="font-family:'JetBrains Mono',monospace;color:var(--hero-accent);font-weight:800;" dir="ltr">${Number(w.amount || 0).toFixed(2)} ${esc(cur)}</td>
+                <td style="font-family:'JetBrains Mono',monospace;color:var(--hero-accent);font-weight:800;white-space:nowrap;" dir="ltr">${Number(w.amount || 0).toFixed(2)} ${esc(cur)}</td>
                 <td><span class="badge st-${esc(st)}">${esc(translateStatus(st))}</span></td>
-                <td style="font-family:'JetBrains Mono',monospace;color:var(--text-secondary);font-size:12px;">${esc(dt)}</td>
+                <td style="font-family:'JetBrains Mono',monospace;color:var(--text-secondary);font-size:11.5px;white-space:nowrap;">${esc(dt)}</td>
               </tr>`;
           })
           .join('');
