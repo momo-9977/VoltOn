@@ -1,3 +1,4 @@
+بالنسبة لهاد الكود لي غانصيفط لك دابا صلحو حيتاش فاش كاندخل للصفحات ما كيدخلش ليا للصفحات واش فهمتي ولا لا راه عرفتي قريب غادي نحماق انا قريب غادي نحماق والله حتى قريب غانحماق الله يرحم ليك الوالدين دابا صلح ليا هاد الكود راه قلت لك صلحو وكنظن أنك صلحتيه ياك ولكن ما كيدخلش للصفحات فاش كاندخل ديبوز كيرجعني للصفحة الرئيسية مباشرة انا بغيتو يبقى يتقرا ديك البلاصة لي خاوية الوسط كيما قلنا فالمشروع شحال هادي فالميساجور لي فات غايبقاو يتقراو الصفحات تما اذا عاود صلح ليا ويبداو يتقراو صلح الله يحفظك صلح
 <!DOCTYPE html>
 <html lang="fr" dir="ltr">
 <head>
@@ -2139,6 +2140,8 @@
     let chatPollInterval = null;
     let supportPollInterval = null;
     let currentSpaRoute = 'home';
+    // Keep the destination selected by a guest until authentication succeeds.
+    let pendingSpaRoute = null;
     let voltSocket = null;
     let notificationsCache = [];
     let navRequestCounter = 0;
@@ -2845,6 +2848,7 @@
         closeModal('auth-modal');
         showVoltToast(t('login_success'));
         await hydrateVoltOnHome();
+        resumePendingSpaRoute();
       } catch (err) {
         showVoltToast(t('server_error'));
       } finally {
@@ -2875,6 +2879,7 @@
         closeModal('auth-modal');
         showVoltToast(t('register_success'));
         await hydrateVoltOnHome();
+        resumePendingSpaRoute();
       } catch (err) {
         showVoltToast(t('server_error'));
       } finally {
@@ -3185,11 +3190,22 @@
 
       const tok = getAuthToken();
       if (PROTECTED_VIEWS.has(normalizedView) && !tok) {
+        // Do not lose the requested page when the login modal is opened.
+        pendingSpaRoute = {
+          view: normalizedView,
+          param: param || '',
+          extraQuery: extraQuery || ''
+        };
         showVoltToast(normalizedView === 'game' ? t('auth_required_play') : t('auth_required_page'));
         openAuthModal('login');
         return;
       }
-      if (tok) saveAuthSession(tok);
+      if (tok) {
+        pendingSpaRoute = null;
+        saveAuthSession(tok);
+      } else {
+        pendingSpaRoute = null;
+      }
 
       if (normalizedView !== 'home' && !SPA_PAGE_FILES[normalizedView]) {
         normalizedView = '404';
@@ -3198,6 +3214,14 @@
       loadSubpageIntoViewport(normalizedView, param, extraQuery, true);
     }
     window.navigate = navigateWithGlass;
+
+    // Called only after login/registration and account hydration have completed.
+    function resumePendingSpaRoute() {
+      if (!getAuthToken() || !pendingSpaRoute) return;
+      const destination = pendingSpaRoute;
+      pendingSpaRoute = null;
+      navigateWithGlass(destination.view, destination.param, destination.extraQuery);
+    }
 
     document.addEventListener('click', (e) => {
       const link = e.target.closest('a[href]');
