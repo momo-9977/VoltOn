@@ -575,12 +575,32 @@
       }
 
       function goToPage(view, param, extraQuery) {
-        const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '') || 'home';
+        const cleanView = String(view || 'home')
+          .replace(/^\/+|\/+$/g, '')
+          .replace(/\.html$/i, '') || 'home';
+
+        // Prefer the VoltOn SPA router so the page stays inside the index viewport.
+        if (typeof window.navigateWithGlass === 'function') {
+          window.navigateWithGlass(cleanView, param || '', extraQuery || '');
+          return;
+        }
         if (typeof window.navigate === 'function') {
           window.navigate(cleanView, param || '', extraQuery || '');
-        } else {
-          window.location.href = cleanView === 'home' ? '/' : '/' + cleanView;
+          return;
         }
+
+        // The index shell delegates internal anchor clicks to its SPA router.
+        // Using an anchor lets that handler intercept navigation instead of
+        // forcing a direct window.location change from this injected page.
+        const target = cleanView === 'home'
+          ? '/'
+          : '/' + cleanView + (param ? '/' + encodeURIComponent(param) : '') + (extraQuery || '');
+        const link = document.createElement('a');
+        link.href = target;
+        link.hidden = true;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
       }
       window.goToPage = goToPage;
 
