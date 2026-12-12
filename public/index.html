@@ -3040,28 +3040,222 @@
     }
 
     /**
-     * Neutralizes standalone subpage redirects back to "/" and prepares inline scripts
-     * so top-level `const`/`let` never clash across SPA navigations while global
-     * functions remain callable from inline `onclick` attributes.
+
+/**
+     * Scopes subpage <style> rules inside #spa-dynamic-view so subpage CSS
+     * never breaks the outer shell (topbar, sidebar, modals, footer).
+     */
+    function scopeSubpageCss(rawCss, scopeSelector = '#spa-dynamic-view') {
+      const css = String(rawCss || '');
+      if (!css.trim()) return '';
+
+      function transformBlock(text) {
+        let out = '';
+        let i = 0;
+        const len = text.length;
+
+        while (i < len) {
+          const openIdx = text.indexOf('{', i);
+          if (openIdx === -1) {
+            out += text.slice(i);
+            break;
+          }
+
+          const prelude = text.slice(i, openIdx).trim();
+          let depth = 1;
+          let j = openIdx + 1;
+          while (j < len && depth > 0) {
+            if (text[j] === '{') depth++;
+            else if (text[j] === '}') depth--;
+            j++;
+          }
+          const body = text.slice(openIdx + 1, j - 1);
+
+          if (prelude.startsWith('@')) {
+            const lower = prelude.toLowerCase();
+            if (lower.startsWith('@media') || lower.startsWith('@supports') || lower.startsWith('@layer')) {
+              out += `${prelude} {\n${transformBlock(body)}\n}\n`;
+            } else {
+              out += `${prelude} {${body}}\n`;
+            }
+          } else if (prelude) {
+            const scopedSelectors = prelude
+              .split(',')
+              .map(sel => {
+                const s = sel.trim();
+                if (!s) return '';
+                if (/^(?:html|body|:root)$/i.test(s)) return scopeSelector;
+                if (s.startsWith(scopeSelector)) return s;
+                return `${scopeSelector} ${s.replace(/^(?:html|body)\s+/i, '')}`;
+              })
+              .filter(Boolean)
+              .join(', ');
+            out += `${scopedSelectors} {${body}}\n`;
+          }
+          i = j;
+        }
+        return out;
+      }
+
+      try {
+        return transformBlock(css);
+      } catch (e) {
+        return css;
+      }
+    }
+
+    /**
+     * Scoped document proxy for subpage scripts:
+     * - document.body -> #spa-dynamic-view
+     * - getElementById / querySelector -> searches #spa-dynamic-view first, then outer shell
+     */
+    window.__voltCreateScopedDocument = function (queuedReadyCallbacks) {
+      const getContainer = () => document.getElementById('spa-dynamic-view') || document.body;
+      return new Proxy(document, {
+        get(target, prop) {
+          if (prop === 'body') {
+            return getContainer();
+          }
+          if (prop === 'getElementById') {
+            return function (id) {
+              const container = getContainer();
+              if (container && id) {
+                try {
+                  const inside = container.querySelector('#' + CSS.escape(String(id)));
+                  if (inside) return inside;
+                } catch (_) {
+                  const inside = container.querySelector(`[id="${String(id).replace(/"/g, '\\"')}"]`);
+                  if (inside) return inside;
+                }
+              }
+              return target.getElementById(id);
+            };
+          }
+          if (prop === 'querySelector') {
+            return function (selector) {
+              const container = getContainer();
+              if (container) {
+                try {
+                  const inside = container.querySelector(selector);
+                  if (inside) return inside;
+                } catch (_) {}
+              }
+              return target.querySelector(selector);
+            };
+          }
+          if (prop === 'querySelectorAll') {
+            return function (selector) {
+              const container = getContainer();
+              if (container) {
+                try {
+                  const inside = container.querySelectorAll(selector);
+                  if (inside && inside.length > 0) return inside;
+                } catch (_) {}
+              }
+              return target.querySelectorAll(selector);
+            };
+          }
+          if (prop === 'addEventListener') {
+            return function (type, listener, options) {
+              if (type === 'DOMContentLoaded' && typeof listener === 'function' && Array.isArray(queuedReadyCallbacks)) {
+                queuedReadyCallbacks.push(listener);
+                return;
+              }
+              return target.addEventListener(type, listener, options);
+            };
+          }
+          const val = Reflect.get(target, prop);
+          return typeof val === 'function' ? val.bind(target) : val;
+        },
+        set(target, prop, value) {
+          return Reflect.set(target, prop, value);
+        }
+      });
+    };
+
+    /**
+     * Handles any location.href / location.replace / location.assign inside subpage scripts
+     * so internal navigation stays inside #spa-dynamic-view instead of bouncing to '/'.
+     */
+    window.__voltHandleSubpageRedirect = function (targetUrl) {
+      const raw = String(targetUrl || '').trim();
+      if (!raw) return;
+
+      if (/^https?:\/\//i.test(raw)) {
+        try {
+          const parsedExt = new URL(raw);
+          if (parsedExt.origin !== window.location.origin) {
+            window.location.href = raw;
+            return;
+          }
+        } catch (_) {
+          window.location.href = raw;
+          return;
+        }
+      }
+
+      let urlObj;
+      try {
+        urlObj = new URL(raw, window.location.origin + '/');
+      } catch (_) {
+        return;
+      }
+
+      const cleanPath = urlObj.pathname.replace(/^\/+/, '').replace(/\.html$/i, '').toLowerCase();
+      const rawQuery = urlObj.search.replace(/^\?/, '');
+
+      // Home / root redirect coming from legacy standalone auth guards -> block bounce!
+      if (!cleanPath || cleanPath === 'index' || cleanPath === 'home') {
+        if (PROTECTED_VIEWS.has(currentSpaRoute) && !getAuthToken()) {
+          openAuthModal('login');
+        } else {
+          console.warn('[VoltOn SPA] blocked standalone redirect to home on view:', currentSpaRoute);
+        }
+        return;
+      }
+
+      if (cleanPath === 'login' || cleanPath === 'auth' || cleanPath === 'signin') {
+        openAuthModal('login');
+        return;
+      }
+      if (cleanPath === 'register' || cleanPath === 'signup') {
+        openAuthModal('register');
+        return;
+      }
+      if (cleanPath.startsWith('game/')) {
+        const slug = decodeURIComponent(cleanPath.slice(5));
+        navigateWithGlass('game', slug, rawQuery);
+        return;
+      }
+
+      const routeKey = cleanPath === 'vip' ? 'elite-club' : cleanPath;
+      if (SPA_PAGE_FILES[routeKey]) {
+        const filterParam = urlObj.searchParams.get('filter') || urlObj.searchParams.get('slug') || '';
+        navigateWithGlass(routeKey, filterParam, rawQuery);
+        return;
+      }
+
+      window.location.href = raw;
+    };
+
+    /**
+     * Neutralizes standalone subpage redirects and prepares inline scripts so:
+     * - all inline <script> tags in a subpage share one clean scope
+     * - top-level functions are exported onto `window` for inline `onclick` attributes
+     * - `document` uses the scoped proxy so subpages never wipe out the outer shell
      */
     function prepareSubpageScriptCode(rawCode) {
       let code = String(rawCode || '');
 
-      // 1. [FIX] Neutralize ANY script redirect back to the shell root ('/', '/index.html', '/?x=1', '/#x')
-      //    and automatic history.back() / history.go(-1) coming from standalone-era subpage code.
-      const ROOT_LIT = "(['\"`])\\/(?:index(?:\\.html)?)?(?:[?#][^'\"`]*)?\\1";
       const LOC_PREFIX = "(?:window\\.|top\\.|parent\\.|self\\.|document\\.)*location";
       code = code
-        .replace(new RegExp(LOC_PREFIX + "\\.(?:replace|assign)\\s*\\(\\s*" + ROOT_LIT + "\\s*\\)", "g"), "window.__voltBlockedRedirect('replace')")
-        .replace(new RegExp(LOC_PREFIX + "(?:\\.href)?\\s*=(?!=)\\s*" + ROOT_LIT, "g"), "window.__voltBlockedRedirect('assign')")
+        .replace(new RegExp(LOC_PREFIX + "\\.(?:replace|assign)\\s*\\(([^)]+)\\)", "g"), "window.__voltHandleSubpageRedirect($1)")
+        .replace(new RegExp(LOC_PREFIX + "(?:\\.href)?\\s*=(?!=)\\s*([^;\\n]+)", "g"), "window.__voltHandleSubpageRedirect($1)")
         .replace(/\b(?:window\.)?history\.back\s*\(\s*\)/g, 'window.__voltSafeBack()')
         .replace(/\b(?:window\.)?history\.go\s*\(\s*-1\s*\)/g, 'window.__voltSafeBack()')
-        // "page opened standalone (not inside iframe) -> go home" guards
         .replace(/\b(?:window\.)?self\s*===?\s*(?:window\.)?top\b|\b(?:window\.)?top\s*===?\s*(?:window\.)?self\b|\bwindow\s*===?\s*window\.(?:top|parent)\b|\bwindow\.(?:top|parent)\s*===?\s*window\b|\bwindow\.parent\s*===?\s*window\.self\b/g, 'false')
         .replace(/\b(?:window\.)?self\s*!==?\s*(?:window\.)?top\b|\bwindow\.parent\s*!==?\s*window\b|\bwindow\s*!==?\s*window\.(?:top|parent)\b|\bwindow\.top\s*!==?\s*window\b/g, 'true');
 
-      // 2. Expose top-level `async function name(` and `function name(` on `window`
-      //    when wrapped inside an async IIFE so inline `onclick="fn()"` always finds them.
       const fnNames = [];
       const fnRegex = /(?:^|\n)\s*(?:async\s+)?function\s+([a-zA-Z_$][\w$]*)\s*\(/g;
       let match;
@@ -3074,7 +3268,7 @@
         .map(fn => `try { if (typeof ${fn} === 'function') window.${fn} = ${fn}; } catch(_e) {}`)
         .join('\n');
 
-      return `(async function() {\n${code}\n${exportsSnippet}\n})();`;
+      return `(async function(document) {\n${code}\n${exportsSnippet}\n})(window.__voltActiveSubDoc || document);`;
     }
 
     async function fetchSubpageHtml(normalizedView, queryStr, signal) {
@@ -3083,6 +3277,7 @@
         candidates.push(SPA_PAGE_FILES[normalizedView] + queryStr);
       }
       candidates.push(`/${encodeURIComponent(normalizedView)}.html${queryStr}`);
+      candidates.push(`/${encodeURIComponent(normalizedView)}${queryStr}`);
       candidates.push(`/pages/${encodeURIComponent(normalizedView)}.html${queryStr}`);
       candidates.push(`/views/${encodeURIComponent(normalizedView)}.html${queryStr}`);
       candidates.push(`/public/${encodeURIComponent(normalizedView)}.html${queryStr}`);
@@ -3093,7 +3288,6 @@
         if (tried.has(url)) continue;
         tried.add(url);
         try {
-          // [FIX] no-store: never reuse a cached/redirected copy of index.html
           const res = await fetch(url, {
             credentials: 'same-origin',
             signal,
@@ -3106,24 +3300,26 @@
           const htmlText = await res.text();
           const doc = new DOMParser().parseFromString(htmlText, 'text/html');
           const redirectedHome = res.redirected && (finalPath === '/' || finalPath === '/index.html');
-          // [FIX] server returned the main index.html shell (home) instead of the real page
           if (redirectedHome || doc.getElementById('spa-home-view') || doc.getElementById('spa-dynamic-view')) {
             debug.push(`${url} -> SHELL (index.html) redirected=${res.redirected} final=${finalPath}`);
             continue;
           }
-          return { ok: true, doc, debug };
+          if (!doc.body || !doc.body.innerHTML.trim()) {
+            debug.push(`${url} -> EMPTY_BODY`);
+            continue;
+          }
+          return { ok: true, doc, url: res.url || url, debug };
         } catch (err) {
           if (err && err.name === 'AbortError') throw err;
           debug.push(`${url} -> ERROR ${err && err.message}`);
         }
       }
-      return { ok: false, doc: null, debug };
+      return { ok: false, doc: null, url: '', debug };
     }
 
-    /* ================= [FIX] ANTI-BOUNCE GUARDS ================= */
+    /* ================= ANTI-BOUNCE GUARDS ================= */
     window.__voltLastNavTs = 0;
     window.__voltBlockedRedirect = function (why) {
-      if (!getAuthToken()) { window.location.href = '/'; return; }   // real logout/guest flow allowed
       console.warn('[VoltOn SPA] subpage redirect to home blocked (' + why + ') on view:', currentSpaRoute);
     };
     window.__voltSafeBack = function () {
@@ -3139,7 +3335,7 @@
           if (!e.cancelable || e.userInitiated || e.hashChange || e.downloadRequest) return;
           if (e.destination.sameDocument) return;
           if (e.navigationType !== 'push' && e.navigationType !== 'replace') return;
-          if (currentSpaRoute === 'home' || !getAuthToken()) return;
+          if (currentSpaRoute === 'home') return;
           const dest = new URL(e.destination.url);
           if (dest.origin !== location.origin) return;
           const pth = dest.pathname.replace(/\/+$/, '') || '/';
@@ -3173,7 +3369,7 @@
         try { activeNavController.abort(); } catch (e) {}
       }
       activeNavController = new AbortController();
-      window.__voltLastNavTs = Date.now();   // [FIX] used by __voltSafeBack
+      window.__voltLastNavTs = Date.now();
 
       currentSpaRoute = normalizedView;
       updateActiveNavIndicators(normalizedView);
@@ -3255,7 +3451,8 @@
         }
 
         const doc = fetched.doc;
-        doc.querySelectorAll('meta[http-equiv="refresh" i]').forEach(el => el.remove());   // [FIX]
+        const baseFetchUrl = fetched.url || (window.location.origin + '/');
+        doc.querySelectorAll('meta[http-equiv="refresh" i]').forEach(el => el.remove());
         if (doc.title) {
           document.title = doc.title;
         }
@@ -3263,22 +3460,24 @@
         // Remove duplicate chrome/shell elements from the fetched subpage
         doc.querySelectorAll('header.topbar, aside.sidebar, nav.mob-bar, nav.mobile-bottom-bar, footer.global-footer, #volton-slide-bar').forEach(el => el.remove());
 
-        // Inject subpage styles cleanly
+        // Inject subpage styles safely scoped to #spa-dynamic-view
         document.querySelectorAll('style[data-spa-substyle]').forEach(s => s.remove());
         doc.querySelectorAll('style').forEach(st => {
           const cloneStyle = document.createElement('style');
           cloneStyle.setAttribute('data-spa-substyle', normalizedView);
-          cloneStyle.textContent = st.textContent;
+          cloneStyle.textContent = scopeSubpageCss(st.textContent, '#spa-dynamic-view');
           document.head.appendChild(cloneStyle);
         });
 
-        // Inject subpage stylesheet links if not already present
+        // Inject subpage stylesheet links resolved against root
         doc.querySelectorAll('link[rel="stylesheet"]').forEach(lnk => {
-          const href = lnk.getAttribute('href');
-          if (href && !document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) {
+          const rawHref = lnk.getAttribute('href');
+          if (!rawHref) return;
+          const resolvedHref = new URL(rawHref, baseFetchUrl).href;
+          if (!document.querySelector(`link[rel="stylesheet"][href="${resolvedHref}"]`)) {
             const newLink = document.createElement('link');
             newLink.rel = 'stylesheet';
-            newLink.href = href;
+            newLink.href = resolvedHref;
             document.head.appendChild(newLink);
           }
         });
@@ -3287,7 +3486,22 @@
         const scripts = Array.from(bodyClone.querySelectorAll('script'));
         scripts.forEach(s => s.remove());
 
-        // Prevent standard HTML forms inside subpages from reloading the page to '/'
+        // Resolve relative asset URLs & neutralize inline location redirects
+        bodyClone.querySelectorAll('[src]').forEach(el => {
+          const src = el.getAttribute('src');
+          if (src && !src.startsWith('data:') && !src.startsWith('blob:') && !/^https?:\/\//i.test(src)) {
+            try { el.setAttribute('src', new URL(src, baseFetchUrl).pathname + new URL(src, baseFetchUrl).search); } catch (_) {}
+          }
+        });
+        bodyClone.querySelectorAll('[onclick]').forEach(el => {
+          const oc = el.getAttribute('onclick') || '';
+          if (/location/i.test(oc)) {
+            el.setAttribute(
+              'onclick',
+              oc.replace(/(?:window\.)?location(?:\.href)?\s*=\s*(['"`][^'"`]+['"`])/g, 'window.__voltHandleSubpageRedirect($1)')
+            );
+          }
+        });
         bodyClone.querySelectorAll('form').forEach(f => {
           if (!f.getAttribute('action') && !f.getAttribute('onsubmit')) {
             f.setAttribute('onsubmit', 'event.preventDefault();');
@@ -3296,19 +3510,10 @@
 
         dynView.innerHTML = bodyClone.innerHTML;
 
-        // Capture any DOMContentLoaded / load listeners registered by subpage scripts
-        // (since DOMContentLoaded has already fired in the main SPA shell!)
         const queuedReadyCallbacks = [];
-        const origDocAddEvent = document.addEventListener.bind(document);
         const origWinAddEvent = window.addEventListener.bind(window);
+        window.__voltActiveSubDoc = window.__voltCreateScopedDocument(queuedReadyCallbacks);
 
-        document.addEventListener = function(type, listener, options) {
-          if (type === 'DOMContentLoaded' && typeof listener === 'function') {
-            queuedReadyCallbacks.push(listener);
-            return;
-          }
-          return origDocAddEvent(type, listener, options);
-        };
         window.addEventListener = function(type, listener, options) {
           if ((type === 'DOMContentLoaded' || type === 'load') && typeof listener === 'function') {
             queuedReadyCallbacks.push(listener);
@@ -3318,31 +3523,40 @@
         };
 
         try {
+          // Load external scripts in order first
           for (const oldScript of scripts) {
             if (reqId !== navRequestCounter) return;
             if (oldScript.src) {
-              const scriptPath = new URL(oldScript.src, window.location.origin).pathname;
+              const resolvedSrc = new URL(oldScript.src, baseFetchUrl).href;
+              const scriptPath = new URL(resolvedSrc).pathname;
               if (loadedExternalScripts.has(scriptPath)) continue;
               loadedExternalScripts.add(scriptPath);
               await new Promise((resolve) => {
                 const s = document.createElement('script');
-                s.src = oldScript.src;
+                s.src = resolvedSrc;
                 s.onload = resolve;
                 s.onerror = resolve;
                 dynView.appendChild(s);
               });
-            } else if (oldScript.textContent.trim()) {
-              const s = document.createElement('script');
-              s.textContent = prepareSubpageScriptCode(oldScript.textContent);
-              dynView.appendChild(s);
             }
           }
+
+          // Combine all inline scripts of the subpage so they share const/let/functions cleanly
+          const combinedInlineCode = scripts
+            .filter(s => !s.src && s.textContent.trim())
+            .map(s => s.textContent)
+            .join('\n;\n');
+
+          if (combinedInlineCode.trim()) {
+            const s = document.createElement('script');
+            s.textContent = prepareSubpageScriptCode(combinedInlineCode);
+            dynView.appendChild(s);
+          }
         } finally {
-          document.addEventListener = origDocAddEvent;
           window.addEventListener = origWinAddEvent;
+          setTimeout(() => { window.__voltActiveSubDoc = null; }, 0);
         }
 
-        // Fire all captured subpage ready/load callbacks now that the subpage DOM is mounted
         for (const cb of queuedReadyCallbacks) {
           try {
             cb.call(document, new Event('DOMContentLoaded'));
@@ -3351,7 +3565,6 @@
           }
         }
 
-        // Re-apply active language & ensure SPA hooks remain pinned
         changeLanguage(localStorage.getItem('volton_lang') || 'fr');
         window.navigate = navigateWithGlass;
         window.launchGame = launchVoltOnGame;
@@ -3375,7 +3588,7 @@
       document.getElementById('notif-menu')?.classList.remove('open');
       document.getElementById('home-search-results-dropdown')?.classList.remove('open');
 
-      let normalizedView = String(view || 'home').replace(/^\//, '').replace(/\.html$/i, '');
+      let normalizedView = String(view || 'home').replace(/^\/+/, '').replace(/\.html$/i, '');
       if (normalizedView === 'index') normalizedView = 'home';
       if (normalizedView === 'vip') normalizedView = 'elite-club';
 
@@ -3401,10 +3614,10 @@
       const href = link.getAttribute('href');
       if (!href || href.startsWith('http') || href.startsWith('//') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('#') || link.target === '_blank') return;
 
-      const urlObj = new URL(href, window.location.origin);
+      const urlObj = new URL(href, window.location.origin + '/');
       if (urlObj.origin !== window.location.origin) return;
 
-      const cleanName = urlObj.pathname.replace(/^\//, '').replace(/\.html$/i, '') || 'home';
+      const cleanName = urlObj.pathname.replace(/^\/+/, '').replace(/\.html$/i, '') || 'home';
       e.preventDefault();
 
       if (cleanName === 'home' || cleanName === 'index') {
@@ -3426,7 +3639,6 @@
         loadSubpageIntoViewport(resolved.view, resolved.param, resolved.extraQuery, false);
       }
     });
-
     function handleDownloadApp(e) {
       const href = document.getElementById('sidebar-app')?.getAttribute('href');
       if (!href || href === '#download-app') {
