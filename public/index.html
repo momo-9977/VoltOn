@@ -2143,8 +2143,6 @@
     let notificationsCache = [];
     let navRequestCounter = 0;
     let activeNavController = null;
-    window.__VOLTON_SPA_SHELL = true;
-
     const loadedExternalScripts = new Set([
       '/socket.io/socket.io.js',
       '/js/i18n.js',
@@ -2321,6 +2319,7 @@
       '404': '/404.html'
     };
 
+    // All views that require an authenticated account
     const PROTECTED_VIEWS = new Set([
       'deposit', 'withdraw', 'tip', 'vault', 'exchange',
       'transactions', 'my-bets', 'currency', 'settings',
@@ -2341,44 +2340,24 @@
     }
 
     function getAuthToken() {
-      return (
-        localStorage.getItem('volton_token') ||
-        localStorage.getItem('token') ||
-        localStorage.getItem('auth_token') ||
-        localStorage.getItem('jwt') ||
-        ''
-      );
+      return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
     }
 
     function isUserAuthenticated() {
-      return Boolean(getAuthToken());
+      return Boolean(getAuthToken() && currentUserData);
     }
 
-    function saveAuthSession(token, userObj = null) {
+    function saveAuthSession(token) {
       if (!token) return;
       localStorage.setItem('volton_token', token);
       localStorage.setItem('token', token);
-      localStorage.setItem('auth_token', token);
-      if (userObj && typeof userObj === 'object') {
-        try {
-          const serialized = JSON.stringify(userObj);
-          localStorage.setItem('volton_user', serialized);
-          localStorage.setItem('user', serialized);
-        } catch (e) {}
-      }
       document.cookie = `volton_token=${encodeURIComponent(token)}; path=/; max-age=2592000; SameSite=Lax`;
-      document.cookie = `token=${encodeURIComponent(token)}; path=/; max-age=2592000; SameSite=Lax`;
     }
 
     function clearAuthSession() {
       localStorage.removeItem('volton_token');
       localStorage.removeItem('token');
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('jwt');
-      localStorage.removeItem('volton_user');
-      localStorage.removeItem('user');
       document.cookie = 'volton_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-      document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
       currentUserData = null;
       userWalletsList = [];
       applyGuestOrAuthUI(false);
@@ -2779,6 +2758,7 @@
       const target = e.target.closest('button, a, div, span');
       if (!target) return;
 
+      // Guard sports odds buttons & bet submission buttons inside sports view
       const inSports = target.closest('#spa-dynamic-view') && currentSpaRoute === 'sports';
       if (inSports) {
         const onclickAttr = target.getAttribute('onclick') || '';
@@ -2861,7 +2841,7 @@
           showVoltToast(data.error === 'ACCOUNT_BANNED' ? t('account_banned') : t('invalid_creds'));
           return;
         }
-        saveAuthSession(data.token, data.user || null);
+        saveAuthSession(data.token);
         closeModal('auth-modal');
         showVoltToast(t('login_success'));
         await hydrateVoltOnHome();
@@ -2891,7 +2871,7 @@
           showVoltToast(data.error === 'USER_OR_EMAIL_EXISTS' ? t('user_exists') : (data.error || t('server_error')));
           return;
         }
-        saveAuthSession(data.token, data.user || null);
+        saveAuthSession(data.token);
         closeModal('auth-modal');
         showVoltToast(t('register_success'));
         await hydrateVoltOnHome();
@@ -2935,8 +2915,10 @@
         if (dict[key]) el.setAttribute('placeholder', dict[key]);
       });
 
-      applyGuestOrAuthUI(Boolean(getAuthToken()));
+      // Keep hero CTA label synced with auth status + selected language
+      applyGuestOrAuthUI(Boolean(getAuthToken() && currentUserData));
 
+      // Re-render dynamic lists so card labels (like Players / empty states) match the language
       if (homeBootstrapGames.length || homeRecentWins.length) {
         renderCarousels();
         renderHomeExplorer();
@@ -3039,65 +3021,6 @@
       return { view: 'home', param: '', extraQuery: '' };
     }
 
-    /**
-     * Neutralizes standalone subpage redirects back to "/" and prepares inline scripts
-     * so top-level `const`/`let` never clash across SPA navigations while global
-     * functions remain callable from inline `onclick` attributes.
-     */
-    function prepareSubpageScriptCode(rawCode) {
-      let code = String(rawCode || '');
-
-      // 1. Neutralize accidental standalone redirects back to root '/' or '/index.html'
-      code = code
-        .replace(/(window\.)?location\.replace\s*\(\s*['"`]\/(index\.html)?['"`]\s*\)/g, 'void 0')
-        .replace(/(window\.)?location\.assign\s*\(\s*['"`]\/(index\.html)?['"`]\s*\)/g, 'void 0')
-        .replace(/((?:window\.)?location(?:\.href)?)\s*=\s*['"`]\/(index\.html)?['"`]/g, 'void 0');
-
-      // 2. Expose top-level `async function name(` and `function name(` on `window`
-      //    when wrapped inside an async IIFE so inline `onclick="fn()"` always finds them.
-      const fnNames = [];
-      const fnRegex = /(?:^|\n)\s*(?:async\s+)?function\s+([a-zA-Z_$][\w$]*)\s*\(/g;
-      let match;
-      while ((match = fnRegex.exec(code)) !== null) {
-        if (match[1] && !fnNames.includes(match[1])) {
-          fnNames.push(match[1]);
-        }
-      }
-      const exportsSnippet = fnNames
-        .map(fn => `try { if (typeof ${fn} === 'function') window.${fn} = ${fn}; } catch(_e) {}`)
-        .join('\n');
-
-      return `(async function() {\n${code}\n${exportsSnippet}\n})();`;
-    }
-
-    async function fetchSubpageHtml(normalizedView, queryStr, signal) {
-      const candidates = [];
-      if (SPA_PAGE_FILES[normalizedView]) {
-        candidates.push(SPA_PAGE_FILES[normalizedView] + queryStr);
-      }
-      candidates.push(`/${encodeURIComponent(normalizedView)}.html${queryStr}`);
-      candidates.push(`/pages/${encodeURIComponent(normalizedView)}.html${queryStr}`);
-      candidates.push(`/views/${encodeURIComponent(normalizedView)}.html${queryStr}`);
-
-      const tried = new Set();
-      for (const url of candidates) {
-        if (tried.has(url)) continue;
-        tried.add(url);
-        try {
-          const res = await fetch(url, { credentials: 'same-origin', signal });
-          if (!res.ok) continue;
-          const htmlText = await res.text();
-          const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-          // Ignore if the server fallback returned the main index.html shell itself
-          if (doc.getElementById('spa-home-view')) continue;
-          return { ok: true, doc };
-        } catch (err) {
-          if (err && err.name === 'AbortError') throw err;
-        }
-      }
-      return { ok: false, doc: null };
-    }
-
     async function loadSubpageIntoViewport(view, param = '', extraQuery = '', pushHistory = true) {
       const homeView = document.getElementById('spa-home-view');
       const dynView = document.getElementById('spa-dynamic-view');
@@ -3105,6 +3028,7 @@
 
       let normalizedView = (!view || view === 'index') ? 'home' : (view === 'vip' ? 'elite-club' : view);
 
+      // Block protected routes if user is not logged in
       if (PROTECTED_VIEWS.has(normalizedView) && !getAuthToken()) {
         showVoltToast(normalizedView === 'game' ? t('auth_required_play') : t('auth_required_page'));
         openAuthModal('login');
@@ -3141,6 +3065,7 @@
         return;
       }
 
+      const fileUrl = SPA_PAGE_FILES[normalizedView] || '/404.html';
       const params = new URLSearchParams(extraQuery || '');
       if (param) {
         if (normalizedView === 'game') params.set('slug', param);
@@ -3179,32 +3104,24 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       try {
-        const fetched = await fetchSubpageHtml(normalizedView, queryStr, activeNavController.signal);
+        const res = await fetch(fileUrl + queryStr, {
+          credentials: 'same-origin',
+          signal: activeNavController.signal
+        });
+        if (reqId !== navRequestCounter) return;
+        if (!res.ok && normalizedView !== '404') {
+          return loadSubpageIntoViewport('404', '', '', false);
+        }
+        const htmlText = await res.text();
         if (reqId !== navRequestCounter) return;
 
-        if (!fetched.ok || !fetched.doc) {
-          if (normalizedView !== '404') {
-            return loadSubpageIntoViewport('404', '', '', false);
-          }
-          dynView.innerHTML = `
-            <div style="background:var(--bg-surface);border:1px solid var(--border-color);border-radius:14px;padding:36px 20px;text-align:center;margin-top:12px;">
-              <h2 style="font-size:28px;font-weight:900;color:var(--accent);margin-bottom:8px;">404</h2>
-              <p style="color:var(--text-secondary);margin-bottom:16px;">Page introuvable</p>
-              <button type="button" class="btn btn-accent btn-sm" onclick="navigateWithGlass('home')">${escapeHtml(t('home'))}</button>
-            </div>
-          `;
-          return;
-        }
-
-        const doc = fetched.doc;
+        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
         if (doc.title) {
           document.title = doc.title;
         }
 
-        // Remove duplicate chrome/shell elements from the fetched subpage
-        doc.querySelectorAll('header.topbar, aside.sidebar, nav.mob-bar, nav.mobile-bottom-bar, footer.global-footer, #volton-slide-bar').forEach(el => el.remove());
+        doc.querySelectorAll('header.topbar, aside.sidebar, nav.mob-bar, nav.mobile-bottom-bar, #volton-slide-bar').forEach(el => el.remove());
 
-        // Inject subpage styles cleanly
         document.querySelectorAll('style[data-spa-substyle]').forEach(s => s.remove());
         doc.querySelectorAll('style').forEach(st => {
           const cloneStyle = document.createElement('style');
@@ -3213,86 +3130,32 @@
           document.head.appendChild(cloneStyle);
         });
 
-        // Inject subpage stylesheet links if not already present
-        doc.querySelectorAll('link[rel="stylesheet"]').forEach(lnk => {
-          const href = lnk.getAttribute('href');
-          if (href && !document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) {
-            const newLink = document.createElement('link');
-            newLink.rel = 'stylesheet';
-            newLink.href = href;
-            document.head.appendChild(newLink);
-          }
-        });
-
         const bodyClone = doc.body.cloneNode(true);
         const scripts = Array.from(bodyClone.querySelectorAll('script'));
         scripts.forEach(s => s.remove());
-
-        // Prevent standard HTML forms inside subpages from reloading the page to '/'
-        bodyClone.querySelectorAll('form').forEach(f => {
-          if (!f.getAttribute('action') && !f.getAttribute('onsubmit')) {
-            f.setAttribute('onsubmit', 'event.preventDefault();');
-          }
-        });
-
         dynView.innerHTML = bodyClone.innerHTML;
 
-        // Capture any DOMContentLoaded / load listeners registered by subpage scripts
-        // (since DOMContentLoaded has already fired in the main SPA shell!)
-        const queuedReadyCallbacks = [];
-        const origDocAddEvent = document.addEventListener.bind(document);
-        const origWinAddEvent = window.addEventListener.bind(window);
-
-        document.addEventListener = function(type, listener, options) {
-          if (type === 'DOMContentLoaded' && typeof listener === 'function') {
-            queuedReadyCallbacks.push(listener);
-            return;
-          }
-          return origDocAddEvent(type, listener, options);
-        };
-        window.addEventListener = function(type, listener, options) {
-          if ((type === 'DOMContentLoaded' || type === 'load') && typeof listener === 'function') {
-            queuedReadyCallbacks.push(listener);
-            return;
-          }
-          return origWinAddEvent(type, listener, options);
-        };
-
-        try {
-          for (const oldScript of scripts) {
-            if (reqId !== navRequestCounter) return;
-            if (oldScript.src) {
-              const scriptPath = new URL(oldScript.src, window.location.origin).pathname;
-              if (loadedExternalScripts.has(scriptPath)) continue;
-              loadedExternalScripts.add(scriptPath);
-              await new Promise((resolve) => {
-                const s = document.createElement('script');
-                s.src = oldScript.src;
-                s.onload = resolve;
-                s.onerror = resolve;
-                dynView.appendChild(s);
-              });
-            } else if (oldScript.textContent.trim()) {
+        for (const oldScript of scripts) {
+          if (reqId !== navRequestCounter) return;
+          if (oldScript.src) {
+            const scriptPath = new URL(oldScript.src, window.location.origin).pathname;
+            if (loadedExternalScripts.has(scriptPath)) continue;
+            loadedExternalScripts.add(scriptPath);
+            await new Promise((resolve) => {
               const s = document.createElement('script');
-              s.textContent = prepareSubpageScriptCode(oldScript.textContent);
+              s.src = oldScript.src;
+              s.onload = resolve;
+              s.onerror = resolve;
               dynView.appendChild(s);
-            }
-          }
-        } finally {
-          document.addEventListener = origDocAddEvent;
-          window.addEventListener = origWinAddEvent;
-        }
-
-        // Fire all captured subpage ready/load callbacks now that the subpage DOM is mounted
-        for (const cb of queuedReadyCallbacks) {
-          try {
-            cb.call(document, new Event('DOMContentLoaded'));
-          } catch (cbErr) {
-            console.warn('VoltOn subpage init callback warning:', cbErr);
+            });
+          } else if (oldScript.textContent.trim()) {
+            const s = document.createElement('script');
+            s.textContent = oldScript.textContent;
+            dynView.appendChild(s);
           }
         }
 
-        // Re-apply active language & ensure SPA hooks remain pinned
+        // Re-apply active language to newly injected subpage elements and re-pin SPA hooks
         changeLanguage(localStorage.getItem('volton_lang') || 'fr');
         window.navigate = navigateWithGlass;
         window.launchGame = launchVoltOnGame;
@@ -3326,7 +3189,7 @@
         openAuthModal('login');
         return;
       }
-      if (tok) saveAuthSession(tok, currentUserData);
+      if (tok) saveAuthSession(tok);
 
       if (normalizedView !== 'home' && !SPA_PAGE_FILES[normalizedView]) {
         normalizedView = '404';
@@ -3836,17 +3699,16 @@
       syncBetslipBadge();
 
       const tok = getAuthToken();
-      applyGuestOrAuthUI(Boolean(tok));
+      applyGuestOrAuthUI(false);
 
       if (tok) {
-        saveAuthSession(tok, currentUserData);
+        saveAuthSession(tok);
         const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + tok } }).catch(() => null);
         if (meRes && meRes.ok) {
           const me = await meRes.json();
           currentUserData = me.user || null;
           userWalletsList = Array.isArray(me.wallets) ? me.wallets : [];
-          saveAuthSession(tok, currentUserData);
-          applyGuestOrAuthUI(true);
+          applyGuestOrAuthUI(Boolean(currentUserData));
 
           if (me.user) {
             document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
@@ -3860,7 +3722,7 @@
           }
           applyActiveWalletDisplay();
           loadNotificationsFromApi();
-        } else if (meRes && (meRes.status === 401 || meRes.status === 403)) {
+        } else if (meRes && meRes.status === 401) {
           clearAuthSession();
           initVoltSocket(null);
           renderNotificationsList([]);
@@ -3933,11 +3795,7 @@
       if (e.key === 'volton_currency') applyActiveWalletDisplay();
       if (e.key === 'volton_betslip' || e.key === 'betslip') syncBetslipBadge();
     });
-    document.addEventListener('DOMContentLoaded', () => {
-      window.navigate = navigateWithGlass;
-      window.launchGame = launchVoltOnGame;
-      hydrateVoltOnHome();
-    });
+    document.addEventListener('DOMContentLoaded', hydrateVoltOnHome);
   </script>
 </body>
 </html>
