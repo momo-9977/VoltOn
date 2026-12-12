@@ -1237,6 +1237,52 @@
       .q-btn { font-size: 10px; }
     }
 
+
+    /* Final interaction polish: compact square bank tiles, quiet receipt attachment, smooth steps. */
+    html { scroll-behavior: smooth; }
+    .bank-cards-grid {
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 12px;
+    }
+    .bank-card {
+      aspect-ratio: 1 / 1;
+      min-height: 145px;
+      padding: 13px;
+      justify-content: space-between;
+      border-radius: 17px;
+      transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
+    }
+    .bank-card-name strong { font-size: 13px; line-height: 1.35; }
+    .bank-card-limits { gap: 5px; padding-top: 8px; }
+    .bank-limit-item strong { font-size: 10.5px; }
+    .bank-flow-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .bank-action {
+      border:1px solid rgba(167,196,178,.38); background:rgba(167,196,178,.12); color:#DDE9E1;
+      border-radius:10px; padding:9px 12px; font-size:11.5px; font-weight:800; cursor:pointer;
+      transition:background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .bank-action:hover { background:rgba(167,196,178,.2); border-color:var(--accent); transform:translateY(-1px); }
+    .bank-action.secondary { background:rgba(255,255,255,.035); border-color:var(--border-color); color:var(--text-secondary); }
+    .preview-card { padding:9px 11px; margin-top:9px; }
+    .preview-card img { display:none !important; }
+    .preview-footer { min-height:24px; }
+    #deposit-details-and-form { animation: depositStepIn .28s ease both; }
+    @keyframes depositStepIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    @media (max-width:640px) {
+      .bank-cards-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+      .bank-card { min-height:138px; padding:11px; }
+      .bank-icon-box { width:32px; height:32px; }
+      .bank-card-limits { align-items:flex-start; }
+      .bank-limit-item span { font-size:9px; }
+      .bank-limit-item strong { font-size:9.5px; }
+      .bank-flow-actions { display:grid; grid-template-columns:1fr 1fr; }
+      .bank-action:last-child { grid-column:1/-1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior:auto; }
+      *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -1416,6 +1462,11 @@
               </div>
             </div>
             <div class="hint-note" id="bank-instructions"></div>
+            <div class="bank-flow-actions" id="bank-flow-actions">
+              <button type="button" class="bank-action secondary" onclick="backToBankCards()" data-bank-action="back" data-i18n="bank_action_back">تغيير البنك</button>
+              <button type="button" class="bank-action secondary" onclick="cancelBankDeposit()" data-bank-action="cancel" data-i18n="bank_action_cancel">إلغاء العملية</button>
+              <button type="button" class="bank-action" onclick="switchDepositCategory('crypto')" data-bank-action="method" data-i18n="bank_action_method">تغيير وسيلة الدفع</button>
+            </div>
           </div>
 
           <!-- Crypto TXID Input -->
@@ -1540,6 +1591,7 @@
           click_to_choose_net: 'اضغط لاختيار الشبكة',
           wallet_bal_label: 'رصيدك',
           bank_click_prompt: 'اضغط على بطاقة البنك أعلاه لإدخال المبلغ وإظهار معلومات التحويل البنكي',
+          bank_action_back: 'تغيير البنك', bank_action_cancel: 'إلغاء العملية', bank_action_method: 'تغيير وسيلة الدفع', bank_min_default: '50 MAD',
           no_banks_admin: 'لا توجد حسابات بنكية مضافة حالياً في لوحة التحكم.',
           min_dep_lbl: 'أقل مبلغ للإيداع',
           max_dep_lbl: 'أقصى مبلغ للإيداع',
@@ -1593,6 +1645,7 @@
           click_to_choose_net: 'Cliquez pour choisir',
           wallet_bal_label: 'Votre solde',
           bank_click_prompt: 'Cliquez sur une carte bancaire ci-dessus pour saisir le montant et afficher les coordonnées.',
+          bank_action_back: 'Changer de banque', bank_action_cancel: 'Annuler', bank_action_method: 'Changer de méthode', bank_min_default: '50 MAD',
           no_banks_admin: 'Aucun compte bancaire configuré dans le panneau d’administration.',
           min_dep_lbl: 'Dépôt min.',
           max_dep_lbl: 'Dépôt max.',
@@ -1646,6 +1699,7 @@
           click_to_choose_net: 'Click to select network',
           wallet_bal_label: 'Your balance',
           bank_click_prompt: 'Tap a bank card above to enter the amount and reveal transfer details.',
+          bank_action_back: 'Change bank', bank_action_cancel: 'Cancel deposit', bank_action_method: 'Change payment method', bank_min_default: '50 MAD',
           no_banks_admin: 'No bank accounts configured in the admin panel yet.',
           min_dep_lbl: 'Min deposit',
           max_dep_lbl: 'Max deposit',
@@ -1827,10 +1881,10 @@
           currency: b.currency || b.currency_code || 'MAD',
           account_name:
             b.account_name || b.beneficiary_name || b.holder_name ||
-            b.beneficiary || b.account_holder || '',
+            b.beneficiary || b.account_holder || b.accountName || '',
           account_number:
             b.account_number || b.rib_number || b.rib ||
-            b.iban || b.address || b.wallet_address || '',
+            b.iban || b.address || b.wallet_address || b.ribNumber || '',
           min_amount: b.min_amount ?? b.min_deposit ?? b.minimum_amount ?? '',
           max_amount: b.max_amount ?? b.max_deposit ?? b.maximum_amount ?? '',
           instructions: b.instructions || b.deposit_instructions || '',
@@ -1945,7 +1999,16 @@
       function renderCryptoCoinsDropdown() {
         const groups = buildCryptoGroups();
         const listEl = document.getElementById('method-dropdown-list');
-
+        if (!groups.length) {
+          selectedMethod = null;
+          listEl.innerHTML = `<div class="picker-item"><div class="picker-item-meta"><strong>${esc(t('no_addr_admin'))}</strong></div></div>`;
+          document.getElementById('selected-method-code').textContent = '—';
+          document.getElementById('selected-method-name').textContent = '—';
+          document.getElementById('selected-coin-bal').textContent = '0.00';
+          document.getElementById('network-picker').style.display = 'none';
+          window.updatePaymentDetails();
+          return;
+        }
         if (!groups.some((g) => g.key === selectedCoinGroup)) {
           selectedCoinGroup = groups[0].key;
         }
@@ -1982,6 +2045,7 @@
 
       function applyCryptoGroupSelection(groupKey) {
         const groups = buildCryptoGroups();
+        if (!groups.length) { selectedMethod = null; return; }
         const grp = groups.find((g) => g.key === groupKey) || groups[0];
         selectedCoinGroup = grp.key;
 
@@ -2053,7 +2117,7 @@
           .map((b, idx) => {
             const isSelected = idx === selectedBankIndex;
             const cur = b.currency || 'MAD';
-            const minVal = b.min_amount != null && b.min_amount !== '' ? `${Number(b.min_amount)} ${cur}` : `50 ${cur}`;
+            const minVal = b.min_amount != null && b.min_amount !== '' ? `${Number(b.min_amount)} ${cur}` : (cur === 'MAD' ? '50 MAD' : `5 ${cur}`);
             const maxVal = b.max_amount != null && b.max_amount !== '' ? `${Number(b.max_amount)} ${cur}` : t('unlimited_lbl');
 
             return `
@@ -2098,16 +2162,40 @@
       }
 
       window.selectBankCard = function (idx) {
+        if (!allBankMethods[idx]) return;
         selectedBankIndex = idx;
         selectedMethod = allBankMethods[idx];
         renderBankCards();
+        requestAnimationFrame(() => {
+          document.getElementById('deposit-details-and-form')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      };
+
+      window.backToBankCards = function () {
+        selectedBankIndex = -1;
+        selectedMethod = null;
+        window.clearReceiptImage();
+        renderBankCards();
+        requestAnimationFrame(() => {
+          document.getElementById('bank-flow-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      };
+
+      window.cancelBankDeposit = function () {
+        selectedBankIndex = -1;
+        selectedMethod = null;
+        window.clearReceiptImage();
+        const amountInput = document.getElementById('dep-amount');
+        if (amountInput) amountInput.value = '20';
+        renderBankCards();
+        showToast(getLang() === 'ar' ? 'تم إلغاء عملية الإيداع' : getLang() === 'fr' ? 'Dépôt annulé' : 'Deposit cancelled');
+        requestAnimationFrame(() => {
+          document.getElementById('bank-flow-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
       };
 
       function getBankConversionRate(methodObj) {
-        const methodRate = Number(methodObj?.rate || methodObj?.exchange_rate);
-        if (Number.isFinite(methodRate) && methodRate > 0) return methodRate;
-        const adminRate = Number(adminSettings?.usd_to_mad);
-        if (Number.isFinite(adminRate) && adminRate > 0) return adminRate;
+        // Bank transfer conversion requested for VoltOn: 1 USD = 10 MAD.
         return 10;
       }
 
@@ -2159,9 +2247,11 @@
           }
         } else if (selectedMethod) {
           const cur = (selectedMethod.currency || 'MAD').toUpperCase();
-          const minVal = selectedMethod.min_amount ? `${Number(selectedMethod.min_amount)} ${cur}` : '';
-          const maxVal = selectedMethod.max_amount ? ` - Max: ${Number(selectedMethod.max_amount)} ${cur}` : '';
-          limitsTag.textContent = minVal ? `Min: ${minVal}${maxVal}` : '';
+          const minRaw = Number(selectedMethod.min_amount || (cur === 'MAD' ? 50 : 5));
+          const maxRaw = Number(selectedMethod.max_amount || 0);
+          const minVal = `${minRaw} ${cur}`;
+          const maxVal = maxRaw > 0 ? ` - Max: ${maxRaw} ${cur}` : '';
+          limitsTag.textContent = `Min: ${minVal}${maxVal}`;
 
           const holder =
             selectedMethod.account_name ||
@@ -2314,7 +2404,8 @@
           // The admin page stores bank accounts as fiatBanks (bank_name,
           // beneficiary_name, rib_number), while older bootstrap payloads may
           // expose them inside paymentMethods. Support both response shapes.
-          const rawMethods = (boot.paymentMethods || boot.payment_methods || []).filter(
+          const methodsPayload = boot.paymentMethods || boot.payment_methods || [];
+          const rawMethods = (Array.isArray(methodsPayload) ? methodsPayload : []).filter(
             (m) => m && String(m.type || '').toLowerCase() !== 'withdraw' && isActivePaymentMethod(m)
           );
 
@@ -2418,7 +2509,7 @@
           if (!addr) {
             return showToast(t('no_addr_admin'));
           }
-          const minUsd = Number(selectedMethod?.min_amount || 0);
+          const minUsd = Number(selectedMethod?.min_amount || 5);
           const maxUsd = Number(selectedMethod?.max_amount || 0);
           if (minUsd > 0 && amount < minUsd) {
             return showToast(`${t('err_min_amt')} $${minUsd}`);
@@ -2435,7 +2526,7 @@
           }
           const cur = (selectedMethod.currency || 'MAD').toUpperCase();
           const rate = getBankConversionRate(selectedMethod);
-          const minRaw = Number(selectedMethod.min_amount || 0);
+          const minRaw = Number(selectedMethod.min_amount || (cur === 'MAD' ? 50 : 5));
           const maxRaw = Number(selectedMethod.max_amount || 0);
           const minUsd = cur === 'USD' || cur === 'USDT' ? minRaw : minRaw / rate;
           const maxUsd = cur === 'USD' || cur === 'USDT' ? maxRaw : maxRaw / rate;
@@ -2479,8 +2570,10 @@
                 selectedMethod?.name ||
                 (activeCategory === 'bank' ? 'Bank Deposit' : `${selectedCoinGroup} (${selectedNetworkCode})`),
               network: activeCategory === 'bank' ? 'BANK' : selectedNetworkCode,
-              currency: selectedMethod?.currency || selectedCoinGroup || 'USDT',
+              currency: activeCategory === 'bank' ? 'USD' : selectedCoinGroup,
               amount,
+              bank_currency: activeCategory === 'bank' ? (selectedMethod?.currency || 'MAD') : null,
+              bank_amount: activeCategory === 'bank' ? Number((amount * getBankConversionRate(selectedMethod)).toFixed(2)) : null,
               txid: finalTxid,
               phone: phone || null,
               receipt_image: activeCategory === 'bank' ? receiptBase64 : null,
