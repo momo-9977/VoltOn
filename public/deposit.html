@@ -1805,11 +1805,43 @@
       };
 
       function isBankMethod(m) {
-        const cat = String(m.category || m.method_type || m.group || '').toLowerCase();
-        const name = String(m.name || '').toLowerCase();
+        const cat = String(m.category || m.method_type || m.group || m.type || '').toLowerCase();
+        const name = String(m.name || m.bank_name || '').toLowerCase();
         const curr = String(m.currency || '').toLowerCase();
-        if (cat.includes('bank') || cat.includes('بنك') || cat.includes('virement')) return true;
+        if (
+          cat.includes('bank') || cat.includes('fiat_bank') ||
+          cat.includes('بنك') || cat.includes('virement')
+        ) return true;
         return /bank|cih|attijari|barid|bmce|chaabi|societe|sgmb|virement|rib|بنك|التجاري|البريد/.test(name) || curr === 'mad';
+      }
+
+      // توحيد أسماء حقول البنك القادمة من لوحة التحكم أو من paymentMethods.
+      function normalizeBankMethod(bank) {
+        const b = bank || {};
+        return {
+          ...b,
+          id: b.id ?? b.bank_id ?? null,
+          type: b.type || 'bank',
+          category: b.category || b.method_type || 'bank',
+          name: b.name || b.bank_name || b.title || 'Bank',
+          currency: b.currency || b.currency_code || 'MAD',
+          account_name:
+            b.account_name || b.beneficiary_name || b.holder_name ||
+            b.beneficiary || b.account_holder || '',
+          account_number:
+            b.account_number || b.rib_number || b.rib ||
+            b.iban || b.address || b.wallet_address || '',
+          min_amount: b.min_amount ?? b.min_deposit ?? b.minimum_amount ?? '',
+          max_amount: b.max_amount ?? b.max_deposit ?? b.maximum_amount ?? '',
+          instructions: b.instructions || b.deposit_instructions || '',
+          is_active: b.is_active ?? b.active ?? 1
+        };
+      }
+
+      function isActivePaymentMethod(m) {
+        const active = m?.is_active ?? m?.active ?? 1;
+        const status = String(m?.status || '').toLowerCase();
+        return !(active === false || Number(active) === 0 || status === 'inactive' || status === 'disabled');
       }
 
       function updateCategoryLabels() {
@@ -2278,11 +2310,35 @@
 
           const boot = bootRes.ok ? await bootRes.json() : {};
           adminSettings = boot.settings || {};
+
+          // The admin page stores bank accounts as fiatBanks (bank_name,
+          // beneficiary_name, rib_number), while older bootstrap payloads may
+          // expose them inside paymentMethods. Support both response shapes.
           const rawMethods = (boot.paymentMethods || boot.payment_methods || []).filter(
-            (m) => m && m.type !== 'withdraw' && m.is_active !== 0 && m.status !== 'inactive'
+            (m) => m && String(m.type || '').toLowerCase() !== 'withdraw' && isActivePaymentMethod(m)
           );
+
+          const configuredBanks = [
+            ...(Array.isArray(boot.fiatBanks) ? boot.fiatBanks : []),
+            ...(Array.isArray(boot.fiat_banks) ? boot.fiat_banks : []),
+            ...(Array.isArray(boot.bankAccounts) ? boot.bankAccounts : []),
+            ...(Array.isArray(boot.bank_accounts) ? boot.bank_accounts : [])
+          ].filter(isActivePaymentMethod);
+
+          const paymentMethodBanks = rawMethods.filter(isBankMethod);
+          const bankMap = new Map();
+          [...configuredBanks.map(normalizeBankMethod), ...paymentMethodBanks.map(normalizeBankMethod)]
+            .forEach((bank, index) => {
+              const key = bank.id != null
+                ? `id:${bank.id}`
+                : `bank:${String(bank.bank_name || bank.name).toLowerCase()}|${String(bank.rib_number || bank.account_number)}`;
+              if (!bankMap.has(key) || index >= configuredBanks.length) bankMap.set(key, bank);
+            });
+
+          allBankMethods = Array.from(bankMap.values());
           allCryptoMethods = rawMethods.filter((m) => !isBankMethod(m));
-          allBankMethods = rawMethods.filter((m) => isBankMethod(m));
+          selectedBankIndex = -1;
+          selectedMethod = null;
 
           window.switchDepositCategory('crypto');
           loadDepositsHistory();
