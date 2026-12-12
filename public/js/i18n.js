@@ -1038,7 +1038,9 @@ const I18N = {
   }
 };
 
-let currentLang = localStorage.getItem('volton_lang') || 'fr';
+const savedLang = localStorage.getItem('volton_lang');
+let currentLang = (savedLang && I18N[savedLang]) ? savedLang : 'fr';
+window.currentLang = currentLang;
 
 function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.fr[key] || key;
@@ -1047,6 +1049,7 @@ function t(key) {
 function applyI18nBundle(lang) {
   const targetLang = I18N[lang] ? lang : (I18N[currentLang] ? currentLang : 'fr');
   currentLang = targetLang;
+  window.currentLang = targetLang;
   localStorage.setItem('volton_lang', targetLang);
 
   const dir = I18N[targetLang].dir;
@@ -1055,6 +1058,11 @@ function applyI18nBundle(lang) {
   if (document.body) {
     document.body.dir = dir;
     document.body.classList.toggle('rtl', dir === 'rtl');
+  }
+
+  const langSel = document.getElementById('sidebar-lang-select');
+  if (langSel && langSel.value !== targetLang) {
+    langSel.value = targetLang;
   }
 
   document.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -1083,7 +1091,12 @@ function applyI18nBundle(lang) {
 window.I18N = I18N;
 window.t = t;
 window.applyI18nBundle = applyI18nBundle;
+window.applyLanguage = applyI18nBundle;
 
-document.addEventListener('DOMContentLoaded', () => {
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    applyI18nBundle(currentLang);
+  });
+} else {
   applyI18nBundle(currentLang);
-});
+}

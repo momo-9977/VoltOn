@@ -202,10 +202,10 @@
     .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #FCA5A5; }
     .btn-danger:hover { background: var(--danger); color: #FFF; }
 
-    /* Centered Wallet Pill + In-Game Badge */
+    /* Centered Wallet Pill (Hidden for guests by default) */
     .wallet-pill {
       position: relative;
-      display: flex;
+      display: none;
       align-items: center;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
@@ -625,20 +625,19 @@
       box-shadow: 0 0 8px var(--cyan);
     }
 
-    /* ================= 3. SEARCH BAR + PROMO STRIP ================= */
-    .quick-search-bar { position: relative; margin-bottom: 12px; }
+    /* ================= 3. SEARCH BAR + LIVE DROPDOWN + PROMO BANNER ================= */
+    .quick-search-bar { position: relative; margin-bottom: 12px; z-index: 40; }
     .quick-search-bar input {
       width: 100%;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 11px 14px 11px 38px;
+      padding: 11px 38px 11px 38px;
       color: #FFFFFF;
       font-size: 13px;
       font-weight: 600;
     }
-    html[dir="rtl"] .quick-search-bar input { padding: 11px 38px 11px 14px; }
-    .quick-search-bar svg {
+    .quick-search-bar svg.search-ico {
       position: absolute;
       left: 13px;
       top: 50%;
@@ -646,29 +645,134 @@
       color: var(--text-muted);
       pointer-events: none;
     }
-    html[dir="rtl"] .quick-search-bar svg { left: auto; right: 13px; }
+    html[dir="rtl"] .quick-search-bar svg.search-ico { left: auto; right: 13px; }
+    .search-clear-btn {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    html[dir="rtl"] .search-clear-btn { right: auto; left: 11px; }
+    .search-clear-btn:hover { color: #FFFFFF; border-color: var(--accent); }
 
+    .search-live-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.85);
+      display: none;
+      max-height: 360px;
+      overflow-y: auto;
+      z-index: 900;
+    }
+    .search-live-dropdown.open { display: block; }
+    .search-result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .search-result-row:hover { background: var(--bg-elevated); }
+    .search-result-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .search-result-thumb {
+      width: 38px;
+      height: 46px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--bg-card);
+      flex-shrink: 0;
+    }
+
+    /* Responsive Hero Promo Banner (PC & Mobile balanced) */
     .hero-banner-slot {
       width: 100%;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--border-strong);
-      background: linear-gradient(90deg, #131B26 0%, #192434 50%, #131B26 100%);
+      background: linear-gradient(110deg, #101824 0%, #162233 50%, #0F1722 100%);
       margin-bottom: 18px;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
+      min-height: 110px;
     }
-    .hero-banner-slot img { width: 100%; max-height: 200px; object-fit: cover; display: block; }
+    .hero-banner-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      overflow: hidden;
+      background: #0D131D;
+    }
+    .hero-banner-bg-blur {
+      position: absolute;
+      inset: -14px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(18px) brightness(0.45);
+      transform: scale(1.08);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .hero-banner-slot img.banner-main-img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    @media (min-width: 769px) {
+      .hero-banner-slot {
+        min-height: 185px;
+        max-height: 300px;
+      }
+      .hero-banner-slot img.banner-main-img {
+        height: 240px;
+        max-height: 300px;
+        object-fit: cover;
+      }
+      .banner-placeholder {
+        padding: 24px 30px !important;
+        min-height: 130px;
+      }
+      .banner-placeholder .bp-title {
+        font-size: 20px !important;
+      }
+    }
     .banner-placeholder {
       width: 100%;
-      padding: 13px 16px;
+      padding: 15px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      background: linear-gradient(120deg, rgba(6, 182, 212, 0.14), rgba(0, 231, 1, 0.12));
+      gap: 14px;
+      background:
+        radial-gradient(circle at 88% 50%, rgba(0, 231, 1, 0.2), transparent 52%),
+        linear-gradient(120deg, rgba(6, 182, 212, 0.16), rgba(0, 231, 1, 0.12));
     }
 
     /* ================= 4. HORIZONTAL CAROUSEL SECTIONS ================= */
@@ -1240,6 +1344,7 @@
       html[dir="rtl"] body.chat-open .main-content { margin-left: 0 !important; margin-right: 0 !important; padding: 10px 10px 0; }
       .volton-hero { padding: 18px 16px; border-radius: 14px; }
       .hero-title { font-size: 20px; margin-bottom: 12px; }
+      .hero-banner-slot img.banner-main-img { max-height: 190px; }
       .game-poster-card { flex: 0 0 112px; }
       .sport-poster-card { flex: 0 0 118px; }
       .games-grid-compact { grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -1284,7 +1389,8 @@
     </div>
 
     <div class="topbar-center">
-      <div class="wallet-pill" id="wallet-pill-box">
+      <!-- Shown ONLY when user is logged in -->
+      <div class="wallet-pill" id="wallet-pill-box" style="display:none;">
         <span class="wallet-in-game-badge" id="wallet-in-game-badge" data-i18n="in_game">En jeu</span>
         <button type="button" class="wallet-balance-btn" id="wallet-dropdown-btn" onclick="toggleWalletCurrenciesMenu(event)">
           <span id="active-currency-badge" style="color:var(--accent);font-weight:900;">USDT</span>
@@ -1580,17 +1686,28 @@
           </div>
         </section>
 
-        <!-- 3. SEARCH BAR & PROMO STRIP -->
+        <!-- 3. SEARCH BAR (WITH LIVE DROPDOWN) & RESPONSIVE PROMO BANNER -->
         <div class="quick-search-bar" id="home-search-wrap">
-          <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="home-explorer-search" data-i18n-placeholder="search_game" placeholder="Rechercher un jeu..." oninput="renderHomeExplorer()" />
+          <svg class="svg-ico search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input
+            type="text"
+            id="home-explorer-search"
+            data-i18n-placeholder="search_game"
+            placeholder="Rechercher un jeu..."
+            autocomplete="off"
+            oninput="handleHomeSearchInput()"
+            onfocus="handleHomeSearchInput()"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();scrollToExplorerResults();}"
+          />
+          <button type="button" class="search-clear-btn" id="home-search-clear-btn" onclick="clearHomeSearch()" aria-label="Effacer">✕</button>
+          <div class="search-live-dropdown" id="home-search-results-dropdown"></div>
         </div>
 
         <section class="hero-banner-slot" id="hero-banner-slot">
           <div class="banner-placeholder">
             <div>
-              <div style="font-size:10.5px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:0.6px;">BONUS EXCLUSIF</div>
-              <div style="font-size:14px;font-weight:900;color:#FFFFFF;">$15 FREE BONUS + JUSQU'À $30,000</div>
+              <div style="font-size:10.5px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:0.6px;" data-i18n="exclusive_bonus_tag">BONUS EXCLUSIF</div>
+              <div class="bp-title" style="font-size:14px;font-weight:900;color:#FFFFFF;" data-i18n="exclusive_bonus_title">$15 FREE BONUS + JUSQU'À $30,000</div>
             </div>
             <button type="button" class="btn btn-accent btn-sm" onclick="navigateWithGlass('rewards')" data-i18n="claim">Réclamer</button>
           </div>
@@ -1711,10 +1828,10 @@
       <footer class="global-footer">
         <div class="footer-about-box">
           <h3>VoltOn Online Casino & Sportsbook</h3>
-          <p class="footer-about-text" id="footer-about-text">
+          <p class="footer-about-text" id="footer-about-text" data-i18n="footer_about_desc">
             VoltOn est une plateforme internationale de casino en ligne et de paris sportifs offrant des milliers de machines à sous certifiées Provably Fair, des tables avec croupiers en direct et des retraits crypto et fiat instantanés. Profitez du programme VIP VoltOn Elite Club avec cashback quotidien et tournois exclusifs.
           </p>
-          <button type="button" class="read-more-btn" onclick="toggleFooterAbout(this)" data-i18n="show_more">Afficher plus ▾</button>
+          <button type="button" class="read-more-btn" id="footer-read-more-btn" onclick="toggleFooterAbout(this)" data-i18n="show_more">Afficher plus ▾</button>
         </div>
 
         <div class="footer-social-row">
@@ -1773,7 +1890,7 @@
         </div>
 
         <div class="footer-bottom">
-          <div>© 2026 VoltOn. Tous droits réservés.</div>
+          <div data-i18n="footer_rights">© 2026 VoltOn. Tous droits réservés.</div>
           <div style="display:flex;align-items:center;gap:10px;">
             <span class="badge-18">18+</span>
             <span>Provably Fair Verified</span>
@@ -1835,7 +1952,7 @@
       <button type="button" class="modal-close" onclick="closeAllDrawers()" aria-label="Fermer" title="Fermer">✕</button>
     </div>
     <div id="betslip-items" style="flex:1;overflow-y:auto;padding:12px;">
-      <div style="text-align:center;color:var(--text-muted);font-size:12px;margin-top:30px;">Aucune sélection dans votre coupon.</div>
+      <div style="text-align:center;color:var(--text-muted);font-size:12px;margin-top:30px;" data-i18n="no_betslip_items">Aucune sélection dans votre coupon.</div>
     </div>
     <div style="padding:12px;border-top:1px solid var(--border-color);background:var(--bg-card);">
       <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;">
@@ -1850,7 +1967,7 @@
         <span data-i18n="potential_win">Gain potentiel</span>
         <strong id="betslip-potential" style="color:var(--accent);">5.00 USDT</strong>
       </div>
-      <button type="button" class="btn btn-accent btn-block" onclick="if(typeof submitSportsBet==='function') submitSportsBet(); else navigateWithGlass('sports');" data-i18n="place_bet">Placer le pari</button>
+      <button type="button" class="btn btn-accent btn-block" onclick="handleProtectedSportsBet()" data-i18n="place_bet">Placer le pari</button>
     </div>
   </aside>
 
@@ -1858,22 +1975,22 @@
   <div class="modal-backdrop" id="rain-modal">
     <div class="modal-box" style="max-width:410px;">
       <div class="modal-header">
-        <h3>🌧️ Faire pleuvoir (Rain USDT)</h3>
+        <h3 data-i18n="rain_title">🌧️ Faire pleuvoir (Rain USDT)</h3>
         <button type="button" class="modal-close" onclick="closeModal('rain-modal')">✕</button>
       </div>
       <div style="margin-bottom:11px;">
-        <label>Montant total (USDT — Minimum 5.00 $)</label>
+        <label data-i18n="rain_amount_label">Montant total (USDT — Minimum 5.00 $)</label>
         <input type="number" id="rain-amount-input" min="5" step="0.5" value="5" oninput="updateRainSplitPreview()" />
       </div>
       <div style="margin-bottom:12px;">
-        <label>Nombre de joueurs (2 à 50)</label>
+        <label data-i18n="rain_players_label">Nombre de joueurs (2 à 50)</label>
         <input type="number" id="rain-players-input" min="2" max="50" step="1" value="5" oninput="updateRainSplitPreview()" />
       </div>
       <div style="background:var(--bg-input);border:1px solid var(--border-strong);border-radius:10px;padding:10px 12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:12px;color:var(--text-secondary);">Gain par joueur :</span>
+        <span style="font-size:12px;color:var(--text-secondary);" data-i18n="rain_per_player">Gain par joueur :</span>
         <strong id="rain-per-player-preview" style="color:var(--accent);font-size:14px;">1.00 USDT</strong>
       </div>
-      <button type="button" class="btn btn-accent btn-block" id="launch-rain-btn" onclick="submitChatRain()">🌧️ Lancer la pluie</button>
+      <button type="button" class="btn btn-accent btn-block" id="launch-rain-btn" onclick="submitChatRain()" data-i18n="rain_launch">🌧️ Lancer la pluie</button>
     </div>
   </div>
 
@@ -1891,21 +2008,21 @@
       <div id="support-guest-gate" style="display:none;">
         <div style="background:var(--bg-card);border:1px solid var(--border-strong);border-radius:12px;padding:14px;">
           <form onsubmit="startGuestSupportChat(event)">
-            <label>Adresse e-mail *</label>
+            <label data-i18n="email_address">Adresse e-mail *</label>
             <input type="email" id="support-guest-email" required placeholder="votre@email.com" style="margin-bottom:10px;" />
-            <button type="submit" class="btn btn-accent btn-block">Continuer</button>
+            <button type="submit" class="btn btn-accent btn-block" data-i18n="continue_btn">Continuer</button>
           </form>
         </div>
       </div>
       <div id="support-live-thread-wrap" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11.5px;color:var(--text-secondary);">
           <span id="support-identity-badge">Connecté au support</span>
-          <button type="button" id="support-change-guest-btn" onclick="resetGuestSupportEmail()" style="display:none;background:transparent;border:none;color:var(--accent);font-size:11px;cursor:pointer;">Changer</button>
+          <button type="button" id="support-change-guest-btn" onclick="resetGuestSupportEmail()" style="display:none;background:transparent;border:none;color:var(--accent);font-size:11px;cursor:pointer;" data-i18n="change_btn">Changer</button>
         </div>
         <div class="support-chat-box" id="support-overlay-messages"></div>
         <form onsubmit="sendSupportOverlayMessage(event)" style="display:flex;gap:8px;">
-          <input type="text" id="support-overlay-input" placeholder="Écrivez votre message..." autocomplete="off" required />
-          <button type="submit" class="btn btn-accent" id="support-send-btn">Envoyer</button>
+          <input type="text" id="support-overlay-input" data-i18n-placeholder="write_msg" placeholder="Écrivez votre message..." autocomplete="off" required />
+          <button type="submit" class="btn btn-accent" id="support-send-btn" data-i18n="send_btn">Envoyer</button>
         </form>
       </div>
     </div>
@@ -1925,8 +2042,8 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
         </div>
         <div>
-          <div style="font-size:13px;font-weight:900;color:#FFFFFF;">Jusqu'à $5,000</div>
-          <div style="font-size:11.5px;color:var(--text-secondary);">Pack de bienvenue VoltOn</div>
+          <div style="font-size:13px;font-weight:900;color:#FFFFFF;" data-i18n="welcome_bonus_amount">Jusqu'à $5,000</div>
+          <div style="font-size:11.5px;color:var(--text-secondary);" data-i18n="welcome_pack">Pack de bienvenue VoltOn</div>
         </div>
       </div>
       <div class="tabs">
@@ -1935,11 +2052,11 @@
       </div>
       <form id="login-form" onsubmit="handleLogin(event)">
         <div style="margin-bottom:12px;">
-          <label>E-mail / Téléphone / Nom d'utilisateur</label>
+          <label data-i18n="login_identifier_label">E-mail / Téléphone / Nom d'utilisateur</label>
           <input type="text" id="login-identifier" required placeholder="exemple@email.com" />
         </div>
         <div style="margin-bottom:14px;">
-          <label>Mot de passe</label>
+          <label data-i18n="password_label">Mot de passe</label>
           <div class="pass-field-wrap">
             <input type="password" id="login-password" required placeholder="••••••••" />
             <button type="button" class="pass-eye-btn" onclick="toggleInputPass('login-password')">👁</button>
@@ -1947,36 +2064,36 @@
         </div>
         <button type="submit" class="btn btn-accent btn-block" style="padding:12px;font-size:14px;" id="login-submit-btn" data-i18n="login">Connexion</button>
         <p style="text-align:center;font-size:12px;color:var(--text-secondary);margin-top:16px;">
-          Pas encore de compte ? <span style="color:var(--accent);font-weight:800;cursor:pointer;" onclick="switchAuthTab('register')" data-i18n="register">S'inscrire</span>
+          <span data-i18n="no_account_yet">Pas encore de compte ?</span> <span style="color:var(--accent);font-weight:800;cursor:pointer;" onclick="switchAuthTab('register')" data-i18n="register">S'inscrire</span>
         </p>
       </form>
       <form id="register-form" style="display:none;" onsubmit="handleRegister(event)">
         <div style="margin-bottom:10px;">
-          <label>Adresse e-mail</label>
+          <label data-i18n="email_address">Adresse e-mail</label>
           <input type="email" id="reg-email" required placeholder="vous@exemple.com" />
         </div>
         <div style="margin-bottom:10px;">
-          <label>Choisissez votre nom d'utilisateur</label>
+          <label data-i18n="choose_username">Choisissez votre nom d'utilisateur</label>
           <input type="text" id="reg-username" required placeholder="VoltPlayer" />
         </div>
         <div style="margin-bottom:10px;">
-          <label>Mot de passe</label>
+          <label data-i18n="password_label">Mot de passe</label>
           <div class="pass-field-wrap">
-            <input type="password" id="reg-password" required placeholder="Minimum 6 caractères" />
+            <input type="password" id="reg-password" required placeholder="••••••••" />
             <button type="button" class="pass-eye-btn" onclick="toggleInputPass('reg-password')">👁</button>
           </div>
         </div>
         <div style="margin-bottom:10px;">
-          <label>Code de parrainage (Optionnel)</label>
+          <label data-i18n="ref_code_opt">Code de parrainage (Optionnel)</label>
           <input type="text" id="reg-ref" placeholder="VOLT-XXXXXX" />
         </div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:11.5px;color:var(--text-secondary);">
           <input type="checkbox" required style="width:auto;accent-color:var(--accent);" checked />
-          <span>J'ai plus de 18 ans et j'accepte les conditions d'utilisation de VoltOn.</span>
+          <span data-i18n="terms_18">J'ai plus de 18 ans et j'accepte les conditions d'utilisation de VoltOn.</span>
         </div>
         <button type="submit" class="btn btn-accent btn-block" style="padding:12px;font-size:14px;" id="register-submit-btn" data-i18n="register">S'inscrire</button>
         <p style="text-align:center;font-size:12px;color:var(--text-secondary);margin-top:16px;">
-          Vous avez déjà un compte ? <span style="color:var(--accent);font-weight:800;cursor:pointer;" onclick="switchAuthTab('login')" data-i18n="login">Connexion</span>
+          <span data-i18n="already_account">Vous avez déjà un compte ?</span> <span style="color:var(--accent);font-weight:800;cursor:pointer;" onclick="switchAuthTab('login')" data-i18n="login">Connexion</span>
         </p>
       </form>
     </div>
@@ -1985,11 +2102,11 @@
   <!-- LOGOUT CONFIRMATION -->
   <div class="modal-backdrop" id="logout-modal">
     <div class="modal-box" style="max-width:380px;text-align:center;">
-      <h3 style="margin-bottom:8px;">Confirmation de déconnexion</h3>
-      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:18px;">Êtes-vous sûr de vouloir vous déconnecter ?</p>
+      <h3 style="margin-bottom:8px;" data-i18n="logout_confirm_title">Confirmation de déconnexion</h3>
+      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:18px;" data-i18n="logout_confirm_msg">Êtes-vous sûr de vouloir vous déconnecter ?</p>
       <div style="display:flex;gap:10px;">
-        <button type="button" class="btn btn-dark btn-block" onclick="closeModal('logout-modal')">Annuler</button>
-        <button type="button" class="btn btn-danger btn-block" onclick="confirmLogout()">Oui, confirmer</button>
+        <button type="button" class="btn btn-dark btn-block" onclick="closeModal('logout-modal')" data-i18n="cancel_btn">Annuler</button>
+        <button type="button" class="btn btn-danger btn-block" onclick="confirmLogout()" data-i18n="confirm_btn">Oui, confirmer</button>
       </div>
     </div>
   </div>
@@ -2024,6 +2141,15 @@
     let currentSpaRoute = 'home';
     let voltSocket = null;
     let notificationsCache = [];
+    let navRequestCounter = 0;
+    let activeNavController = null;
+    const loadedExternalScripts = new Set([
+      '/socket.io/socket.io.js',
+      '/js/i18n.js',
+      '/js/games.js',
+      '/js/sports.js',
+      '/js/app.js'
+    ]);
 
     const LOCAL_I18N = {
       fr: {
@@ -2045,9 +2171,33 @@
         in_game: 'En jeu', all: 'Tout', claim: 'Réclamer', search_game: 'Rechercher un jeu...',
         latest_bets: 'Derniers paris', high_rollers: 'Gros paris', lucky_wins: 'Gains chanceux',
         col_game: 'Jeu', col_mult: 'Multiplicateur', col_payout: 'Gain',
-        show_more: 'Afficher plus ▾', help_security: 'Aide & Sécurité', about_us: 'À propos',
+        show_more: 'Afficher plus ▾', show_less: 'Afficher moins ▴',
+        help_security: 'Aide & Sécurité', about_us: 'À propos',
         write_msg: 'Écrire un message...', bet_slip: 'Coupon de pari', total_odds: 'Cote totale',
-        stake: 'Mise', potential_win: 'Gain potentiel', place_bet: 'Placer le pari'
+        stake: 'Mise', potential_win: 'Gain potentiel', place_bet: 'Placer le pari',
+        players_label: 'Joueurs', play_btn: 'Jouer', explore_casino: 'Explorer le Casino',
+        exclusive_bonus_tag: 'BONUS EXCLUSIF', exclusive_bonus_title: "$15 FREE BONUS + JUSQU'À $30,000",
+        no_recent_wins: 'Aucun gain récent.', no_games_found: 'Aucun jeu trouvé.', no_recent_bets: 'Aucun pari récent.',
+        no_betslip_items: 'Aucune sélection dans votre coupon.',
+        auth_required_page: 'Veuillez vous connecter pour accéder à cette page.',
+        auth_required_play: 'Connectez-vous ou inscrivez-vous pour jouer.',
+        auth_required_bet: 'Connectez-vous pour parier sur les matchs.',
+        auth_required_chat: 'Connectez-vous pour accéder au chat.',
+        login_success: 'Connexion réussie !', register_success: 'Bienvenue sur VoltOn !',
+        account_banned: 'Compte suspendu', invalid_creds: 'Identifiants incorrects',
+        user_exists: 'Nom d’utilisateur ou e-mail déjà utilisé', server_error: 'Erreur de connexion au serveur',
+        welcome_bonus_amount: "Jusqu'à $5,000", welcome_pack: 'Pack de bienvenue VoltOn',
+        login_identifier_label: "E-mail / Téléphone / Nom d'utilisateur", password_label: 'Mot de passe',
+        no_account_yet: 'Pas encore de compte ?', email_address: 'Adresse e-mail',
+        choose_username: "Choisissez votre nom d'utilisateur", ref_code_opt: 'Code de parrainage (Optionnel)',
+        terms_18: "J'ai plus de 18 ans et j'accepte les conditions d'utilisation de VoltOn.",
+        already_account: 'Vous avez déjà un compte ?', logout_confirm_title: 'Confirmation de déconnexion',
+        logout_confirm_msg: 'Êtes-vous sûr de vouloir vous déconnecter ?',
+        cancel_btn: 'Annuler', confirm_btn: 'Oui, confirmer',
+        continue_btn: 'Continuer', change_btn: 'Changer', send_btn: 'Envoyer',
+        rain_title: '🌧️ Faire pleuvoir (Rain USDT)', rain_amount_label: 'Montant total (USDT — Minimum 5.00 $)',
+        rain_players_label: 'Nombre de joueurs (2 à 50)', rain_per_player: 'Gain par joueur :',
+        rain_launch: '🌧️ Lancer la pluie', footer_rights: '© 2026 VoltOn. Tous droits réservés.'
       },
       ar: {
         home: 'الرئيسية', promotions: 'العروض الترويجية', recent_played: 'آخر الألعاب الملعوبة', for_you: 'مقترحة لك',
@@ -2068,9 +2218,33 @@
         in_game: 'في اللعب', all: 'الكل', claim: 'مطالبة', search_game: 'ابحث عن لعبة...',
         latest_bets: 'آخر الرهانات', high_rollers: 'رهانات كبيرة', lucky_wins: 'أرباح محظوظة',
         col_game: 'اللعبة', col_mult: 'المضاعف', col_payout: 'الربح',
-        show_more: 'عرض المزيد ▾', help_security: 'المساعدة والأمان', about_us: 'حول المنصة',
+        show_more: 'عرض المزيد ▾', show_less: 'عرض أقل ▴',
+        help_security: 'المساعدة والأمان', about_us: 'حول المنصة',
         write_msg: 'اكتب رسالة...', bet_slip: 'قسيمة الرهان', total_odds: 'إجمالي الاحتمالات',
-        stake: 'المبلغ', potential_win: 'الربح المحتمل', place_bet: 'وضع الرهان'
+        stake: 'المبلغ', potential_win: 'الربح المحتمل', place_bet: 'وضع الرهان',
+        players_label: 'لاعب', play_btn: 'العب الآن', explore_casino: 'استكشاف الكازينو',
+        exclusive_bonus_tag: 'مكافأة حصرية', exclusive_bonus_title: 'بونص مجاني 15$ + حتى 30,000$',
+        no_recent_wins: 'لا توجد أرباح حديثة.', no_games_found: 'لم يتم العثور على أي لعبة.', no_recent_bets: 'لا توجد رهانات حديثة.',
+        no_betslip_items: 'لا توجد اختيارات في قسيمة الرهان.',
+        auth_required_page: 'يرجى تسجيل الدخول للوصول إلى هذه الصفحة.',
+        auth_required_play: 'يرجى تسجيل الدخول أو إنشاء حساب للعب.',
+        auth_required_bet: 'يرجى تسجيل الدخول للمراهنة على المباريات.',
+        auth_required_chat: 'يرجى تسجيل الدخول للمشاركة في الدردشة.',
+        login_success: 'تم تسجيل الدخول بنجاح!', register_success: 'مرحباً بك في VoltOn!',
+        account_banned: 'الحساب موقوف', invalid_creds: 'بيانات الدخول غير صحيحة',
+        user_exists: 'اسم المستخدم أو البريد الإلكتروني مستخدم بالفعل', server_error: 'خطأ في الاتصال بالسيرفر',
+        welcome_bonus_amount: 'تصل إلى 5,000$', welcome_pack: 'باقة الترحيب من VoltOn',
+        login_identifier_label: 'البريد الإلكتروني / الهاتف / اسم المستخدم', password_label: 'كلمة المرور',
+        no_account_yet: 'ليس لديك حساب بعد؟', email_address: 'البريد الإلكتروني',
+        choose_username: 'اختر اسم المستخدم', ref_code_opt: 'كود الإحالة (اختياري)',
+        terms_18: 'أقر بأن عمري أكثر من 18 عاماً وأوافق على شروط استخدام VoltOn.',
+        already_account: 'لديك حساب بالفعل؟', logout_confirm_title: 'تأكيد تسجيل الخروج',
+        logout_confirm_msg: 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
+        cancel_btn: 'إلغاء', confirm_btn: 'نعم، تأكيد',
+        continue_btn: 'متابعة', change_btn: 'تغيير', send_btn: 'إرسال',
+        rain_title: '🌧️ توزيع هدايا (Rain USDT)', rain_amount_label: 'المبلغ الإجمالي (USDT — الحد الأدنى 5.00 $)',
+        rain_players_label: 'عدد اللاعبين (من 2 إلى 50)', rain_per_player: 'نصيب كل لاعب:',
+        rain_launch: '🌧️ إرسال الهدايا', footer_rights: '© 2026 VoltOn. جميع الحقوق محفوظة.'
       },
       en: {
         home: 'Home', promotions: 'Promotions', recent_played: 'Recently Played', for_you: 'For You',
@@ -2091,9 +2265,33 @@
         in_game: 'In Game', all: 'All', claim: 'Claim', search_game: 'Search a game...',
         latest_bets: 'Latest Bets', high_rollers: 'High Rollers', lucky_wins: 'Lucky Wins',
         col_game: 'Game', col_mult: 'Multiplier', col_payout: 'Payout',
-        show_more: 'Show more ▾', help_security: 'Help & Security', about_us: 'About Us',
+        show_more: 'Show more ▾', show_less: 'Show less ▴',
+        help_security: 'Help & Security', about_us: 'About Us',
         write_msg: 'Write a message...', bet_slip: 'Bet Slip', total_odds: 'Total Odds',
-        stake: 'Stake', potential_win: 'Potential Win', place_bet: 'Place Bet'
+        stake: 'Stake', potential_win: 'Potential Win', place_bet: 'Place Bet',
+        players_label: 'Players', play_btn: 'Play', explore_casino: 'Explore Casino',
+        exclusive_bonus_tag: 'EXCLUSIVE BONUS', exclusive_bonus_title: '$15 FREE BONUS + UP TO $30,000',
+        no_recent_wins: 'No recent big wins.', no_games_found: 'No games found.', no_recent_bets: 'No recent bets.',
+        no_betslip_items: 'No selections in your bet slip.',
+        auth_required_page: 'Please log in to access this page.',
+        auth_required_play: 'Please log in or sign up to play games.',
+        auth_required_bet: 'Please log in to place bets on matches.',
+        auth_required_chat: 'Please log in to access community chat.',
+        login_success: 'Login successful!', register_success: 'Welcome to VoltOn!',
+        account_banned: 'Account suspended', invalid_creds: 'Invalid credentials',
+        user_exists: 'Username or email already in use', server_error: 'Server connection error',
+        welcome_bonus_amount: 'Up to $5,000', welcome_pack: 'VoltOn Welcome Pack',
+        login_identifier_label: 'Email / Phone / Username', password_label: 'Password',
+        no_account_yet: "Don't have an account yet?", email_address: 'Email address',
+        choose_username: 'Choose your username', ref_code_opt: 'Referral Code (Optional)',
+        terms_18: 'I am over 18 years old and accept the VoltOn Terms of Service.',
+        already_account: 'Already have an account?', logout_confirm_title: 'Confirm Logout',
+        logout_confirm_msg: 'Are you sure you want to log out?',
+        cancel_btn: 'Cancel', confirm_btn: 'Yes, confirm',
+        continue_btn: 'Continue', change_btn: 'Change', send_btn: 'Send',
+        rain_title: '🌧️ Make It Rain (Rain USDT)', rain_amount_label: 'Total Amount (USDT — Minimum $5.00)',
+        rain_players_label: 'Number of players (2 to 50)', rain_per_player: 'Per player:',
+        rain_launch: '🌧️ Launch Rain', footer_rights: '© 2026 VoltOn. All rights reserved.'
       }
     };
 
@@ -2121,6 +2319,13 @@
       '404': '/404.html'
     };
 
+    // All views that require an authenticated account
+    const PROTECTED_VIEWS = new Set([
+      'deposit', 'withdraw', 'tip', 'vault', 'exchange',
+      'transactions', 'my-bets', 'currency', 'settings',
+      'stats', 'referrals', 'partners-dashboard', 'rewards', 'game'
+    ]);
+
     function t(key) {
       const lang = localStorage.getItem('volton_lang') || 'fr';
       return (LOCAL_I18N[lang] && LOCAL_I18N[lang][key]) || LOCAL_I18N.fr[key] || key;
@@ -2138,6 +2343,10 @@
       return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
     }
 
+    function isUserAuthenticated() {
+      return Boolean(getAuthToken() && currentUserData);
+    }
+
     function saveAuthSession(token) {
       if (!token) return;
       localStorage.setItem('volton_token', token);
@@ -2151,6 +2360,32 @@
       document.cookie = 'volton_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
       currentUserData = null;
       userWalletsList = [];
+      applyGuestOrAuthUI(false);
+    }
+
+    function applyGuestOrAuthUI(loggedIn) {
+      const walletPill = document.getElementById('wallet-pill-box');
+      const guestCtrl = document.getElementById('guest-controls');
+      const authCtrl = document.getElementById('auth-controls');
+      const authSide = document.getElementById('auth-sidebar-links');
+      const authBets = document.getElementById('auth-mybets-link');
+      const heroCta = document.getElementById('hero-primary-cta');
+
+      if (walletPill) walletPill.style.display = loggedIn ? 'flex' : 'none';
+      if (guestCtrl) guestCtrl.style.display = loggedIn ? 'none' : 'flex';
+      if (authCtrl) authCtrl.style.display = loggedIn ? 'flex' : 'none';
+      if (authSide) authSide.style.display = loggedIn ? 'block' : 'none';
+      if (authBets) authBets.style.display = loggedIn ? 'block' : 'none';
+
+      if (heroCta) {
+        if (loggedIn) {
+          heroCta.textContent = t('explore_casino');
+          heroCta.onclick = () => navigateWithGlass('casino');
+        } else {
+          heroCta.textContent = t('register');
+          heroCta.onclick = () => openAuthModal('register');
+        }
+      }
     }
 
     function escapeHtml(str) {
@@ -2221,6 +2456,11 @@
     }
 
     function toggleDrawer(id) {
+      if (!getAuthToken()) {
+        showVoltToast(id === 'betslip-drawer' ? t('auth_required_bet') : t('auth_required_chat'));
+        openAuthModal('login');
+        return;
+      }
       const target = document.getElementById(id);
       if (!target) return;
       const willOpen = !target.classList.contains('open');
@@ -2280,7 +2520,7 @@
       }
     }
 
-    /* ================= REAL NOTIFICATIONS API (ZERO FAKE ITEMS) ================= */
+    /* ================= REAL NOTIFICATIONS API ================= */
     function renderNotificationsList(items) {
       const listEl = document.getElementById('notif-items-list');
       const dotEl = document.getElementById('notif-unread-dot');
@@ -2386,6 +2626,7 @@
 
     function toggleWalletCurrenciesMenu(e) {
       if (e) e.stopPropagation();
+      if (!getAuthToken()) return;
       document.getElementById('profile-menu')?.classList.remove('open');
       document.getElementById('notif-menu')?.classList.remove('open');
       const menu = document.getElementById('wallet-currencies-menu');
@@ -2473,6 +2714,19 @@
       } catch (e) {}
     }
 
+    function handleProtectedSportsBet() {
+      if (!getAuthToken()) {
+        showVoltToast(t('auth_required_bet'));
+        openAuthModal('login');
+        return;
+      }
+      if (typeof submitSportsBet === 'function') {
+        submitSportsBet();
+      } else {
+        navigateWithGlass('sports');
+      }
+    }
+
     function toggleProfileMenu(e) {
       if (e) e.stopPropagation();
       document.getElementById('wallet-currencies-menu')?.classList.remove('open');
@@ -2492,7 +2746,34 @@
       const nWrap = document.getElementById('notif-dropdown-wrap');
       const nMenu = document.getElementById('notif-menu');
       if (nMenu && nWrap && !nWrap.contains(e.target)) nMenu.classList.remove('open');
+
+      const sWrap = document.getElementById('home-search-wrap');
+      const sDrop = document.getElementById('home-search-results-dropdown');
+      if (sDrop && sWrap && !sWrap.contains(e.target)) sDrop.classList.remove('open');
     });
+
+    // Global capture-phase guard: prevent guests from placing sports bets or clicking odds buttons
+    document.addEventListener('click', (e) => {
+      if (getAuthToken()) return;
+      const target = e.target.closest('button, a, div, span');
+      if (!target) return;
+
+      // Guard sports odds buttons & bet submission buttons inside sports view
+      const inSports = target.closest('#spa-dynamic-view') && currentSpaRoute === 'sports';
+      if (inSports) {
+        const onclickAttr = target.getAttribute('onclick') || '';
+        const isBetTrigger =
+          target.matches('.odd-btn, .odds-btn, .bet-odd-btn, [data-odd], [data-selection], [data-bet-odd], .place-bet-btn') ||
+          /addToBetslip|selectOdd|toggleOdd|placeBet|submitSportsBet|addBet/i.test(onclickAttr);
+
+        if (isBetTrigger) {
+          e.preventDefault();
+          e.stopPropagation();
+          showVoltToast(t('auth_required_bet'));
+          openAuthModal('login');
+        }
+      }
+    }, true);
 
     window.addEventListener('message', (event) => {
       const data = event?.data;
@@ -2516,7 +2797,7 @@
       const txt = document.getElementById('footer-about-text');
       if (!txt) return;
       const expanded = txt.classList.toggle('expanded');
-      btn.textContent = expanded ? 'Afficher moins ▴' : 'Afficher plus ▾';
+      btn.textContent = expanded ? t('show_less') : t('show_more');
     }
 
     function toggleFooterAccordion(col) {
@@ -2557,15 +2838,15 @@
         });
         const data = await res.json();
         if (!res.ok || !data.token) {
-          showVoltToast(data.error === 'ACCOUNT_BANNED' ? 'Compte suspendu' : 'Identifiants incorrects');
+          showVoltToast(data.error === 'ACCOUNT_BANNED' ? t('account_banned') : t('invalid_creds'));
           return;
         }
         saveAuthSession(data.token);
         closeModal('auth-modal');
-        showVoltToast('Connexion réussie !');
+        showVoltToast(t('login_success'));
         await hydrateVoltOnHome();
       } catch (err) {
-        showVoltToast('Erreur de connexion au serveur');
+        showVoltToast(t('server_error'));
       } finally {
         btn.disabled = false;
       }
@@ -2587,15 +2868,15 @@
         });
         const data = await res.json();
         if (!res.ok || !data.token) {
-          showVoltToast(data.error === 'USER_OR_EMAIL_EXISTS' ? 'Nom d’utilisateur ou e-mail déjà utilisé' : (data.error || 'Erreur'));
+          showVoltToast(data.error === 'USER_OR_EMAIL_EXISTS' ? t('user_exists') : (data.error || t('server_error')));
           return;
         }
         saveAuthSession(data.token);
         closeModal('auth-modal');
-        showVoltToast('Bienvenue sur VoltOn !');
+        showVoltToast(t('register_success'));
         await hydrateVoltOnHome();
       } catch (err) {
-        showVoltToast('Erreur de connexion au serveur');
+        showVoltToast(t('server_error'));
       } finally {
         btn.disabled = false;
       }
@@ -2615,12 +2896,15 @@
     /* ================= LANGUAGE & SPA NAVIGATION SHELL ================= */
     const _legacyChangeLang = window.changeLanguage;
     window.changeLanguage = function(lang) {
-      const chosen = lang || 'fr';
+      const chosen = LOCAL_I18N[lang] ? lang : 'fr';
       localStorage.setItem('volton_lang', chosen);
+      localStorage.setItem('lang', chosen);
       document.documentElement.lang = chosen;
       document.documentElement.dir = chosen === 'ar' ? 'rtl' : 'ltr';
+
       const sel = document.getElementById('sidebar-lang-select');
       if (sel) sel.value = chosen;
+
       const dict = LOCAL_I18N[chosen] || LOCAL_I18N.fr;
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.getAttribute('data-i18n');
@@ -2630,6 +2914,17 @@
         const key = el.getAttribute('data-i18n-placeholder');
         if (dict[key]) el.setAttribute('placeholder', dict[key]);
       });
+
+      // Keep hero CTA label synced with auth status + selected language
+      applyGuestOrAuthUI(Boolean(getAuthToken() && currentUserData));
+
+      // Re-render dynamic lists so card labels (like Players / empty states) match the language
+      if (homeBootstrapGames.length || homeRecentWins.length) {
+        renderCarousels();
+        renderHomeExplorer();
+        renderBetsTable(document.querySelector('.bet-tab.active')?.dataset?.mode || 'latest');
+      }
+
       if (typeof _legacyChangeLang === 'function') {
         try { _legacyChangeLang(chosen); } catch (e) {}
       }
@@ -2659,12 +2954,6 @@
       if (headerEl) headerEl.classList.toggle('expanded');
     }
 
-    const PROTECTED_VIEWS = new Set([
-      'deposit', 'withdraw', 'tip', 'vault', 'exchange',
-      'transactions', 'my-bets', 'settings', 'stats',
-      'referrals', 'partners-dashboard'
-    ]);
-
     function updateActiveNavIndicators(view) {
       document.querySelectorAll('.sidebar .nav-item[data-nav-view]').forEach(el => {
         el.classList.toggle('active', el.dataset.navView === view);
@@ -2692,7 +2981,6 @@
       const searchParams = new URLSearchParams(window.location.search);
       const rawSearch = window.location.search.replace(/^\?/, '');
 
-      // 1) المسار المباشر مثل /casino أو /casino.html أو /game/volt-crash
       if (pathname !== '/' && pathname.toLowerCase() !== '/index.html') {
         const cleanPath = pathname.replace(/^\//, '').replace(/\.html$/i, '');
         if (cleanPath.toLowerCase().startsWith('game/')) {
@@ -2707,7 +2995,6 @@
         return { view: '404', param: '', extraQuery: '' };
       }
 
-      // 2) في حال كان الرابط يحتوي على ?page=...
       const queryPage = searchParams.get('page');
       if (queryPage) {
         const normalizedQueryPage = queryPage === 'vip' ? 'elite-club' : queryPage;
@@ -2717,7 +3004,6 @@
         }
       }
 
-      // 3) في حال كان الرابط يحتوي على Hash مثل #casino أو #game/volt-crash
       const rawHash = (window.location.hash || '').replace(/^#\/?/, '').trim();
       if (rawHash && rawHash !== 'download-app') {
         const [hashPath, hashQuery = ''] = rawHash.split('?');
@@ -2740,7 +3026,25 @@
       const dynView = document.getElementById('spa-dynamic-view');
       if (!homeView || !dynView) return;
 
-      const normalizedView = (!view || view === 'index') ? 'home' : (view === 'vip' ? 'elite-club' : view);
+      let normalizedView = (!view || view === 'index') ? 'home' : (view === 'vip' ? 'elite-club' : view);
+
+      // Block protected routes if user is not logged in
+      if (PROTECTED_VIEWS.has(normalizedView) && !getAuthToken()) {
+        showVoltToast(normalizedView === 'game' ? t('auth_required_play') : t('auth_required_page'));
+        openAuthModal('login');
+        if (currentSpaRoute !== 'home' && PROTECTED_VIEWS.has(currentSpaRoute)) {
+          normalizedView = 'home';
+        } else {
+          return;
+        }
+      }
+
+      const reqId = ++navRequestCounter;
+      if (activeNavController) {
+        try { activeNavController.abort(); } catch (e) {}
+      }
+      activeNavController = new AbortController();
+
       currentSpaRoute = normalizedView;
       updateActiveNavIndicators(normalizedView);
       setWalletInGameState(normalizedView === 'game');
@@ -2769,7 +3073,6 @@
       }
       const queryStr = params.toString() ? ('?' + params.toString()) : '';
 
-      // تمرير سياق المسار للصفحات الفرعية حتى عند إعادة التحميل
       window.__VOLTON_ROUTE = {
         view: normalizedView,
         param: param || '',
@@ -2801,21 +3104,24 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       try {
-        const res = await fetch(fileUrl + queryStr, { credentials: 'same-origin' });
+        const res = await fetch(fileUrl + queryStr, {
+          credentials: 'same-origin',
+          signal: activeNavController.signal
+        });
+        if (reqId !== navRequestCounter) return;
         if (!res.ok && normalizedView !== '404') {
           return loadSubpageIntoViewport('404', '', '', false);
         }
         const htmlText = await res.text();
-        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+        if (reqId !== navRequestCounter) return;
 
+        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
         if (doc.title) {
           document.title = doc.title;
         }
 
-        // إزالة عناصر الهيكل المكررة من الصفحة الفرعية
         doc.querySelectorAll('header.topbar, aside.sidebar, nav.mob-bar, nav.mobile-bottom-bar, #volton-slide-bar').forEach(el => el.remove());
 
-        // حقن أنماط CSS الخاصة بالصفحة الفرعية
         document.querySelectorAll('style[data-spa-substyle]').forEach(s => s.remove());
         doc.querySelectorAll('style').forEach(st => {
           const cloneStyle = document.createElement('style');
@@ -2824,14 +3130,17 @@
           document.head.appendChild(cloneStyle);
         });
 
-        // عرض محتوى الصفحة وتشغيل السكربتات المضمنة
         const bodyClone = doc.body.cloneNode(true);
         const scripts = Array.from(bodyClone.querySelectorAll('script'));
         scripts.forEach(s => s.remove());
         dynView.innerHTML = bodyClone.innerHTML;
 
         for (const oldScript of scripts) {
+          if (reqId !== navRequestCounter) return;
           if (oldScript.src) {
+            const scriptPath = new URL(oldScript.src, window.location.origin).pathname;
+            if (loadedExternalScripts.has(scriptPath)) continue;
+            loadedExternalScripts.add(scriptPath);
             await new Promise((resolve) => {
               const s = document.createElement('script');
               s.src = oldScript.src;
@@ -2845,11 +3154,18 @@
             dynView.appendChild(s);
           }
         }
+
+        // Re-apply active language to newly injected subpage elements and re-pin SPA hooks
+        changeLanguage(localStorage.getItem('volton_lang') || 'fr');
+        window.navigate = navigateWithGlass;
+        window.launchGame = launchVoltOnGame;
       } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        if (reqId !== navRequestCounter) return;
         dynView.innerHTML = `
           <div style="background:var(--bg-surface);border:1px solid var(--border-color);border-radius:14px;padding:32px;text-align:center;">
-            <p style="color:var(--text-secondary);margin-bottom:14px;">Impossible de charger cette page.</p>
-            <button type="button" class="btn btn-accent btn-sm" onclick="navigateWithGlass('home')">Retour à l'accueil</button>
+            <p style="color:var(--text-secondary);margin-bottom:14px;">${escapeHtml(t('server_error'))}</p>
+            <button type="button" class="btn btn-accent btn-sm" onclick="navigateWithGlass('home')">${escapeHtml(t('home'))}</button>
           </div>
         `;
       }
@@ -2861,17 +3177,20 @@
       document.getElementById('profile-menu')?.classList.remove('open');
       document.getElementById('wallet-currencies-menu')?.classList.remove('open');
       document.getElementById('notif-menu')?.classList.remove('open');
+      document.getElementById('home-search-results-dropdown')?.classList.remove('open');
+
+      let normalizedView = String(view || 'home').replace(/^\//, '').replace(/\.html$/i, '');
+      if (normalizedView === 'index') normalizedView = 'home';
+      if (normalizedView === 'vip') normalizedView = 'elite-club';
 
       const tok = getAuthToken();
-      if (PROTECTED_VIEWS.has(view) && !tok) {
+      if (PROTECTED_VIEWS.has(normalizedView) && !tok) {
+        showVoltToast(normalizedView === 'game' ? t('auth_required_play') : t('auth_required_page'));
         openAuthModal('login');
         return;
       }
       if (tok) saveAuthSession(tok);
 
-      let normalizedView = String(view || 'home').replace(/^\//, '').replace(/\.html$/i, '');
-      if (normalizedView === 'index') normalizedView = 'home';
-      if (normalizedView === 'vip') normalizedView = 'elite-club';
       if (normalizedView !== 'home' && !SPA_PAGE_FILES[normalizedView]) {
         normalizedView = '404';
       }
@@ -2880,7 +3199,6 @@
     }
     window.navigate = navigateWithGlass;
 
-    // اعتراض جميع الروابط الداخلية في الصفحة لمنع إعادة التحميل الكاملة وفقدان المسار
     document.addEventListener('click', (e) => {
       const link = e.target.closest('a[href]');
       if (!link) return;
@@ -2917,8 +3235,83 @@
       const href = document.getElementById('sidebar-app')?.getAttribute('href');
       if (!href || href === '#download-app') {
         e.preventDefault();
-        showVoltToast('Téléchargement de VoltOn App démarré...');
+        showVoltToast('VoltOn App...');
       }
+    }
+
+    /* ================= SEARCH BAR (LIVE DROPDOWN + EXPLORER SYNC) ================= */
+    function matchesGameSearch(game, term) {
+      if (!term) return true;
+      const hay = [
+        game.name,
+        game.slug,
+        game.category,
+        game.categories,
+        game.provider
+      ].map(v => String(v || '').toLowerCase()).join(' ');
+      return hay.includes(term);
+    }
+
+    function handleHomeSearchInput() {
+      const input = document.getElementById('home-explorer-search');
+      const clearBtn = document.getElementById('home-search-clear-btn');
+      const dropdown = document.getElementById('home-search-results-dropdown');
+      if (!input) return;
+
+      const rawVal = input.value || '';
+      const term = rawVal.trim().toLowerCase();
+
+      if (clearBtn) {
+        clearBtn.style.display = rawVal.length > 0 ? 'inline-flex' : 'none';
+      }
+
+      renderHomeExplorer();
+
+      if (!dropdown) return;
+      if (!term) {
+        dropdown.classList.remove('open');
+        dropdown.innerHTML = '';
+        return;
+      }
+
+      const matches = homeBootstrapGames.filter(g => matchesGameSearch(g, term)).slice(0, 10);
+      if (!matches.length) {
+        dropdown.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:14px;">${escapeHtml(t('no_games_found'))}</div>`;
+      } else {
+        dropdown.innerHTML = matches.map(g => `
+          <div class="search-result-row" onclick="document.getElementById('home-search-results-dropdown').classList.remove('open');launchVoltOnGame('${escapeHtml(g.slug)}')">
+            <div class="search-result-left">
+              ${g.image_url
+                ? `<img class="search-result-thumb" src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" />`
+                : `<div class="search-result-thumb" style="display:flex;align-items:center;justify-content:center;font-weight:900;font-size:10px;color:var(--accent);">V</div>`}
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:800;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(g.name)}</div>
+                <div style="font-size:11px;color:var(--text-secondary);">${escapeHtml(g.provider || 'VoltOn')} • ${escapeHtml(g.players_online || 120)} ${escapeHtml(t('players_label'))}</div>
+              </div>
+            </div>
+            <span class="btn btn-accent btn-sm">${escapeHtml(t('play_btn'))}</span>
+          </div>
+        `).join('');
+      }
+      dropdown.classList.add('open');
+    }
+
+    function clearHomeSearch() {
+      const input = document.getElementById('home-explorer-search');
+      const clearBtn = document.getElementById('home-search-clear-btn');
+      const dropdown = document.getElementById('home-search-results-dropdown');
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.style.display = 'none';
+      if (dropdown) {
+        dropdown.classList.remove('open');
+        dropdown.innerHTML = '';
+      }
+      renderHomeExplorer();
+    }
+
+    function scrollToExplorerResults() {
+      document.getElementById('home-search-results-dropdown')?.classList.remove('open');
+      document.getElementById('explorer-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     /* ================= ADMIN SECTION CONTROL & RENDERING ================= */
@@ -2963,7 +3356,7 @@
                 ? `<img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" loading="lazy" />`
                 : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#1E293B,#0F172A);display:flex;align-items:center;justify-content:center;font-weight:800;padding:8px;text-align:center;">${escapeHtml(g.name)}</div>`}
             </div>
-            <div class="poster-players">${escapeHtml(g.players_online || 180)} Players</div>
+            <div class="poster-players">${escapeHtml(g.players_online || 180)} ${escapeHtml(t('players_label'))}</div>
           </div>
         `).join('');
       }
@@ -2982,7 +3375,7 @@
               <div class="big-win-amount">${Number(w.payout).toFixed(2)} ${escapeHtml(w.currency || 'USDT')}</div>
             </div>
           </div>
-        `).join('') : `<div style="color:var(--text-muted);font-size:12px;">Aucun gain récent.</div>`;
+        `).join('') : `<div style="color:var(--text-muted);font-size:12px;">${escapeHtml(t('no_recent_wins'))}</div>`;
       }
     }
 
@@ -3000,7 +3393,7 @@
       if (!grid) return;
       const query = (document.getElementById('home-explorer-search')?.value || '').trim().toLowerCase();
       const filtered = homeBootstrapGames.filter(g => {
-        if (query && !String(g.name || '').toLowerCase().includes(query)) return false;
+        if (!matchesGameSearch(g, query)) return false;
         if (activeExplorerCategory === 'all') return true;
         if (activeExplorerCategory === 'recent') {
           try {
@@ -3016,7 +3409,7 @@
       });
 
       if (!filtered.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);">Aucun jeu trouvé.</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);">${escapeHtml(t('no_games_found'))}</div>`;
         return;
       }
 
@@ -3038,7 +3431,10 @@
 
     function switchBetsTab(mode, btn) {
       document.querySelectorAll('.bet-tab').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
+      if (btn) {
+        btn.classList.add('active');
+        btn.dataset.mode = mode;
+      }
       renderBetsTable(mode);
     }
 
@@ -3049,7 +3445,7 @@
       if (mode === 'big') list.sort((a, b) => Number(b.payout) - Number(a.payout));
       if (mode === 'lucky') list.sort((a, b) => Number(b.multiplier) - Number(a.multiplier));
       if (!list.length) {
-        winsBody.innerHTML = `<tr><td colspan="3" style="color:var(--text-muted);text-align:center;">Aucun pari récent.</td></tr>`;
+        winsBody.innerHTML = `<tr><td colspan="3" style="color:var(--text-muted);text-align:center;">${escapeHtml(t('no_recent_bets'))}</td></tr>`;
         return;
       }
       winsBody.innerHTML = list.slice(0, 8).map(w => `
@@ -3065,7 +3461,7 @@
       const body = document.getElementById('generic-modal-body');
       document.getElementById('generic-modal-title').textContent = t('search_game');
       body.innerHTML = `
-        <input type="text" id="modal-game-search-input" placeholder="Crash, Mines, Slots..." oninput="renderModalSearchResults(this.value)" style="margin-bottom:12px;" />
+        <input type="text" id="modal-game-search-input" placeholder="${escapeHtml(t('search_game'))}" oninput="renderModalSearchResults(this.value)" style="margin-bottom:12px;" />
         <div id="modal-game-search-results" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:360px;overflow-y:auto;"></div>
       `;
       document.getElementById('generic-modal').classList.add('open');
@@ -3077,7 +3473,7 @@
       const container = document.getElementById('modal-game-search-results');
       if (!container) return;
       const term = String(q || '').trim().toLowerCase();
-      const matches = homeBootstrapGames.filter(g => !term || String(g.name || '').toLowerCase().includes(term)).slice(0, 18);
+      const matches = homeBootstrapGames.filter(g => matchesGameSearch(g, term)).slice(0, 18);
       container.innerHTML = matches.length ? matches.map(g => `
         <div class="game-card-pro" onclick="closeModal('generic-modal');launchVoltOnGame('${escapeHtml(g.slug)}')">
           ${g.image_url ? `<img class="game-cover-img" src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" />` : `<div style="width:100%;height:100%;background:#1C2533;"></div>`}
@@ -3086,7 +3482,7 @@
             <div class="game-card-title-float">${escapeHtml(g.name)}</div>
           </div>
         </div>
-      `).join('') : `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;">Aucun jeu trouvé.</div>`;
+      `).join('') : `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;">${escapeHtml(t('no_games_found'))}</div>`;
     }
 
     function recordRecentVoltOnGame(slug) {
@@ -3100,6 +3496,11 @@
 
     function launchVoltOnGame(slug, mode) {
       if (!slug) return;
+      if (!getAuthToken()) {
+        showVoltToast(t('auth_required_play'));
+        openAuthModal('login');
+        return;
+      }
       recordRecentVoltOnGame(slug);
       const playMode = mode === 'demo' ? 'demo' : 'real';
       navigateWithGlass('game', slug, 'play=' + encodeURIComponent(playMode));
@@ -3125,13 +3526,13 @@
       if (tok && currentUserData) {
         document.getElementById('support-guest-gate').style.display = 'none';
         document.getElementById('support-live-thread-wrap').style.display = 'block';
-        document.getElementById('support-identity-badge').textContent = `Compte : ${currentUserData.username}`;
+        document.getElementById('support-identity-badge').textContent = `${currentUserData.username}`;
         loadSupportOverlayMessages();
       } else if (guestEmail) {
         document.getElementById('support-guest-gate').style.display = 'none';
         document.getElementById('support-live-thread-wrap').style.display = 'block';
         document.getElementById('support-change-guest-btn').style.display = 'inline';
-        document.getElementById('support-identity-badge').textContent = `Invité : ${guestEmail}`;
+        document.getElementById('support-identity-badge').textContent = `${guestEmail}`;
         loadSupportOverlayMessages();
       } else {
         document.getElementById('support-guest-gate').style.display = 'block';
@@ -3238,7 +3639,11 @@
     async function sendLiveChatMsg(e) {
       e.preventDefault();
       const tok = getAuthToken();
-      if (!tok) { openAuthModal('login'); return; }
+      if (!tok) {
+        showVoltToast(t('auth_required_chat'));
+        openAuthModal('login');
+        return;
+      }
       const inp = document.getElementById('chat-input');
       const message = inp.value.trim();
       if (!message) return;
@@ -3252,7 +3657,11 @@
     }
 
     function openRainDropModal() {
-      if (!getAuthToken()) { openAuthModal('login'); return; }
+      if (!getAuthToken()) {
+        showVoltToast(t('auth_required_chat'));
+        openAuthModal('login');
+        return;
+      }
       updateRainSplitPreview();
       document.getElementById('rain-modal').classList.add('open');
     }
@@ -3277,26 +3686,21 @@
       const data = await res.json();
       if (res.ok && !data.error) {
         closeModal('rain-modal');
-        showVoltToast(`🌧️ Pluie de ${amount.toFixed(2)} USDT lancée !`);
+        showVoltToast(`🌧️ ${amount.toFixed(2)} USDT`);
         fetchLiveChatMessages(true);
       } else {
-        showVoltToast(data?.error || 'Erreur');
+        showVoltToast(data?.error || t('server_error'));
       }
     }
 
     /* ================= HYDRATE API DATA ================= */
     async function hydrateVoltOnHome() {
-      changeLanguage(localStorage.getItem('volton_lang') || 'fr');
+      changeLanguage(localStorage.getItem('volton_lang') || localStorage.getItem('lang') || 'fr');
       syncBetslipBadge();
-      applyActiveWalletDisplay();
-
-      // تحميل الصفحة الفرعية فوراً عند Refresh أو الدخول المباشر قبل انتظار API
-      const initialRoute = resolveInitialRouteFromUrl();
-      if (initialRoute.view !== 'home') {
-        loadSubpageIntoViewport(initialRoute.view, initialRoute.param, initialRoute.extraQuery, false);
-      }
 
       const tok = getAuthToken();
+      applyGuestOrAuthUI(false);
+
       if (tok) {
         saveAuthSession(tok);
         const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + tok } }).catch(() => null);
@@ -3304,16 +3708,7 @@
           const me = await meRes.json();
           currentUserData = me.user || null;
           userWalletsList = Array.isArray(me.wallets) ? me.wallets : [];
-          document.getElementById('guest-controls').style.display = 'none';
-          document.getElementById('auth-controls').style.display = 'flex';
-          document.getElementById('auth-sidebar-links').style.display = 'block';
-          document.getElementById('auth-mybets-link').style.display = 'block';
-
-          const heroCta = document.getElementById('hero-primary-cta');
-          if (heroCta) {
-            heroCta.textContent = 'Explorer le Casino';
-            heroCta.onclick = () => navigateWithGlass('casino');
-          }
+          applyGuestOrAuthUI(Boolean(currentUserData));
 
           if (me.user) {
             document.getElementById('menu-username').textContent = me.user.username || 'Joueur';
@@ -3337,6 +3732,12 @@
         renderNotificationsList([]);
       }
 
+      // Resolve initial route AFTER auth check so protected routes are properly guarded for guests
+      const initialRoute = resolveInitialRouteFromUrl();
+      if (initialRoute.view !== 'home') {
+        loadSubpageIntoViewport(initialRoute.view, initialRoute.param, initialRoute.extraQuery, false);
+      }
+
       try {
         const res = await fetch('/api/public/bootstrap');
         if (res.ok) {
@@ -3355,8 +3756,13 @@
               const bannerSlot = document.getElementById('hero-banner-slot');
               const safeHref = sanitizeSafeUrl(data.settings.banner_link, '/promotions');
               const safeImg = sanitizeSafeUrl(data.settings.banner_url, '');
-              if (safeImg) {
-                bannerSlot.innerHTML = `<a href="${escapeHtml(safeHref)}" style="display:block;width:100%;"><img src="${escapeHtml(safeImg)}" alt="VoltOn Banner" /></a>`;
+              if (safeImg && bannerSlot) {
+                bannerSlot.innerHTML = `
+                  <a href="${escapeHtml(safeHref)}" class="hero-banner-link">
+                    <div class="hero-banner-bg-blur" style="background-image:url('${escapeHtml(safeImg)}');"></div>
+                    <img class="banner-main-img" src="${escapeHtml(safeImg)}" alt="VoltOn Banner" />
+                  </a>
+                `;
               }
             }
             if (data.settings.telegram_url) {
@@ -3377,7 +3783,6 @@
         }
       } catch (e) {}
 
-      // تثبيت دوال التوجيه حتى لا تستبدلها السكربتات الخارجية بتوجيه كامل للصفحة
       window.navigate = navigateWithGlass;
       window.launchGame = launchVoltOnGame;
     }
