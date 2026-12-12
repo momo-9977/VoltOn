@@ -567,7 +567,9 @@
 
   <script>
     (function () {
-      const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      function getToken() {
+        return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      }
 
       function goToPage(view, param, extraQuery) {
         const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
@@ -579,7 +581,7 @@
       }
       window.goToPage = goToPage;
 
-      if (!token) {
+      if (!getToken()) {
         goToPage('home');
         return;
       }
@@ -661,7 +663,7 @@
       ];
 
       let wallets = {};
-      let activeCur = localStorage.getItem('volton_currency') || 'USDT';
+      let activeCur = (localStorage.getItem('volton_currency') || 'USDT').toUpperCase();
 
       function getLang() {
         const saved = localStorage.getItem('volton_lang') || 'fr';
@@ -691,7 +693,8 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       function fmtAmount(val, code) {
@@ -710,12 +713,20 @@
       }
 
       function syncShellWallet() {
+        if (typeof window.setActiveCurrency === 'function') {
+          window.setActiveCurrency(activeCur);
+        }
         if (typeof window.applyActiveWalletDisplay === 'function') {
           window.applyActiveWalletDisplay();
         }
         if (typeof window.refreshUserWallets === 'function') {
           window.refreshUserWallets();
         }
+        window.dispatchEvent(
+          new CustomEvent('volton:currency_change', {
+            detail: { currency: activeCur }
+          })
+        );
       }
 
       window.toggleMainPicker = function (e) {
@@ -729,12 +740,12 @@
       document.addEventListener('click', onDocClick);
 
       window.selectCurrency = function (code) {
-        activeCur = code;
-        localStorage.setItem('volton_currency', code);
+        activeCur = String(code || 'USDT').toUpperCase();
+        localStorage.setItem('volton_currency', activeCur);
         document.getElementById('cur-picker')?.classList.remove('open');
         renderAll();
         syncShellWallet();
-        showToast(t('toast_saved').replace('{code}', code));
+        showToast(t('toast_saved').replace('{code}', activeCur));
       };
 
       window.savePrefs = function () {
@@ -755,10 +766,51 @@
         if (zeroEl) zeroEl.checked = hideZero;
       }
 
+      function applyDynamicRates(source) {
+        if (!source || typeof source !== 'object') return;
+        const rates = source.rates || source.exchange_rates || source.currency_rates || null;
+        if (rates && typeof rates === 'object') {
+          for (const c of CURRENCIES) {
+            const directRate = Number(rates[c.code] ?? rates[c.code.toLowerCase()]);
+            if (Number.isFinite(directRate) && directRate > 0) {
+              c.usdRate = directRate;
+            }
+          }
+          const usdToMad = Number(rates.USD_MAD ?? rates.usd_mad);
+          if (Number.isFinite(usdToMad) && usdToMad > 0) {
+            const madObj = CURRENCIES.find((x) => x.code === 'MAD');
+            if (madObj) madObj.usdRate = 1 / usdToMad;
+          }
+        }
+        const settings = source.settings || {};
+        if (Number(settings.usd_to_mad) > 0) {
+          const madObj = CURRENCIES.find((x) => x.code === 'MAD');
+          if (madObj) madObj.usdRate = 1 / Number(settings.usd_to_mad);
+        }
+        if (Number(settings.eur_to_usd) > 0) {
+          const eurObj = CURRENCIES.find((x) => x.code === 'EUR');
+          if (eurObj) eurObj.usdRate = Number(settings.eur_to_usd);
+        }
+      }
+
+      function ensureCurrencyExists(code, rate) {
+        const upper = String(code || '').toUpperCase();
+        if (!upper) return;
+        const exists = CURRENCIES.some((c) => c.code === upper);
+        if (!exists) {
+          CURRENCIES.push({
+            code: upper,
+            name: { fr: upper, en: upper, ar: upper },
+            symbol: upper.slice(0, 3),
+            usdRate: Number(rate) > 0 ? Number(rate) : 1
+          });
+        }
+      }
+
       function computeTotalUsd() {
         let total = 0;
         for (const c of CURRENCIES) {
-          total += Number(wallets[c.code] || 0) * c.usdRate;
+          total += Number(wallets[c.code] || 0) * (c.usdRate || 1);
         }
         return total;
       }
@@ -772,7 +824,8 @@
         activeCur = selectedObj.code;
 
         const directBal = Number(wallets[selectedObj.code] || 0);
-        const convertedBal = totalUsd / selectedObj.usdRate;
+        const rate = selectedObj.usdRate > 0 ? selectedObj.usdRate : 1;
+        const convertedBal = totalUsd / rate;
         const displayBal = directBal > 0 || !showConverted ? directBal : convertedBal;
 
         const symEl = document.getElementById('selected-symbol');
@@ -794,14 +847,15 @@
         const totEl = document.getElementById('metric-total');
 
         if (dirEl) dirEl.textContent = `${fmtAmount(directBal, selectedObj.code)} ${selectedObj.code}`;
-        if (usdEl) usdEl.textContent = `$${(directBal * selectedObj.usdRate).toFixed(2)}`;
+        if (usdEl) usdEl.textContent = `$${(directBal * rate).toFixed(2)}`;
         if (totEl) totEl.textContent = `$${totalUsd.toFixed(2)}`;
 
         const menuEl = document.getElementById('cur-picker-menu');
         if (menuEl) {
           menuEl.innerHTML = CURRENCIES.map((c) => {
             const dBal = Number(wallets[c.code] || 0);
-            const estBal = totalUsd / c.usdRate;
+            const cRate = c.usdRate > 0 ? c.usdRate : 1;
+            const estBal = totalUsd / cRate;
             const val = dBal > 0 || !showConverted ? dBal : estBal;
             const isCurrent = c.code === activeCur;
             const statusLabel = isCurrent ? t('cur_badge_active') : (dBal > 0 ? t('cur_badge_wallet') : '');
@@ -831,33 +885,83 @@
           renderAll();
         }
         if (e.key === 'volton_currency' && e.newValue) {
-          activeCur = e.newValue;
+          activeCur = e.newValue.toUpperCase();
           renderAll();
         }
       }
+
+      function onShellLangOrWallet() {
+        applyGlobalLang();
+        activeCur = (localStorage.getItem('volton_currency') || activeCur).toUpperCase();
+        renderAll();
+      }
+
       window.addEventListener('storage', onStorageChange);
+      window.addEventListener('volton:lang_change', onShellLangOrWallet);
+      window.addEventListener('volton:wallet_updated', onShellLangOrWallet);
 
       // Cleanup hook called by index.html before leaving this subpage
       window.__voltonCleanupSubpage = function () {
         document.removeEventListener('click', onDocClick);
         window.removeEventListener('storage', onStorageChange);
+        window.removeEventListener('volton:lang_change', onShellLangOrWallet);
+        window.removeEventListener('volton:wallet_updated', onShellLangOrWallet);
       };
 
       async function init() {
         applyGlobalLang();
         loadPrefs();
         renderAll();
+
+        const currentToken = getToken();
+        if (!currentToken) {
+          goToPage('home');
+          return;
+        }
+
         try {
-          const meRes = await fetch('/api/me', {
-            headers: { Authorization: 'Bearer ' + token }
-          });
+          const [bootRes, meRes] = await Promise.all([
+            fetch('/api/public/bootstrap', {
+              cache: 'no-store',
+              headers: { Authorization: 'Bearer ' + currentToken }
+            }).catch(() => null),
+            fetch('/api/me', {
+              cache: 'no-store',
+              headers: { Authorization: 'Bearer ' + currentToken }
+            })
+          ]);
+
+          if (bootRes && bootRes.ok) {
+            const boot = await bootRes.json();
+            applyDynamicRates(boot);
+          }
+
+          if (meRes.status === 401) {
+            goToPage('home');
+            return;
+          }
+
           if (meRes.ok) {
             const me = await meRes.json();
-            (me.wallets || []).forEach((w) => {
-              wallets[w.currency] = Number(w.balance || 0);
-            });
+            applyDynamicRates(me);
+
+            if (Array.isArray(me.wallets)) {
+              me.wallets.forEach((w) => {
+                const code = String(w.currency || '').toUpperCase();
+                if (!code) return;
+                ensureCurrencyExists(code, w.usd_rate);
+                wallets[code] = Number(w.balance || 0);
+              });
+            } else if (me.wallets && typeof me.wallets === 'object') {
+              Object.entries(me.wallets).forEach(([k, v]) => {
+                const code = String(k).toUpperCase();
+                ensureCurrencyExists(code);
+                wallets[code] = Number(v || 0);
+              });
+            }
           }
         } catch (e) {}
+
         renderAll();
       }
 

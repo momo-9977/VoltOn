@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoltOn — Récompenses & Codes Promo</title>
+  <title>VoltOn — المكافآت وأكواد البونص</title>
   <style>
     :root {
       --bg-body: #090C10;
@@ -73,6 +73,10 @@
       50% { opacity: 1; }
     }
 
+    @keyframes spinRewRefresh {
+      to { transform: rotate(360deg); }
+    }
+
     /* Buttons */
     .btn {
       display: inline-flex;
@@ -116,9 +120,18 @@
       color: #FFFFFF;
     }
 
-    .btn-dark:hover {
+    .btn-dark:hover:not(:disabled) {
       background: var(--bg-elevated);
       border-color: var(--accent);
+    }
+
+    .btn-dark.spinning svg {
+      animation: spinRewRefresh 0.7s linear infinite;
+    }
+
+    .btn-dark:disabled {
+      opacity: 0.55;
+      cursor: wait;
     }
 
     .btn-accent {
@@ -503,31 +516,31 @@
     <!-- Hero Banner -->
     <section class="rewards-hero">
       <div>
-        <div class="hero-badge" data-i18n="hero_badge">CENTRE DE RÉCOMPENSES</div>
-        <h1 class="hero-title" data-i18n="hero_title">Récompenses VIP & Codes Promotionnels</h1>
+        <div class="hero-badge" data-i18n="hero_badge">مركز المكافآت والعروض</div>
+        <h1 class="hero-title" data-i18n="hero_title">مكافآت كبار الشخصيات وأكواد البونص</h1>
         <p class="hero-sub" data-i18n="hero_sub">
-          Activez vos codes promotionnels et réclamez les récompenses configurées pour votre compte VoltOn en un seul clic.
+          قم بتفعيل أكواد الخصم واستلم المكافآت المضافة لحسابك في VoltOn بضغطة زر واحدة.
         </p>
       </div>
       <div class="hero-actions">
-        <button type="button" class="btn btn-cyan" onclick="goToPage('elite-club')" data-i18n="elite_club">Club Élite</button>
-        <button type="button" class="btn btn-dark" onclick="goToPage('promotions')" data-i18n="promotions">Promotions</button>
+        <button type="button" class="btn btn-cyan" onclick="goToPage('elite-club')" data-i18n="elite_club">نادي النخبة</button>
+        <button type="button" class="btn btn-dark" onclick="goToPage('promotions')" data-i18n="promotions">العروض</button>
       </div>
     </section>
 
     <!-- Guest Login Prompt (Shown only if not logged in) -->
     <div class="guest-banner" id="guest-rewards-banner">
-      <p data-i18n="guest_prompt">Connectez-vous à votre compte VoltOn pour activer un code promo ou réclamer vos récompenses.</p>
-      <button type="button" class="btn btn-accent btn-sm" onclick="promptLogin()" data-i18n="login">Connexion</button>
+      <p data-i18n="guest_prompt">يرجى تسجيل الدخول إلى حسابك في VoltOn لتفعيل كود البونص أو استلام المكافآت.</p>
+      <button type="button" class="btn btn-accent btn-sm" onclick="promptLogin()" data-i18n="login">تسجيل الدخول</button>
     </div>
 
     <!-- Promo Code Redemption Card -->
     <section class="card card-highlight">
-      <h2 class="card-title" data-i18n="promo_title">Activer un Code de Réduction ou Bonus</h2>
-      <p class="card-sub" data-i18n="promo_sub">Entrez votre code promotionnel VoltOn pour recevoir instantanément votre bonus sur votre solde.</p>
+      <h2 class="card-title" data-i18n="promo_title">تفعيل كود الخصم أو البونص</h2>
+      <p class="card-sub" data-i18n="promo_sub">أدخل كود المكافأة الخاص بك للحصول على رصيد إضافي في حسابك فوراً.</p>
       <form class="promo-form" onsubmit="redeemPromoCode(event)">
-        <input type="text" class="promo-input" id="promo-code-input" data-i18n-placeholder="promo_placeholder" placeholder="CODE PROMO" autocomplete="off" required />
-        <button type="submit" class="btn btn-accent btn-lg" id="redeem-btn" data-i18n="redeem_btn">Réclamer le code</button>
+        <input type="text" class="promo-input" id="promo-code-input" data-i18n-placeholder="promo_placeholder" placeholder="أدخل كود المكافأة هنا" autocomplete="off" required />
+        <button type="submit" class="btn btn-accent btn-lg" id="redeem-btn" data-i18n="redeem_btn">تفعيل الكود الآن</button>
       </form>
     </section>
 
@@ -535,12 +548,12 @@
     <section class="card">
       <div class="card-head-row">
         <div>
-          <h3 class="card-title" data-i18n="daily_title">Vos récompenses disponibles</h3>
-          <p class="card-sub" data-i18n="daily_sub">Récompenses actives configurées depuis l'administration VoltOn.</p>
+          <h3 class="card-title" data-i18n="daily_title">المكافآت المتاحة لحسابك</h3>
+          <p class="card-sub" data-i18n="daily_sub">المكافآت النشطة المضافة من لوحة تحكم VoltOn.</p>
         </div>
-        <button type="button" class="btn btn-dark btn-sm" onclick="reloadRewards()" title="Refresh">
+        <button type="button" class="btn btn-dark btn-sm" id="btn-refresh-rewards" onclick="reloadRewards()" title="تحديث">
           <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          <span data-i18n="btn_refresh">Actualiser</span>
+          <span data-i18n="btn_refresh">تحديث</span>
         </button>
       </div>
 
@@ -554,8 +567,12 @@
 
   <script>
     (function () {
-      const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
       let adminRewards = [];
+      let isLoadingRewards = false;
+
+      function getToken() {
+        return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      }
 
       function goToPage(view, param, extraQuery) {
         const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '') || 'home';
@@ -576,6 +593,33 @@
       };
 
       const I18N = {
+        ar: {
+          doc_title: 'VoltOn — المكافآت وأكواد البونص',
+          login: 'تسجيل الدخول',
+          promotions: 'العروض',
+          elite_club: 'نادي النخبة',
+          btn_refresh: 'تحديث',
+          hero_badge: 'مركز المكافآت والعروض',
+          hero_title: 'مكافآت كبار الشخصيات وأكواد البونص',
+          hero_sub: 'قم بتفعيل أكواد الخصم واستلم المكافآت المضافة لحسابك في VoltOn بضغطة زر واحدة.',
+          guest_prompt: 'يرجى تسجيل الدخول إلى حسابك في VoltOn لتفعيل كود البونص أو استلام المكافآت.',
+          promo_title: 'تفعيل كود الخصم أو البونص',
+          promo_sub: 'أدخل كود المكافأة الخاص بك للحصول على رصيد إضافي في حسابك فوراً.',
+          promo_placeholder: 'أدخل كود المكافأة هنا',
+          redeem_btn: 'تفعيل الكود الآن',
+          daily_title: 'المكافآت المتاحة لحسابك',
+          daily_sub: 'المكافآت النشطة المضافة من لوحة تحكم VoltOn.',
+          tag_reward: 'مكافأة',
+          claim: 'استلام المكافأة',
+          claimed_status: 'تم الاستلام',
+          empty_title: 'لا توجد مكافآت نشطة حالياً',
+          empty_desc: 'لم يتم إضافة أي مكافأة بعد من لوحة التحكم. ستظهر المكافآت هنا فور إضافتها.',
+          back_casino: 'تصفح الكازينو',
+          toast_login_req: 'يرجى تسجيل الدخول أولاً',
+          toast_promo_ok: 'تم تفعيل الكود بنجاح',
+          toast_reward_ok: 'تم استلام المكافأة وإضافتها لرصيدك',
+          toast_net_err: 'خطأ في الاتصال بالشبكة'
+        },
         fr: {
           doc_title: 'VoltOn — Récompenses & Codes Promo',
           login: 'Connexion',
@@ -629,44 +673,17 @@
           toast_promo_ok: 'Promo code redeemed successfully',
           toast_reward_ok: 'Reward credited to your balance',
           toast_net_err: 'Network error'
-        },
-        ar: {
-          doc_title: 'VoltOn — المكافآت وأكواد البونص',
-          login: 'تسجيل الدخول',
-          promotions: 'العروض',
-          elite_club: 'نادي النخبة',
-          btn_refresh: 'تحديث',
-          hero_badge: 'مركز المكافآت والعروض',
-          hero_title: 'مكافآت كبار الشخصيات وأكواد البونص',
-          hero_sub: 'قم بتفعيل أكواد الخصم واستلم المكافآت المضافة لحسابك في VoltOn بضغطة زر واحدة.',
-          guest_prompt: 'يرجى تسجيل الدخول إلى حسابك في VoltOn لتفعيل كود البونص أو استلام المكافآت.',
-          promo_title: 'تفعيل كود الخصم أو البونص',
-          promo_sub: 'أدخل كود المكافأة الخاص بك للحصول على رصيد إضافي في حسابك فوراً.',
-          promo_placeholder: 'أدخل كود المكافأة هنا',
-          redeem_btn: 'تفعيل الكود الآن',
-          daily_title: 'المكافآت المتاحة لحسابك',
-          daily_sub: 'المكافآت النشطة المضافة من لوحة تحكم VoltOn.',
-          tag_reward: 'مكافأة',
-          claim: 'استلام المكافأة',
-          claimed_status: 'تم الاستلام',
-          empty_title: 'لا توجد مكافآت نشطة حالياً',
-          empty_desc: 'لم يتم إضافة أي مكافأة بعد من لوحة التحكم. ستظهر المكافآت هنا فور إضافتها.',
-          back_casino: 'تصفح الكازينو',
-          toast_login_req: 'يرجى تسجيل الدخول أولاً',
-          toast_promo_ok: 'تم تفعيل الكود بنجاح',
-          toast_reward_ok: 'تم استلام المكافأة وإضافتها لرصيدك',
-          toast_net_err: 'خطأ في الاتصال بالشبكة'
         }
       };
 
       function getLang() {
-        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'fr';
-        return I18N[saved] ? saved : 'fr';
+        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'ar';
+        return I18N[saved] ? saved : 'ar';
       }
 
       function t(key) {
         const l = getLang();
-        return I18N[l][key] || I18N.fr[key] || key;
+        return I18N[l][key] || I18N.ar[key] || key;
       }
 
       function esc(s) {
@@ -674,7 +691,25 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function isItemEnabled(item) {
+        if (!item || typeof item !== 'object') return false;
+        if (item.is_active === 0 || item.is_active === false || item.is_active === '0') return false;
+        if (item.active === 0 || item.active === false || item.active === '0') return false;
+        if (item.enabled === 0 || item.enabled === false || item.enabled === '0') return false;
+        const st = String(item.status || '').toLowerCase();
+        if (st === 'inactive' || st === 'disabled' || st === 'off') return false;
+        return true;
+      }
+
+      function updateGuestBannerState() {
+        const guestBanner = document.getElementById('guest-rewards-banner');
+        if (guestBanner) {
+          guestBanner.style.display = getToken() ? 'none' : 'flex';
+        }
       }
 
       function showToast(msg, isError) {
@@ -694,6 +729,7 @@
         if (typeof window.applyActiveWalletDisplay === 'function') {
           window.applyActiveWalletDisplay();
         }
+        window.dispatchEvent(new CustomEvent('volton:wallet_updated'));
       }
 
       function applyGlobalLang() {
@@ -725,10 +761,18 @@
         if (r.reward_text) return String(r.reward_text);
         if (r.bonus_text) return String(r.bonus_text);
         if (Number(r.amount || 0) > 0) {
-          const cur = r.currency || 'USDT';
+          const cur = String(r.currency || 'USDT').toUpperCase();
           return `+${Number(r.amount).toFixed(2)} ${cur}`;
         }
         return '';
+      }
+
+      function formatBonusSuffix(amount, currency) {
+        const amt = Number(amount || 0);
+        if (amt <= 0) return '';
+        const cur = String(currency || 'USD').toUpperCase();
+        if (cur === 'USD' || cur === 'USDT') return ` (+$${amt.toFixed(2)})`;
+        return ` (+${amt.toFixed(2)} ${cur})`;
       }
 
       function renderRewardsGrid() {
@@ -766,7 +810,7 @@
                 <div>
                   <div class="rew-card-top">
                     <span class="rew-tag ${tagClass}">${esc(tag)}</span>
-                    ${amountText ? `<span class="rew-amount-pill">${esc(amountText)}</span>` : ''}
+                    ${amountText ? `<span class="rew-amount-pill" dir="ltr">${esc(amountText)}</span>` : ''}
                   </div>
                   <h4 class="rew-title">${esc(title)}</h4>
                   ${desc ? `<p class="rew-desc">${esc(desc)}</p>` : ''}
@@ -785,7 +829,8 @@
 
       window.redeemPromoCode = async function (e) {
         e.preventDefault();
-        if (!token) {
+        const currentToken = getToken();
+        if (!currentToken) {
           showToast(t('toast_login_req'), true);
           window.promptLogin();
           return;
@@ -803,19 +848,19 @@
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              Authorization: 'Bearer ' + token
+              Authorization: 'Bearer ' + currentToken
             },
             body: JSON.stringify({ code })
           });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.error) {
-            showToast(data.error || t('toast_net_err'), true);
+          if (!res.ok || data.error || data.success === false) {
+            showToast(data.error || data.message || t('toast_net_err'), true);
           } else {
-            const amt = Number(data.amount || 0);
-            const suffix = amt > 0 ? ` (+$${amt.toFixed(2)})` : '';
+            const suffix = formatBonusSuffix(data.amount, data.currency);
             showToast(data.message || `${t('toast_promo_ok')}${suffix}`);
             inputEl.value = '';
             syncParentWallets();
+            await fetchAdminRewards();
           }
         } catch (err) {
           showToast(t('toast_net_err'), true);
@@ -825,7 +870,8 @@
       };
 
       window.claimReward = async function (index, btnEl) {
-        if (!token) {
+        const currentToken = getToken();
+        if (!currentToken) {
           showToast(t('toast_login_req'), true);
           window.promptLogin();
           return;
@@ -845,17 +891,16 @@
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              Authorization: 'Bearer ' + token
+              Authorization: 'Bearer ' + currentToken
             },
             body: JSON.stringify(payload)
           });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.error) {
-            showToast(data.error || t('toast_net_err'), true);
+          if (!res.ok || data.error || data.success === false) {
+            showToast(data.error || data.message || t('toast_net_err'), true);
             if (btnEl) btnEl.disabled = false;
           } else {
-            const amt = Number(data.amount || reward.amount || 0);
-            const suffix = amt > 0 ? ` (+$${amt.toFixed(2)})` : '';
+            const suffix = formatBonusSuffix(data.amount ?? reward.amount, data.currency || reward.currency);
             showToast(data.message || `${t('toast_reward_ok')}${suffix}`);
             syncParentWallets();
             await fetchAdminRewards();
@@ -867,6 +912,16 @@
       };
 
       async function fetchAdminRewards() {
+        if (isLoadingRewards) return;
+        isLoadingRewards = true;
+        updateGuestBannerState();
+
+        const refBtn = document.getElementById('btn-refresh-rewards');
+        if (refBtn) {
+          refBtn.disabled = true;
+          refBtn.classList.add('spinning');
+        }
+
         const grid = document.getElementById('rewards-grid');
         if (grid) {
           grid.innerHTML = `
@@ -877,11 +932,12 @@
         }
 
         let loaded = null;
+        const currentToken = getToken();
 
         // 1. Try authenticated/user rewards endpoint first
         try {
-          const headers = token ? { Authorization: 'Bearer ' + token } : {};
-          const res = await fetch('/api/rewards', { headers });
+          const headers = currentToken ? { Authorization: 'Bearer ' + currentToken } : {};
+          const res = await fetch('/api/rewards', { cache: 'no-store', headers });
           if (res.ok) {
             const data = await res.json();
             loaded = Array.isArray(data)
@@ -897,7 +953,7 @@
         // 2. Fallback to public rewards or bootstrap payload from Admin Panel
         if (!loaded) {
           try {
-            const pubRes = await fetch('/api/public/rewards');
+            const pubRes = await fetch('/api/public/rewards', { cache: 'no-store' });
             if (pubRes.ok) {
               const pData = await pubRes.json();
               loaded = Array.isArray(pData)
@@ -911,7 +967,7 @@
 
         if (!loaded) {
           try {
-            const bootRes = await fetch('/api/public/bootstrap');
+            const bootRes = await fetch('/api/public/bootstrap', { cache: 'no-store' });
             if (bootRes.ok) {
               const boot = await bootRes.json();
               loaded = Array.isArray(boot.rewards)
@@ -925,9 +981,13 @@
           } catch (e) {}
         }
 
-        adminRewards = (Array.isArray(loaded) ? loaded : []).filter(
-          (r) => r && r.is_active !== 0 && r.active !== 0 && r.status !== 'inactive'
-        );
+        adminRewards = (Array.isArray(loaded) ? loaded : []).filter(isItemEnabled);
+
+        isLoadingRewards = false;
+        if (refBtn) {
+          refBtn.disabled = false;
+          refBtn.classList.remove('spinning');
+        }
 
         renderRewardsGrid();
       }
@@ -940,19 +1000,41 @@
         if (e.key === 'volton_lang') {
           applyGlobalLang();
         }
+        if (e.key === 'volton_token' || e.key === 'token') {
+          updateGuestBannerState();
+          fetchAdminRewards();
+        }
       }
+
+      function onShellLangChange() {
+        applyGlobalLang();
+      }
+
+      function onShellAuthChange() {
+        updateGuestBannerState();
+        fetchAdminRewards();
+      }
+
       window.addEventListener('storage', onStorageChange);
+      window.addEventListener('volton:lang_change', onShellLangChange);
+      window.addEventListener('volton:auth_change', onShellAuthChange);
 
       // Cleanup hook called by index.html before leaving this subpage
       window.__voltonCleanupSubpage = function () {
         window.removeEventListener('storage', onStorageChange);
+        window.removeEventListener('volton:lang_change', onShellLangChange);
+        window.removeEventListener('volton:auth_change', onShellAuthChange);
       };
 
-      const guestBanner = document.getElementById('guest-rewards-banner');
-      if (guestBanner) {
-        guestBanner.style.display = token ? 'none' : 'flex';
+      // Pre-fill promo code if ?code=... is passed in the URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialCode = urlParams.get('code');
+      const codeInput = document.getElementById('promo-code-input');
+      if (initialCode && codeInput) {
+        codeInput.value = initialCode.trim().toUpperCase();
       }
 
+      updateGuestBannerState();
       applyGlobalLang();
       fetchAdminRewards();
     })();

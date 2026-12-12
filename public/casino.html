@@ -566,6 +566,12 @@
       font-size: 13px;
       cursor: pointer;
       box-shadow: 0 4px 16px var(--accent-glow);
+      transition: opacity 0.2s;
+    }
+    .btn-spin:disabled,
+    .btn-bonus:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
     .btn-bonus {
       background: var(--bg-elevated);
@@ -576,6 +582,7 @@
       font-weight: 800;
       font-size: 12.5px;
       cursor: pointer;
+      transition: opacity 0.2s;
     }
 
     /* Toast */
@@ -782,10 +789,10 @@
 
   <script>
     (function () {
-      const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
-      let activeCur = localStorage.getItem('volton_currency') || 'USDT';
       let allGames = [];
+      let customCats = [];
       let currentCat = 'all';
+      let isSpinning = false;
 
       const CASINO_I18N = {
         fr: {
@@ -813,9 +820,11 @@
           btn_fullscreen: 'Plein écran',
           btn_close: 'Fermer',
           btn_spin: 'SPIN',
+          btn_spinning: '...',
           btn_bonus_buy: 'BONUS BUY',
           casino_no_games: 'Aucun jeu ne correspond à votre recherche.',
           login_to_play: 'Veuillez vous connecter pour jouer.',
+          invalid_bet: 'Montant de mise invalide.',
           msg_win: 'Gain',
           msg_try_again: 'Essayez encore !',
           err_spin: 'Erreur lors du tour.',
@@ -847,9 +856,11 @@
           btn_fullscreen: 'ملء الشاشة',
           btn_close: 'إغلاق',
           btn_spin: 'تدوير',
+          btn_spinning: 'جاري...',
           btn_bonus_buy: 'شراء البونص',
           casino_no_games: 'لا توجد ألعاب تطابق بحثك.',
           login_to_play: 'يرجى تسجيل الدخول للعب.',
+          invalid_bet: 'مبلغ الرهان غير صالح.',
           msg_win: 'الربح',
           msg_try_again: 'حاول مرة أخرى!',
           err_spin: 'حدث خطأ أثناء الجولة.',
@@ -881,9 +892,11 @@
           btn_fullscreen: 'Fullscreen',
           btn_close: 'Close',
           btn_spin: 'SPIN',
+          btn_spinning: '...',
           btn_bonus_buy: 'BONUS BUY',
           casino_no_games: 'No games match your search.',
           login_to_play: 'Please log in to play.',
+          invalid_bet: 'Invalid bet amount.',
           msg_win: 'Win',
           msg_try_again: 'Try again!',
           err_spin: 'Error during spin.',
@@ -891,6 +904,14 @@
           err_catalog: 'Error loading game catalog.'
         }
       };
+
+      function getToken() {
+        return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      }
+
+      function getActiveCurrency() {
+        return (localStorage.getItem('volton_currency') || 'USDT').toUpperCase();
+      }
 
       function getActiveLang() {
         return localStorage.getItem('volton_lang') || 'fr';
@@ -900,6 +921,14 @@
         const lang = getActiveLang();
         const dict = CASINO_I18N[lang] || CASINO_I18N.fr;
         return dict[key] || CASINO_I18N.fr[key] || key;
+      }
+
+      function getCatLabel(catObj) {
+        const lang = getActiveLang();
+        if (lang === 'ar' && catObj.name_ar) return catObj.name_ar;
+        if (lang === 'en' && catObj.name_en) return catObj.name_en;
+        if (lang === 'fr' && catObj.name_fr) return catObj.name_fr;
+        return catObj.name || catObj.slug || '';
       }
 
       function applyCasinoLang() {
@@ -922,6 +951,11 @@
           const key = el.getAttribute('data-i18n-placeholder');
           if (dict[key]) el.placeholder = dict[key];
         });
+
+        customCats.forEach((c) => {
+          const btn = document.querySelector(`.cat-btn[data-custom-cat="${c.slug}"]`);
+          if (btn) btn.textContent = getCatLabel(c);
+        });
       }
 
       function getGamePlayers(game) {
@@ -934,7 +968,8 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       function showToast(msg) {
@@ -947,22 +982,18 @@
         setTimeout(() => el.remove(), 3200);
       }
 
-      function goToPage(view, param, extraQuery) {
-        closeArena();
-        const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
-        if (typeof window.navigate === 'function') {
-          window.navigate(cleanView, param || '', extraQuery || '');
-        } else {
-          window.location.href = cleanView === 'home' ? '/' : '/' + cleanView;
-        }
-      }
-
-      function syncShellWallet() {
-        activeCur = localStorage.getItem('volton_currency') || activeCur;
+      function syncShellWallet(newBalance) {
         if (typeof window.refreshUserWallets === 'function') {
           window.refreshUserWallets();
         } else if (typeof window.applyActiveWalletDisplay === 'function') {
           window.applyActiveWalletDisplay();
+        }
+        if (newBalance !== undefined && newBalance !== null) {
+          window.dispatchEvent(
+            new CustomEvent('volton:wallet_updated', {
+              detail: { currency: getActiveCurrency(), balance: Number(newBalance) }
+            })
+          );
         }
       }
 
@@ -970,6 +1001,24 @@
         const data = event?.data;
         if (!data) return;
         const msgType = typeof data === 'string' ? data : data.type || data.action;
+
+        if (msgType === 'volton:request_init' || msgType === 'get_auth') {
+          const frame = document.getElementById('custom-game-frame');
+          if (frame && frame.contentWindow) {
+            frame.contentWindow.postMessage(
+              {
+                type: 'volton:init',
+                currency: getActiveCurrency(),
+                token: getToken(),
+                lang: getActiveLang(),
+                game_slug: frame.dataset.slug || ''
+              },
+              '*'
+            );
+          }
+          return;
+        }
+
         if (
           msgType === 'volton:balance_update' ||
           msgType === 'balance_update' ||
@@ -977,11 +1026,17 @@
           msgType === 'refresh_wallet' ||
           data.refreshWallet === true
         ) {
-          syncShellWallet();
+          syncShellWallet(data.balance ?? data.new_balance);
         }
       }
 
+      function onStorageOrShellSync() {
+        applyCasinoLang();
+      }
+
       window.addEventListener('message', onGameMessage);
+      window.addEventListener('storage', onStorageOrShellSync);
+      window.addEventListener('volton:lang_change', onStorageOrShellSync);
 
       window.setCat = function (cat) {
         currentCat = cat;
@@ -1003,11 +1058,14 @@
         let list = allGames.filter((g) => {
           if (q && !String(g.name || '').toLowerCase().includes(q)) return false;
           if (currentCat === 'all') return true;
-          const cats = String(g.categories || g.category || '').split(',').map((s) => s.trim());
-          if (currentCat === 'popular') return g.is_popular === 1 || cats.includes('popular');
-          if (currentCat === 'new') return g.is_new === 1 || cats.includes('new');
-          if (currentCat === 'bonus_buy') return g.has_bonus_buy === 1 || cats.includes('bonus_buy');
-          return cats.includes(currentCat);
+          const cats = String(g.categories || g.category || '')
+            .split(',')
+            .map((s) => s.trim().toLowerCase());
+          const targetCat = String(currentCat).toLowerCase();
+          if (targetCat === 'popular') return g.is_popular === 1 || cats.includes('popular');
+          if (targetCat === 'new') return g.is_new === 1 || cats.includes('new');
+          if (targetCat === 'bonus_buy') return g.has_bonus_buy === 1 || cats.includes('bonus_buy');
+          return cats.includes(targetCat);
         });
 
         if (sortBy === 'players') {
@@ -1018,7 +1076,6 @@
 
         if (!list.length) {
           grid.innerHTML = `<div class="empty-state" data-i18n="casino_no_games">${esc(t('casino_no_games'))}</div>`;
-          applyCasinoLang();
           return;
         }
 
@@ -1027,7 +1084,7 @@
             <div class="game-card" onclick="openGame('${esc(g.slug)}')">
               ${
                 g.image_url
-                  ? `<img src="${esc(g.image_url)}" alt="${esc(g.name)}" loading="lazy" />`
+                  ? `<img src="${esc(g.image_url)}" alt="${esc(g.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="game-fallback" style="display:none;background:${esc(g.image_color || 'linear-gradient(135deg,#1C2533,#0F141C)')}">${esc(String(g.name || 'V').slice(0, 2).toUpperCase())}</div>`
                   : `<div class="game-fallback" style="background:${esc(g.image_color || 'linear-gradient(135deg,#1C2533,#0F141C)')}">${esc(String(g.name || 'V').slice(0, 2).toUpperCase())}</div>`
               }
               <div class="game-overlay">
@@ -1043,29 +1100,42 @@
             </div>
           `)
           .join('');
-
-        applyCasinoLang();
       };
 
       window.openGame = function (slug) {
         const g = allGames.find((x) => x.slug === slug);
         if (!g) return;
-        activeCur = localStorage.getItem('volton_currency') || activeCur;
+        const currentToken = getToken();
+        const currentCur = getActiveCurrency();
+        const currentLang = getActiveLang();
+
         document.getElementById('arena-title').textContent = g.name;
         const box = document.getElementById('arena-content');
+        const externalUrl = g.game_url || g.iframe_url || g.embed_url || '';
 
-        if (g.custom_html) {
-          box.innerHTML = `<iframe id="custom-game-frame" style="width:100%;height:78vh;border:none;background:#000;display:block;"></iframe>`;
+        if (g.custom_html || externalUrl) {
+          box.innerHTML = `<iframe id="custom-game-frame" data-slug="${esc(g.slug)}" style="width:100%;height:78vh;border:none;background:#000;display:block;" allow="autoplay; fullscreen"></iframe>`;
           const frame = document.getElementById('custom-game-frame');
           frame.onload = () => {
             try {
               frame.contentWindow?.postMessage(
-                { type: 'volton:init', currency: activeCur, token, game_slug: g.slug },
+                {
+                  type: 'volton:init',
+                  currency: currentCur,
+                  token: currentToken,
+                  lang: currentLang,
+                  game_slug: g.slug
+                },
                 '*'
               );
             } catch (e) {}
           };
-          frame.srcdoc = g.custom_html;
+          if (g.custom_html) {
+            frame.srcdoc = g.custom_html;
+          } else {
+            const sep = externalUrl.includes('?') ? '&' : '?';
+            frame.src = `${externalUrl}${sep}currency=${encodeURIComponent(currentCur)}&lang=${encodeURIComponent(currentLang)}`;
+          }
         } else {
           box.innerHTML = `
             <div class="slot-stage">
@@ -1076,8 +1146,8 @@
                   <input type="number" id="slot-bet" value="1" min="0.1" step="0.1" />
                   <button type="button" class="bet-step" onclick="adjustBet(2)">2x</button>
                 </div>
-                <button type="button" class="btn-spin" onclick="spinSlot('${esc(g.slug)}', false)" data-i18n="btn_spin">${esc(t('btn_spin'))}</button>
-                <button type="button" class="btn-bonus" onclick="spinSlot('${esc(g.slug)}', true)" data-i18n="btn_bonus_buy">${esc(t('btn_bonus_buy'))}</button>
+                <button type="button" id="btn-slot-spin" class="btn-spin" onclick="spinSlot('${esc(g.slug)}', false)" data-i18n="btn_spin">${esc(t('btn_spin'))}</button>
+                <button type="button" id="btn-slot-bonus" class="btn-bonus" onclick="spinSlot('${esc(g.slug)}', true)" data-i18n="btn_bonus_buy">${esc(t('btn_bonus_buy'))}</button>
               </div>
               <div id="slot-msg" style="font-weight:800;color:var(--accent);min-height:22px;font-size:13.5px;"></div>
             </div>`;
@@ -1094,46 +1164,80 @@
       };
 
       window.spinSlot = async function (slug, bonusBuy) {
-        if (!token) {
+        if (isSpinning) return;
+        const currentToken = getToken();
+        if (!currentToken) {
           showToast(t('login_to_play'));
           return;
         }
-        activeCur = localStorage.getItem('volton_currency') || activeCur;
-        const bet = parseFloat(document.getElementById('slot-bet').value) || 1;
+
+        const betInput = document.getElementById('slot-bet');
+        const bet = parseFloat(betInput?.value || '0');
+        if (!Number.isFinite(bet) || bet <= 0) {
+          showToast(t('invalid_bet'));
+          return;
+        }
+
+        const currentCur = getActiveCurrency();
+        const spinBtn = document.getElementById('btn-slot-spin');
+        const bonusBtn = document.getElementById('btn-slot-bonus');
+
+        isSpinning = true;
+        if (spinBtn) {
+          spinBtn.disabled = true;
+          spinBtn.textContent = t('btn_spinning');
+        }
+        if (bonusBtn) bonusBtn.disabled = true;
+
         try {
           const res = await fetch('/api/games/play/slot', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              Authorization: 'Bearer ' + token
+              Authorization: 'Bearer ' + currentToken
             },
             body: JSON.stringify({
               game_slug: slug,
-              currency: activeCur,
+              currency: currentCur,
               bet_amount: bet,
-              bonus_buy: bonusBuy,
+              bonus_buy: Boolean(bonusBuy),
               client_seed: Math.random().toString(36).slice(2)
             })
           });
-          const data = await res.json();
+
+          const data = await res.json().catch(() => ({}));
           if (!res.ok) {
-            showToast(data.error || t('err_spin'));
+            showToast(data.error || data.message || t('err_spin'));
             return;
           }
+
+          const payout = Number(data.payout ?? data.win_amount ?? data.win ?? 0);
           const gridEl = document.getElementById('slot-grid');
-          if (data.grid && gridEl) {
+          if (Array.isArray(data.grid) && gridEl) {
             gridEl.innerHTML = data.grid
               .flat()
-              .map((sym) => `<div class="slot-cell ${data.payout > 0 ? 'win' : ''}">${sym}</div>`)
+              .map((sym) => `<div class="slot-cell ${payout > 0 ? 'win' : ''}">${esc(sym)}</div>`)
               .join('');
           }
-          document.getElementById('slot-msg').textContent =
-            data.payout > 0
-              ? `${t('msg_win')} : +${Number(data.payout).toFixed(2)} ${activeCur}`
-              : t('msg_try_again');
-          syncShellWallet();
+
+          const msgEl = document.getElementById('slot-msg');
+          if (msgEl) {
+            msgEl.textContent =
+              payout > 0
+                ? `${t('msg_win')} : +${payout.toFixed(2)} ${currentCur}`
+                : t('msg_try_again');
+          }
+
+          syncShellWallet(data.new_balance ?? data.balance);
         } catch (e) {
           showToast(t('err_server'));
+        } finally {
+          isSpinning = false;
+          if (spinBtn) {
+            spinBtn.disabled = false;
+            spinBtn.textContent = t('btn_spin');
+          }
+          if (bonusBtn) bonusBtn.disabled = false;
         }
       };
 
@@ -1142,6 +1246,7 @@
       };
 
       window.closeArena = function () {
+        isSpinning = false;
         const modal = document.getElementById('arena-modal');
         const box = document.getElementById('arena-box');
         const content = document.getElementById('arena-content');
@@ -1154,39 +1259,74 @@
       // Cleanup hook called by index.html before leaving this subpage
       window.__voltonCleanupSubpage = function () {
         window.removeEventListener('message', onGameMessage);
+        window.removeEventListener('storage', onStorageOrShellSync);
+        window.removeEventListener('volton:lang_change', onStorageOrShellSync);
         const content = document.getElementById('arena-content');
         if (content) content.innerHTML = '';
         const modal = document.getElementById('arena-modal');
         if (modal) modal.classList.remove('open');
       };
 
+      function getInitialFilter() {
+        const searchFilter = new URLSearchParams(window.location.search).get('filter');
+        if (searchFilter) return searchFilter;
+        const hash = window.location.hash || '';
+        const qIndex = hash.indexOf('?');
+        if (qIndex !== -1) {
+          const hashFilter = new URLSearchParams(hash.slice(qIndex)).get('filter');
+          if (hashFilter) return hashFilter;
+        }
+        return window.__voltonSubpageParams?.filter || '';
+      }
+
       async function init() {
         applyCasinoLang();
 
-        const urlFilter = new URLSearchParams(window.location.search).get('filter');
+        const urlFilter = getInitialFilter();
         if (urlFilter) {
           currentCat = urlFilter;
         }
 
         try {
-          const res = await fetch('/api/public/bootstrap');
-          if (!res.ok) return;
+          const currentToken = getToken();
+          const res = await fetch('/api/public/bootstrap', {
+            cache: 'no-store',
+            headers: currentToken ? { Authorization: 'Bearer ' + currentToken } : {}
+          });
+          if (!res.ok) {
+            showToast(t('err_catalog'));
+            return;
+          }
           const data = await res.json();
 
           if (data.settings?.casino_banner_url) {
             const bgWrap = document.getElementById('casino-hero-bg');
             if (bgWrap) {
+              const fallbackSvg = bgWrap.innerHTML;
               bgWrap.innerHTML = `<img src="${esc(data.settings.casino_banner_url)}" alt="Salon Casino VoltOn" />`;
+              const img = bgWrap.querySelector('img');
+              if (img) {
+                img.onerror = () => {
+                  bgWrap.innerHTML = fallbackSvg;
+                };
+              }
             }
           }
 
           if (Array.isArray(data.custom_categories)) {
+            customCats = data.custom_categories;
             const row = document.getElementById('cats-row');
-            data.custom_categories.forEach((c) => {
+            customCats.forEach((c) => {
+              if (!c || !c.slug) return;
+              const existing = Array.from(row.querySelectorAll('.cat-btn')).some(
+                (b) => b.dataset.cat === c.slug
+              );
+              if (existing) return;
               const btn = document.createElement('button');
               btn.className = 'cat-btn';
               btn.dataset.cat = c.slug;
-              btn.textContent = c.name;
+              btn.dataset.customCat = c.slug;
+              btn.textContent = getCatLabel(c);
               btn.onclick = () => window.setCat(c.slug);
               row.appendChild(btn);
             });
@@ -1196,14 +1336,25 @@
             b.classList.toggle('active', b.dataset.cat === currentCat);
           });
 
-          allGames = Array.isArray(data.games) ? data.games : [];
+          const rawGames = Array.isArray(data.games)
+            ? data.games
+            : Array.isArray(data.casino_games)
+              ? data.casino_games
+              : [];
+
+          allGames = rawGames.filter(
+            (g) => g && g.is_active !== 0 && g.status !== 'inactive'
+          );
+
           const totalEl = document.getElementById('stat-total-games');
           if (totalEl) totalEl.textContent = allGames.length;
+
           const totalOnline = allGames.reduce((sum, g) => sum + getGamePlayers(g), 0);
           const playersEl = document.getElementById('stat-live-players');
-          if (playersEl && totalOnline > 0) {
-            playersEl.textContent = totalOnline.toLocaleString('en-US');
+          if (playersEl) {
+            playersEl.textContent = allGames.length > 0 ? totalOnline.toLocaleString('en-US') : '0';
           }
+
           window.renderGames();
         } catch (e) {
           showToast(t('err_catalog'));

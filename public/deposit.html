@@ -827,8 +827,8 @@
     tbody tr:last-child td { border-bottom: none; }
     .badge { padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; display: inline-block; }
     .st-pending { background: rgba(6, 182, 212, 0.14); color: var(--cyan); }
-    .st-approved { background: rgba(0, 231, 1, 0.14); color: var(--accent); }
-    .st-rejected { background: var(--danger-bg); color: var(--danger); }
+    .st-approved, .st-completed { background: rgba(0, 231, 1, 0.14); color: var(--accent); }
+    .st-rejected, .st-failed, .st-cancelled { background: var(--danger-bg); color: var(--danger); }
 
     /* Toast */
     .deposit-toast-box {
@@ -921,7 +921,7 @@
           </button>
         </div>
 
-        <!-- ==================== PATH A: CRYPTO DEPOSIT (CLEAN CLICK-TO-OPEN DROPDOWNS) ==================== -->
+        <!-- ==================== PATH A: CRYPTO DEPOSIT ==================== -->
         <div id="crypto-flow-wrap">
           <div class="field-label">
             <span class="step-title-wrap">
@@ -929,9 +929,8 @@
               <span data-i18n="step_crypto">اختر العملة والشبكة</span>
             </span>
           </div>
-
           <div class="selectors-row">
-            <!-- Cryptocurrency Selector (Closed until clicked — shows only selected coin) -->
+            <!-- Cryptocurrency Selector -->
             <div class="custom-picker" id="method-picker">
               <button type="button" class="picker-trigger" onclick="togglePicker('method-picker', event)">
                 <div class="picker-main">
@@ -954,7 +953,7 @@
               <div class="picker-dropdown" id="method-dropdown-list"></div>
             </div>
 
-            <!-- Transfer Network Selector (Closed until clicked — shows only selected network) -->
+            <!-- Transfer Network Selector -->
             <div class="custom-picker" id="network-picker">
               <button type="button" class="picker-trigger" onclick="togglePicker('network-picker', event)">
                 <div class="picker-main">
@@ -1136,7 +1135,9 @@
 
   <script>
     (function () {
-      const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      function getToken() {
+        return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      }
 
       function goToPage(view, param, extraQuery) {
         const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
@@ -1147,7 +1148,7 @@
         }
       }
 
-      if (!token) {
+      if (!getToken()) {
         goToPage('home');
         return;
       }
@@ -1191,13 +1192,20 @@
           phone_opt: '(اختياري)',
           phone_req: 'إجباري للتحقق من الإيداع البنكي',
           submit: 'تأكيد وإرسال طلب الإيداع',
+          submitting: 'جاري إرسال الطلب...',
           history: 'آخر عمليات الإيداع',
           col_method: 'الطريقة',
           col_amount: 'المبلغ',
           col_status: 'الحالة',
           col_date: 'التاريخ',
           loading: 'جاري التحميل...',
-          no_deposits: 'لا توجد إيداعات سابقة'
+          no_deposits: 'لا توجد إيداعات سابقة',
+          st_pending: 'قيد المراجعة',
+          st_approved: 'مقبول',
+          st_completed: 'مكتمل',
+          st_rejected: 'مرفوض',
+          err_min_amt: 'الحد الأدنى للإيداع هو',
+          err_max_amt: 'الحد الأقصى للإيداع هو'
         },
         fr: {
           page_title: 'VoltOn — Dépôt de fonds',
@@ -1237,13 +1245,20 @@
           phone_opt: '(Optionnel)',
           phone_req: 'Obligatoire pour les dépôts bancaires',
           submit: 'Confirmer et envoyer le dépôt',
+          submitting: 'Envoi en cours...',
           history: 'Mes derniers dépôts',
           col_method: 'Méthode',
           col_amount: 'Montant',
           col_status: 'Statut',
           col_date: 'Date',
           loading: 'Chargement...',
-          no_deposits: 'Aucun dépôt précédent'
+          no_deposits: 'Aucun dépôt précédent',
+          st_pending: 'En attente',
+          st_approved: 'Approuvé',
+          st_completed: 'Terminé',
+          st_rejected: 'Rejeté',
+          err_min_amt: 'Le montant minimum de dépôt est de',
+          err_max_amt: 'Le montant maximum de dépôt est de'
         },
         en: {
           page_title: 'VoltOn — Deposit Funds',
@@ -1283,13 +1298,20 @@
           phone_opt: '(Optional)',
           phone_req: 'Required for bank deposit verification',
           submit: 'Confirm & Submit Deposit Request',
+          submitting: 'Submitting...',
           history: 'Recent Deposits',
           col_method: 'Method',
           col_amount: 'Amount',
           col_status: 'Status',
           col_date: 'Date',
           loading: 'Loading...',
-          no_deposits: 'No previous deposits'
+          no_deposits: 'No previous deposits',
+          st_pending: 'Pending',
+          st_approved: 'Approved',
+          st_completed: 'Completed',
+          st_rejected: 'Rejected',
+          err_min_amt: 'Minimum deposit amount is',
+          err_max_amt: 'Maximum deposit amount is'
         }
       };
 
@@ -1301,7 +1323,8 @@
         { code: 'SOLANA', label: 'Solana (SOL)', aliases: ['sol', 'solana', 'spl'] }
       ];
 
-      let userWallets = [];
+      let userWalletsMap = {};
+      let adminSettings = {};
       let allCryptoMethods = [];
       let allBankMethods = [];
       let activeCategory = 'crypto';
@@ -1310,6 +1333,7 @@
       let selectedMethod = null;
       let selectedBankIndex = -1;
       let receiptBase64 = '';
+      let isSubmitting = false;
 
       function getLang() {
         const saved = localStorage.getItem('volton_lang') || 'ar';
@@ -1338,7 +1362,8 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       function showToast(msg) {
@@ -1348,7 +1373,7 @@
         el.className = 'deposit-toast-msg';
         el.textContent = msg;
         box.appendChild(el);
-        setTimeout(() => el.remove(), 3200);
+        setTimeout(() => el.remove(), 3400);
       }
 
       function syncShellWallets() {
@@ -1358,9 +1383,9 @@
         if (typeof window.applyActiveWalletDisplay === 'function') {
           window.applyActiveWalletDisplay();
         }
+        window.dispatchEvent(new CustomEvent('volton:wallet_updated'));
       }
 
-      // Dropdown Controls (Closed by default until clicked)
       window.togglePicker = function (id, e) {
         e.stopPropagation();
         ['method-picker', 'network-picker'].forEach((otherId) => {
@@ -1369,17 +1394,22 @@
         document.getElementById(id)?.classList.toggle('open');
       };
 
-      function onDocClick() {
+      function closeAllPickers() {
         ['method-picker', 'network-picker'].forEach((id) => {
           document.getElementById(id)?.classList.remove('open');
         });
       }
-      document.addEventListener('click', onDocClick);
+
+      function onKeyDown(e) {
+        if (e.key === 'Escape') closeAllPickers();
+      }
+
+      document.addEventListener('click', closeAllPickers);
+      document.addEventListener('keydown', onKeyDown);
 
       function getCoinBalanceFormatted(code) {
         const upper = String(code || '').toUpperCase();
-        const found = userWallets.find((w) => String(w.currency || '').toUpperCase() === upper);
-        const bal = found ? Number(found.balance || 0) : 0;
+        const bal = Number(userWalletsMap[upper] || 0);
         const dec = ['BTC', 'ETH', 'SOL'].includes(upper) ? 4 : 2;
         return bal.toFixed(dec);
       }
@@ -1389,7 +1419,9 @@
         if (!el || el.classList.contains('unconfigured')) return;
         const txt = el.textContent?.trim() || '';
         if (!txt) return;
-        navigator.clipboard?.writeText(txt);
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(txt).catch(() => {});
+        }
         showToast(t('copied'));
       };
 
@@ -1449,7 +1481,7 @@
         }
       };
 
-      /* ==================== CRYPTO FLOW (CLEAN CLICK-TO-OPEN DROPDOWNS) ==================== */
+      /* ==================== CRYPTO FLOW ==================== */
       function buildCryptoGroups() {
         const map = new Map();
 
@@ -1516,7 +1548,6 @@
           selectedCoinGroup = groups[0].key;
         }
 
-        // Populate dropdown (only visible when user clicks the trigger)
         listEl.innerHTML = groups
           .map((g) => {
             const balStr = getCoinBalanceFormatted(g.key);
@@ -1562,7 +1593,7 @@
 
         if (grp.networks.length > 0) {
           netPicker.style.display = 'block';
-          let activeNetObj = grp.networks.find((n) => n.code === selectedNetworkCode) || grp.networks[0];
+          const activeNetObj = grp.networks.find((n) => n.code === selectedNetworkCode) || grp.networks[0];
           selectedNetworkCode = activeNetObj.code;
           selectedMethod = activeNetObj.adminMethod;
 
@@ -1670,6 +1701,14 @@
         renderBankCards();
       };
 
+      function getBankConversionRate(methodObj) {
+        const methodRate = Number(methodObj?.rate || methodObj?.exchange_rate);
+        if (Number.isFinite(methodRate) && methodRate > 0) return methodRate;
+        const adminRate = Number(adminSettings?.usd_to_mad);
+        if (Number.isFinite(adminRate) && adminRate > 0) return adminRate;
+        return 10;
+      }
+
       /* ==================== UPDATE PAYMENT DETAILS & LIMITS ==================== */
       window.updatePaymentDetails = function () {
         const amt = parseFloat(document.getElementById('dep-amount')?.value) || 0;
@@ -1717,7 +1756,7 @@
                 : 'Please configure this network wallet address in the admin dashboard first.';
           }
         } else if (selectedMethod) {
-          const cur = selectedMethod.currency || 'MAD';
+          const cur = (selectedMethod.currency || 'MAD').toUpperCase();
           const minVal = selectedMethod.min_amount ? `${Number(selectedMethod.min_amount)} ${cur}` : '';
           const maxVal = selectedMethod.max_amount ? ` - Max: ${Number(selectedMethod.max_amount)} ${cur}` : '';
           limitsTag.textContent = minVal ? `Min: ${minVal}${maxVal}` : '';
@@ -1733,13 +1772,13 @@
             selectedMethod.address ||
             selectedMethod.wallet_address ||
             '-';
-          const rate = Number(selectedMethod.rate || selectedMethod.exchange_rate || 10);
-          const madTotal = (amt * rate).toFixed(2);
+          const rate = getBankConversionRate(selectedMethod);
+          const localTotal = (amt * rate).toFixed(2);
 
           document.getElementById('bank-holder-name').textContent = holder;
           document.getElementById('bank-account-rib').textContent = rib;
           document.getElementById('bank-send-amount').textContent =
-            cur === 'USD' ? `$${amt.toFixed(2)}` : `${madTotal} ${cur} ($${amt.toFixed(2)})`;
+            cur === 'USD' ? `$${amt.toFixed(2)}` : `${localTotal} ${cur} ($${amt.toFixed(2)})`;
           document.getElementById('bank-instructions').textContent =
             selectedMethod.instructions ||
             (getLang() === 'ar'
@@ -1802,29 +1841,76 @@
           loadDepositsHistory();
         }
       }
+
+      function onShellLangChange() {
+        applyGlobalLang();
+        if (activeCategory === 'bank') renderBankCards();
+        else renderCryptoCoinsDropdown();
+        loadDepositsHistory();
+      }
+
       window.addEventListener('storage', onStorageChange);
+      window.addEventListener('volton:lang_change', onShellLangChange);
 
       // Cleanup hook called by index.html before leaving this subpage
       window.__voltonCleanupSubpage = function () {
-        document.removeEventListener('click', onDocClick);
+        document.removeEventListener('click', closeAllPickers);
+        document.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('storage', onStorageChange);
+        window.removeEventListener('volton:lang_change', onShellLangChange);
       };
 
       async function initPage() {
         applyGlobalLang();
+        const currentToken = getToken();
+        if (!currentToken) {
+          goToPage('home');
+          return;
+        }
+
         try {
           const [meRes, bootRes] = await Promise.all([
-            fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } }),
-            fetch('/api/public/bootstrap')
+            fetch('/api/me', {
+              cache: 'no-store',
+              headers: { Authorization: 'Bearer ' + currentToken }
+            }),
+            fetch('/api/public/bootstrap', {
+              cache: 'no-store',
+              headers: { Authorization: 'Bearer ' + currentToken }
+            })
           ]);
+
+          if (meRes.status === 401) {
+            goToPage('home');
+            return;
+          }
 
           if (meRes.ok) {
             const me = await meRes.json();
-            userWallets = Array.isArray(me.wallets) ? me.wallets : [];
+            userWalletsMap = {};
+            if (Array.isArray(me.wallets)) {
+              me.wallets.forEach((w) => {
+                const code = String(w.currency || '').toUpperCase();
+                if (code) userWalletsMap[code] = Number(w.balance || 0);
+              });
+            } else if (me.wallets && typeof me.wallets === 'object') {
+              Object.entries(me.wallets).forEach(([k, v]) => {
+                userWalletsMap[String(k).toUpperCase()] = Number(v || 0);
+              });
+            }
+
+            const userPhone = me.user?.phone || me.phone || '';
+            const phoneInput = document.getElementById('dep-phone');
+            if (phoneInput && !phoneInput.value && userPhone) {
+              phoneInput.value = userPhone;
+            }
           }
 
           const boot = bootRes.ok ? await bootRes.json() : {};
-          const rawMethods = (boot.paymentMethods || boot.payment_methods || []).filter((m) => m.type !== 'withdraw');
+          adminSettings = boot.settings || {};
+          const rawMethods = (boot.paymentMethods || boot.payment_methods || []).filter(
+            (m) => m && m.type !== 'withdraw' && m.is_active !== 0 && m.status !== 'inactive'
+          );
           allCryptoMethods = rawMethods.filter((m) => !isBankMethod(m));
           allBankMethods = rawMethods.filter((m) => isBankMethod(m));
 
@@ -1833,11 +1919,23 @@
         } catch (e) {}
       }
 
+      function formatStatusLabel(statusRaw) {
+        const s = String(statusRaw || 'pending').toLowerCase();
+        if (s === 'approved' || s === 'accepted') return t('st_approved');
+        if (s === 'completed' || s === 'paid') return t('st_completed');
+        if (s === 'rejected' || s === 'declined' || s === 'cancelled') return t('st_rejected');
+        return t('st_pending');
+      }
+
       async function loadDepositsHistory() {
         const l = getLang();
+        const currentToken = getToken();
+        if (!currentToken) return;
+
         try {
           const res = await fetch('/api/transactions?type=deposit', {
-            headers: { Authorization: 'Bearer ' + token }
+            cache: 'no-store',
+            headers: { Authorization: 'Bearer ' + currentToken }
           });
           if (!res.ok) return;
           const data = await res.json();
@@ -1851,26 +1949,41 @@
           }
 
           body.innerHTML = list
-            .map(
-              (d) => `
-              <tr>
-                <td><strong>${esc(d.method_name || d.currency || 'USDT')}</strong></td>
-                <td style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-weight:800;" dir="ltr">+$${Number(d.amount || 0).toFixed(2)}</td>
-                <td><span class="badge st-${esc(d.status || 'pending')}">${esc(d.status || 'pending')}</span></td>
-                <td style="color:var(--text-secondary);font-size:11.5px;">${d.created_at ? esc(new Date(d.created_at).toLocaleDateString(l === 'ar' ? 'ar-MA' : l === 'en' ? 'en-US' : 'fr-FR')) : '-'}</td>
-              </tr>`
-            )
+            .map((d) => {
+              const cur = String(d.currency || 'USD').toUpperCase();
+              const dec = ['BTC', 'ETH', 'SOL'].includes(cur) ? 6 : 2;
+              const amtFormatted =
+                cur === 'USD' || cur === 'USDT'
+                  ? `+$${Number(d.amount || 0).toFixed(2)}`
+                  : `+${Number(d.amount || 0).toFixed(dec)} ${esc(cur)}`;
+              const stClass = String(d.status || 'pending').toLowerCase();
+
+              return `
+                <tr>
+                  <td><strong>${esc(d.method_name || cur)}</strong></td>
+                  <td style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-weight:800;" dir="ltr">${amtFormatted}</td>
+                  <td><span class="badge st-${esc(stClass)}">${esc(formatStatusLabel(stClass))}</span></td>
+                  <td style="color:var(--text-secondary);font-size:11.5px;">${d.created_at ? esc(new Date(d.created_at).toLocaleDateString(l === 'ar' ? 'ar-MA' : l === 'en' ? 'en-US' : 'fr-FR')) : '-'}</td>
+                </tr>`;
+            })
             .join('');
         } catch (e) {}
       }
 
       window.submitDeposit = async function () {
+        if (isSubmitting) return;
         const l = getLang();
+        const currentToken = getToken();
+        if (!currentToken) {
+          goToPage('home');
+          return;
+        }
+
         const amount = parseFloat(document.getElementById('dep-amount')?.value) || 0;
         const phone = document.getElementById('dep-phone')?.value.trim() || '';
         const txidInput = document.getElementById('dep-txid')?.value.trim() || '';
 
-        if (amount <= 0) {
+        if (!Number.isFinite(amount) || amount <= 0) {
           return showToast(l === 'ar' ? 'يرجى إدخال مبلغ صحيح' : 'Please enter a valid amount');
         }
 
@@ -1879,12 +1992,33 @@
           if (!addr) {
             return showToast(t('no_addr_admin'));
           }
+          const minUsd = Number(selectedMethod?.min_amount || 0);
+          const maxUsd = Number(selectedMethod?.max_amount || 0);
+          if (minUsd > 0 && amount < minUsd) {
+            return showToast(`${t('err_min_amt')} $${minUsd}`);
+          }
+          if (maxUsd > 0 && amount > maxUsd) {
+            return showToast(`${t('err_max_amt')} $${maxUsd}`);
+          }
           if (!txidInput) {
             return showToast(l === 'ar' ? 'يرجى إدخال رقم المعاملة (TXID)' : 'Please enter the Transaction ID (TXID)');
           }
         } else {
           if (selectedBankIndex < 0 || !selectedMethod) {
             return showToast(l === 'ar' ? 'يرجى اختيار بطاقة البنك أولاً' : 'Please select a bank card first');
+          }
+          const cur = (selectedMethod.currency || 'MAD').toUpperCase();
+          const rate = getBankConversionRate(selectedMethod);
+          const minRaw = Number(selectedMethod.min_amount || 0);
+          const maxRaw = Number(selectedMethod.max_amount || 0);
+          const minUsd = cur === 'USD' || cur === 'USDT' ? minRaw : minRaw / rate;
+          const maxUsd = cur === 'USD' || cur === 'USDT' ? maxRaw : maxRaw / rate;
+
+          if (minUsd > 0 && amount + 1e-6 < minUsd) {
+            return showToast(`${t('err_min_amt')} ${minRaw} ${cur} ($${minUsd.toFixed(2)})`);
+          }
+          if (maxUsd > 0 && amount - 1e-6 > maxUsd) {
+            return showToast(`${t('err_max_amt')} ${maxRaw} ${cur} ($${maxUsd.toFixed(2)})`);
           }
           if (!phone || phone.replace(/\D/g, '').length < 8) {
             return showToast(l === 'ar' ? 'رقم الهاتف إجباري عند الإيداع عبر البنوك' : 'Phone number is required for bank deposits');
@@ -1895,7 +2029,10 @@
         }
 
         const btn = document.getElementById('submit-dep-btn');
-        btn.disabled = true;
+        const btnSpan = btn?.querySelector('span');
+        isSubmitting = true;
+        if (btn) btn.disabled = true;
+        if (btnSpan) btnSpan.textContent = t('submitting');
 
         const finalTxid =
           activeCategory === 'crypto'
@@ -1907,7 +2044,7 @@
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              Authorization: 'Bearer ' + token
+              Authorization: 'Bearer ' + currentToken
             },
             body: JSON.stringify({
               category: activeCategory,
@@ -1924,9 +2061,9 @@
               proof_image: activeCategory === 'bank' ? receiptBase64 : null
             })
           });
-          const data = await res.json();
-          if (data.error) {
-            showToast(data.error);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.error) {
+            showToast(data.error || data.message || (l === 'ar' ? 'حدث خطأ أثناء إرسال الطلب' : 'Error submitting deposit'));
           } else {
             showToast(
               l === 'ar'
@@ -1935,13 +2072,15 @@
             );
             document.getElementById('dep-txid').value = '';
             window.clearReceiptImage();
-            loadDepositsHistory();
+            await loadDepositsHistory();
             syncShellWallets();
           }
         } catch (e) {
           showToast(l === 'ar' ? 'تعذر الاتصال بالسيرفر' : 'Server connection error');
         } finally {
-          btn.disabled = false;
+          isSubmitting = false;
+          if (btn) btn.disabled = false;
+          if (btnSpan) btnSpan.textContent = t('submit');
         }
       };
 

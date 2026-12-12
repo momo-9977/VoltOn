@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoltOn — Retirer</title>
+  <title>VoltOn — السحب</title>
   <style>
     :root {
       --bg-body: #090C10;
@@ -425,6 +425,23 @@
       font-size: 12px;
       color: var(--text-secondary);
       font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .amt-right-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avail-bal-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+    .avail-bal-pill strong {
+      color: #FFFFFF;
     }
 
     .max-link {
@@ -550,22 +567,21 @@
       border-radius: 99px;
       font-size: 11px;
       font-weight: 800;
-      text-transform: capitalize;
     }
 
-    .st-pending {
+    .st-pending, .st-processing {
       background: rgba(245, 158, 11, 0.16);
       color: #FBBF24;
       border: 1px solid rgba(245, 158, 11, 0.3);
     }
 
-    .st-approved, .st-completed {
+    .st-approved, .st-completed, .st-paid {
       background: rgba(0, 231, 1, 0.14);
       color: var(--accent);
       border: 1px solid rgba(0, 231, 1, 0.3);
     }
 
-    .st-rejected {
+    .st-rejected, .st-cancelled, .st-failed {
       background: rgba(239, 68, 68, 0.16);
       color: #F87171;
       border: 1px solid rgba(239, 68, 68, 0.3);
@@ -618,24 +634,24 @@
   <!-- MAIN CONTENT (Injected inside index.html shell) -->
   <main class="main-container">
     <nav class="nav-pills">
-      <button type="button" onclick="goToPage('deposit')" class="nav-pill" data-i18n="deposit">Dépôt</button>
-      <button type="button" class="nav-pill active" data-i18n="withdraw">Retirer</button>
-      <button type="button" onclick="goToPage('tip')" class="nav-pill" data-i18n="tips">Pourboires</button>
-      <button type="button" onclick="goToPage('vault')" class="nav-pill" data-i18n="vault">Coffre-fort</button>
-      <button type="button" onclick="goToPage('exchange')" class="nav-pill" data-i18n="exchange">Échanger</button>
-      <button type="button" onclick="goToPage('transactions')" class="nav-pill" data-i18n="transactions">Transactions</button>
+      <button type="button" onclick="goToPage('deposit')" class="nav-pill" data-i18n="deposit">إيداع</button>
+      <button type="button" class="nav-pill active" data-i18n="withdraw">سحب</button>
+      <button type="button" onclick="goToPage('tip')" class="nav-pill" data-i18n="tips">الإكراميات</button>
+      <button type="button" onclick="goToPage('vault')" class="nav-pill" data-i18n="vault">الخزنة</button>
+      <button type="button" onclick="goToPage('exchange')" class="nav-pill" data-i18n="exchange">تحويل</button>
+      <button type="button" onclick="goToPage('transactions')" class="nav-pill" data-i18n="transactions">المعاملات</button>
     </nav>
 
     <div class="grid-2">
       <!-- WITHDRAW CARD -->
       <section class="card">
-        <div class="card-badge" data-i18n="badge_wdr">RETRAIT RAPIDE</div>
-        <h1 data-i18n="title">Retirer mes gains</h1>
+        <div class="card-badge" data-i18n="badge_wdr">سحب سريع ومباشر</div>
+        <h1 data-i18n="title">سحب الأرباح من حسابك</h1>
 
         <!-- WITHDRAWAL CONDITION PROGRESS BAR (Shown ONLY when set on account in Admin Panel) -->
         <div class="condition-status-card" id="condition-card">
           <div class="condition-top">
-            <span data-i18n="cond_lbl">Conditions de retrait :</span>
+            <span data-i18n="cond_lbl">شروط السحب :</span>
             <strong id="condition-status" style="color:var(--accent);">$0.00 / $0.00</strong>
           </div>
           <div class="progress-bar">
@@ -651,11 +667,11 @@
               <path d="M9 12l2 2 4-4"/>
             </svg>
           </div>
-          <h4 data-i18n="kyc_lock_title">Vérification du compte requise</h4>
+          <h4 data-i18n="kyc_lock_title">توثيق الحساب مطلوب قبل السحب</h4>
           <p data-i18n="kyc_lock_desc">
-            Pour protéger vos fonds, vous devez enregistrer votre nom complet et vérifier votre adresse e-mail dans les paramètres avant d'effectuer un retrait.
+            لضمان أمان حسابك، يجب إدخال اسمك الكامل وتفعيل بريدك الإلكتروني من صفحة الإعدادات قبل تقديم طلب السحب.
           </p>
-          <button type="button" class="btn btn-cyan btn-block" onclick="goToPage('settings')" data-i18n="go_settings_btn">Compléter la vérification</button>
+          <button type="button" class="btn btn-cyan btn-block" onclick="goToPage('settings')" data-i18n="go_settings_btn">الذهاب إلى الإعدادات للتفعيل</button>
         </div>
 
         <!-- 2. LOCKED OVERLAY WHEN DEPOSIT PLAYTHROUGH CONDITION IS NOT COMPLETED -->
@@ -666,31 +682,31 @@
               <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
           </div>
-          <h4 data-i18n="lock_title">Retrait verrouillé — Conditions de retrait requises</h4>
+          <h4 data-i18n="lock_title">السحب مغلق حالياً — شروط السحب غير مكتملة</h4>
           <p data-i18n="lock_desc">
-            Le joueur doit jouer l'intégralité du solde déposé avant l'activation du retrait. Chaque mise effectuée est comptabilisée automatiquement.
+            يجب على اللاعب اللعب بالرصيد المودع بشكل كامل لكي يتم تفعيل السحب. يتم احتساب كل رهان تقوم به تلقائياً.
           </p>
           <div class="lock-stats-row">
             <div class="lock-stat-pill">
-              <small data-i18n="stat_played">Montant joué</small>
+              <small data-i18n="stat_played">المبلغ الملعوب</small>
               <strong id="cond-played-val" style="color:var(--accent);">$0.00</strong>
             </div>
             <div class="lock-stat-pill">
-              <small data-i18n="stat_required">Solde requis</small>
+              <small data-i18n="stat_required">الرصيد المطلوب</small>
               <strong id="cond-required-val">$0.00</strong>
             </div>
             <div class="lock-stat-pill">
-              <small data-i18n="stat_remaining">Reste à jouer</small>
+              <small data-i18n="stat_remaining">المبلغ المتبقي</small>
               <strong id="cond-remaining-val" style="color:#FBBF24;">$0.00</strong>
             </div>
           </div>
-          <button type="button" class="btn btn-accent btn-block" onclick="goToPage('casino')" data-i18n="play_now_btn">Jouer maintenant pour activer le retrait</button>
+          <button type="button" class="btn btn-accent btn-block" onclick="goToPage('casino')" data-i18n="play_now_btn">العب الآن لتفعيل السحب</button>
         </div>
 
         <!-- 3. UNLOCKED WITHDRAW FORM (Admin-Controlled Methods Only) -->
         <div id="withdraw-form-area" style="display:none;">
           <div id="no-admin-methods-box" class="empty-methods-box" style="display:none;">
-            <p data-i18n="no_methods_admin">Aucune méthode de retrait n'est configurée pour le moment dans l'administration.</p>
+            <p data-i18n="no_methods_admin">لا توجد وسائل سحب مفعّلة حالياً من لوحة التحكم.</p>
           </div>
 
           <div id="active-methods-wrapper">
@@ -698,18 +714,18 @@
             <div class="channel-switch" id="channel-switch-row">
               <button type="button" class="channel-tab active" id="tab-crypto" onclick="switchWithdrawChannel('crypto')">
                 <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4h4.5a2 2 0 0 1 0 4h-4.5"/><line x1="11" y1="6.5" x2="11" y2="17.5"/></svg>
-                <span data-i18n="ch_crypto">Crypto</span>
+                <span data-i18n="ch_crypto">كريبتو (Crypto)</span>
               </button>
               <button type="button" class="channel-tab" id="tab-bank" onclick="switchWithdrawChannel('bank')">
                 <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 22 7 12 2"/><line x1="4" y1="10" x2="4" y2="18"/><line x1="9" y1="10" x2="9" y2="18"/><line x1="15" y1="10" x2="15" y2="18"/><line x1="20" y1="10" x2="20" y2="18"/><line x1="2" y1="21" x2="22" y2="21"/></svg>
-                <span data-i18n="ch_bank">Fiat / Banque</span>
+                <span data-i18n="ch_bank">تحويل بنكي (Fiat / Bank)</span>
               </button>
             </div>
 
             <!-- CRYPTO PANEL -->
             <div id="crypto-fields">
               <div class="field-group">
-                <label class="field-label" for="wdr-crypto-select" data-i18n="lbl_crypto_coin">1. Devise & Réseau Crypto</label>
+                <label class="field-label" for="wdr-crypto-select" data-i18n="lbl_crypto_coin">1. اختر العملة والشبكة</label>
                 <select class="form-control" id="wdr-crypto-select" onchange="onSelectionChange()"></select>
                 <div class="method-meta-hint">
                   <span id="crypto-min-txt"></span>
@@ -718,15 +734,15 @@
               </div>
 
               <div class="field-group">
-                <label class="field-label" for="wdr-wallet-addr" data-i18n="lbl_wallet_addr">2. Adresse du portefeuille (Wallet Address)</label>
-                <input type="text" class="form-control mono" id="wdr-wallet-addr" data-i18n-placeholder="ph_wallet" placeholder="Adresse du portefeuille" />
+                <label class="field-label" for="wdr-wallet-addr" data-i18n="lbl_wallet_addr">2. عنوان المحفظة (Wallet Address)</label>
+                <input type="text" class="form-control mono" id="wdr-wallet-addr" data-i18n-placeholder="ph_wallet" placeholder="أدخل عنوان المحفظة" />
               </div>
             </div>
 
             <!-- FIAT / BANK PANEL -->
             <div id="bank-fields" style="display:none;">
               <div class="field-group">
-                <label class="field-label" for="wdr-bank-select" data-i18n="lbl_bank_name">1. Sélectionner votre Banque</label>
+                <label class="field-label" for="wdr-bank-select" data-i18n="lbl_bank_name">1. اختر البنك</label>
                 <select class="form-control" id="wdr-bank-select" onchange="onSelectionChange()"></select>
                 <div class="method-meta-hint">
                   <span id="bank-min-txt"></span>
@@ -735,21 +751,24 @@
               </div>
 
               <div class="field-group">
-                <label class="field-label" for="wdr-bank-holder" data-i18n="lbl_bank_holder">2. Nom complet du titulaire du compte</label>
-                <input type="text" class="form-control" id="wdr-bank-holder" data-i18n-placeholder="ph_holder" placeholder="Nom et Prénom" />
+                <label class="field-label" for="wdr-bank-holder" data-i18n="lbl_bank_holder">2. الاسم الكامل لصاحب الحساب البنكي</label>
+                <input type="text" class="form-control" id="wdr-bank-holder" data-i18n-placeholder="ph_holder" placeholder="الاسم الكامل لصاحب الحساب" />
               </div>
 
               <div class="field-group">
-                <label class="field-label" for="wdr-bank-iban" data-i18n="lbl_bank_iban">3. Numéro de compte (RIB / IBAN)</label>
-                <input type="text" class="form-control mono" id="wdr-bank-iban" data-i18n-placeholder="ph_iban" placeholder="RIB / IBAN" />
+                <label class="field-label" for="wdr-bank-iban" data-i18n="lbl_bank_iban">3. رقم الحساب البنكي (RIB / IBAN)</label>
+                <input type="text" class="form-control mono" id="wdr-bank-iban" data-i18n-placeholder="ph_iban" placeholder="رقم الحساب البنكي RIB / IBAN" />
               </div>
             </div>
 
             <!-- AMOUNT INPUT (SHARED) -->
             <div class="field-group">
               <label class="field-label" for="wdr-amount">
-                <span id="wdr-amt-label" data-i18n="amount">Montant à retirer</span>
-                <button type="button" class="max-link" onclick="fillMaxWithdraw()">MAX</button>
+                <span id="wdr-amt-label" data-i18n="amount">المبلغ المطلوب سحبه</span>
+                <span class="amt-right-meta">
+                  <span class="avail-bal-pill"><span data-i18n="avail_lbl">المتاح:</span> <strong id="avail-bal-val">0.00 USDT</strong></span>
+                  <button type="button" class="max-link" onclick="fillMaxWithdraw()">MAX</button>
+                </span>
               </label>
               <input type="number" class="form-control mono" id="wdr-amount" min="0" step="0.01" placeholder="0.00" oninput="calcNetWdr()" />
             </div>
@@ -757,36 +776,36 @@
             <!-- NETWORK / WITHDRAWAL FEES SUMMARY -->
             <div class="summary-box">
               <div class="summary-row">
-                <span id="fee-title-lbl" data-i18n="fee_lbl_crypto">Frais de réseau :</span>
+                <span id="fee-title-lbl" data-i18n="fee_lbl_crypto">رسوم الشبكة :</span>
                 <strong id="wdr-fee">0.00</strong>
               </div>
               <div class="summary-row">
-                <span data-i18n="net_lbl">Montant net reçu :</span>
+                <span data-i18n="net_lbl">المبلغ الصافي المستلم :</span>
                 <strong id="wdr-net" style="color:var(--accent);">0.00</strong>
               </div>
             </div>
 
-            <button type="button" class="btn btn-accent btn-block" id="submit-wdr-btn" onclick="submitWithdraw()" data-i18n="submit">Demander le retrait</button>
+            <button type="button" class="btn btn-accent btn-block" id="submit-wdr-btn" onclick="submitWithdraw()" data-i18n="submit">إرسال طلب السحب</button>
           </div>
         </div>
       </section>
 
       <!-- WITHDRAW HISTORY CARD -->
       <section class="card">
-        <h3 data-i18n="history">Historique des retraits</h3>
+        <h3 data-i18n="history">سجل طلبات السحب</h3>
         <div class="table-scroller">
           <table>
             <thead>
               <tr>
-                <th data-i18n="col_method">Méthode</th>
-                <th data-i18n="col_amount">Montant</th>
-                <th data-i18n="col_status">Statut</th>
-                <th data-i18n="col_date">Date</th>
+                <th data-i18n="col_method">الوسيلة</th>
+                <th data-i18n="col_amount">المبلغ</th>
+                <th data-i18n="col_status">الحالة</th>
+                <th data-i18n="col_date">التاريخ</th>
               </tr>
             </thead>
             <tbody id="withdrawals-history-body">
               <tr>
-                <td colspan="4" style="text-align:center;color:var(--text-secondary);padding:20px;" data-i18n="loading_txt">Chargement...</td>
+                <td colspan="4" style="text-align:center;color:var(--text-secondary);padding:20px;" data-i18n="loading_txt">جاري التحميل...</td>
               </tr>
             </tbody>
           </table>
@@ -824,6 +843,71 @@
       let isKycLocked = false;
 
       const I18N = {
+        ar: {
+          doc_title: 'VoltOn — السحب',
+          deposit: 'إيداع',
+          withdraw: 'سحب',
+          exchange: 'تحويل',
+          vault: 'الخزنة',
+          tips: 'الإكراميات',
+          transactions: 'المعاملات',
+          badge_wdr: 'سحب سريع ومباشر',
+          title: 'سحب الأرباح من حسابك',
+          cond_lbl: 'شروط السحب :',
+          kyc_lock_title: 'توثيق الحساب مطلوب قبل السحب',
+          kyc_lock_desc: 'لضمان أمان حسابك، يجب إدخال اسمك الكامل وتفعيل بريدك الإلكتروني من صفحة الإعدادات قبل تقديم طلب السحب.',
+          go_settings_btn: 'الذهاب إلى الإعدادات للتفعيل',
+          lock_title: 'السحب مغلق حالياً — شروط السحب غير مكتملة',
+          lock_desc: 'يجب على اللاعب اللعب بالرصيد المودع بشكل كامل لكي يتم تفعيل السحب. يتم احتساب كل رهان تقوم به تلقائياً.',
+          stat_played: 'المبلغ الملعوب',
+          stat_required: 'الرصيد المطلوب',
+          stat_remaining: 'المبلغ المتبقي',
+          play_now_btn: 'العب الآن لتفعيل السحب',
+          no_methods_admin: 'لا توجد وسائل سحب مفعّلة حالياً من لوحة التحكم.',
+          ch_crypto: 'كريبتو (Crypto)',
+          ch_bank: 'تحويل بنكي (Fiat / Bank)',
+          lbl_crypto_coin: '1. اختر العملة والشبكة',
+          lbl_wallet_addr: '2. عنوان المحفظة (Wallet Address)',
+          ph_wallet: 'أدخل عنوان المحفظة',
+          lbl_bank_name: '1. اختر البنك',
+          lbl_bank_holder: '2. الاسم الكامل لصاحب الحساب البنكي',
+          ph_holder: 'الاسم الكامل لصاحب الحساب',
+          lbl_bank_iban: '3. رقم الحساب البنكي (RIB / IBAN)',
+          ph_iban: 'رقم الحساب البنكي RIB / IBAN',
+          amount: 'المبلغ المطلوب سحبه',
+          avail_lbl: 'المتاح:',
+          fee_lbl_crypto: 'رسوم الشبكة :',
+          fee_lbl_bank: 'رسوم السحب :',
+          net_lbl: 'المبلغ الصافي المستلم :',
+          submit: 'إرسال طلب السحب',
+          history: 'سجل طلبات السحب',
+          col_method: 'الوسيلة',
+          col_amount: 'المبلغ',
+          col_status: 'الحالة',
+          col_date: 'التاريخ',
+          loading_txt: 'جاري التحميل...',
+          empty_wdr: 'لا توجد طلبات سحب',
+          min_prefix: 'الحد الأدنى :',
+          max_prefix: 'الحد الأقصى :',
+          enter_wallet: 'يرجى إدخال عنوان المحفظة الرقمية',
+          enter_bank_holder: 'يرجى إدخال الاسم الكامل لصاحب الحساب',
+          enter_bank_iban: 'يرجى إدخال رقم الحساب البنكي RIB / IBAN',
+          invalid_amt_err: 'يرجى إدخال مبلغ سحب صحيح',
+          min_amt_err: 'الحد الأدنى للسحب :',
+          max_amt_err: 'الحد الأقصى للسحب :',
+          insufficient_bal_err: 'رصيدك المتاح غير كافٍ لإتمام هذا السحب',
+          net_zero_err: 'المبلغ يجب أن يكون أكبر من رسوم السحب',
+          wdr_success: 'تم إرسال طلب السحب بنجاح',
+          net_error: 'خطأ في الاتصال بالشبكة',
+          st_pending: 'قيد المراجعة',
+          st_processing: 'قيد المعالجة',
+          st_approved: 'مقبول',
+          st_completed: 'مكتمل',
+          st_paid: 'تم الدفع',
+          st_rejected: 'مرفوض',
+          st_cancelled: 'ملغي',
+          st_failed: 'فشل'
+        },
         fr: {
           doc_title: 'VoltOn — Retirer',
           deposit: 'Dépôt',
@@ -856,6 +940,7 @@
           lbl_bank_iban: '3. Numéro de compte (RIB / IBAN)',
           ph_iban: 'Numéro RIB / IBAN',
           amount: 'Montant à retirer',
+          avail_lbl: 'Disponible :',
           fee_lbl_crypto: 'Frais de réseau :',
           fee_lbl_bank: 'Frais de retrait :',
           net_lbl: 'Montant net reçu :',
@@ -868,12 +953,25 @@
           loading_txt: 'Chargement...',
           empty_wdr: 'Aucun retrait',
           min_prefix: 'Min :',
+          max_prefix: 'Max :',
           enter_wallet: "Veuillez saisir l'adresse de votre portefeuille",
           enter_bank_holder: 'Veuillez saisir le nom complet du titulaire',
           enter_bank_iban: 'Veuillez saisir votre numéro RIB / IBAN',
+          invalid_amt_err: 'Veuillez saisir un montant valide',
           min_amt_err: 'Montant minimum :',
+          max_amt_err: 'Montant maximum :',
+          insufficient_bal_err: 'Solde disponible insuffisant pour ce retrait',
+          net_zero_err: 'Le montant doit être supérieur aux frais',
           wdr_success: 'Demande de retrait soumise avec succès',
-          net_error: 'Erreur réseau'
+          net_error: 'Erreur réseau',
+          st_pending: 'En attente',
+          st_processing: 'En cours',
+          st_approved: 'Approuvé',
+          st_completed: 'Terminé',
+          st_paid: 'Payé',
+          st_rejected: 'Rejeté',
+          st_cancelled: 'Annulé',
+          st_failed: 'Échoué'
         },
         en: {
           doc_title: 'VoltOn — Withdraw',
@@ -907,6 +1005,7 @@
           lbl_bank_iban: '3. Bank Account Number (RIB / IBAN)',
           ph_iban: 'RIB / IBAN Number',
           amount: 'Amount to Withdraw',
+          avail_lbl: 'Available:',
           fee_lbl_crypto: 'Network Fee:',
           fee_lbl_bank: 'Withdrawal Fee:',
           net_lbl: 'Net Amount Received:',
@@ -919,74 +1018,36 @@
           loading_txt: 'Loading...',
           empty_wdr: 'No withdrawals yet',
           min_prefix: 'Min:',
+          max_prefix: 'Max:',
           enter_wallet: 'Please enter your wallet address',
           enter_bank_holder: 'Please enter account holder full name',
           enter_bank_iban: 'Please enter your RIB / IBAN number',
+          invalid_amt_err: 'Please enter a valid withdrawal amount',
           min_amt_err: 'Minimum withdrawal:',
+          max_amt_err: 'Maximum withdrawal:',
+          insufficient_bal_err: 'Insufficient balance for this withdrawal',
+          net_zero_err: 'Amount must exceed withdrawal fees',
           wdr_success: 'Withdrawal request submitted!',
-          net_error: 'Network error'
-        },
-        ar: {
-          doc_title: 'VoltOn — السحب',
-          deposit: 'إيداع',
-          withdraw: 'سحب',
-          exchange: 'تحويل',
-          vault: 'الخزنة',
-          tips: 'الإكراميات',
-          transactions: 'المعاملات',
-          badge_wdr: 'سحب سريع ومباشر',
-          title: 'سحب الأرباح من حسابك',
-          cond_lbl: 'شروط السحب :',
-          kyc_lock_title: 'توثيق الحساب مطلوب قبل السحب',
-          kyc_lock_desc: 'لضمان أمان حسابك، يجب إدخال اسمك الكامل وتفعيل بريدك الإلكتروني من صفحة الإعدادات قبل تقديم طلب السحب.',
-          go_settings_btn: 'الذهاب إلى الإعدادات للتفعيل',
-          lock_title: 'السحب مغلق حالياً — شروط السحب غير مكتملة',
-          lock_desc: 'يجب على اللاعب اللعب بالرصيد المودع بشكل كامل لكي يتم تفعيل السحب. يتم احتساب كل رهان تقوم به تلقائياً.',
-          stat_played: 'المبلغ الملعوب',
-          stat_required: 'الرصيد المطلوب',
-          stat_remaining: 'المبلغ المتبقي',
-          play_now_btn: 'العب الآن لتفعيل السحب',
-          no_methods_admin: 'لا توجد وسائل سحب مفعّلة حالياً من لوحة التحكم.',
-          ch_crypto: 'كريبتو (Crypto)',
-          ch_bank: 'تحويل بنكي (Fiat / Bank)',
-          lbl_crypto_coin: '1. اختر العملة والشبكة',
-          lbl_wallet_addr: '2. عنوان المحفظة (Wallet Address)',
-          ph_wallet: 'أدخل عنوان المحفظة',
-          lbl_bank_name: '1. اختر البنك',
-          lbl_bank_holder: '2. الاسم الكامل لصاحب الحساب البنكي',
-          ph_holder: 'الاسم الكامل لصاحب الحساب',
-          lbl_bank_iban: '3. رقم الحساب البنكي (RIB / IBAN)',
-          ph_iban: 'رقم الحساب البنكي RIB / IBAN',
-          amount: 'المبلغ المطلوب سحبه',
-          fee_lbl_crypto: 'رسوم الشبكة :',
-          fee_lbl_bank: 'رسوم السحب :',
-          net_lbl: 'المبلغ الصافي المستلم :',
-          submit: 'إرسال طلب السحب',
-          history: 'سجل طلبات السحب',
-          col_method: 'الوسيلة',
-          col_amount: 'المبلغ',
-          col_status: 'الحالة',
-          col_date: 'التاريخ',
-          loading_txt: 'جاري التحميل...',
-          empty_wdr: 'لا توجد طلبات سحب',
-          min_prefix: 'الحد الأدنى :',
-          enter_wallet: 'يرجى إدخال عنوان المحفظة الرقمية',
-          enter_bank_holder: 'يرجى إدخال الاسم الكامل لصاحب الحساب',
-          enter_bank_iban: 'يرجى إدخال رقم الحساب البنكي RIB / IBAN',
-          min_amt_err: 'الحد الأدنى للسحب :',
-          wdr_success: 'تم إرسال طلب السحب بنجاح',
-          net_error: 'خطأ في الاتصال بالشبكة'
+          net_error: 'Network error',
+          st_pending: 'Pending',
+          st_processing: 'Processing',
+          st_approved: 'Approved',
+          st_completed: 'Completed',
+          st_paid: 'Paid',
+          st_rejected: 'Rejected',
+          st_cancelled: 'Cancelled',
+          st_failed: 'Failed'
         }
       };
 
       function getLang() {
-        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'fr';
-        return I18N[saved] ? saved : 'fr';
+        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'ar';
+        return I18N[saved] ? saved : 'ar';
       }
 
       function t(key) {
         const l = getLang();
-        return I18N[l][key] || I18N.fr[key] || key;
+        return I18N[l][key] || I18N.ar[key] || key;
       }
 
       function esc(s) {
@@ -1014,11 +1075,22 @@
         if (typeof window.applyActiveWalletDisplay === 'function') {
           window.applyActiveWalletDisplay();
         }
+        window.dispatchEvent(new CustomEvent('volton:wallet_updated'));
       }
 
       /* =========================================================================
          1. CLASSIFY ADMIN-CONFIGURED METHODS INTO CRYPTO vs BANK (NO FAKE FALLBACKS)
          ========================================================================= */
+      function isMethodEnabled(item) {
+        if (!item || typeof item !== 'object') return false;
+        if (item.is_active === 0 || item.is_active === false || item.is_active === '0') return false;
+        if (item.active === 0 || item.active === false || item.active === '0') return false;
+        if (item.enabled === 0 || item.enabled === false || item.enabled === '0') return false;
+        const st = String(item.status || '').toLowerCase();
+        if (st === 'disabled' || st === 'inactive' || st === 'off') return false;
+        return true;
+      }
+
       function classifyAndNormalizeMethod(m, idx) {
         const rawName = String(m.name || m.method_name || m.bank_name || m.title || m.label || `Method ${idx + 1}`).trim();
         const network = String(m.network || m.chain || m.sub_label || '').trim();
@@ -1033,6 +1105,7 @@
         const feePct = Number(m.fee_percent ?? m.percentage_fee ?? 0);
         const feeType = (String(m.fee_type || '').toLowerCase() === 'percent' || feePct > 0) ? 'percent' : 'fixed';
         const minAmt = Number(m.min_amount ?? m.min_withdraw ?? m.min ?? 5);
+        const maxAmt = Number(m.max_amount ?? m.max_withdraw ?? m.max ?? 0);
         const delayTxt = String(m.processing_time || m.delay || m.eta || '');
 
         const label = (!isBank && network && !rawName.toLowerCase().includes(network.toLowerCase()))
@@ -1049,6 +1122,7 @@
           fee: feeType === 'percent' ? (feePct || feeVal) : (Number.isFinite(feeVal) ? feeVal : 0),
           fee_type: feeType,
           min_amount: Number.isFinite(minAmt) && minAmt > 0 ? minAmt : 5,
+          max_amount: Number.isFinite(maxAmt) && maxAmt > 0 ? maxAmt : 0,
           delay: delayTxt
         };
       }
@@ -1067,11 +1141,17 @@
           payload.data?.banks
         ];
         const results = [];
+        const seen = new Set();
         for (const list of lists) {
           if (Array.isArray(list) && list.length) {
             list.forEach((item, idx) => {
-              if (item && item.active !== false && item.enabled !== false && item.status !== 'disabled') {
-                results.push(classifyAndNormalizeMethod(item, idx));
+              if (isMethodEnabled(item)) {
+                const norm = classifyAndNormalizeMethod(item, idx);
+                const dedupKey = `${norm.category}:${norm.id}:${norm.method_name.toLowerCase()}:${norm.network.toLowerCase()}`;
+                if (!seen.has(dedupKey)) {
+                  seen.add(dedupKey);
+                  results.push(norm);
+                }
               }
             });
           }
@@ -1155,8 +1235,29 @@
         return cryptoMethods.find((m) => m.id === id) || cryptoMethods[0] || null;
       }
 
+      function getWalletForMethod(m) {
+        const targetCur = m?.currency || activeCur || 'USDT';
+        return userWallets.find((x) => String(x.currency || '').toUpperCase() === targetCur)
+          || userWallets.find((x) => String(x.currency || '').toUpperCase() === String(activeCur).toUpperCase())
+          || userWallets.find((x) => String(x.currency || '').toUpperCase() === 'USDT')
+          || userWallets[0]
+          || null;
+      }
+
+      function updateAvailableBalanceDisplay() {
+        const m = getSelectedMethodObj();
+        const w = getWalletForMethod(m);
+        const bal = w ? Math.max(0, Number(w.balance || 0)) : 0;
+        const cur = w?.currency || m?.currency || activeCur || 'USDT';
+        const el = document.getElementById('avail-bal-val');
+        if (el) {
+          el.textContent = `${bal.toFixed(2)} ${cur}`;
+        }
+      }
+
       window.onSelectionChange = function () {
         const m = getSelectedMethodObj();
+        updateAvailableBalanceDisplay();
         if (!m) return;
 
         const amtLabel = document.getElementById('wdr-amt-label');
@@ -1165,20 +1266,28 @@
         const amtInp = document.getElementById('wdr-amount');
         if (amtInp) {
           amtInp.min = String(m.min_amount || 5);
+          if (m.max_amount > 0) amtInp.max = String(m.max_amount);
+          else amtInp.removeAttribute('max');
           if (!amtInp.value) {
             amtInp.placeholder = Number(m.min_amount || 0).toFixed(2);
           }
         }
 
+        const minMaxParts = [`${t('min_prefix')} ${Number(m.min_amount).toFixed(2)} ${m.currency}`];
+        if (m.max_amount > 0) {
+          minMaxParts.push(`${t('max_prefix')} ${Number(m.max_amount).toFixed(2)} ${m.currency}`);
+        }
+        const minMaxText = minMaxParts.join(' • ');
+
         if (activeChannel === 'crypto') {
           const minEl = document.getElementById('crypto-min-txt');
           const delayEl = document.getElementById('crypto-delay-txt');
-          if (minEl) minEl.textContent = `${t('min_prefix')} ${Number(m.min_amount).toFixed(2)} ${m.currency}`;
+          if (minEl) minEl.textContent = minMaxText;
           if (delayEl) delayEl.textContent = m.delay || '';
         } else {
           const minEl = document.getElementById('bank-min-txt');
           const delayEl = document.getElementById('bank-delay-txt');
-          if (minEl) minEl.textContent = `${t('min_prefix')} ${Number(m.min_amount).toFixed(2)} ${m.currency}`;
+          if (minEl) minEl.textContent = minMaxText;
           if (delayEl) delayEl.textContent = m.delay || '';
         }
 
@@ -1195,11 +1304,11 @@
 
       window.fillMaxWithdraw = function () {
         const m = getSelectedMethodObj();
-        const targetCur = m?.currency || activeCur || 'USDT';
-        const w = userWallets.find((x) => x.currency === targetCur)
-          || userWallets.find((x) => x.currency === 'USDT')
-          || userWallets[0];
-        const maxBal = w ? Math.max(0, Number(w.balance || 0)) : 0;
+        const w = getWalletForMethod(m);
+        let maxBal = w ? Math.max(0, Number(w.balance || 0)) : 0;
+        if (m && m.max_amount > 0 && maxBal > m.max_amount) {
+          maxBal = Number(m.max_amount);
+        }
         const inp = document.getElementById('wdr-amount');
         if (inp) {
           inp.value = maxBal.toFixed(2);
@@ -1230,6 +1339,15 @@
 
       function checkAccountKycStatus(userObj) {
         const u = userObj || {};
+        if (
+          u.kyc_verified === 1 ||
+          u.kyc_verified === true ||
+          String(u.kyc_status || '').toLowerCase() === 'verified' ||
+          String(u.kyc_status || '').toLowerCase() === 'approved'
+        ) {
+          return true;
+        }
+
         const uid = String(u.id || '');
         let cached = {};
         try {
@@ -1328,6 +1446,13 @@
         }
       }
 
+      function translateStatus(rawStatus) {
+        const st = String(rawStatus || 'pending').toLowerCase();
+        const key = 'st_' + st;
+        const l = getLang();
+        return I18N[l]?.[key] || rawStatus || 'pending';
+      }
+
       function renderWithdrawalsTable() {
         const l = getLang();
         const body = document.getElementById('withdrawals-history-body');
@@ -1348,7 +1473,7 @@
               <tr>
                 <td style="font-weight:700;color:#FFFFFF;">${esc(w.method_name || cur)}</td>
                 <td style="font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:800;">${Number(w.amount || 0).toFixed(2)} ${esc(cur)}</td>
-                <td><span class="badge st-${esc(st)}">${esc(w.status || 'pending')}</span></td>
+                <td><span class="badge st-${esc(st)}">${esc(translateStatus(st))}</span></td>
                 <td style="font-family:'JetBrains Mono',monospace;color:var(--text-secondary);font-size:11.5px;">${esc(dt)}</td>
               </tr>`;
           })
@@ -1376,20 +1501,39 @@
         if (e.key === 'volton_lang') applyGlobalLang();
         if (e.key === 'volton_currency' && e.newValue) {
           activeCur = e.newValue;
+          updateAvailableBalanceDisplay();
           window.calcNetWdr();
         }
       }
+
+      function onShellLangChange() {
+        applyGlobalLang();
+      }
+
+      function onShellCurrencyChange(e) {
+        const nextCur = e?.detail?.currency || localStorage.getItem('volton_currency');
+        if (nextCur) {
+          activeCur = nextCur;
+          updateAvailableBalanceDisplay();
+          window.calcNetWdr();
+        }
+      }
+
       window.addEventListener('storage', onStorageChange);
+      window.addEventListener('volton:lang_change', onShellLangChange);
+      window.addEventListener('volton:currency_change', onShellCurrencyChange);
 
       // Cleanup hook called by index.html before leaving this subpage
       window.__voltonCleanupSubpage = function () {
         window.removeEventListener('storage', onStorageChange);
+        window.removeEventListener('volton:lang_change', onShellLangChange);
+        window.removeEventListener('volton:currency_change', onShellCurrencyChange);
       };
 
       async function fetchAdminWithdrawConfig() {
         let all = [];
         try {
-          const bootRes = await fetch('/api/public/bootstrap');
+          const bootRes = await fetch('/api/public/bootstrap', { cache: 'no-store' });
           if (bootRes && bootRes.ok) {
             const boot = await bootRes.json();
             all.push(...extractAllMethods(boot));
@@ -1401,11 +1545,11 @@
           const endpoints = ['/api/withdraw/methods', '/api/wallet/withdraw-methods', '/api/wallet/methods'];
           for (const ep of endpoints) {
             try {
-              const r = await fetch(ep, { headers: { Authorization: 'Bearer ' + token } });
+              const r = await fetch(ep, { cache: 'no-store', headers: { Authorization: 'Bearer ' + token } });
               if (r && r.ok) {
                 const json = await r.json();
                 const parsed = Array.isArray(json)
-                  ? json.map(classifyAndNormalizeMethod)
+                  ? json.filter(isMethodEnabled).map(classifyAndNormalizeMethod)
                   : extractAllMethods(json);
                 if (parsed.length) {
                   all.push(...parsed);
@@ -1423,7 +1567,10 @@
 
       async function loadWithdrawalsHistory() {
         try {
-          const res = await fetch('/api/transactions?type=withdraw', { headers: { Authorization: 'Bearer ' + token } });
+          const res = await fetch('/api/transactions?type=withdraw', {
+            cache: 'no-store',
+            headers: { Authorization: 'Bearer ' + token }
+          });
           if (!res.ok) return;
           const data = await res.json();
           cachedWithdrawals = (data.withdrawals || data.transactions || []).slice(0, 15);
@@ -1436,10 +1583,14 @@
         await fetchAdminWithdrawConfig();
 
         try {
-          const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+          const meRes = await fetch('/api/me', {
+            cache: 'no-store',
+            headers: { Authorization: 'Bearer ' + token }
+          });
           if (meRes && meRes.ok) {
             const me = await meRes.json();
             userWallets = Array.isArray(me.wallets) ? me.wallets : [];
+            updateAvailableBalanceDisplay();
             const totalBalance = computeTotalUserBalance(userWallets);
 
             if (me.user) {
@@ -1472,10 +1623,16 @@
           return showToast(t('no_methods_admin'), true);
         }
 
-        const amount = parseFloat(document.getElementById('wdr-amount').value) || 0;
+        const amount = parseFloat(document.getElementById('wdr-amount').value);
+        if (!Number.isFinite(amount) || amount <= 0) {
+          return showToast(t('invalid_amt_err'), true);
+        }
+
         const minAmt = Number(m.min_amount || 5);
+        const maxAmt = Number(m.max_amount || 0);
         const currency = m.currency || activeCur || 'USDT';
         const fee = computeFee(amount, m);
+        const net = amount - fee;
 
         let destination = '';
         if (activeChannel === 'crypto') {
@@ -1491,6 +1648,17 @@
 
         if (amount < minAmt) {
           return showToast(`${t('min_amt_err')} ${minAmt.toFixed(2)} ${currency}`, true);
+        }
+        if (maxAmt > 0 && amount > maxAmt) {
+          return showToast(`${t('max_amt_err')} ${maxAmt.toFixed(2)} ${currency}`, true);
+        }
+        if (net <= 0) {
+          return showToast(t('net_zero_err'), true);
+        }
+
+        const targetWallet = getWalletForMethod(m);
+        if (targetWallet && amount > Number(targetWallet.balance || 0) + 1e-6) {
+          return showToast(t('insufficient_bal_err'), true);
         }
 
         const btn = document.getElementById('submit-wdr-btn');
@@ -1513,9 +1681,9 @@
               destination
             })
           });
-          const data = await res.json();
-          if (data.error) {
-            showToast(data.error, true);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.error || data.success === false) {
+            showToast(data.error || data.message || t('net_error'), true);
           } else {
             showToast(t('wdr_success'));
             document.getElementById('wdr-wallet-addr').value = '';

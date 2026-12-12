@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoltOn — Promotions & Tirages</title>
+  <title>VoltOn — العروض والسحوبات</title>
   <style>
     :root {
       --bg-body: #090C10;
@@ -73,6 +73,10 @@
       50% { opacity: 1; }
     }
 
+    @keyframes spinPromoRefresh {
+      to { transform: rotate(360deg); }
+    }
+
     /* Buttons */
     .btn {
       display: inline-flex;
@@ -109,9 +113,18 @@
       color: #FFFFFF;
     }
 
-    .btn-dark:hover {
+    .btn-dark:hover:not(:disabled) {
       background: var(--bg-elevated);
       border-color: var(--accent);
+    }
+
+    .btn-dark.spinning svg {
+      animation: spinPromoRefresh 0.7s linear infinite;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
     }
 
     .btn-accent {
@@ -387,6 +400,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       background: var(--bg-input);
       border: 1px dashed rgba(0, 231, 1, 0.4);
       border-radius: 10px;
@@ -412,6 +426,7 @@
       border-radius: 6px;
       cursor: pointer;
       transition: background 0.18s;
+      flex-shrink: 0;
     }
 
     .promo-copy-btn:hover {
@@ -576,30 +591,30 @@
     <!-- Hero Banner -->
     <section class="promo-hero">
       <div>
-        <div class="hero-badge" data-i18n="hero_badge">OFFRES & RÉCOMPENSES VOLTON</div>
-        <h1 class="hero-title" data-i18n="hero_title">Promotions Exclusives & Tirages VIP</h1>
+        <div class="hero-badge" data-i18n="hero_badge">عروض ومكافآت VOLTON</div>
+        <h1 class="hero-title" data-i18n="hero_title">عروض حصرية وسحوبات كبار الشخصيات</h1>
         <p class="hero-sub" data-i18n="hero_sub">
-          Profitez des bonus de dépôt, cashbacks hebdomadaires, free spins et tournois exclusifs configurés pour nos joueurs.
+          استفد من مكافآت الإيداع، الكاش باك الأسبوعي، اللفات المجانية والبطولات الحصرية المخصصة للاعبينا.
         </p>
       </div>
       <div class="hero-actions">
-        <button type="button" class="btn btn-accent" onclick="goToPage('rewards')" data-i18n="my_rewards_btn">Mes Récompenses</button>
-        <button type="button" class="btn btn-cyan" onclick="goToPage('elite-club')" data-i18n="elite_club">Club Élite</button>
+        <button type="button" class="btn btn-accent" onclick="goToPage('rewards')" data-i18n="my_rewards_btn">مكافآتي</button>
+        <button type="button" class="btn btn-cyan" onclick="goToPage('elite-club')" data-i18n="elite_club">نادي النخبة</button>
       </div>
     </section>
 
     <!-- Filter Pills & Counter -->
     <div class="filter-bar">
       <div class="category-pills" id="promo-category-pills">
-        <button type="button" class="cat-pill active" data-cat="all" onclick="filterPromotions('all')" data-i18n="cat_all">Toutes les offres</button>
-        <button type="button" class="cat-pill" data-cat="casino" onclick="filterPromotions('casino')" data-i18n="cat_casino">Casino & Slots</button>
-        <button type="button" class="cat-pill" data-cat="sports" onclick="filterPromotions('sports')" data-i18n="cat_sports">Paris Sportifs</button>
-        <button type="button" class="cat-pill" data-cat="vip" onclick="filterPromotions('vip')" data-i18n="cat_vip">Tirages & VIP</button>
-        <button type="button" class="cat-pill" data-cat="sponsoring" id="pill-sponsoring" style="display:none;" onclick="filterPromotions('sponsoring')" data-i18n="cat_sponsoring">Sponsoring</button>
+        <button type="button" class="cat-pill active" data-cat="all" onclick="filterPromotions('all')" data-i18n="cat_all">جميع العروض</button>
+        <button type="button" class="cat-pill" data-cat="casino" onclick="filterPromotions('casino')" data-i18n="cat_casino">الكازينو والسلوتس</button>
+        <button type="button" class="cat-pill" data-cat="sports" onclick="filterPromotions('sports')" data-i18n="cat_sports">المراهنات الرياضية</button>
+        <button type="button" class="cat-pill" data-cat="vip" onclick="filterPromotions('vip')" data-i18n="cat_vip">السحوبات و VIP</button>
+        <button type="button" class="cat-pill" data-cat="sponsoring" id="pill-sponsoring" style="display:none;" onclick="filterPromotions('sponsoring')" data-i18n="cat_sponsoring">الرعاة الرسميون</button>
       </div>
       <div style="display:flex;align-items:center;gap:10px;">
         <div class="promo-count-tag" id="promo-count-label"></div>
-        <button type="button" class="btn btn-dark btn-sm" onclick="reloadPromotions()" title="Refresh">
+        <button type="button" class="btn btn-dark btn-sm" id="btn-refresh-promos" onclick="reloadPromotions()" title="تحديث">
           <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         </button>
       </div>
@@ -617,8 +632,8 @@
   <div class="modal-backdrop" id="promo-detail-modal" onclick="if(event.target === this) closeModal('promo-detail-modal')">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 id="modal-promo-badge">OFFRE VOLTON</h3>
-        <button type="button" class="modal-close" onclick="closeModal('promo-detail-modal')" aria-label="Fermer">
+        <h3 id="modal-promo-badge">VOLTON PROMO</h3>
+        <button type="button" class="modal-close" onclick="closeModal('promo-detail-modal')" aria-label="إغلاق">
           <svg class="svg-ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -627,8 +642,8 @@
       <p id="modal-promo-desc" style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:14px;"></p>
       <div id="modal-promo-code-wrap" style="display:none;margin-bottom:16px;"></div>
       <div style="display:flex;gap:10px;">
-        <button type="button" class="btn btn-dark btn-block" onclick="closeModal('promo-detail-modal')" data-i18n="btn_close">Fermer</button>
-        <button type="button" class="btn btn-accent btn-block" id="modal-promo-claim-btn" data-i18n="claim_now">Réclamer</button>
+        <button type="button" class="btn btn-dark btn-block" onclick="closeModal('promo-detail-modal')" data-i18n="btn_close">إغلاق</button>
+        <button type="button" class="btn btn-accent btn-block" id="modal-promo-claim-btn" data-i18n="claim_now">المطالبة الآن</button>
       </div>
     </div>
   </div>
@@ -637,11 +652,12 @@
     (function () {
       let allPromotions = [];
       let activePromoFilter = 'all';
+      let isLoadingPromos = false;
 
       function goToPage(rawTarget, param, extraQuery) {
         const targetStr = String(rawTarget || 'home').trim();
         if (/^https?:\/\//i.test(targetStr)) {
-          window.open(targetStr, '_blank', 'noopener');
+          window.open(targetStr, '_blank', 'noopener,noreferrer');
           return;
         }
         const [pathPart, queryPart] = targetStr.split('?');
@@ -667,6 +683,29 @@
       window.goToPage = goToPage;
 
       const I18N = {
+        ar: {
+          doc_title: 'VoltOn — العروض والسحوبات',
+          elite_club: 'نادي النخبة',
+          btn_close: 'إغلاق',
+          hero_badge: 'عروض ومكافآت VOLTON',
+          hero_title: 'عروض حصرية وسحوبات كبار الشخصيات',
+          hero_sub: 'استفد من مكافآت الإيداع، الكاش باك الأسبوعي، اللفات المجانية والبطولات الحصرية المخصصة للاعبينا.',
+          my_rewards_btn: 'مكافآتي',
+          cat_all: 'جميع العروض',
+          cat_casino: 'الكازينو والسلوتس',
+          cat_sports: 'المراهنات الرياضية',
+          cat_vip: 'السحوبات و VIP',
+          cat_sponsoring: 'الرعاة الرسميون',
+          claim_now: 'المطالبة الآن',
+          btn_details: 'التفاصيل',
+          btn_copy_code: 'نسخ الكود',
+          promo_code_label: 'كود البونص :',
+          code_copied: 'تم نسخ الكود:',
+          empty_promos: 'لا توجد عروض نشطة حالياً. أي عرض تقوم بإضافته من لوحة التحكم سيظهر هنا مباشرة.',
+          back_casino: 'تصفح الكازينو',
+          count_singular: 'عرض نشط',
+          count_plural: 'عروض نشطة'
+        },
         fr: {
           doc_title: 'VoltOn — Promotions & Tirages',
           elite_club: 'Club Élite',
@@ -712,40 +751,17 @@
           back_casino: 'Explore Casino',
           count_singular: 'active offer',
           count_plural: 'active offers'
-        },
-        ar: {
-          doc_title: 'VoltOn — العروض والسحوبات',
-          elite_club: 'نادي النخبة',
-          btn_close: 'إغلاق',
-          hero_badge: 'عروض ومكافآت VOLTON',
-          hero_title: 'عروض حصرية وسحوبات كبار الشخصيات',
-          hero_sub: 'استفد من مكافآت الإيداع، الكاش باك الأسبوعي، اللفات المجانية والبطولات الحصرية المخصصة للاعبينا.',
-          my_rewards_btn: 'مكافآتي',
-          cat_all: 'جميع العروض',
-          cat_casino: 'الكازينو والسلوتس',
-          cat_sports: 'المراهنات الرياضية',
-          cat_vip: 'السحوبات و VIP',
-          cat_sponsoring: 'الرعاة الرسميون',
-          claim_now: 'المطالبة الآن',
-          btn_details: 'التفاصيل',
-          btn_copy_code: 'نسخ الكود',
-          promo_code_label: 'كود البونص :',
-          code_copied: 'تم نسخ الكود:',
-          empty_promos: 'لا توجد عروض نشطة حالياً. أي عرض تقوم بإضافته من لوحة التحكم سيظهر هنا مباشرة.',
-          back_casino: 'تصفح الكازينو',
-          count_singular: 'عرض نشط',
-          count_plural: 'عروض نشطة'
         }
       };
 
       function getLang() {
-        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'fr';
-        return I18N[saved] ? saved : 'fr';
+        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'ar';
+        return I18N[saved] ? saved : 'ar';
       }
 
       function t(key) {
         const l = getLang();
-        return I18N[l][key] || I18N.fr[key] || key;
+        return I18N[l][key] || I18N.ar[key] || key;
       }
 
       function esc(s) {
@@ -753,7 +769,18 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function isItemEnabled(item) {
+        if (!item || typeof item !== 'object') return false;
+        if (item.is_active === 0 || item.is_active === false || item.is_active === '0') return false;
+        if (item.active === 0 || item.active === false || item.active === '0') return false;
+        if (item.enabled === 0 || item.enabled === false || item.enabled === '0') return false;
+        const st = String(item.status || '').toLowerCase();
+        if (st === 'inactive' || st === 'disabled' || st === 'off') return false;
+        return true;
       }
 
       function showToast(msg) {
@@ -787,6 +814,8 @@
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(code).then(() => {
             showToast(`${t('code_copied')} ${code}`);
+          }).catch(() => {
+            showToast(`${t('code_copied')} ${code}`);
           });
         } else {
           const tmp = document.createElement('input');
@@ -816,6 +845,17 @@
       }
       window.filterPromotions = filterPromotions;
 
+      window.handlePromoImgError = function (imgEl, fallbackTitle) {
+        if (!imgEl || !imgEl.parentElement) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'promo-media-fallback';
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'promo-media-title';
+        titleDiv.textContent = fallbackTitle || 'VoltOn';
+        wrap.appendChild(titleDiv);
+        imgEl.replaceWith(wrap);
+      };
+
       window.openPromoDetails = function (index) {
         const p = allPromotions[index];
         if (!p) return;
@@ -824,7 +864,8 @@
         const badge = p.badge || p.tag || 'VOLTON PROMO';
         const imgUrl = p.image_url || p.banner_url || '';
         const code = p.promo_code || p.code || '';
-        const targetUrl = p.link || p.action_url || p.url || 'rewards';
+        const rawLink = String(p.link || p.action_url || p.url || '').trim();
+        const targetUrl = rawLink || (p._isSponsor ? 'casino' : 'rewards');
 
         document.getElementById('modal-promo-badge').textContent = badge;
         document.getElementById('modal-promo-title').textContent = title;
@@ -832,7 +873,7 @@
 
         const mediaEl = document.getElementById('modal-promo-media');
         if (imgUrl) {
-          mediaEl.innerHTML = `<img src="${esc(imgUrl)}" alt="${esc(title)}" style="width:100%;max-height:200px;object-fit:cover;display:block;" />`;
+          mediaEl.innerHTML = `<img src="${esc(imgUrl)}" alt="${esc(title)}" onerror="this.style.display='none'" style="width:100%;max-height:200px;object-fit:cover;display:block;" />`;
         } else {
           mediaEl.innerHTML = `
             <div style="height:120px;background:linear-gradient(135deg,rgba(0,231,1,0.18),rgba(6,182,212,0.18));display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;">
@@ -846,14 +887,14 @@
           codeWrap.innerHTML = `
             <div class="promo-code-bar">
               <span style="font-size:12px;color:var(--text-secondary);font-weight:700;">${esc(t('promo_code_label'))} <strong class="promo-code-val">${esc(code)}</strong></span>
-              <button type="button" class="promo-copy-btn" onclick="copyPromoCode('${esc(code)}')">${esc(t('btn_copy_code'))}</button>
+              <button type="button" class="promo-copy-btn" data-code="${esc(code)}" onclick="copyPromoCode(this.dataset.code)">${esc(t('btn_copy_code'))}</button>
             </div>`;
         } else {
           codeWrap.style.display = 'none';
         }
 
         const claimBtn = document.getElementById('modal-promo-claim-btn');
-        claimBtn.textContent = p.btn_text || t('claim_now');
+        claimBtn.textContent = p.btn_text || (p._isSponsor ? t('back_casino') : t('claim_now'));
         claimBtn.onclick = () => {
           window.closeModal('promo-detail-modal');
           goToPage(targetUrl);
@@ -865,8 +906,12 @@
       window.handlePromoClaim = function (index) {
         const p = allPromotions[index];
         if (!p) return goToPage('rewards');
-        const targetUrl = p.link || p.action_url || p.url || 'rewards';
-        goToPage(targetUrl);
+        const rawLink = String(p.link || p.action_url || p.url || '').trim();
+        if (!rawLink && p._isSponsor) {
+          window.openPromoDetails(index);
+          return;
+        }
+        goToPage(rawLink || 'rewards');
       };
 
       function renderPromotions() {
@@ -907,17 +952,17 @@
             const badge = p.badge || p.tag || 'VOLTON PROMO';
             const imgUrl = p.image_url || p.banner_url || '';
             const code = p.promo_code || p.code || '';
-            const ctaLabel = p.btn_text || t('claim_now');
+            const ctaLabel = p.btn_text || (p._isSponsor ? t('btn_details') : t('claim_now'));
 
             const mediaHtml = imgUrl
-              ? `<img src="${esc(imgUrl)}" alt="${esc(title)}" loading="lazy" />`
+              ? `<img src="${esc(imgUrl)}" alt="${esc(title)}" loading="lazy" data-title="${esc(title)}" onerror="handlePromoImgError(this, this.dataset.title)" />`
               : `<div class="promo-media-fallback"><div class="promo-media-title">${esc(title)}</div></div>`;
 
             const codeHtml = code
               ? `
                 <div class="promo-code-bar">
                   <span style="font-size:11.5px;color:var(--text-secondary);font-weight:700;">${esc(t('promo_code_label'))} <strong class="promo-code-val">${esc(code)}</strong></span>
-                  <button type="button" class="promo-copy-btn" onclick="copyPromoCode('${esc(code)}')">${esc(t('btn_copy_code'))}</button>
+                  <button type="button" class="promo-copy-btn" data-code="${esc(code)}" onclick="copyPromoCode(this.dataset.code)">${esc(t('btn_copy_code'))}</button>
                 </div>`
               : '';
 
@@ -944,6 +989,15 @@
       }
 
       async function loadPromotionsFromServer() {
+        if (isLoadingPromos) return;
+        isLoadingPromos = true;
+
+        const refBtn = document.getElementById('btn-refresh-promos');
+        if (refBtn) {
+          refBtn.disabled = true;
+          refBtn.classList.add('spinning');
+        }
+
         const listEl = document.getElementById('promo-list');
         if (listEl) {
           listEl.innerHTML = `
@@ -954,25 +1008,24 @@
         }
 
         try {
-          const bootRes = await fetch('/api/public/bootstrap');
+          const bootRes = await fetch('/api/public/bootstrap', { cache: 'no-store' });
           const data = bootRes && bootRes.ok ? await bootRes.json() : {};
 
           // Strictly use promotions configured in the Admin Panel (no hardcoded fallback)
           const rawPromos = Array.isArray(data.promotions) ? data.promotions : [];
-          const adminPromos = rawPromos.filter(
-            (p) => p && p.is_active !== 0 && p.active !== 0 && p.status !== 'inactive'
-          );
+          const adminPromos = rawPromos.filter(isItemEnabled);
 
           const rawSponsors = Array.isArray(data.sponsors) ? data.sponsors : [];
           const adminSponsors = rawSponsors
-            .filter((sp) => sp && sp.is_active !== 0 && sp.active !== 0 && sp.status !== 'inactive')
+            .filter(isItemEnabled)
             .map((sp) => ({
-              title: sp.name || sp.title || 'Partenaire Officiel VoltOn',
+              _isSponsor: true,
+              title: sp.name || sp.title || 'VoltOn Official Partner',
               description: sp.description || sp.details || '',
               badge: sp.badge || 'SPONSORING',
               category: 'sponsoring',
               image_url: sp.image_url || sp.logo_url || '',
-              link: sp.link || sp.url || 'promotions?filter=sponsoring'
+              link: sp.link || sp.url || ''
             }));
 
           allPromotions = [...adminPromos, ...adminSponsors];
@@ -983,6 +1036,12 @@
           }
         } catch (e) {
           allPromotions = [];
+        } finally {
+          isLoadingPromos = false;
+          if (refBtn) {
+            refBtn.disabled = false;
+            refBtn.classList.remove('spinning');
+          }
         }
 
         filterPromotions(activePromoFilter);
@@ -997,11 +1056,26 @@
           applyGlobalLang();
         }
       }
+
+      function onShellLangChange() {
+        applyGlobalLang();
+      }
+
+      function onKeyDown(e) {
+        if (e.key === 'Escape') {
+          window.closeModal('promo-detail-modal');
+        }
+      }
+
       window.addEventListener('storage', onStorageChange);
+      window.addEventListener('volton:lang_change', onShellLangChange);
+      document.addEventListener('keydown', onKeyDown);
 
       // Cleanup hook called by index.html before leaving this subpage
       window.__voltonCleanupSubpage = function () {
         window.removeEventListener('storage', onStorageChange);
+        window.removeEventListener('volton:lang_change', onShellLangChange);
+        document.removeEventListener('keydown', onKeyDown);
       };
 
       // Init immediately (works both on initial load and when injected into index.html)

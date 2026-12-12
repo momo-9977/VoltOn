@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoltOn — Mes Paris</title>
+  <title>VoltOn — رهاناتي</title>
   <style>
     :root {
       --bg-body: #090C10;
@@ -54,12 +54,22 @@
 
     button { font-family: inherit; outline: none; }
 
+    @keyframes betsFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spinRefresh {
+      to { transform: rotate(360deg); }
+    }
+
     /* ================= MAIN CONTENT ================= */
     .bets-container {
       width: 100%;
       max-width: 1120px;
       margin: 0 auto;
       padding: 20px 16px 36px;
+      animation: betsFadeIn 0.24s ease;
     }
 
     .page-header {
@@ -214,9 +224,16 @@
       cursor: pointer;
       transition: var(--transition);
     }
-    .refresh-bets-btn:hover {
+    .refresh-bets-btn:hover:not(:disabled) {
       border-color: var(--accent);
       color: #FFFFFF;
+    }
+    .refresh-bets-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .refresh-bets-btn.spinning svg {
+      animation: spinRefresh 0.7s linear infinite;
     }
 
     .table-wrap {
@@ -265,13 +282,18 @@
       font-size: 11px;
     }
 
+    .mult-pill.zero {
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-secondary);
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+
     .badge {
       display: inline-block;
       padding: 3px 10px;
       border-radius: 99px;
       font-size: 11px;
       font-weight: 800;
-      text-transform: uppercase;
     }
 
     .b-won {
@@ -292,6 +314,12 @@
       border: 1px solid rgba(245, 158, 11, 0.32);
     }
 
+    .b-void {
+      background: rgba(148, 163, 184, 0.14);
+      color: #CBD5E1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
     /* ================= MOBILE RESPONSIVE ================= */
     @media (max-width: 640px) {
       .bets-container { padding: 13px 10px 28px; }
@@ -308,15 +336,15 @@
   <!-- Main Content (Injected inside index.html shell) -->
   <main class="bets-container">
     <div class="page-header">
-      <h1 class="page-title" data-i18n="page_title">Mes Paris & Historique</h1>
-      <p class="page-sub" data-i18n="page_sub">Consultez l'ensemble de vos mises casino et vos tickets de paris sportifs en temps réel.</p>
+      <h1 class="page-title" data-i18n="page_title">رهاناتي وسجل اللعب</h1>
+      <p class="page-sub" data-i18n="page_sub">تابع جميع رهانات الكازينو وتذاكر المراهنات الرياضية الخاصة بك في الوقت الفعلي.</p>
     </div>
 
     <!-- Summary Strip -->
     <div class="stats-strip">
       <div class="stat-card">
         <div>
-          <div class="stat-label" data-i18n="stat_total">Total des paris</div>
+          <div class="stat-label" data-i18n="stat_total">إجمالي الرهانات</div>
           <div class="stat-val" id="stat-total-bets">0</div>
         </div>
         <div class="stat-ico-box">
@@ -326,7 +354,7 @@
 
       <div class="stat-card">
         <div>
-          <div class="stat-label" data-i18n="stat_casino">Mises Casino</div>
+          <div class="stat-label" data-i18n="stat_casino">رهانات الكازينو</div>
           <div class="stat-val accent" id="stat-casino-bets">0</div>
         </div>
         <div class="stat-ico-box">
@@ -336,7 +364,7 @@
 
       <div class="stat-card">
         <div>
-          <div class="stat-label" data-i18n="stat_sport">Paris Sportifs</div>
+          <div class="stat-label" data-i18n="stat_sport">الرهانات الرياضية</div>
           <div class="stat-val cyan" id="stat-sport-bets">0</div>
         </div>
         <div class="stat-ico-box cyan">
@@ -349,13 +377,13 @@
     <div class="bets-card">
       <div class="tabs-row">
         <div class="tabs">
-          <button type="button" class="tab-btn active" id="tab-casino" onclick="switchBetsTab('casino')" data-i18n="tab_casino">Casino</button>
-          <button type="button" class="tab-btn" id="tab-sport" onclick="switchBetsTab('sport')" data-i18n="tab_sport">Paris Sportifs</button>
+          <button type="button" class="tab-btn active" id="tab-casino" onclick="switchBetsTab('casino')" data-i18n="tab_casino">الكازينو</button>
+          <button type="button" class="tab-btn" id="tab-sport" onclick="switchBetsTab('sport')" data-i18n="tab_sport">الرهانات الرياضية</button>
         </div>
 
-        <button type="button" class="refresh-bets-btn" onclick="reloadBetsData()">
+        <button type="button" class="refresh-bets-btn" id="btn-refresh-bets" onclick="reloadBetsData()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          <span data-i18n="btn_refresh">Actualiser</span>
+          <span data-i18n="btn_refresh">تحديث</span>
         </button>
       </div>
 
@@ -363,7 +391,7 @@
         <table class="bets-table">
           <thead id="bets-thead"></thead>
           <tbody id="bets-tbody">
-            <tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:24px;" data-i18n="loading">Chargement...</td></tr>
+            <tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:24px;" data-i18n="loading">جاري التحميل...</td></tr>
           </tbody>
         </table>
       </div>
@@ -372,13 +400,17 @@
 
   <script>
     (function () {
-      const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
       let casinoList = [];
       let sportList = [];
       let currentTab = 'casino';
+      let isFetching = false;
+
+      function getToken() {
+        return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      }
 
       function goToPage(view, param, extraQuery) {
-        const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
+        const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '') || 'home';
         if (typeof window.navigate === 'function') {
           window.navigate(cleanView, param || '', extraQuery || '');
         } else {
@@ -386,12 +418,41 @@
         }
       }
 
-      if (!token) {
+      if (!getToken()) {
         goToPage('home');
         return;
       }
 
       const I18N = {
+        ar: {
+          doc_title: 'VoltOn — رهاناتي',
+          page_title: 'رهاناتي وسجل اللعب',
+          page_sub: 'تابع جميع رهانات الكازينو وتذاكر المراهنات الرياضية الخاصة بك في الوقت الفعلي.',
+          stat_total: 'إجمالي الرهانات',
+          stat_casino: 'رهانات الكازينو',
+          stat_sport: 'الرهانات الرياضية',
+          tab_casino: 'الكازينو',
+          tab_sport: 'الرهانات الرياضية',
+          btn_refresh: 'تحديث',
+          loading: 'جاري التحميل...',
+          th_game: 'اللعبة',
+          th_bet: 'الرهان',
+          th_mult: 'المضاعف',
+          th_payout: 'الربح',
+          th_date: 'التاريخ',
+          th_match: 'المباراة / الاختيار',
+          th_odds: 'الاحتمال',
+          th_pot: 'الربح المحتمل',
+          th_status: 'الحالة',
+          empty_casino: 'لا توجد رهانات كازينو مسجلة حالياً',
+          empty_sport: 'لا توجد رهانات رياضية مسجلة حالياً',
+          st_won: 'فائز',
+          st_lost: 'خاسر',
+          st_cashout: 'سحب مبكر',
+          st_void: 'ملغي / مسترجع',
+          st_pending: 'قيد الانتظار',
+          combo_lbl: 'تذكرة متعددة'
+        },
         fr: {
           doc_title: 'VoltOn — Mes Paris',
           page_title: 'Mes Paris & Historique',
@@ -416,7 +477,10 @@
           empty_sport: 'Aucun pari sportif enregistré',
           st_won: 'Gagné',
           st_lost: 'Perdu',
-          st_pending: 'En attente'
+          st_cashout: 'Cashout',
+          st_void: 'Annulé / Remboursé',
+          st_pending: 'En attente',
+          combo_lbl: 'Combiné'
         },
         en: {
           doc_title: 'VoltOn — My Bets',
@@ -442,33 +506,10 @@
           empty_sport: 'No sports bets recorded yet',
           st_won: 'Won',
           st_lost: 'Lost',
-          st_pending: 'Pending'
-        },
-        ar: {
-          doc_title: 'VoltOn — رهاناتي',
-          page_title: 'رهاناتي وسجل اللعب',
-          page_sub: 'تابع جميع رهانات الكازينو وتذاكر المراهنات الرياضية الخاصة بك في الوقت الفعلي.',
-          stat_total: 'إجمالي الرهانات',
-          stat_casino: 'رهانات الكازينو',
-          stat_sport: 'الرهانات الرياضية',
-          tab_casino: 'الكازينو',
-          tab_sport: 'الرهانات الرياضية',
-          btn_refresh: 'تحديث',
-          loading: 'جاري التحميل...',
-          th_game: 'اللعبة',
-          th_bet: 'الرهان',
-          th_mult: 'المضاعف',
-          th_payout: 'الربح',
-          th_date: 'التاريخ',
-          th_match: 'المباراة / الاختيار',
-          th_odds: 'الاحتمال',
-          th_pot: 'الربح المحتمل',
-          th_status: 'الحالة',
-          empty_casino: 'لا توجد رهانات كازينو مسجلة حالياً',
-          empty_sport: 'لا توجد رهانات رياضية مسجلة حالياً',
-          st_won: 'فائز',
-          st_lost: 'خاسر',
-          st_pending: 'قيد الانتظار'
+          st_cashout: 'Cashed Out',
+          st_void: 'Void / Refunded',
+          st_pending: 'Pending',
+          combo_lbl: 'Combo'
         }
       };
 
@@ -479,7 +520,7 @@
 
       function t(key) {
         const l = getLang();
-        return I18N[l][key] || I18N.fr[key] || key;
+        return I18N[l][key] || I18N.ar[key] || key;
       }
 
       function esc(s) {
@@ -488,6 +529,49 @@
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
+      }
+
+      function formatMoney(amount, currency) {
+        const val = Number(amount || 0);
+        const cur = String(currency || 'USD').toUpperCase();
+        const isHighDec = ['BTC', 'ETH', 'SOL', 'BNB', 'LTC'].includes(cur);
+        const formatted = isHighDec ? val.toFixed(6) : val.toFixed(2);
+        if (!currency || cur === 'USD' || cur === 'USDT') {
+          return `$${formatted}`;
+        }
+        return `${formatted} ${esc(cur)}`;
+      }
+
+      function formatDate(rawDate) {
+        if (!rawDate) return '-';
+        const d = new Date(rawDate);
+        if (Number.isNaN(d.getTime())) return '-';
+        const l = getLang();
+        const locale = l === 'ar' ? 'ar-MA' : l === 'en' ? 'en-US' : 'fr-FR';
+        return d.toLocaleString(locale, {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function normalizeSportStatus(rawSt) {
+        const key = String(rawSt || 'pending').toLowerCase();
+        if (key === 'won' || key === 'win') {
+          return { css: 'b-won', label: t('st_won') };
+        }
+        if (key === 'cashed_out' || key === 'cashout') {
+          return { css: 'b-won', label: t('st_cashout') };
+        }
+        if (key === 'lost' || key === 'lose') {
+          return { css: 'b-lost', label: t('st_lost') };
+        }
+        if (key === 'void' || key === 'cancelled' || key === 'canceled' || key === 'refunded') {
+          return { css: 'b-void', label: t('st_void') };
+        }
+        return { css: 'b-pending', label: t('st_pending') };
       }
 
       function applyGlobalLang() {
@@ -503,18 +587,11 @@
       }
 
       window.switchBetsTab = function (tab) {
-        currentTab = tab;
-        document.getElementById('tab-casino')?.classList.toggle('active', tab === 'casino');
-        document.getElementById('tab-sport')?.classList.toggle('active', tab === 'sport');
+        currentTab = tab === 'sport' ? 'sport' : 'casino';
+        document.getElementById('tab-casino')?.classList.toggle('active', currentTab === 'casino');
+        document.getElementById('tab-sport')?.classList.toggle('active', currentTab === 'sport');
         renderBets();
       };
-
-      function formatStatus(st) {
-        const key = String(st || 'pending').toLowerCase();
-        if (key === 'won') return t('st_won');
-        if (key === 'lost') return t('st_lost');
-        return t('st_pending');
-      }
 
       function renderBets() {
         const thead = document.getElementById('bets-thead');
@@ -524,9 +601,9 @@
         const statCas = document.getElementById('stat-casino-bets');
         const statSpt = document.getElementById('stat-sport-bets');
         const statTot = document.getElementById('stat-total-bets');
-        if (statCas) statCas.textContent = casinoList.length;
-        if (statSpt) statSpt.textContent = sportList.length;
-        if (statTot) statTot.textContent = casinoList.length + sportList.length;
+        if (statCas) statCas.textContent = casinoList.length.toLocaleString();
+        if (statSpt) statSpt.textContent = sportList.length.toLocaleString();
+        if (statTot) statTot.textContent = (casinoList.length + sportList.length).toLocaleString();
 
         if (currentTab === 'casino') {
           thead.innerHTML = `
@@ -545,14 +622,17 @@
 
           tbody.innerHTML = casinoList
             .map((b) => {
-              const won = Number(b.payout || 0) > 0;
+              const payout = Number(b.payout ?? b.win_amount ?? 0);
+              const won = payout > 0;
+              const mult = Number(b.multiplier || 0);
+              const cur = b.currency || 'USD';
               return `
                 <tr>
-                  <td><strong>${esc(b.game_name || 'Jeu')}</strong></td>
-                  <td class="mono">$${Number(b.bet_amount || 0).toFixed(2)}</td>
-                  <td><span class="mult-pill">${Number(b.multiplier || 0).toFixed(2)}x</span></td>
-                  <td class="mono" style="font-weight:800;color:${won ? 'var(--accent)' : 'var(--text-secondary)'};">${won ? '+' : ''}$${Number(b.payout || 0).toFixed(2)}</td>
-                  <td style="color:var(--text-secondary);font-size:11.5px;">${b.created_at ? new Date(b.created_at).toLocaleString() : '-'}</td>
+                  <td><strong>${esc(b.game_name || b.game || 'Game')}</strong></td>
+                  <td class="mono" dir="ltr">${formatMoney(b.bet_amount ?? b.amount, cur)}</td>
+                  <td><span class="mult-pill ${won ? '' : 'zero'}" dir="ltr">${mult.toFixed(2)}x</span></td>
+                  <td class="mono" dir="ltr" style="font-weight:800;color:${won ? 'var(--accent)' : 'var(--text-secondary)'};">${won ? '+' : ''}${formatMoney(payout, cur)}</td>
+                  <td style="color:var(--text-secondary);font-size:11.5px;">${esc(formatDate(b.created_at))}</td>
                 </tr>`;
             })
             .join('');
@@ -564,23 +644,30 @@
               <th>${esc(t('th_odds'))}</th>
               <th>${esc(t('th_pot'))}</th>
               <th>${esc(t('th_status'))}</th>
+              <th>${esc(t('th_date'))}</th>
             </tr>`;
 
           if (!sportList.length) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:26px;">${esc(t('empty_sport'))}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:26px;">${esc(t('empty_sport'))}</td></tr>`;
             return;
           }
 
           tbody.innerHTML = sportList
             .map((s) => {
-              const st = String(s.status || 'pending').toLowerCase();
+              const stInfo = normalizeSportStatus(s.status);
+              const cur = s.currency || 'USD';
+              const selectionsCount = Array.isArray(s.selections) ? s.selections.length : 0;
+              const matchTitle = s.match_name || s.event_name || (selectionsCount > 1 ? `${t('combo_lbl')} (${selectionsCount})` : 'Match');
+              const selectionLabel = s.selection || (selectionsCount > 1 ? `${selectionsCount}x` : '-');
+
               return `
                 <tr>
-                  <td><strong>${esc(s.match_name || 'Match')}</strong> <span style="color:var(--accent);font-size:11.5px;font-weight:800;">(${esc(s.selection || '-')})</span></td>
-                  <td class="mono">$${Number(s.stake || 0).toFixed(2)}</td>
-                  <td class="mono" style="font-weight:800;">${Number(s.odds || 1).toFixed(2)}</td>
-                  <td class="mono" style="color:var(--accent);font-weight:800;">$${Number(s.potential_win || 0).toFixed(2)}</td>
-                  <td><span class="badge b-${esc(st)}">${esc(formatStatus(st))}</span></td>
+                  <td><strong>${esc(matchTitle)}</strong> <span style="color:var(--accent);font-size:11.5px;font-weight:800;">(${esc(selectionLabel)})</span></td>
+                  <td class="mono" dir="ltr">${formatMoney(s.stake ?? s.amount, cur)}</td>
+                  <td class="mono" dir="ltr" style="font-weight:800;">${Number(s.odds ?? s.total_odds ?? 1).toFixed(2)}</td>
+                  <td class="mono" dir="ltr" style="color:var(--accent);font-weight:800;">${formatMoney(s.potential_win ?? s.payout, cur)}</td>
+                  <td><span class="badge ${stInfo.css}">${esc(stInfo.label)}</span></td>
+                  <td style="color:var(--text-secondary);font-size:11.5px;">${esc(formatDate(s.created_at))}</td>
                 </tr>`;
             })
             .join('');
@@ -588,23 +675,53 @@
       }
 
       async function fetchBetsData() {
+        const currentToken = getToken();
+        if (!currentToken) {
+          goToPage('home');
+          return;
+        }
+        if (isFetching) return;
+        isFetching = true;
+
+        const refBtn = document.getElementById('btn-refresh-bets');
+        if (refBtn) {
+          refBtn.disabled = true;
+          refBtn.classList.add('spinning');
+        }
+
         try {
           const betsRes = await fetch('/api/my-bets', {
-            headers: { Authorization: 'Bearer ' + token }
+            cache: 'no-store',
+            headers: { Authorization: 'Bearer ' + currentToken }
           });
+
+          if (betsRes.status === 401) {
+            goToPage('home');
+            return;
+          }
+
           if (betsRes.ok) {
             const data = await betsRes.json();
-            casinoList = data.casinoBets || [];
-            sportList = data.sportsBets || [];
+            casinoList = data.casinoBets || data.casino_bets || [];
+            sportList = data.sportsBets || data.sports_bets || data.sportBets || [];
           }
-        } catch (e) {}
+        } catch (e) {
+        } finally {
+          isFetching = false;
+          if (refBtn) {
+            refBtn.disabled = false;
+            refBtn.classList.remove('spinning');
+          }
+        }
         renderBets();
       }
 
       window.reloadBetsData = function () {
+        if (isFetching) return;
         const tbody = document.getElementById('bets-tbody');
+        const cols = currentTab === 'casino' ? 5 : 6;
         if (tbody) {
-          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:24px;">${esc(t('loading'))}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="${cols}" style="text-align:center;color:var(--text-secondary);padding:24px;">${esc(t('loading'))}</td></tr>`;
         }
         fetchBetsData();
       };
@@ -614,11 +731,18 @@
           applyGlobalLang();
         }
       }
+
+      function onShellLangChange() {
+        applyGlobalLang();
+      }
+
       window.addEventListener('storage', onStorageChange);
+      window.addEventListener('volton:lang_change', onShellLangChange);
 
       // Cleanup hook called by index.html before leaving this subpage
       window.__voltonCleanupSubpage = function () {
         window.removeEventListener('storage', onStorageChange);
+        window.removeEventListener('volton:lang_change', onShellLangChange);
       };
 
       function initPage() {

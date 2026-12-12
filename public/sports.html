@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoltOn — Paris Sportifs</title>
+  <title>VoltOn — المراهنات الرياضية</title>
   <style>
     :root {
       --bg-body: #090C10;
@@ -65,6 +65,15 @@
       50% { opacity: 0.35; }
     }
 
+    @keyframes spinSportsRefresh {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes matchSkeletonPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
     /* ================= SPORTSBOOK LAYOUT ================= */
     .main-container {
       width: 100%;
@@ -91,6 +100,13 @@
       white-space: nowrap;
     }
 
+    .btn-sm {
+      height: 36px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
     .btn-block {
       width: 100%;
       height: 44px;
@@ -104,9 +120,18 @@
       color: #FFFFFF;
     }
 
-    .btn-dark:hover {
+    .btn-dark:hover:not(:disabled) {
       background: var(--bg-elevated);
       border-color: var(--accent);
+    }
+
+    .btn-dark.spinning svg {
+      animation: spinSportsRefresh 0.7s linear infinite;
+    }
+
+    .btn-dark:disabled {
+      opacity: 0.55;
+      cursor: wait;
     }
 
     .btn-accent {
@@ -246,16 +271,23 @@
       box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
     }
 
+    .search-actions-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      max-width: 340px;
+      min-width: 220px;
+    }
+
     .search-box {
       position: relative;
-      min-width: 220px;
       flex: 1;
-      max-width: 290px;
     }
 
     .search-input {
       width: 100%;
-      height: 38px;
+      height: 36px;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: 10px;
@@ -269,6 +301,16 @@
     .search-input:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(0, 231, 1, 0.12);
+    }
+
+    /* Skeleton Loader */
+    .match-skeleton {
+      height: 124px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 15px;
+      margin-bottom: 11px;
+      animation: matchSkeletonPulse 1.25s ease-in-out infinite;
     }
 
     /* Match Card */
@@ -713,7 +755,7 @@
       .hero-title {
         font-size: 19px;
       }
-      .search-box {
+      .search-actions-wrap {
         max-width: 100%;
         width: 100%;
       }
@@ -732,15 +774,15 @@
     <!-- Sports Hero Banner -->
     <section class="sports-hero">
       <div>
-        <div class="hero-badge" data-i18n="hero_badge">VOLTON SPORTSBOOK</div>
-        <h1 class="hero-title" data-i18n="hero_title">Paris Sportifs & Événements en Direct</h1>
+        <div class="hero-badge" data-i18n="hero_badge">المراهنات الرياضية VOLTON</div>
+        <h1 class="hero-title" data-i18n="hero_title">الرهانات الرياضية والمباريات المباشرة</h1>
         <p class="hero-sub" data-i18n="hero_sub">
-          Cotes compétitives en temps réel, paris simples ou combinés et règlement instantané dès le coup de sifflet final.
+          أفضل الاحتمالات في الوقت الفعلي، رهانات فردية أو متعددة وتسوية فورية للأرباح فور نهاية المباراة.
         </p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-dark" onclick="goToPage('my-bets')" data-i18n="my_bets">Mes Paris</button>
-        <button type="button" class="btn btn-cyan" onclick="goToPage('promotions')" data-i18n="promotions">Promotions</button>
+        <button type="button" class="btn btn-dark" onclick="goToPage('my-bets')" data-i18n="my_bets">رهاناتي</button>
+        <button type="button" class="btn btn-cyan" onclick="goToPage('promotions')" data-i18n="promotions">العروض</button>
       </div>
     </section>
 
@@ -750,33 +792,42 @@
       <div>
         <div class="controls-bar">
           <div class="tabs" id="sport-tabs"></div>
-          <div class="search-box">
-            <input type="text" class="search-input" id="match-search" oninput="renderMatches()" placeholder="Rechercher une équipe ou ligue..." />
+          <div class="search-actions-wrap">
+            <div class="search-box">
+              <input type="text" class="search-input" id="match-search" oninput="renderMatches()" placeholder="ابحث عن فريق أو بطولة..." />
+            </div>
+            <button type="button" class="btn btn-dark btn-sm" id="btn-refresh-matches" onclick="reloadMatches()" title="تحديث المباريات">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
           </div>
         </div>
 
-        <div id="matches-list"></div>
+        <div id="matches-list">
+          <div class="match-skeleton"></div>
+          <div class="match-skeleton"></div>
+          <div class="match-skeleton"></div>
+        </div>
       </div>
 
       <!-- Right Column: Bet Slip -->
       <aside class="slip-card" id="sports-slip-card">
         <div class="slip-header">
           <div class="slip-title-wrap">
-            <span data-i18n="bet_slip">Coupon de Pari</span>
+            <span data-i18n="bet_slip">قسيمة الرهان</span>
             <span class="slip-badge" id="slip-count">0</span>
-            <span class="slip-type-tag" id="slip-type-tag">SIMPLE</span>
+            <span class="slip-type-tag" id="slip-type-tag">فردي</span>
           </div>
-          <button type="button" class="clear-slip-btn" id="clear-slip-btn" style="display:none;" onclick="clearSlip()" data-i18n="clear_all">Vider</button>
+          <button type="button" class="clear-slip-btn" id="clear-slip-btn" style="display:none;" onclick="clearSlip()" data-i18n="clear_all">مسح الكل</button>
         </div>
 
         <div class="slip-items-list" id="slip-items"></div>
 
         <div class="slip-footer">
           <div class="stake-label-row">
-            <span data-i18n="stake_label">Montant de la mise</span>
+            <span data-i18n="stake_label">مبلغ الرهان</span>
             <span id="slip-cur-label" style="color:var(--accent);font-weight:800;">USDT</span>
           </div>
-          <input type="number" class="stake-input" id="stake-input" value="5" min="0.5" step="any" oninput="renderSlip()" />
+          <input type="number" class="stake-input" id="stake-input" value="5" min="0.5" step="any" oninput="renderSlip()" dir="ltr" />
 
           <div class="quick-stakes">
             <button type="button" class="q-stake" onclick="setQuickStake(5)">5</button>
@@ -786,15 +837,15 @@
           </div>
 
           <div class="summary-row">
-            <span data-i18n="total_odds">Cote totale</span>
-            <strong id="total-odds" style="color:var(--accent);">1.00</strong>
+            <span data-i18n="total_odds">مجموع الاحتمالات</span>
+            <strong id="total-odds" style="color:var(--accent);" dir="ltr">1.00</strong>
           </div>
           <div class="summary-row" style="margin-bottom:14px;">
-            <span data-i18n="pot_win">Gain potentiel</span>
-            <strong id="pot-win" style="color:var(--accent);">0.00 USDT</strong>
+            <span data-i18n="pot_win">الربح المحتمل</span>
+            <strong id="pot-win" style="color:var(--accent);" dir="ltr">0.00 USDT</strong>
           </div>
 
-          <button type="button" class="btn btn-accent btn-block" id="place-bet-btn" onclick="placeBet()" data-i18n="place_bet">Placer le pari</button>
+          <button type="button" class="btn btn-accent btn-block" id="place-bet-btn" onclick="placeBet()" data-i18n="place_bet">تأكيد الرهان</button>
         </div>
       </aside>
     </div>
@@ -806,17 +857,22 @@
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
       <polyline points="14 2 14 8 20 8"/>
     </svg>
-    <span id="mob-slip-text">Coupon (0)</span>
+    <span id="mob-slip-text">القسيمة (0)</span>
   </button>
 
   <script>
     (function () {
-      const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
       let activeCur = localStorage.getItem('volton_currency') || 'USDT';
-      let userWallets = [];
+      let walletsMap = {};
       let matches = [];
       let sportFilter = 'all';
       let slip = [];
+      let isFetchingMatches = false;
+      let autoRefreshTimer = null;
+
+      function getToken() {
+        return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      }
 
       function goToPage(view, param, extraQuery) {
         const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '') || 'home';
@@ -829,6 +885,47 @@
       window.goToPage = goToPage;
 
       const I18N = {
+        ar: {
+          doc_title: 'VoltOn — المراهنات الرياضية',
+          my_bets: 'رهاناتي',
+          promotions: 'العروض',
+          hero_badge: 'المراهنات الرياضية VOLTON',
+          hero_title: 'الرهانات الرياضية والمباريات المباشرة',
+          hero_sub: 'أفضل الاحتمالات في الوقت الفعلي، رهانات فردية أو متعددة وتسوية فورية للأرباح فور نهاية المباراة.',
+          search_placeholder: 'ابحث عن فريق أو بطولة...',
+          tab_all: 'الكل',
+          tab_live: 'مباشر',
+          tab_football: 'كرة القدم',
+          tab_tennis: 'التنس',
+          tab_basketball: 'كرة السلة',
+          tab_esports: 'رياضات إلكترونية',
+          live_badge: 'مباشر',
+          today_lbl: 'اليوم',
+          default_league: 'بطولة دولية',
+          draw_lbl: 'تعادل (X)',
+          draw_full: 'تعادل (X)',
+          no_matches: 'لا توجد مباريات متاحة في هذا القسم حالياً.',
+          btn_reload: 'تحديث المباريات',
+          bet_slip: 'قسيمة الرهان',
+          slip_single: 'فردي',
+          slip_multi: 'متعدد',
+          clear_all: 'مسح الكل',
+          slip_empty: 'اختر احتمالاً من أي مباراة لإضافته إلى قسيمة الرهان.',
+          choice_lbl: 'الاختيار :',
+          stake_label: 'مبلغ الرهان',
+          total_odds: 'مجموع الاحتمالات',
+          pot_win: 'الربح المحتمل',
+          place_bet: 'تأكيد الرهان',
+          placing_bet: 'جاري التأكيد...',
+          mob_coupon: 'القسيمة',
+          toast_login_req: 'يرجى تسجيل الدخول أولاً لوضع رهان',
+          toast_select_req: 'اختر مباراة واحدة على الأقل',
+          toast_stake_invalid: 'أدخل مبلغ رهان صالح',
+          toast_insufficient: 'رصيدك المتاح غير كافٍ لإتمام هذا الرهان',
+          toast_bet_err: 'تعذر تسجيل الرهان',
+          toast_bet_ok: 'تم تسجيل رهانك بنجاح!',
+          toast_net_err: 'خطأ في الاتصال بالشبكة'
+        },
         fr: {
           doc_title: 'VoltOn — Paris Sportifs',
           my_bets: 'Mes Paris',
@@ -845,9 +942,11 @@
           tab_esports: 'Esports',
           live_badge: 'EN DIRECT',
           today_lbl: "Aujourd'hui",
+          default_league: 'Ligue Internationale',
           draw_lbl: 'Nul (X)',
           draw_full: 'Match Nul (X)',
           no_matches: 'Aucun match disponible dans cette catégorie pour le moment.',
+          btn_reload: 'Actualiser les matchs',
           bet_slip: 'Coupon de Pari',
           slip_single: 'SIMPLE',
           slip_multi: 'COMBINÉ',
@@ -863,6 +962,7 @@
           toast_login_req: 'Connectez-vous pour placer un pari.',
           toast_select_req: 'Ajoutez au moins une sélection.',
           toast_stake_invalid: 'Entrez un montant valide.',
+          toast_insufficient: 'Solde insuffisant pour placer ce pari.',
           toast_bet_err: 'Erreur lors du pari',
           toast_bet_ok: 'Pari placé avec succès !',
           toast_net_err: 'Erreur réseau'
@@ -883,9 +983,11 @@
           tab_esports: 'Esports',
           live_badge: 'LIVE',
           today_lbl: 'Today',
+          default_league: 'International League',
           draw_lbl: 'Draw (X)',
           draw_full: 'Draw (X)',
           no_matches: 'No matches available in this category at the moment.',
+          btn_reload: 'Refresh Matches',
           bet_slip: 'Bet Slip',
           slip_single: 'SINGLE',
           slip_multi: 'MULTI',
@@ -901,58 +1003,21 @@
           toast_login_req: 'Please log in to place a bet.',
           toast_select_req: 'Add at least one selection.',
           toast_stake_invalid: 'Enter a valid stake amount.',
+          toast_insufficient: 'Insufficient balance for this wager.',
           toast_bet_err: 'Failed to place bet',
           toast_bet_ok: 'Bet placed successfully!',
           toast_net_err: 'Network error'
-        },
-        ar: {
-          doc_title: 'VoltOn — المراهنات الرياضية',
-          my_bets: 'رهاناتي',
-          promotions: 'العروض',
-          hero_badge: 'المراهنات الرياضية VOLTON',
-          hero_title: 'الرهانات الرياضية والمباريات المباشرة',
-          hero_sub: 'أفضل الاحتمالات في الوقت الفعلي، رهانات فردية أو متعددة وتسوية فورية للأرباح فور نهاية المباراة.',
-          search_placeholder: 'ابحث عن فريق أو بطولة...',
-          tab_all: 'الكل',
-          tab_live: 'مباشر',
-          tab_football: 'كرة القدم',
-          tab_tennis: 'التنس',
-          tab_basketball: 'كرة السلة',
-          tab_esports: 'رياضات إلكترونية',
-          live_badge: 'مباشر',
-          today_lbl: 'اليوم',
-          draw_lbl: 'تعادل (X)',
-          draw_full: 'تعادل (X)',
-          no_matches: 'لا توجد مباريات متاحة في هذا القسم حالياً.',
-          bet_slip: 'قسيمة الرهان',
-          slip_single: 'فردي',
-          slip_multi: 'متعدد',
-          clear_all: 'مسح الكل',
-          slip_empty: 'اختر احتمالاً من أي مباراة لإضافته إلى قسيمة الرهان.',
-          choice_lbl: 'الاختيار :',
-          stake_label: 'مبلغ الرهان',
-          total_odds: 'مجموع الاحتمالات',
-          pot_win: 'الربح المحتمل',
-          place_bet: 'تأكيد الرهان',
-          placing_bet: 'جاري التأكيد...',
-          mob_coupon: 'القسيمة',
-          toast_login_req: 'يرجى تسجيل الدخول أولاً لوضع رهان',
-          toast_select_req: 'اختر مباراة واحدة على الأقل',
-          toast_stake_invalid: 'أدخل مبلغ رهان صالح',
-          toast_bet_err: 'تعذر تسجيل الرهان',
-          toast_bet_ok: 'تم تسجيل رهانك بنجاح!',
-          toast_net_err: 'خطأ في الاتصال بالشبكة'
         }
       };
 
       function getLang() {
-        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'fr';
-        return I18N[saved] ? saved : 'fr';
+        const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'ar';
+        return I18N[saved] ? saved : 'ar';
       }
 
       function t(key) {
         const l = getLang();
-        return I18N[l][key] || I18N.fr[key] || key;
+        return I18N[l][key] || I18N.ar[key] || key;
       }
 
       function esc(s) {
@@ -960,7 +1025,8 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       function notify(msg, isError = false) {
@@ -983,12 +1049,104 @@
       };
 
       function getDecimals(cur) {
-        return ['BTC', 'ETH', 'SOL'].includes(String(cur || '').toUpperCase()) ? 5 : 2;
+        return ['BTC', 'ETH', 'SOL', 'BNB', 'LTC'].includes(String(cur || '').toUpperCase()) ? 6 : 2;
       }
 
       function syncCurrencyLabel() {
+        activeCur = localStorage.getItem('volton_currency') || activeCur || 'USDT';
         const lbl = document.getElementById('slip-cur-label');
         if (lbl) lbl.textContent = activeCur;
+      }
+
+      function formatMatchTime(rawTime) {
+        if (!rawTime) return t('today_lbl');
+        const str = String(rawTime).trim();
+        // If ISO or SQL datetime, format cleanly; otherwise return custom label as-is
+        if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+          const d = new Date(str);
+          if (!Number.isNaN(d.getTime())) {
+            const l = getLang();
+            const locale = l === 'ar' ? 'ar-MA' : l === 'en' ? 'en-US' : 'fr-FR';
+            return d.toLocaleString(locale, {
+              month: '2-digit',
+              day: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+          }
+        }
+        return str;
+      }
+
+      function normalizeMatch(raw, idx) {
+        if (!raw || typeof raw !== 'object') return null;
+        if (raw.is_active === 0 || raw.is_active === false || raw.is_active === '0') return null;
+        if (raw.active === 0 || raw.active === false || raw.active === '0') return null;
+
+        const st = String(raw.status || 'upcoming').trim().toLowerCase();
+        if (['finished', 'settled', 'ended', 'closed', 'completed', 'cancelled', 'canceled'].includes(st)) {
+          return null;
+        }
+
+        let homeTeam = String(
+          raw.home_team || raw.homeTeam || raw.home || raw.team1 || raw.team_a || raw.participant1 || ''
+        ).trim();
+        let awayTeam = String(
+          raw.away_team || raw.awayTeam || raw.away || raw.team2 || raw.team_b || raw.participant2 || ''
+        ).trim();
+
+        if ((!homeTeam || !awayTeam) && (raw.match_name || raw.title || raw.name)) {
+          const parts = String(raw.match_name || raw.title || raw.name).split(/\s+(?:vs\.?|v\.?|-)\s+/i);
+          if (parts.length >= 2) {
+            homeTeam = homeTeam || parts[0].trim();
+            awayTeam = awayTeam || parts[1].trim();
+          }
+        }
+        if (!homeTeam || !awayTeam) return null;
+
+        const oddsObj = raw.odds && typeof raw.odds === 'object' ? raw.odds : {};
+        const oddsHome = Number(
+          raw.odds_home ?? raw.home_odds ?? raw.odd1 ?? raw.odds1 ?? oddsObj['1'] ?? oddsObj.home ?? 1.85
+        );
+        const oddsDraw = Number(
+          raw.odds_draw ?? raw.draw_odds ?? raw.oddX ?? raw.oddsX ?? raw.oddx ?? oddsObj['X'] ?? oddsObj.x ?? oddsObj.draw ?? 0
+        );
+        const oddsAway = Number(
+          raw.odds_away ?? raw.away_odds ?? raw.odd2 ?? raw.odds2 ?? oddsObj['2'] ?? oddsObj.away ?? 2.1
+        );
+
+        let scoreStr = '';
+        if (raw.score !== undefined && raw.score !== null && raw.score !== '') {
+          scoreStr = String(raw.score);
+        } else if (raw.home_score !== undefined && raw.away_score !== undefined && raw.home_score !== null && raw.away_score !== null) {
+          scoreStr = `${raw.home_score} - ${raw.away_score}`;
+        }
+
+        return {
+          id: raw.id ?? raw._id ?? raw.match_id ?? `m_${idx}_${homeTeam}_${awayTeam}`,
+          sport: String(raw.sport || raw.category || raw.sport_type || 'football').trim().toLowerCase(),
+          league: String(raw.league || raw.tournament || raw.competition || raw.championship || '').trim(),
+          home_team: homeTeam,
+          away_team: awayTeam,
+          odds_home: Number.isFinite(oddsHome) && oddsHome > 0 ? oddsHome : 1.85,
+          odds_draw: Number.isFinite(oddsDraw) && oddsDraw > 0 ? oddsDraw : 0,
+          odds_away: Number.isFinite(oddsAway) && oddsAway > 0 ? oddsAway : 2.1,
+          status: st === 'in_play' || st === 'inplay' ? 'live' : st,
+          start_time: raw.start_time || raw.kickoff || raw.match_time || raw.date || '',
+          score: scoreStr
+        };
+      }
+
+      function extractMatchesArray(payload) {
+        if (!payload) return [];
+        if (Array.isArray(payload)) return payload;
+        if (Array.isArray(payload.matches)) return payload.matches;
+        if (Array.isArray(payload.sports_matches)) return payload.sports_matches;
+        if (Array.isArray(payload.sportsMatches)) return payload.sportsMatches;
+        if (Array.isArray(payload.events)) return payload.events;
+        if (Array.isArray(payload.sports)) return payload.sports;
+        if (payload.data && Array.isArray(payload.data.matches)) return payload.data.matches;
+        return [];
       }
 
       function applyGlobalLang() {
@@ -1007,24 +1165,6 @@
         renderMatches();
         renderSlip();
       }
-
-      function onStorageChange(e) {
-        if (e.key === 'volton_lang') {
-          applyGlobalLang();
-        }
-        if (e.key === 'volton_currency' && e.newValue) {
-          activeCur = e.newValue;
-          syncCurrencyLabel();
-          renderSlip();
-        }
-      }
-
-      window.addEventListener('storage', onStorageChange);
-
-      // Cleanup hook called by index.html shell before switching subpages
-      window.__voltonCleanupSubpage = function () {
-        window.removeEventListener('storage', onStorageChange);
-      };
 
       function formatSportName(spKey) {
         const map = {
@@ -1092,8 +1232,9 @@
 
         if (!filtered.length) {
           container.innerHTML = `
-            <div style="background:var(--bg-surface);border:1px solid var(--border-color);border-radius:15px;padding:30px 18px;text-align:center;color:var(--text-secondary);">
-              ${esc(t('no_matches'))}
+            <div style="background:var(--bg-surface);border:1px solid var(--border-color);border-radius:15px;padding:32px 18px;text-align:center;color:var(--text-secondary);">
+              <p style="margin-bottom:14px;">${esc(t('no_matches'))}</p>
+              <button type="button" class="btn btn-dark" onclick="reloadMatches()">${esc(t('btn_reload'))}</button>
             </div>`;
           return;
         }
@@ -1111,14 +1252,14 @@
 
             const statusHtml = isLive
               ? `<span class="status-live"><span class="live-dot"></span>${esc(t('live_badge'))}</span>`
-              : `<span class="status-time">${esc(m.start_time || t('today_lbl'))}</span>`;
+              : `<span class="status-time" dir="ltr">${esc(formatMatchTime(m.start_time))}</span>`;
 
-            const scoreHtml = m.score ? `<span class="match-score">${esc(m.score)}</span>` : '';
+            const scoreHtml = m.score ? `<span class="match-score" dir="ltr">${esc(m.score)}</span>` : '';
 
             const drawBtnHtml = hasDraw
               ? `<button type="button" class="odd-btn ${isSel('X')}" onclick="togglePickById('${esc(m.id)}', 'X')">
                   <span class="pick-lbl">${esc(t('draw_lbl'))}</span>
-                  <span class="odd-val">${drawOdds.toFixed(2)}</span>
+                  <span class="odd-val" dir="ltr">${drawOdds.toFixed(2)}</span>
                 </button>`
               : '';
 
@@ -1127,7 +1268,7 @@
                 <div class="match-meta">
                   <div class="league-tag">
                     <span class="sport-pill">${esc(formatSportName(spKey))}</span>
-                    <span>${esc(m.league || 'Ligue Internationale')}</span>
+                    <span>${esc(m.league || t('default_league'))}</span>
                   </div>
                   ${statusHtml}
                 </div>
@@ -1144,12 +1285,12 @@
                 <div class="odds-row ${hasDraw ? '' : 'two-way'}">
                   <button type="button" class="odd-btn ${isSel('1')}" onclick="togglePickById('${esc(m.id)}', '1')">
                     <span class="pick-lbl">1 • ${esc(m.home_team)}</span>
-                    <span class="odd-val">${homeOdds.toFixed(2)}</span>
+                    <span class="odd-val" dir="ltr">${homeOdds.toFixed(2)}</span>
                   </button>
                   ${drawBtnHtml}
                   <button type="button" class="odd-btn ${isSel('2')}" onclick="togglePickById('${esc(m.id)}', '2')">
                     <span class="pick-lbl">2 • ${esc(m.away_team)}</span>
-                    <span class="odd-val">${awayOdds.toFixed(2)}</span>
+                    <span class="odd-val" dir="ltr">${awayOdds.toFixed(2)}</span>
                   </button>
                 </div>
               </article>`;
@@ -1207,8 +1348,7 @@
       };
 
       window.setMaxStake = function () {
-        const w = userWallets.find((x) => x.currency === activeCur) || userWallets[0];
-        const bal = w ? Number(w.balance || 0) : 50;
+        const bal = Number(walletsMap[activeCur] || 0);
         const inp = document.getElementById('stake-input');
         if (inp) {
           const dec = getDecimals(activeCur);
@@ -1251,7 +1391,7 @@
             <div class="slip-item">
               <div>
                 <div class="slip-item-match">${esc(s.label)}</div>
-                <div class="slip-item-pick">${esc(t('choice_lbl'))} ${esc(s.pickName || s.pick)} @ ${Number(s.odds).toFixed(2)}</div>
+                <div class="slip-item-pick">${esc(t('choice_lbl'))} ${esc(s.pickName || s.pick)} @ <span dir="ltr">${Number(s.odds).toFixed(2)}</span></div>
               </div>
               <button type="button" class="slip-remove-btn" onclick="removeSlipItem(${i})">✕</button>
             </div>`
@@ -1264,22 +1404,138 @@
         document.getElementById('pot-win').textContent = `${(tot * stake).toFixed(dec)} ${activeCur}`;
       };
 
-      async function refreshBalance() {
-        if (!token) return;
+      function syncSlipOddsWithLatestMatches() {
+        if (!slip.length || !matches.length) return;
+        slip = slip.map((item) => {
+          const liveM = matches.find((m) => String(m.id) === String(item.match_id));
+          if (!liveM) return item;
+          let latestOdd = item.odds;
+          if (item.pick === '1') latestOdd = liveM.odds_home;
+          else if (item.pick === 'X' && liveM.odds_draw > 1) latestOdd = liveM.odds_draw;
+          else if (item.pick === '2') latestOdd = liveM.odds_away;
+          return { ...item, odds: latestOdd };
+        });
+      }
+
+      async function fetchMatchesFromServer(showSkeleton) {
+        if (isFetchingMatches) return;
+        isFetchingMatches = true;
+
+        const refBtn = document.getElementById('btn-refresh-matches');
+        if (refBtn) {
+          refBtn.disabled = true;
+          refBtn.classList.add('spinning');
+        }
+
+        if (showSkeleton) {
+          const container = document.getElementById('matches-list');
+          if (container) {
+            container.innerHTML = `
+              <div class="match-skeleton"></div>
+              <div class="match-skeleton"></div>
+              <div class="match-skeleton"></div>
+            `;
+          }
+        }
+
+        const currentToken = getToken();
+        const headers = currentToken ? { Authorization: 'Bearer ' + currentToken } : {};
+        let rawMatches = [];
+
         try {
-          const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+          // 1. Check both /api/sports/matches and /api/public/bootstrap without cache
+          const [sportsRes, bootRes] = await Promise.all([
+            fetch('/api/sports/matches', { cache: 'no-store', headers }).catch(() => null),
+            fetch('/api/public/bootstrap', { cache: 'no-store', headers }).catch(() => null)
+          ]);
+
+          if (sportsRes && sportsRes.ok) {
+            const sData = await sportsRes.json().catch(() => null);
+            rawMatches = extractMatchesArray(sData);
+          }
+
+          if (!rawMatches.length && bootRes && bootRes.ok) {
+            const bData = await bootRes.json().catch(() => null);
+            rawMatches = extractMatchesArray(bData);
+          }
+
+          // 2. Fallback endpoints if server exposes /api/matches or /api/public/matches
+          if (!rawMatches.length) {
+            const fallbackUrls = ['/api/matches', '/api/public/matches'];
+            for (const url of fallbackUrls) {
+              const res = await fetch(url, { cache: 'no-store', headers }).catch(() => null);
+              if (res && res.ok) {
+                const fData = await res.json().catch(() => null);
+                const extracted = extractMatchesArray(fData);
+                if (extracted.length) {
+                  rawMatches = extracted;
+                  break;
+                }
+              }
+            }
+          }
+
+          matches = rawMatches
+            .map((m, idx) => normalizeMatch(m, idx))
+            .filter(Boolean);
+
+          syncSlipOddsWithLatestMatches();
+        } catch (e) {
+        } finally {
+          isFetchingMatches = false;
+          if (refBtn) {
+            refBtn.disabled = false;
+            refBtn.classList.remove('spinning');
+          }
+        }
+
+        buildSportTabs();
+        renderMatches();
+        renderSlip();
+      }
+
+      window.reloadMatches = function () {
+        fetchMatchesFromServer(true);
+      };
+
+      async function refreshBalance() {
+        const currentToken = getToken();
+        if (!currentToken) return;
+        try {
+          const res = await fetch('/api/me', {
+            cache: 'no-store',
+            headers: { Authorization: 'Bearer ' + currentToken }
+          });
           if (res.ok) {
             const me = await res.json();
-            userWallets = Array.isArray(me.wallets) ? me.wallets : [];
-            if (typeof window.refreshShellWallets === 'function') {
-              window.refreshShellWallets(userWallets);
+            walletsMap = {};
+            if (Array.isArray(me.wallets)) {
+              me.wallets.forEach((w) => {
+                const c = String(w.currency || '').toUpperCase();
+                if (c) walletsMap[c] = Number(w.balance || 0);
+              });
+              if (typeof window.refreshShellWallets === 'function') {
+                window.refreshShellWallets(me.wallets);
+              }
+            } else if (me.wallets && typeof me.wallets === 'object') {
+              Object.entries(me.wallets).forEach(([k, v]) => {
+                const c = String(k).toUpperCase();
+                walletsMap[c] = Number(v || 0);
+              });
+            }
+            if (typeof window.refreshUserWallets === 'function') {
+              window.refreshUserWallets();
+            }
+            if (typeof window.applyActiveWalletDisplay === 'function') {
+              window.applyActiveWalletDisplay();
             }
           }
         } catch (e) {}
       }
 
       window.placeBet = async function () {
-        if (!token) {
+        const currentToken = getToken();
+        if (!currentToken) {
           notify(t('toast_login_req'), true);
           if (typeof window.openAuthModal === 'function') {
             window.openAuthModal('login');
@@ -1296,37 +1552,56 @@
           return;
         }
 
+        const availBal = Number(walletsMap[activeCur] || 0);
+        if (Object.keys(walletsMap).length > 0 && stake > availBal + 1e-8) {
+          notify(t('toast_insufficient'), true);
+          return;
+        }
+
         const btn = document.getElementById('place-bet-btn');
         btn.disabled = true;
         btn.textContent = t('placing_bet');
+
+        const totalOdds = slip.reduce((acc, s) => acc * Number(s.odds), 1);
+        const firstSel = slip[0];
 
         try {
           const res = await fetch('/api/sports/bet', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              Authorization: 'Bearer ' + token
+              Authorization: 'Bearer ' + currentToken
             },
             body: JSON.stringify({
               currency: activeCur,
               stake,
+              amount: stake,
+              total_odds: Number(totalOdds.toFixed(2)),
+              match_id: firstSel.match_id,
+              match_name: slip.length > 1 ? `Combo (${slip.length})` : firstSel.label,
+              pick: firstSel.pick,
+              selection: slip.length > 1 ? `${slip.length}x` : firstSel.pickName,
+              odds: Number(totalOdds.toFixed(2)),
               selections: slip.map((s) => ({
                 match_id: s.match_id,
+                match_name: s.label,
                 pick: s.pick,
+                selection: s.pickName,
                 odds: s.odds,
                 label: s.label
               }))
             })
           });
-          const data = await res.json();
-          if (!res.ok || data.error) {
-            notify(data.error || t('toast_bet_err'), true);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.error || data.success === false) {
+            notify(data.error || data.message || t('toast_bet_err'), true);
           } else {
             notify(t('toast_bet_ok'));
             slip = [];
             renderMatches();
             renderSlip();
             await refreshBalance();
+            window.dispatchEvent(new CustomEvent('volton:wallet_updated'));
           }
         } catch (e) {
           notify(t('toast_net_err'), true);
@@ -1336,34 +1611,76 @@
         }
       };
 
+      function onStorageChange(e) {
+        if (e.key === 'volton_lang') {
+          applyGlobalLang();
+        }
+        if (e.key === 'volton_currency' && e.newValue) {
+          activeCur = e.newValue;
+          syncCurrencyLabel();
+          renderSlip();
+        }
+        if (e.key === 'volton_token' || e.key === 'token') {
+          refreshBalance();
+        }
+      }
+
+      function onShellLangChange() {
+        applyGlobalLang();
+      }
+
+      function onShellCurrencyChange() {
+        syncCurrencyLabel();
+        renderSlip();
+      }
+
+      function onShellAuthChange() {
+        refreshBalance();
+      }
+
+      function onSocketMatchesUpdate() {
+        fetchMatchesFromServer(false);
+      }
+
+      window.addEventListener('storage', onStorageChange);
+      window.addEventListener('volton:lang_change', onShellLangChange);
+      window.addEventListener('volton:currency_change', onShellCurrencyChange);
+      window.addEventListener('volton:wallet_updated', onShellCurrencyChange);
+      window.addEventListener('volton:auth_change', onShellAuthChange);
+
+      if (window.socket && typeof window.socket.on === 'function') {
+        window.socket.on('matches_updated', onSocketMatchesUpdate);
+        window.socket.on('match_update', onSocketMatchesUpdate);
+        window.socket.on('sports_updated', onSocketMatchesUpdate);
+      }
+
+      // Cleanup hook called by index.html shell before switching subpages
+      window.__voltonCleanupSubpage = function () {
+        if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+        window.removeEventListener('storage', onStorageChange);
+        window.removeEventListener('volton:lang_change', onShellLangChange);
+        window.removeEventListener('volton:currency_change', onShellCurrencyChange);
+        window.removeEventListener('volton:wallet_updated', onShellCurrencyChange);
+        window.removeEventListener('volton:auth_change', onShellAuthChange);
+        if (window.socket && typeof window.socket.off === 'function') {
+          window.socket.off('matches_updated', onSocketMatchesUpdate);
+          window.socket.off('match_update', onSocketMatchesUpdate);
+          window.socket.off('sports_updated', onSocketMatchesUpdate);
+        }
+      };
+
       async function initSportsPage() {
         syncCurrencyLabel();
         applyGlobalLang();
-        try {
-          const [bootRes, meRes] = await Promise.all([
-            fetch('/api/public/bootstrap'),
-            token
-              ? fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } })
-              : Promise.resolve(null)
-          ]);
+        await Promise.all([
+          fetchMatchesFromServer(true),
+          refreshBalance()
+        ]);
 
-          if (meRes && meRes.ok) {
-            const me = await meRes.json();
-            userWallets = Array.isArray(me.wallets) ? me.wallets : [];
-            if (typeof window.refreshShellWallets === 'function') {
-              window.refreshShellWallets(userWallets);
-            }
-          }
-
-          if (bootRes && bootRes.ok) {
-            const data = await bootRes.json();
-            matches = Array.isArray(data.matches) ? data.matches : [];
-          }
-        } catch (e) {}
-
-        buildSportTabs();
-        renderMatches();
-        renderSlip();
+        // Auto-refresh live odds and new matches every 25s
+        autoRefreshTimer = setInterval(() => {
+          fetchMatchesFromServer(false);
+        }, 25000);
       }
 
       initSportsPage();

@@ -104,6 +104,10 @@
       color: var(--accent);
     }
 
+    html[dir="rtl"] .back-casino-btn svg {
+      transform: rotate(180deg);
+    }
+
     .live-dot {
       width: 8px;
       height: 8px;
@@ -227,6 +231,66 @@
       to { transform: rotate(360deg); }
     }
 
+    /* Fallback / Unavailable State */
+    .stage-error-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(21, 28, 38, 0.96) 0%, #070A0E 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+      z-index: 12;
+    }
+    .stage-error-overlay.visible {
+      display: flex;
+    }
+    .error-icon-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage-error-overlay h3 {
+      font-size: 16px;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+    .stage-error-overlay p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      max-width: 380px;
+    }
+    .error-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn-stage-primary {
+      height: 36px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-grad);
+      color: #050806;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-stage-primary:hover { filter: brightness(1.06); }
+
     /* Stage Bottom Control Bar */
     .game-stage-footer {
       min-height: 46px;
@@ -296,6 +360,29 @@
       color: #FFFFFF;
     }
 
+    /* Toast */
+    .game-toast-box {
+      position: fixed;
+      top: 68px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    html[dir="rtl"] .game-toast-box { right: auto; left: 16px; }
+    .game-toast-msg {
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent);
+      color: #FFFFFF;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+    }
+
     /* ================= MOBILE RESPONSIVE ================= */
     @media (max-width: 768px) {
       .game-page-container { padding: 8px 8px 18px; }
@@ -309,30 +396,32 @@
   </style>
 </head>
 <body>
+  <div class="game-toast-box" id="game-toast-box"></div>
+
   <!-- Standalone Game Stage (Injected inside index.html shell) -->
   <main class="game-page-container">
     <section class="game-stage-card" id="game-stage-card">
       <!-- Top Control Strip -->
       <div class="game-stage-topbar">
         <div class="game-title-left">
-          <button type="button" class="back-casino-btn" onclick="exitGame()" title="Retour au Casino">
+          <button type="button" class="back-casino-btn" id="btn-back-casino" onclick="exitGame()" title="العودة للكازينو">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
           <div class="game-breadcrumb">
             <span class="live-dot"></span>
-            <span id="stage-game-title">Chargement du jeu...</span>
+            <span id="stage-game-title">جاري تحميل اللعبة...</span>
           </div>
         </div>
 
         <div class="stage-right-controls">
           <div class="demo-wallet-chip" id="demo-wallet-chip">
             <span>DEMO</span>
-            <span>$1,000.00</span>
+            <span id="demo-wallet-bal">$1,000.00</span>
           </div>
 
           <div class="mode-switch-pill" id="mode-switch-wrap">
-            <button type="button" class="mode-btn real active" id="btn-mode-real" onclick="switchPlayMode('real')" data-i18n="mode_real">Réel</button>
-            <button type="button" class="mode-btn demo" id="btn-mode-demo" onclick="switchPlayMode('demo')" data-i18n="mode_demo">Démo</button>
+            <button type="button" class="mode-btn real active" id="btn-mode-real" onclick="switchPlayMode('real')" data-i18n="mode_real">حقيقي</button>
+            <button type="button" class="mode-btn demo" id="btn-mode-demo" onclick="switchPlayMode('demo')" data-i18n="mode_demo">تجريبي</button>
           </div>
         </div>
       </div>
@@ -341,29 +430,43 @@
       <div class="iframe-viewport" id="iframe-viewport">
         <div class="stage-loader" id="stage-loader">
           <div class="loader-spinner"></div>
-          <span style="font-size:12px;color:var(--text-secondary);font-weight:700;" data-i18n="loading_game">Chargement de la partie...</span>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:700;" data-i18n="loading_game">جاري تحميل اللعبة...</span>
         </div>
+
+        <!-- Fallback Error / Unavailable Screen -->
+        <div class="stage-error-overlay" id="stage-error-overlay">
+          <div class="error-icon-circle">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <h3 id="stage-error-title" data-i18n="game_unavailable_title">اللعبة غير متوفرة حالياً</h3>
+          <p id="stage-error-desc" data-i18n="game_unavailable_desc">تعذر تحميل هذه اللعبة أو تم إيقافها مؤقتاً من لوحة التحكم.</p>
+          <div class="error-actions">
+            <button type="button" class="btn-stage-primary" id="btn-error-action" onclick="handleErrorPrimaryAction()" data-i18n="back_to_casino">العودة إلى الألعاب</button>
+            <button type="button" class="mini-tool-btn" onclick="reloadGameFrame()" data-i18n="retry_btn">إعادة المحاولة</button>
+          </div>
+        </div>
+
         <iframe id="game-frame" allowfullscreen allow="autoplay; fullscreen"></iframe>
       </div>
 
       <!-- Bottom Control Strip -->
       <div class="game-stage-footer">
         <div class="provider-meta">
-          <span class="fair-badge">Provably Fair</span>
+          <span class="fair-badge" data-i18n="provably_fair">نزاهة قابلة للتحقق</span>
           <span id="stage-provider-lbl">VoltOn Originals</span>
         </div>
 
         <div class="stage-tools">
-          <button type="button" class="mini-tool-btn" onclick="reloadGameFrame()" title="Recharger">
+          <button type="button" class="mini-tool-btn" id="btn-reload-game" onclick="reloadGameFrame()" title="إعادة التحميل">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           </button>
           <button type="button" class="mini-tool-btn" onclick="toggleStageFullscreen()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-            <span data-i18n="fullscreen">Plein écran</span>
+            <span data-i18n="fullscreen">ملء الشاشة</span>
           </button>
           <button type="button" class="mini-tool-btn exit-btn" onclick="exitGame()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            <span data-i18n="exit_game">Quitter</span>
+            <span data-i18n="exit_game">خروج</span>
           </button>
         </div>
       </div>
@@ -374,6 +477,12 @@
     (function () {
       let activeCur = localStorage.getItem('volton_currency') || 'USDT';
       let currentGameObj = null;
+      let loaderFallbackTimer = null;
+      let errorActionMode = 'casino';
+
+      function getToken() {
+        return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      }
 
       function goToPage(view, param, extraQuery) {
         const cleanView = String(view || 'casino').replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
@@ -384,7 +493,6 @@
         }
       }
 
-      // Extract slug & play mode (?play=real or ?play=demo) from URL or router state
       function getRouteInfo() {
         const url = new URL(window.location.href);
         const parts = url.pathname.split('/').filter(Boolean);
@@ -400,32 +508,83 @@
       let { slug: currentSlug, playMode: currentPlayMode } = getRouteInfo();
 
       const I18N = {
+        ar: {
+          mode_real: 'حقيقي',
+          mode_demo: 'تجريبي',
+          loading_game: 'جاري تحميل اللعبة...',
+          fullscreen: 'ملء الشاشة',
+          exit_game: 'خروج',
+          provably_fair: 'نزاهة قابلة للتحقق',
+          back_title: 'العودة إلى الألعاب',
+          reload_title: 'إعادة التحميل',
+          game_unavailable_title: 'اللعبة غير متوفرة حالياً',
+          game_unavailable_desc: 'تعذر تحميل هذه اللعبة أو تم إيقافها مؤقتاً من لوحة التحكم.',
+          login_required_title: 'تسجيل الدخول مطلوب',
+          login_required_desc: 'يرجى تسجيل الدخول إلى حسابك للعب بالرصيد الحقيقي.',
+          login_btn: 'تسجيل الدخول',
+          back_to_casino: 'العودة إلى الألعاب',
+          retry_btn: 'إعادة المحاولة',
+          switched_demo_notice: 'تم التشغيل في الوضع التجريبي — سجل الدخول للعب الحقيقي',
+          login_for_real: 'يرجى تسجيل الدخول أولاً للعب بالرصيد الحقيقي'
+        },
         fr: {
           mode_real: 'Réel',
           mode_demo: 'Démo',
           loading_game: 'Chargement de la partie...',
           fullscreen: 'Plein écran',
-          exit_game: 'Quitter'
+          exit_game: 'Quitter',
+          provably_fair: 'Provably Fair',
+          back_title: 'Retour au Casino',
+          reload_title: 'Recharger',
+          game_unavailable_title: 'Jeu indisponible',
+          game_unavailable_desc: 'Ce jeu est introuvable ou a été temporairement désactivé par l’administration.',
+          login_required_title: 'Connexion requise',
+          login_required_desc: 'Veuillez vous connecter à votre compte pour jouer en mode réel.',
+          login_btn: 'Se connecter',
+          back_to_casino: 'Retour au Casino',
+          retry_btn: 'Réessayer',
+          switched_demo_notice: 'Mode démo activé — connectez-vous pour jouer en réel',
+          login_for_real: 'Veuillez vous connecter pour jouer en mode réel'
         },
         en: {
           mode_real: 'Real',
           mode_demo: 'Demo',
           loading_game: 'Loading game...',
           fullscreen: 'Fullscreen',
-          exit_game: 'Exit'
-        },
-        ar: {
-          mode_real: 'حقيقي',
-          mode_demo: 'تجريبي',
-          loading_game: 'جاري تحميل اللعبة...',
-          fullscreen: 'ملء الشاشة',
-          exit_game: 'خروج'
+          exit_game: 'Exit',
+          provably_fair: 'Provably Fair',
+          back_title: 'Back to Casino',
+          reload_title: 'Reload',
+          game_unavailable_title: 'Game Unavailable',
+          game_unavailable_desc: 'This game could not be loaded or is temporarily disabled in the admin panel.',
+          login_required_title: 'Login Required',
+          login_required_desc: 'Please sign in to your account to play with real funds.',
+          login_btn: 'Sign In',
+          back_to_casino: 'Back to Casino',
+          retry_btn: 'Retry',
+          switched_demo_notice: 'Switched to Demo mode — sign in to play for real',
+          login_for_real: 'Please sign in first to play in Real mode'
         }
       };
 
       function getLang() {
         const saved = localStorage.getItem('volton_lang') || document.documentElement.lang || 'ar';
         return I18N[saved] ? saved : 'ar';
+      }
+
+      function t(key) {
+        const l = getLang();
+        return I18N[l][key] || I18N.ar[key] || key;
+      }
+
+      function showToast(msg) {
+        const box = document.getElementById('game-toast-box');
+        if (!box) return;
+        const el = document.createElement('div');
+        el.className = 'game-toast-msg';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
       }
 
       function applyLanguage() {
@@ -436,6 +595,10 @@
           const key = el.getAttribute('data-i18n');
           if (I18N[l][key]) el.textContent = I18N[l][key];
         });
+        const backBtn = document.getElementById('btn-back-casino');
+        const reloadBtn = document.getElementById('btn-reload-game');
+        if (backBtn) backBtn.title = t('back_title');
+        if (reloadBtn) reloadBtn.title = t('reload_title');
       }
 
       function saveLastPlayedGame(game) {
@@ -453,10 +616,39 @@
         } catch (e) {}
       }
 
+      function syncUrlPlayParam() {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('play', currentPlayMode);
+          window.history.replaceState({}, '', url.toString());
+        } catch (e) {}
+      }
+
+      function enforceAvailableModes() {
+        const hasToken = Boolean(getToken());
+        const allowDemo = !currentGameObj || (currentGameObj.allow_demo !== 0 && currentGameObj.demo_enabled !== 0);
+        const allowReal = !currentGameObj || (currentGameObj.allow_real !== 0 && currentGameObj.real_enabled !== 0);
+
+        if (!allowReal && allowDemo && currentPlayMode === 'real') {
+          currentPlayMode = 'demo';
+          syncUrlPlayParam();
+        } else if (!allowDemo && allowReal && currentPlayMode === 'demo') {
+          currentPlayMode = 'real';
+          syncUrlPlayParam();
+        }
+
+        if (currentPlayMode === 'real' && !hasToken && allowDemo) {
+          currentPlayMode = 'demo';
+          syncUrlPlayParam();
+          showToast(t('switched_demo_notice'));
+        }
+      }
+
       function updateModeUI() {
         const btnReal = document.getElementById('btn-mode-real');
         const btnDemo = document.getElementById('btn-mode-demo');
         const demoChip = document.getElementById('demo-wallet-chip');
+        const modeWrap = document.getElementById('mode-switch-wrap');
 
         btnReal?.classList.toggle('active', currentPlayMode === 'real');
         btnDemo?.classList.toggle('active', currentPlayMode === 'demo');
@@ -467,7 +659,75 @@
           const allowReal = currentGameObj.allow_real !== 0 && currentGameObj.real_enabled !== 0;
           if (btnDemo) btnDemo.style.display = allowDemo ? 'inline-block' : 'none';
           if (btnReal) btnReal.style.display = allowReal ? 'inline-block' : 'none';
+          if (modeWrap) modeWrap.style.display = !allowDemo && !allowReal ? 'none' : 'inline-flex';
         }
+      }
+
+      function showStageError(titleKey, descKey, actionMode) {
+        const errBox = document.getElementById('stage-error-overlay');
+        const errTitle = document.getElementById('stage-error-title');
+        const errDesc = document.getElementById('stage-error-desc');
+        const errBtn = document.getElementById('btn-error-action');
+        const loader = document.getElementById('stage-loader');
+
+        if (loaderFallbackTimer) clearTimeout(loaderFallbackTimer);
+        loader?.classList.add('hidden');
+
+        errorActionMode = actionMode || 'casino';
+        if (errTitle) {
+          errTitle.setAttribute('data-i18n', titleKey);
+          errTitle.textContent = t(titleKey);
+        }
+        if (errDesc) {
+          errDesc.setAttribute('data-i18n', descKey);
+          errDesc.textContent = t(descKey);
+        }
+        if (errBtn) {
+          const btnKey = errorActionMode === 'login' ? 'login_btn' : 'back_to_casino';
+          errBtn.setAttribute('data-i18n', btnKey);
+          errBtn.textContent = t(btnKey);
+        }
+        errBox?.classList.add('visible');
+      }
+
+      function hideStageError() {
+        document.getElementById('stage-error-overlay')?.classList.remove('visible');
+      }
+
+      window.handleErrorPrimaryAction = function () {
+        if (errorActionMode === 'login') {
+          if (typeof window.openAuthModal === 'function') {
+            window.openAuthModal('login');
+          } else {
+            goToPage('home');
+          }
+        } else {
+          window.exitGame();
+        }
+      };
+
+      function postGameContext() {
+        const frame = document.getElementById('game-frame');
+        if (!frame || !frame.contentWindow || !currentGameObj) return;
+        try {
+          frame.contentWindow.postMessage(
+            {
+              type: 'VOLTON_INIT',
+              slug: currentSlug,
+              playMode: currentPlayMode,
+              currency: activeCur,
+              lang: getLang(),
+              token: currentPlayMode === 'real' ? getToken() : '',
+              limits: {
+                minBet: currentGameObj.min_bet,
+                maxBet: currentGameObj.max_bet,
+                maxWin: currentGameObj.max_win,
+                rtp: currentGameObj.rtp
+              }
+            },
+            '*'
+          );
+        } catch (e) {}
       }
 
       function mountGameIntoFrame() {
@@ -475,52 +735,72 @@
         const loader = document.getElementById('stage-loader');
         if (!frame) return;
 
+        if (loaderFallbackTimer) clearTimeout(loaderFallbackTimer);
+        hideStageError();
+
+        const isGameInactive =
+          !currentGameObj ||
+          currentGameObj.is_active === 0 ||
+          currentGameObj.status === 'inactive' ||
+          currentGameObj.status === 'disabled';
+
+        if (isGameInactive) {
+          showStageError('game_unavailable_title', 'game_unavailable_desc', 'casino');
+          return;
+        }
+
+        if (currentPlayMode === 'real' && !getToken()) {
+          showStageError('login_required_title', 'login_required_desc', 'login');
+          return;
+        }
+
         loader?.classList.remove('hidden');
         frame.dataset.slug = currentSlug;
         frame.dataset.playMode = currentPlayMode;
 
         const hideLoader = () => {
+          if (loaderFallbackTimer) clearTimeout(loaderFallbackTimer);
           setTimeout(() => loader?.classList.add('hidden'), 180);
         };
 
-        if (currentGameObj && currentGameObj.custom_html) {
+        loaderFallbackTimer = setTimeout(() => {
+          loader?.classList.add('hidden');
+        }, 9000);
+
+        if (currentGameObj.custom_html) {
           frame.removeAttribute('src');
           frame.srcdoc = currentGameObj.custom_html;
           frame.onload = () => {
             hideLoader();
-            try {
-              frame.contentWindow.postMessage({
-                slug: currentSlug,
-                playMode: currentPlayMode,
-                currency: activeCur,
-                limits: {
-                  minBet: currentGameObj.min_bet,
-                  maxBet: currentGameObj.max_bet,
-                  maxWin: currentGameObj.max_win,
-                  rtp: currentGameObj.rtp
-                }
-              }, '*');
-            } catch (e) {}
+            postGameContext();
           };
-        } else if (currentGameObj && (currentGameObj.game_url || currentGameObj.url)) {
+        } else if (currentGameObj.game_url || currentGameObj.url) {
           const target = new URL(currentGameObj.game_url || currentGameObj.url, window.location.origin);
           target.searchParams.set('slug', currentSlug);
           target.searchParams.set('play', currentPlayMode);
           target.searchParams.set('currency', activeCur);
-          frame.onload = hideLoader;
+          target.searchParams.set('lang', getLang());
+          frame.onload = () => {
+            hideLoader();
+            postGameContext();
+          };
           frame.src = target.toString();
         } else {
-          hideLoader();
+          showStageError('game_unavailable_title', 'game_unavailable_desc', 'casino');
         }
       }
 
       window.switchPlayMode = function (mode) {
-        currentPlayMode = mode === 'demo' ? 'demo' : 'real';
-        try {
-          const url = new URL(window.location.href);
-          url.searchParams.set('play', currentPlayMode);
-          window.history.replaceState({}, '', url.toString());
-        } catch (e) {}
+        const targetMode = mode === 'demo' ? 'demo' : 'real';
+        if (targetMode === 'real' && !getToken()) {
+          showToast(t('login_for_real'));
+          if (typeof window.openAuthModal === 'function') {
+            window.openAuthModal('login');
+          }
+          return;
+        }
+        currentPlayMode = targetMode;
+        syncUrlPlayParam();
         updateModeUI();
         mountGameIntoFrame();
       };
@@ -540,6 +820,7 @@
       };
 
       function destroyGameFrame() {
+        if (loaderFallbackTimer) clearTimeout(loaderFallbackTimer);
         if (document.fullscreenElement && document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
         }
@@ -556,52 +837,102 @@
         goToPage('casino');
       };
 
-      // Listen for live balance updates or exit signal from inside the game iframe
+      function syncShellWallets() {
+        if (typeof window.refreshUserWallets === 'function') {
+          window.refreshUserWallets();
+        }
+        if (typeof window.applyActiveWalletDisplay === 'function') {
+          window.applyActiveWalletDisplay();
+        }
+        window.dispatchEvent(new CustomEvent('volton:wallet_updated'));
+      }
+
       function onGameMessage(e) {
-        if (!e.data) return;
-        if (e.data.type === 'BALANCE_SYNC' && currentPlayMode === 'real') {
-          if (typeof window.refreshUserWallets === 'function') {
-            window.refreshUserWallets();
-          }
-          if (typeof window.applyActiveWalletDisplay === 'function') {
-            window.applyActiveWalletDisplay();
+        if (!e.data || typeof e.data !== 'object') return;
+
+        if (e.data.type === 'GAME_READY' || e.data.type === 'REQUEST_INIT') {
+          postGameContext();
+        }
+
+        if (e.data.type === 'DEMO_BALANCE_UPDATE' && currentPlayMode === 'demo') {
+          const demoBalEl = document.getElementById('demo-wallet-bal');
+          const val = Number(e.data.balance);
+          if (demoBalEl && Number.isFinite(val)) {
+            demoBalEl.textContent = `$${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
           }
         }
+
+        if (
+          (e.data.type === 'BALANCE_SYNC' || e.data.type === 'WALLET_UPDATE' || e.data.type === 'BET_SETTLED') &&
+          currentPlayMode === 'real'
+        ) {
+          syncShellWallets();
+        }
+
         if (e.data.type === 'EXIT_GAME') {
           window.exitGame();
         }
       }
       window.addEventListener('message', onGameMessage);
 
+      function notifyCurrencyChange(newCur) {
+        if (!newCur) return;
+        activeCur = newCur;
+        const frame = document.getElementById('game-frame');
+        if (frame && frame.contentWindow) {
+          try {
+            frame.contentWindow.postMessage({ type: 'CURRENCY_CHANGE', currency: activeCur }, '*');
+          } catch (err) {}
+        }
+      }
+
       function onStorageChange(e) {
         if (e.key === 'volton_lang') {
           applyLanguage();
+          postGameContext();
         }
         if (e.key === 'volton_currency' && e.newValue) {
-          activeCur = e.newValue;
-          const frame = document.getElementById('game-frame');
-          if (frame && frame.contentWindow) {
-            try {
-              frame.contentWindow.postMessage({ type: 'CURRENCY_CHANGE', currency: activeCur }, '*');
-            } catch (err) {}
-          }
+          notifyCurrencyChange(e.newValue);
+        }
+        if (e.key === 'volton_token' || e.key === 'token') {
+          enforceAvailableModes();
+          updateModeUI();
+          mountGameIntoFrame();
         }
       }
-      window.addEventListener('storage', onStorageChange);
 
-      // Cleanup hook called by index.html before leaving game.html (prevents any freeze after exit)
+      function onShellLangChange() {
+        applyLanguage();
+        postGameContext();
+      }
+
+      function onShellCurrencyChange(e) {
+        const nextCur = e?.detail?.currency || localStorage.getItem('volton_currency');
+        notifyCurrencyChange(nextCur);
+      }
+
+      window.addEventListener('storage', onStorageChange);
+      window.addEventListener('volton:lang_change', onShellLangChange);
+      window.addEventListener('volton:currency_change', onShellCurrencyChange);
+
+      // Cleanup hook called by index.html before leaving game.html
       window.__voltonCleanupSubpage = function () {
         window.removeEventListener('message', onGameMessage);
         window.removeEventListener('storage', onStorageChange);
+        window.removeEventListener('volton:lang_change', onShellLangChange);
+        window.removeEventListener('volton:currency_change', onShellCurrencyChange);
         destroyGameFrame();
       };
 
       async function initGamePage() {
         applyLanguage();
+        const currentToken = getToken();
+        const headers = currentToken ? { Authorization: 'Bearer ' + currentToken } : {};
+
         try {
           const [bootRes, gRes] = await Promise.all([
-            fetch('/api/public/bootstrap').catch(() => null),
-            fetch(`/api/public/games/${encodeURIComponent(currentSlug)}`).catch(() => null)
+            fetch('/api/public/bootstrap', { cache: 'no-store', headers }).catch(() => null),
+            fetch(`/api/public/games/${encodeURIComponent(currentSlug)}`, { cache: 'no-store', headers }).catch(() => null)
           ]);
 
           if (bootRes && bootRes.ok) {
@@ -630,6 +961,7 @@
           }
         } catch (e) {}
 
+        enforceAvailableModes();
         updateModeUI();
         mountGameIntoFrame();
       }
