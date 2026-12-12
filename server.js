@@ -3302,13 +3302,52 @@ adminRouter.post('/withdrawals/:id/reject', authAdmin, async (req, res) => {
   }
 });
 
+// ================= دوال مساعدة لوسائل السحب وسياسة الإيصالات =================
+async function getStoredWithdrawMethods() {
+  const row = await db.get("SELECT value FROM platform_settings WHERE key = 'withdraw_methods_json'");
+  if (!row || !row.value) return [];
+  try {
+    const parsed = JSON.parse(row.value);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+async function saveStoredWithdrawMethods(list) {
+  await db.run(
+    "INSERT INTO platform_settings (key, value) VALUES ('withdraw_methods_json', $1) ON CONFLICT (key) DO UPDATE SET value = $1",
+    [JSON.stringify(list || [])]
+  );
+}
+
+async function getStoredReceiptPolicy() {
+  const row = await db.get("SELECT value FROM platform_settings WHERE key = 'receipt_policy_json'");
+  if (!row || !row.value) return { bank_required: true, crypto_required: true };
+  try {
+    return JSON.parse(row.value);
+  } catch (e) {
+    return { bank_required: true, crypto_required: true };
+  }
+}
+
 adminRouter.get('/payments-config', authAdmin, async (req, res) => {
   try {
     const fiatMethods = await db.all("SELECT * FROM fiat_methods ORDER BY id ASC");
     const fiatBanks = await db.all("SELECT * FROM fiat_banks ORDER BY id ASC");
     const cryptos = await db.all("SELECT * FROM crypto_settings ORDER BY id ASC");
     const minTip = await db.get("SELECT value FROM platform_settings WHERE key = 'min_tip_usd'");
-    res.json({ fiatMethods, fiatBanks, cryptos, min_tip_usd: minTip ? minTip.value : '1' });
+    const withdrawMethods = await getStoredWithdrawMethods();
+    const receipt_policy = await getStoredReceiptPolicy();
+
+    res.json({
+      withdrawMethods,
+      fiatMethods,
+      fiatBanks,
+      cryptos,
+      min_tip_usd: minTip ? minTip.value : '10',
+      receipt_policy
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -3317,12 +3356,85 @@ adminRouter.get('/payments-config', authAdmin, async (req, res) => {
 adminRouter.post('/payments-config', authAdmin, async (req, res) => {
   try {
     const { entity, action, data } = req.body;
-    if (entity === 'fiat_method') {
+
+    if (entity === 'withdraw_method') {
+      let list = await getStoredWithdrawMethods();
+
+      if (action === 'create') {
+        const newItem = {
+          id: Number(data.id) || Date.now(),
+          type: data.type || 'bank',
+          name: String(data.name || '').trim(),
+          network: data.type === 'crypto' ? String(data.network || '').trim() : '',
+          min_withdraw: parseFloat(data.min_withdraw) || 10,
+          max_withdraw: parseFloat(data.max_withdraw) || 5000,
+          withdraw_fee: parseFloat(data.withdraw_fee) || 0,
+          include_phone: data.include_phone ? 1 : 0,
+          fields: Array.isArray(data.fields) ? data.fields : [],
+          is_active: 1
+        };
+        list.unshift(newItem);
+        await saveStoredWithdrawMethods(list);
+        if (typeof io !== 'undefined' && io && typeof io.emit === 'function') {
+          io.emit('withdraw_methods_updated');
+        }
+        return res.json({ success: true, id: newItem.id, withdrawMethods: list });
+      }
+
+      if (action === 'update') {
+        list = list.map((item) => {
+          if (Number(item.id) !== Number(data.id)) return item;
+          return {
+            ...item,
+            name: String(data.name ?? item.name).trim(),
+            network: data.network !== undefined ? String(data.network).trim() : item.network,
+            min_withdraw: data.min_withdraw !== undefined ? parseFloat(data.min_withdraw) : item.min_withdraw,
+            max_withdraw: data.max_withdraw !== undefined ? parseFloat(data.max_withdraw) : item.max_withdraw,
+            withdraw_fee: data.withdraw_fee !== undefined ? parseFloat(data.withdraw_fee) : item.withdraw_fee,
+            fields: Array.isArray(data.fields) ? data.fields : item.fields
+          };
+        });
+        await saveStoredWithdrawMethods(list);
+        if (typeof io !== 'undefined' && io && typeof io.emit === 'function') {
+          io.emit('withdraw_methods_updated');
+        }
+        return res.json({ success: true, withdrawMethods: list });
+      }
+
+      if (action === 'toggle_active') {
+        list = list.map((item) =>
+          Number(item.id) === Number(data.id)
+            ? { ...item, is_active: data.is_active ? 1 : 0 }
+            : item
+        );
+        await saveStoredWithdrawMethods(list);
+        if (typeof io !== 'undefined' && io && typeof io.emit === 'function') {
+          io.emit('withdraw_methods_updated');
+        }
+        return res.json({ success: true, withdrawMethods: list });
+      }
+
+      if (action === 'delete') {
+        list = list.filter((item) => Number(item.id) !== Number(data.id));
+        await saveStoredWithdrawMethods(list);
+        if (typeof io !== 'undefined' && io && typeof io.emit === 'function') {
+          io.emit('withdraw_methods_updated');
+        }
+        return res.json({ success: true, withdrawMethods: list });
+      }
+    } else if (entity === 'fiat_method') {
       if (action === 'create') {
         await db.run(
           "INSERT INTO fiat_methods (name, logo_text, currencies, min_amount, max_amount, instructions) VALUES ($1, $2, $3, $4, $5, $6)",
           [data.name, data.logo_text || data.name, data.currencies || 'MAD,TND,DZD,USD', data.min_amount || 10, data.max_amount || 50000, data.instructions || '']
         );
+      } else if (action === 'update') {
+        await db.run(
+          "UPDATE fiat_methods SET name = $1, logo_text = $2, min_amount = $3, max_amount = $4 WHERE id = $5",
+          [data.name, data.logo_text, data.min_amount || 0, data.max_amount || 0, data.id]
+        );
+      } else if (action === 'toggle_active') {
+        await db.run("UPDATE fiat_methods SET is_active = $1 WHERE id = $2", [data.is_active ? 1 : 0, data.id]).catch(() => {});
       } else if (action === 'delete') {
         await db.run("DELETE FROM fiat_methods WHERE id = $1", [data.id]);
       }
@@ -3332,6 +3444,13 @@ adminRouter.post('/payments-config', authAdmin, async (req, res) => {
           "INSERT INTO fiat_banks (bank_name, beneficiary_name, rib_number, currency, instructions) VALUES ($1, $2, $3, $4, $5)",
           [data.bank_name, data.beneficiary_name, data.rib_number, data.currency || 'MAD', data.instructions || '']
         );
+      } else if (action === 'update') {
+        await db.run(
+          "UPDATE fiat_banks SET bank_name = $1, beneficiary_name = $2, rib_number = $3 WHERE id = $4",
+          [data.bank_name, data.beneficiary_name, data.rib_number, data.id]
+        );
+      } else if (action === 'toggle_active') {
+        await db.run("UPDATE fiat_banks SET is_active = $1 WHERE id = $2", [data.is_active ? 1 : 0, data.id]).catch(() => {});
       } else if (action === 'delete') {
         await db.run("DELETE FROM fiat_banks WHERE id = $1", [data.id]);
       }
@@ -3340,9 +3459,20 @@ adminRouter.post('/payments-config', authAdmin, async (req, res) => {
         "UPDATE crypto_settings SET min_withdraw = $1, withdraw_fee = $2, addresses_json = $3, usd_rate = COALESCE($4, usd_rate) WHERE currency = $5",
         [parseFloat(data.min_withdraw), parseFloat(data.withdraw_fee), JSON.stringify(data.addresses), data.usd_rate ? parseFloat(data.usd_rate) : null, data.currency]
       );
+    } else if (entity === 'crypto_toggle') {
+      await db.run("UPDATE crypto_settings SET is_active = $1 WHERE currency = $2", [data.is_active ? 1 : 0, data.currency]).catch(() => {});
     } else if (entity === 'min_tip') {
-      await db.run("UPDATE platform_settings SET value = $1 WHERE key = 'min_tip_usd'", [String(data.min_tip_usd)]);
+      await db.run(
+        "INSERT INTO platform_settings (key, value) VALUES ('min_tip_usd', $1) ON CONFLICT (key) DO UPDATE SET value = $1",
+        [String(data.min_tip_usd)]
+      );
+    } else if (entity === 'receipt_policy') {
+      await db.run(
+        "INSERT INTO platform_settings (key, value) VALUES ('receipt_policy_json', $1) ON CONFLICT (key) DO UPDATE SET value = $1",
+        [JSON.stringify(data)]
+      );
     }
+
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -3547,6 +3677,22 @@ initUniversalGameEngine(app, {
       const updated = await db.get("SELECT balance FROM user_wallets WHERE user_id = $1 AND currency = 'USDT'", [userId]);
       return Number(updated?.balance || 0);
     }
+  }
+});
+
+// ================= مسار عام لوسائل السحب المفعلة لصفحة اللاعبين =================
+app.get(['/api/withdraw/methods', '/api/public/payments-config'], async (req, res) => {
+  try {
+    const allMethods = await getStoredWithdrawMethods();
+    const activeWithdrawMethods = allMethods.filter((m) => Number(m.is_active ?? 1) === 1);
+    const receipt_policy = await getStoredReceiptPolicy();
+    res.json({
+      withdraw_methods: activeWithdrawMethods,
+      withdrawMethods: activeWithdrawMethods,
+      receipt_policy
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 
