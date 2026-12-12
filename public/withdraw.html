@@ -60,6 +60,10 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    @keyframes spinWdrRefresh {
+      to { transform: rotate(360deg); }
+    }
+
     /* Buttons */
     .btn {
       display: inline-flex;
@@ -75,6 +79,13 @@
       cursor: pointer;
       transition: var(--transition);
       white-space: nowrap;
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 11.5px;
+      border-radius: 9px;
     }
 
     .btn-block {
@@ -93,6 +104,10 @@
     .btn-dark:hover:not(:disabled) {
       background: var(--bg-elevated);
       border-color: var(--accent);
+    }
+
+    .btn-dark.spinning svg {
+      animation: spinWdrRefresh 0.7s linear infinite;
     }
 
     .btn-accent {
@@ -215,6 +230,14 @@
       overflow: hidden;
     }
 
+    .card-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
     .card-badge {
       display: inline-block;
       background: rgba(6, 182, 212, 0.14);
@@ -224,7 +247,7 @@
       font-weight: 800;
       padding: 3px 11px;
       border-radius: 99px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       text-transform: uppercase;
       letter-spacing: 0.6px;
     }
@@ -233,11 +256,14 @@
       font-size: 18px;
       font-weight: 900;
       color: #FFFFFF;
-      margin-bottom: 16px;
       line-height: 1.35;
     }
 
-    /* WITHDRAWAL CONDITION PROGRESS BAR (Shown ONLY when active for account) */
+    .card h3 {
+      margin-bottom: 16px;
+    }
+
+    /* WITHDRAWAL CONDITION PROGRESS BAR */
     .condition-status-card {
       display: none;
       background: var(--bg-card);
@@ -249,15 +275,11 @@
       gap: 9px;
     }
 
-    .condition-status-card.visible {
-      display: flex;
-    }
-
+    .condition-status-card.visible { display: flex; }
     .condition-status-card.locked {
       background: rgba(245, 158, 11, 0.08);
       border-color: rgba(245, 158, 11, 0.42);
     }
-
     .condition-status-card.unlocked {
       background: rgba(0, 231, 1, 0.07);
       border-color: rgba(0, 231, 1, 0.32);
@@ -283,7 +305,7 @@
       font-weight: 800;
     }
 
-    /* ELEGANT LOCKED OVERLAY BOX */
+    /* LOCKED OVERLAY BOX */
     .lock-overlay-box {
       display: none;
       background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.14), transparent 65%),
@@ -297,9 +319,7 @@
       animation: wdrSlideIn 0.25s ease;
     }
 
-    .lock-overlay-box.show {
-      display: block;
-    }
+    .lock-overlay-box.show { display: block; }
 
     .lock-overlay-box.kyc-mode {
       background: radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.14), transparent 65%),
@@ -370,11 +390,11 @@
       color: #FFFFFF;
     }
 
-    /* CHANNEL TABS: CRYPTO VS BANK (FIAT) */
+    /* CHANNEL TABS: CRYPTO VS BANK VS CUSTOM */
     .channel-switch {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 9px;
       margin-bottom: 18px;
     }
 
@@ -382,14 +402,14 @@
       background: var(--bg-card);
       border: 1.5px solid var(--border-strong);
       border-radius: 13px;
-      padding: 12px 10px;
+      padding: 11px 10px;
       color: var(--text-secondary);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      font-size: 13px;
+      gap: 8px;
+      font-size: 12.5px;
       font-weight: 800;
       transition: var(--transition);
       min-width: 0;
@@ -440,9 +460,7 @@
       color: var(--text-secondary);
       font-weight: 700;
     }
-    .avail-bal-pill strong {
-      color: #FFFFFF;
-    }
+    .avail-bal-pill strong { color: #FFFFFF; }
 
     .max-link {
       background: rgba(0, 231, 1, 0.12);
@@ -645,10 +663,17 @@
     <div class="grid-2">
       <!-- WITHDRAW CARD -->
       <section class="card">
-        <div class="card-badge" data-i18n="badge_wdr">سحب سريع ومباشر</div>
-        <h1 data-i18n="title">سحب الأرباح من حسابك</h1>
+        <div class="card-top-row">
+          <div>
+            <div class="card-badge" data-i18n="badge_wdr">سحب سريع ومباشر</div>
+            <h1 data-i18n="title">سحب الأرباح من حسابك</h1>
+          </div>
+          <button type="button" class="btn btn-dark btn-sm" id="btn-refresh-wdr" onclick="reloadWithdrawConfig()" title="تحديث">
+            <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+        </div>
 
-        <!-- WITHDRAWAL CONDITION PROGRESS BAR (Shown ONLY when set on account in Admin Panel) -->
+        <!-- WITHDRAWAL CONDITION PROGRESS BAR -->
         <div class="condition-status-card" id="condition-card">
           <div class="condition-top">
             <span data-i18n="cond_lbl">شروط السحب :</span>
@@ -703,14 +728,14 @@
           <button type="button" class="btn btn-accent btn-block" onclick="goToPage('casino')" data-i18n="play_now_btn">العب الآن لتفعيل السحب</button>
         </div>
 
-        <!-- 3. UNLOCKED WITHDRAW FORM (Admin-Controlled Methods Only) -->
+        <!-- 3. UNLOCKED WITHDRAW FORM (Admin-Controlled Methods + Dynamic Fields) -->
         <div id="withdraw-form-area" style="display:none;">
           <div id="no-admin-methods-box" class="empty-methods-box" style="display:none;">
             <p data-i18n="no_methods_admin">لا توجد وسائل سحب مفعّلة حالياً من لوحة التحكم.</p>
           </div>
 
           <div id="active-methods-wrapper">
-            <!-- 2 SEPARATE TABS: CRYPTO VS FIAT / BANK -->
+            <!-- CHANNEL TABS: CRYPTO / BANK / CUSTOM -->
             <div class="channel-switch" id="channel-switch-row">
               <button type="button" class="channel-tab active" id="tab-crypto" onclick="switchWithdrawChannel('crypto')">
                 <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4h4.5a2 2 0 0 1 0 4h-4.5"/><line x1="11" y1="6.5" x2="11" y2="17.5"/></svg>
@@ -720,46 +745,24 @@
                 <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 22 7 12 2"/><line x1="4" y1="10" x2="4" y2="18"/><line x1="9" y1="10" x2="9" y2="18"/><line x1="15" y1="10" x2="15" y2="18"/><line x1="20" y1="10" x2="20" y2="18"/><line x1="2" y1="21" x2="22" y2="21"/></svg>
                 <span data-i18n="ch_bank">تحويل بنكي (Fiat / Bank)</span>
               </button>
+              <button type="button" class="channel-tab" id="tab-custom" style="display:none;" onclick="switchWithdrawChannel('custom')">
+                <svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <span data-i18n="ch_custom">وسائل مخصصة</span>
+              </button>
             </div>
 
-            <!-- CRYPTO PANEL -->
-            <div id="crypto-fields">
-              <div class="field-group">
-                <label class="field-label" for="wdr-crypto-select" data-i18n="lbl_crypto_coin">1. اختر العملة والشبكة</label>
-                <select class="form-control" id="wdr-crypto-select" onchange="onSelectionChange()"></select>
-                <div class="method-meta-hint">
-                  <span id="crypto-min-txt"></span>
-                  <span id="crypto-delay-txt" style="color:var(--cyan);font-weight:700;"></span>
-                </div>
-              </div>
-
-              <div class="field-group">
-                <label class="field-label" for="wdr-wallet-addr" data-i18n="lbl_wallet_addr">2. عنوان المحفظة (Wallet Address)</label>
-                <input type="text" class="form-control mono" id="wdr-wallet-addr" data-i18n-placeholder="ph_wallet" placeholder="أدخل عنوان المحفظة" />
+            <!-- METHOD SELECTOR -->
+            <div class="field-group">
+              <label class="field-label" for="wdr-method-select" id="lbl-method-select">1. اختر وسيلة السحب</label>
+              <select class="form-control" id="wdr-method-select" onchange="onSelectionChange()"></select>
+              <div class="method-meta-hint">
+                <span id="method-min-txt"></span>
+                <span id="method-delay-txt" style="color:var(--cyan);font-weight:700;"></span>
               </div>
             </div>
 
-            <!-- FIAT / BANK PANEL -->
-            <div id="bank-fields" style="display:none;">
-              <div class="field-group">
-                <label class="field-label" for="wdr-bank-select" data-i18n="lbl_bank_name">1. اختر البنك</label>
-                <select class="form-control" id="wdr-bank-select" onchange="onSelectionChange()"></select>
-                <div class="method-meta-hint">
-                  <span id="bank-min-txt"></span>
-                  <span id="bank-delay-txt" style="color:var(--cyan);font-weight:700;"></span>
-                </div>
-              </div>
-
-              <div class="field-group">
-                <label class="field-label" for="wdr-bank-holder" data-i18n="lbl_bank_holder">2. الاسم الكامل لصاحب الحساب البنكي</label>
-                <input type="text" class="form-control" id="wdr-bank-holder" data-i18n-placeholder="ph_holder" placeholder="الاسم الكامل لصاحب الحساب" />
-              </div>
-
-              <div class="field-group">
-                <label class="field-label" for="wdr-bank-iban" data-i18n="lbl_bank_iban">3. رقم الحساب البنكي (RIB / IBAN)</label>
-                <input type="text" class="form-control mono" id="wdr-bank-iban" data-i18n-placeholder="ph_iban" placeholder="رقم الحساب البنكي RIB / IBAN" />
-              </div>
-            </div>
+            <!-- DYNAMIC ADMIN-CONFIGURED INPUT FIELDS -->
+            <div id="dynamic-method-fields"></div>
 
             <!-- AMOUNT INPUT (SHARED) -->
             <div class="field-group">
@@ -770,18 +773,18 @@
                   <button type="button" class="max-link" onclick="fillMaxWithdraw()">MAX</button>
                 </span>
               </label>
-              <input type="number" class="form-control mono" id="wdr-amount" min="0" step="0.01" placeholder="0.00" oninput="calcNetWdr()" />
+              <input type="number" class="form-control mono" id="wdr-amount" min="0" step="0.01" placeholder="0.00" oninput="calcNetWdr()" dir="ltr" />
             </div>
 
             <!-- NETWORK / WITHDRAWAL FEES SUMMARY -->
             <div class="summary-box">
               <div class="summary-row">
-                <span id="fee-title-lbl" data-i18n="fee_lbl_crypto">رسوم الشبكة :</span>
-                <strong id="wdr-fee">0.00</strong>
+                <span id="fee-title-lbl" data-i18n="fee_lbl_crypto">رسوم السحب :</span>
+                <strong id="wdr-fee" dir="ltr">0.00</strong>
               </div>
               <div class="summary-row">
                 <span data-i18n="net_lbl">المبلغ الصافي المستلم :</span>
-                <strong id="wdr-net" style="color:var(--accent);">0.00</strong>
+                <strong id="wdr-net" style="color:var(--accent);" dir="ltr">0.00</strong>
               </div>
             </div>
 
@@ -816,7 +819,9 @@
 
   <script>
     (function () {
-      const token = localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      function getToken() {
+        return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
+      }
 
       function goToPage(view, param, extraQuery) {
         const cleanView = String(view || 'home').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '') || 'home';
@@ -828,19 +833,21 @@
       }
       window.goToPage = goToPage;
 
-      if (!token) {
+      if (!getToken()) {
         goToPage('home');
         return;
       }
 
       let activeCur = localStorage.getItem('volton_currency') || 'USDT';
-      let activeChannel = 'crypto';
+      let activeChannel = 'bank';
       let userWallets = [];
       let cachedWithdrawals = [];
       let cryptoMethods = [];
       let bankMethods = [];
+      let customMethods = [];
       let isConditionLocked = false;
       let isKycLocked = false;
+      let verifiedFullName = '';
 
       const I18N = {
         ar: {
@@ -866,14 +873,18 @@
           no_methods_admin: 'لا توجد وسائل سحب مفعّلة حالياً من لوحة التحكم.',
           ch_crypto: 'كريبتو (Crypto)',
           ch_bank: 'تحويل بنكي (Fiat / Bank)',
+          ch_custom: 'وسائل مخصصة',
           lbl_crypto_coin: '1. اختر العملة والشبكة',
-          lbl_wallet_addr: '2. عنوان المحفظة (Wallet Address)',
-          ph_wallet: 'أدخل عنوان المحفظة',
           lbl_bank_name: '1. اختر البنك',
-          lbl_bank_holder: '2. الاسم الكامل لصاحب الحساب البنكي',
+          lbl_custom_name: '1. اختر وسيلة السحب',
+          lbl_wallet_addr: 'عنوان المحفظة (Wallet Address)',
+          ph_wallet: 'أدخل عنوان المحفظة',
+          lbl_bank_holder: 'الاسم الكامل لصاحب الحساب البنكي',
           ph_holder: 'الاسم الكامل لصاحب الحساب',
-          lbl_bank_iban: '3. رقم الحساب البنكي (RIB / IBAN)',
+          lbl_bank_iban: 'رقم الحساب البنكي (RIB / IBAN)',
           ph_iban: 'رقم الحساب البنكي RIB / IBAN',
+          lbl_phone: 'رقم الهاتف',
+          ph_phone: 'أدخل رقم الهاتف',
           amount: 'المبلغ المطلوب سحبه',
           avail_lbl: 'المتاح:',
           fee_lbl_crypto: 'رسوم الشبكة :',
@@ -889,9 +900,7 @@
           empty_wdr: 'لا توجد طلبات سحب',
           min_prefix: 'الحد الأدنى :',
           max_prefix: 'الحد الأقصى :',
-          enter_wallet: 'يرجى إدخال عنوان المحفظة الرقمية',
-          enter_bank_holder: 'يرجى إدخال الاسم الكامل لصاحب الحساب',
-          enter_bank_iban: 'يرجى إدخال رقم الحساب البنكي RIB / IBAN',
+          required_field_err: 'يرجى تعبئة خانة :',
           invalid_amt_err: 'يرجى إدخال مبلغ سحب صحيح',
           min_amt_err: 'الحد الأدنى للسحب :',
           max_amt_err: 'الحد الأقصى للسحب :',
@@ -931,14 +940,18 @@
           no_methods_admin: "Aucune méthode de retrait n'est active pour le moment dans l'administration.",
           ch_crypto: 'Crypto',
           ch_bank: 'Fiat / Banque',
+          ch_custom: 'Autres méthodes',
           lbl_crypto_coin: '1. Devise & Réseau Crypto',
-          lbl_wallet_addr: '2. Adresse du portefeuille (Wallet Address)',
-          ph_wallet: 'Adresse du portefeuille',
           lbl_bank_name: '1. Choisir votre Banque',
-          lbl_bank_holder: '2. Nom complet du titulaire',
+          lbl_custom_name: '1. Choisir la méthode de retrait',
+          lbl_wallet_addr: 'Adresse du portefeuille (Wallet Address)',
+          ph_wallet: 'Adresse du portefeuille',
+          lbl_bank_holder: 'Nom complet du titulaire',
           ph_holder: 'Nom et Prénom',
-          lbl_bank_iban: '3. Numéro de compte (RIB / IBAN)',
+          lbl_bank_iban: 'Numéro de compte (RIB / IBAN)',
           ph_iban: 'Numéro RIB / IBAN',
+          lbl_phone: 'Numéro de téléphone',
+          ph_phone: 'Entrez votre numéro de téléphone',
           amount: 'Montant à retirer',
           avail_lbl: 'Disponible :',
           fee_lbl_crypto: 'Frais de réseau :',
@@ -954,9 +967,7 @@
           empty_wdr: 'Aucun retrait',
           min_prefix: 'Min :',
           max_prefix: 'Max :',
-          enter_wallet: "Veuillez saisir l'adresse de votre portefeuille",
-          enter_bank_holder: 'Veuillez saisir le nom complet du titulaire',
-          enter_bank_iban: 'Veuillez saisir votre numéro RIB / IBAN',
+          required_field_err: 'Veuillez remplir le champ :',
           invalid_amt_err: 'Veuillez saisir un montant valide',
           min_amt_err: 'Montant minimum :',
           max_amt_err: 'Montant maximum :',
@@ -996,14 +1007,18 @@
           no_methods_admin: 'No withdrawal methods are currently configured in the admin panel.',
           ch_crypto: 'Crypto',
           ch_bank: 'Fiat / Bank',
+          ch_custom: 'Custom Methods',
           lbl_crypto_coin: '1. Crypto Currency & Network',
-          lbl_wallet_addr: '2. Wallet Address',
-          ph_wallet: 'Enter wallet address',
           lbl_bank_name: '1. Select Your Bank',
-          lbl_bank_holder: '2. Account Holder Full Name',
+          lbl_custom_name: '1. Select Withdrawal Method',
+          lbl_wallet_addr: 'Wallet Address',
+          ph_wallet: 'Enter wallet address',
+          lbl_bank_holder: 'Account Holder Full Name',
           ph_holder: 'First and Last Name',
-          lbl_bank_iban: '3. Bank Account Number (RIB / IBAN)',
+          lbl_bank_iban: 'Bank Account Number (RIB / IBAN)',
           ph_iban: 'RIB / IBAN Number',
+          lbl_phone: 'Phone Number',
+          ph_phone: 'Enter phone number',
           amount: 'Amount to Withdraw',
           avail_lbl: 'Available:',
           fee_lbl_crypto: 'Network Fee:',
@@ -1019,9 +1034,7 @@
           empty_wdr: 'No withdrawals yet',
           min_prefix: 'Min:',
           max_prefix: 'Max:',
-          enter_wallet: 'Please enter your wallet address',
-          enter_bank_holder: 'Please enter account holder full name',
-          enter_bank_iban: 'Please enter your RIB / IBAN number',
+          required_field_err: 'Please fill in:',
           invalid_amt_err: 'Please enter a valid withdrawal amount',
           min_amt_err: 'Minimum withdrawal:',
           max_amt_err: 'Maximum withdrawal:',
@@ -1079,7 +1092,7 @@
       }
 
       /* =========================================================================
-         1. CLASSIFY ADMIN-CONFIGURED METHODS INTO CRYPTO vs BANK (NO FAKE FALLBACKS)
+         1. CLASSIFY ADMIN-CONFIGURED METHODS + DYNAMIC ADMIN FIELDS
          ========================================================================= */
       function isMethodEnabled(item) {
         if (!item || typeof item !== 'object') return false;
@@ -1091,40 +1104,110 @@
         return true;
       }
 
+      function parseAdminFields(rawFields) {
+        if (Array.isArray(rawFields)) return rawFields;
+        if (typeof rawFields === 'string' && rawFields.trim()) {
+          try {
+            const parsed = JSON.parse(rawFields);
+            if (Array.isArray(parsed)) return parsed;
+          } catch (e) {}
+        }
+        return [];
+      }
+
       function classifyAndNormalizeMethod(m, idx) {
         const rawName = String(m.name || m.method_name || m.bank_name || m.title || m.label || `Method ${idx + 1}`).trim();
         const network = String(m.network || m.chain || m.sub_label || '').trim();
         const rawType = String(m.type || m.category || m.method_type || m.channel || '').toLowerCase();
         const combined = `${rawName} ${network} ${rawType}`.toLowerCase();
 
-        const isBank = rawType === 'bank' || rawType === 'fiat' || rawType === 'wire'
-          || /bank|banque|virement|iban|rib|cih|attijari|bmce|barid|sgmb|cdm|cash|wafacash|fiat|mad|eur|usd/.test(combined);
+        let category = 'crypto';
+        if (rawType === 'custom') {
+          category = 'custom';
+        } else if (
+          rawType === 'bank' ||
+          rawType === 'fiat' ||
+          rawType === 'wire' ||
+          /bank|banque|virement|iban|rib|cih|attijari|bmce|barid|sgmb|cdm|wafacash|fiat|mad|eur/.test(combined)
+        ) {
+          category = 'bank';
+        } else if (rawType === 'crypto') {
+          category = 'crypto';
+        }
 
         const currency = String(m.currency || m.symbol || 'USDT').toUpperCase();
-        const feeVal = Number(m.fee ?? m.withdrawal_fee ?? m.fixed_fee ?? 0);
+        const feeVal = Number(m.fee ?? m.withdraw_fee ?? m.withdrawal_fee ?? m.fixed_fee ?? 0);
         const feePct = Number(m.fee_percent ?? m.percentage_fee ?? 0);
         const feeType = (String(m.fee_type || '').toLowerCase() === 'percent' || feePct > 0) ? 'percent' : 'fixed';
         const minAmt = Number(m.min_amount ?? m.min_withdraw ?? m.min ?? 5);
         const maxAmt = Number(m.max_amount ?? m.max_withdraw ?? m.max ?? 0);
         const delayTxt = String(m.processing_time || m.delay || m.eta || '');
 
-        const label = (!isBank && network && !rawName.toLowerCase().includes(network.toLowerCase()))
+        // Parse custom fields configured in Admin Panel (payment-methods.html)
+        let adminFields = parseAdminFields(m.fields ?? m.fields_json).map((f, fIdx) => ({
+          key: String(f.key || `field_${fIdx}`),
+          label: String(f.label || `Field ${fIdx + 1}`),
+          placeholder: String(f.placeholder || ''),
+          type: String(f.type || 'text'),
+          required: f.required !== false
+        }));
+
+        const includePhone = Number(m.include_phone ?? 0) === 1 || m.include_phone === true;
+        if (includePhone && !adminFields.some((f) => f.key === 'phone' || f.type === 'tel')) {
+          adminFields.push({
+            key: 'phone',
+            label: t('lbl_phone'),
+            placeholder: t('ph_phone'),
+            type: 'tel',
+            required: true
+          });
+        }
+
+        // Fallback default fields if none were attached
+        if (!adminFields.length) {
+          if (category === 'crypto') {
+            adminFields = [
+              { key: 'wallet_address', label: t('lbl_wallet_addr'), placeholder: t('ph_wallet'), type: 'text', required: true }
+            ];
+          } else if (category === 'bank') {
+            adminFields = [
+              { key: 'full_name', label: t('lbl_bank_holder'), placeholder: t('ph_holder'), type: 'text', required: true },
+              { key: 'rib', label: t('lbl_bank_iban'), placeholder: t('ph_iban'), type: 'text', required: true }
+            ];
+          } else {
+            adminFields = [
+              { key: 'full_name', label: t('lbl_bank_holder'), placeholder: t('ph_holder'), type: 'text', required: true }
+            ];
+          }
+        }
+
+        const label = (category === 'crypto' && network && !rawName.toLowerCase().includes(network.toLowerCase()))
           ? `${rawName} (${network})`
           : rawName;
 
         return {
-          id: String(m.id ?? `${isBank ? 'bank' : 'crypto'}-${idx}`),
-          category: isBank ? 'bank' : 'crypto',
+          id: String(m.id ?? `${category}-${idx}`),
+          category,
           label,
           method_name: rawName,
-          network: network || (isBank ? 'Bank Transfer' : rawName),
+          network: network || (category === 'bank' ? 'Bank Transfer' : rawName),
           currency,
           fee: feeType === 'percent' ? (feePct || feeVal) : (Number.isFinite(feeVal) ? feeVal : 0),
           fee_type: feeType,
-          min_amount: Number.isFinite(minAmt) && minAmt > 0 ? minAmt : 5,
+          min_amount: Number.isFinite(minAmt) && minAmt >= 0 ? minAmt : 5,
           max_amount: Number.isFinite(maxAmt) && maxAmt > 0 ? maxAmt : 0,
-          delay: delayTxt
+          delay: delayTxt,
+          fields: adminFields
         };
+      }
+
+      function getCachedAdminWithdrawMethods() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem('nexo_withdraw_methods_cache') || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
       }
 
       function extractAllMethods(payload) {
@@ -1135,10 +1218,9 @@
           payload.withdrawal_methods,
           payload.methods,
           payload.payment_methods,
-          payload.banks,
           payload.data?.withdraw_methods,
-          payload.data?.methods,
-          payload.data?.banks
+          payload.data?.withdrawMethods,
+          payload.data?.methods
         ];
         const results = [];
         const seen = new Set();
@@ -1159,17 +1241,26 @@
         return results;
       }
 
+      function getMethodsForChannel(ch) {
+        if (ch === 'crypto') return cryptoMethods;
+        if (ch === 'custom') return customMethods;
+        return bankMethods;
+      }
+
       function renderMethodDropdowns() {
         const noMethodsBox = document.getElementById('no-admin-methods-box');
         const activeWrapper = document.getElementById('active-methods-wrapper');
         const switchRow = document.getElementById('channel-switch-row');
         const tabCrypto = document.getElementById('tab-crypto');
         const tabBank = document.getElementById('tab-bank');
+        const tabCustom = document.getElementById('tab-custom');
 
         const hasCrypto = cryptoMethods.length > 0;
         const hasBank = bankMethods.length > 0;
+        const hasCustom = customMethods.length > 0;
+        const activeTabsCount = [hasCrypto, hasBank, hasCustom].filter(Boolean).length;
 
-        if (!hasCrypto && !hasBank) {
+        if (!activeTabsCount) {
           if (noMethodsBox) noMethodsBox.style.display = 'block';
           if (activeWrapper) activeWrapper.style.display = 'none';
           return;
@@ -1178,61 +1269,57 @@
         if (noMethodsBox) noMethodsBox.style.display = 'none';
         if (activeWrapper) activeWrapper.style.display = 'block';
 
-        if (switchRow) {
-          switchRow.style.display = (hasCrypto && hasBank) ? 'grid' : 'none';
-        }
+        if (switchRow) switchRow.style.display = activeTabsCount > 1 ? 'grid' : 'none';
         if (tabCrypto) tabCrypto.style.display = hasCrypto ? 'flex' : 'none';
         if (tabBank) tabBank.style.display = hasBank ? 'flex' : 'none';
+        if (tabCustom) tabCustom.style.display = hasCustom ? 'flex' : 'none';
 
-        const cSel = document.getElementById('wdr-crypto-select');
-        const bSel = document.getElementById('wdr-bank-select');
-
-        if (cSel) {
-          const prev = cSel.value;
-          cSel.innerHTML = cryptoMethods.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
-          if (prev && cryptoMethods.some((m) => m.id === prev)) cSel.value = prev;
-        }
-
-        if (bSel) {
-          const prev = bSel.value;
-          bSel.innerHTML = bankMethods.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
-          if (prev && bankMethods.some((m) => m.id === prev)) bSel.value = prev;
-        }
-
-        if (activeChannel === 'crypto' && !hasCrypto && hasBank) {
-          activeChannel = 'bank';
-        } else if (activeChannel === 'bank' && !hasBank && hasCrypto) {
-          activeChannel = 'crypto';
+        if (activeChannel === 'crypto' && !hasCrypto) {
+          activeChannel = hasBank ? 'bank' : 'custom';
+        } else if (activeChannel === 'bank' && !hasBank) {
+          activeChannel = hasCrypto ? 'crypto' : 'custom';
+        } else if (activeChannel === 'custom' && !hasCustom) {
+          activeChannel = hasBank ? 'bank' : 'crypto';
         }
 
         window.switchWithdrawChannel(activeChannel);
       }
 
       window.switchWithdrawChannel = function (channel) {
-        activeChannel = channel === 'bank' ? 'bank' : 'crypto';
+        activeChannel = ['crypto', 'bank', 'custom'].includes(channel) ? channel : 'bank';
         document.getElementById('tab-crypto')?.classList.toggle('active', activeChannel === 'crypto');
         document.getElementById('tab-bank')?.classList.toggle('active', activeChannel === 'bank');
+        document.getElementById('tab-custom')?.classList.toggle('active', activeChannel === 'custom');
 
-        const cryptoFields = document.getElementById('crypto-fields');
-        const bankFields = document.getElementById('bank-fields');
-        if (cryptoFields) cryptoFields.style.display = activeChannel === 'crypto' ? 'block' : 'none';
-        if (bankFields) bankFields.style.display = activeChannel === 'bank' ? 'block' : 'none';
+        const lblSel = document.getElementById('lbl-method-select');
+        if (lblSel) {
+          lblSel.textContent = activeChannel === 'crypto'
+            ? t('lbl_crypto_coin')
+            : activeChannel === 'bank'
+            ? t('lbl_bank_name')
+            : t('lbl_custom_name');
+        }
 
         const feeTitle = document.getElementById('fee-title-lbl');
         if (feeTitle) {
-          feeTitle.textContent = activeChannel === 'bank' ? t('fee_lbl_bank') : t('fee_lbl_crypto');
+          feeTitle.textContent = activeChannel === 'crypto' ? t('fee_lbl_crypto') : t('fee_lbl_bank');
+        }
+
+        const list = getMethodsForChannel(activeChannel);
+        const sel = document.getElementById('wdr-method-select');
+        if (sel) {
+          const prev = sel.value;
+          sel.innerHTML = list.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
+          if (prev && list.some((m) => m.id === prev)) sel.value = prev;
         }
 
         window.onSelectionChange();
       };
 
       function getSelectedMethodObj() {
-        if (activeChannel === 'bank') {
-          const id = document.getElementById('wdr-bank-select')?.value;
-          return bankMethods.find((m) => m.id === id) || bankMethods[0] || null;
-        }
-        const id = document.getElementById('wdr-crypto-select')?.value;
-        return cryptoMethods.find((m) => m.id === id) || cryptoMethods[0] || null;
+        const list = getMethodsForChannel(activeChannel);
+        const id = document.getElementById('wdr-method-select')?.value;
+        return list.find((m) => m.id === id) || list[0] || null;
       }
 
       function getWalletForMethod(m) {
@@ -1255,9 +1342,47 @@
         }
       }
 
+      function renderDynamicFieldsForMethod(m) {
+        const container = document.getElementById('dynamic-method-fields');
+        if (!container) return;
+        if (!m || !Array.isArray(m.fields) || !m.fields.length) {
+          container.innerHTML = '';
+          return;
+        }
+
+        container.innerHTML = m.fields
+          .map((f, idx) => {
+            const stepNum = idx + 2;
+            const inpType = ['number', 'tel'].includes(f.type) ? f.type : 'text';
+            const isMono = f.key === 'rib' || f.key === 'wallet_address' || inpType === 'tel' || inpType === 'number';
+            const dirAttr = isMono ? 'dir="ltr"' : '';
+            const defaultVal = (f.key === 'full_name' && verifiedFullName) ? esc(verifiedFullName) : '';
+
+            return `
+              <div class="field-group">
+                <label class="field-label" for="wdr-dyn-field-${idx}">
+                  <span>${stepNum}. ${esc(f.label)} ${f.required ? '<span style="color:#EF4444;">*</span>' : ''}</span>
+                </label>
+                <input
+                  type="${esc(inpType)}"
+                  class="form-control ${isMono ? 'mono' : ''}"
+                  id="wdr-dyn-field-${idx}"
+                  data-field-key="${esc(f.key)}"
+                  data-field-label="${esc(f.label)}"
+                  data-required="${f.required ? '1' : '0'}"
+                  placeholder="${esc(f.placeholder || '')}"
+                  value="${defaultVal}"
+                  ${dirAttr}
+                />
+              </div>`;
+          })
+          .join('');
+      }
+
       window.onSelectionChange = function () {
         const m = getSelectedMethodObj();
         updateAvailableBalanceDisplay();
+        renderDynamicFieldsForMethod(m);
         if (!m) return;
 
         const amtLabel = document.getElementById('wdr-amt-label');
@@ -1265,7 +1390,7 @@
 
         const amtInp = document.getElementById('wdr-amount');
         if (amtInp) {
-          amtInp.min = String(m.min_amount || 5);
+          amtInp.min = String(m.min_amount || 0);
           if (m.max_amount > 0) amtInp.max = String(m.max_amount);
           else amtInp.removeAttribute('max');
           if (!amtInp.value) {
@@ -1279,17 +1404,10 @@
         }
         const minMaxText = minMaxParts.join(' • ');
 
-        if (activeChannel === 'crypto') {
-          const minEl = document.getElementById('crypto-min-txt');
-          const delayEl = document.getElementById('crypto-delay-txt');
-          if (minEl) minEl.textContent = minMaxText;
-          if (delayEl) delayEl.textContent = m.delay || '';
-        } else {
-          const minEl = document.getElementById('bank-min-txt');
-          const delayEl = document.getElementById('bank-delay-txt');
-          if (minEl) minEl.textContent = minMaxText;
-          if (delayEl) delayEl.textContent = m.delay || '';
-        }
+        const minEl = document.getElementById('method-min-txt');
+        const delayEl = document.getElementById('method-delay-txt');
+        if (minEl) minEl.textContent = minMaxText;
+        if (delayEl) delayEl.textContent = m.delay || '';
 
         window.calcNetWdr();
       };
@@ -1345,6 +1463,7 @@
           String(u.kyc_status || '').toLowerCase() === 'verified' ||
           String(u.kyc_status || '').toLowerCase() === 'approved'
         ) {
+          verifiedFullName = String(u.full_name || '').trim();
           return true;
         }
 
@@ -1365,12 +1484,7 @@
           (cached.userId === uid && cached.emailVerified)
         );
 
-        const resolvedName = String(u.full_name || cached.fullName || '').trim();
-        const holderInp = document.getElementById('wdr-bank-holder');
-        if (holderInp && resolvedName && !holderInp.value) {
-          holderInp.value = resolvedName;
-        }
-
+        verifiedFullName = String(u.full_name || cached.fullName || '').trim();
         return hasFullName && hasVerifiedEmail;
       }
 
@@ -1378,7 +1492,6 @@
         const req = Math.max(0, Number(requiredAmount || 0));
         let played = Math.max(0, Number(playedAmount || 0));
 
-        // If player lost their entire balance ($0.00 left), the playthrough condition is automatically satisfied
         if (req > 0 && totalBalance <= 0.009) {
           played = req;
         }
@@ -1396,7 +1509,6 @@
         const condLockBox = document.getElementById('condition-lock-box');
         const formArea = document.getElementById('withdraw-form-area');
 
-        // 1. Condition Bar: ONLY visible if admin set a condition on this account; completely hidden if removed!
         if (condCard) {
           if (!hasActiveCondition) {
             condCard.classList.remove('visible', 'locked', 'unlocked');
@@ -1420,7 +1532,6 @@
           }
         }
 
-        // 2. Gate Priority: First KYC Verification, then Playthrough Condition, then Unlocked Form
         if (isKycLocked) {
           kycBox?.classList.add('show');
           condLockBox?.classList.remove('show');
@@ -1472,7 +1583,7 @@
             return `
               <tr>
                 <td style="font-weight:700;color:#FFFFFF;">${esc(w.method_name || cur)}</td>
-                <td style="font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:800;">${Number(w.amount || 0).toFixed(2)} ${esc(cur)}</td>
+                <td style="font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:800;" dir="ltr">${Number(w.amount || 0).toFixed(2)} ${esc(cur)}</td>
                 <td><span class="badge st-${esc(st)}">${esc(translateStatus(st))}</span></td>
                 <td style="font-family:'JetBrains Mono',monospace;color:var(--text-secondary);font-size:11.5px;">${esc(dt)}</td>
               </tr>`;
@@ -1489,51 +1600,23 @@
           const val = t(el.dataset.i18n);
           if (val) el.textContent = val;
         });
-        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-          const val = t(el.dataset.i18nPlaceholder);
-          if (val) el.placeholder = val;
-        });
         window.switchWithdrawChannel(activeChannel);
         renderWithdrawalsTable();
       }
 
-      function onStorageChange(e) {
-        if (e.key === 'volton_lang') applyGlobalLang();
-        if (e.key === 'volton_currency' && e.newValue) {
-          activeCur = e.newValue;
-          updateAvailableBalanceDisplay();
-          window.calcNetWdr();
+      async function fetchAdminWithdrawConfig(showSpinner) {
+        const refBtn = document.getElementById('btn-refresh-wdr');
+        if (refBtn && showSpinner) {
+          refBtn.disabled = true;
+          refBtn.classList.add('spinning');
         }
-      }
 
-      function onShellLangChange() {
-        applyGlobalLang();
-      }
-
-      function onShellCurrencyChange(e) {
-        const nextCur = e?.detail?.currency || localStorage.getItem('volton_currency');
-        if (nextCur) {
-          activeCur = nextCur;
-          updateAvailableBalanceDisplay();
-          window.calcNetWdr();
-        }
-      }
-
-      window.addEventListener('storage', onStorageChange);
-      window.addEventListener('volton:lang_change', onShellLangChange);
-      window.addEventListener('volton:currency_change', onShellCurrencyChange);
-
-      // Cleanup hook called by index.html before leaving this subpage
-      window.__voltonCleanupSubpage = function () {
-        window.removeEventListener('storage', onStorageChange);
-        window.removeEventListener('volton:lang_change', onShellLangChange);
-        window.removeEventListener('volton:currency_change', onShellCurrencyChange);
-      };
-
-      async function fetchAdminWithdrawConfig() {
         let all = [];
+        const currentToken = getToken();
+        const headers = currentToken ? { Authorization: 'Bearer ' + currentToken } : {};
+
         try {
-          const bootRes = await fetch('/api/public/bootstrap', { cache: 'no-store' });
+          const bootRes = await fetch('/api/public/bootstrap', { cache: 'no-store', headers });
           if (bootRes && bootRes.ok) {
             const boot = await bootRes.json();
             all.push(...extractAllMethods(boot));
@@ -1542,14 +1625,20 @@
         } catch (e) {}
 
         if (!all.length) {
-          const endpoints = ['/api/withdraw/methods', '/api/wallet/withdraw-methods', '/api/wallet/methods'];
+          const endpoints = [
+            '/api/withdraw/methods',
+            '/api/wallet/withdraw-methods',
+            '/api/wallet/methods',
+            '/api/public/payments-config',
+            '/api/payments-config'
+          ];
           for (const ep of endpoints) {
             try {
-              const r = await fetch(ep, { cache: 'no-store', headers: { Authorization: 'Bearer ' + token } });
+              const r = await fetch(ep, { cache: 'no-store', headers });
               if (r && r.ok) {
                 const json = await r.json();
                 const parsed = Array.isArray(json)
-                  ? json.filter(isMethodEnabled).map(classifyAndNormalizeMethod)
+                  ? json.filter(isMethodEnabled).map((item, idx) => classifyAndNormalizeMethod(item, idx))
                   : extractAllMethods(json);
                 if (parsed.length) {
                   all.push(...parsed);
@@ -1560,16 +1649,41 @@
           }
         }
 
+        // Fallback/Sync with methods configured in NexoAdminBG/payment-methods.html
+        if (!all.length) {
+          const cachedAdminList = getCachedAdminWithdrawMethods();
+          if (cachedAdminList.length) {
+            cachedAdminList.forEach((item, idx) => {
+              if (isMethodEnabled(item)) {
+                all.push(classifyAndNormalizeMethod(item, idx));
+              }
+            });
+          }
+        }
+
         cryptoMethods = all.filter((m) => m.category === 'crypto');
         bankMethods = all.filter((m) => m.category === 'bank');
+        customMethods = all.filter((m) => m.category === 'custom');
+
+        if (refBtn && showSpinner) {
+          refBtn.disabled = false;
+          refBtn.classList.remove('spinning');
+        }
+
         renderMethodDropdowns();
       }
 
+      window.reloadWithdrawConfig = function () {
+        fetchAdminWithdrawConfig(true);
+      };
+
       async function loadWithdrawalsHistory() {
+        const currentToken = getToken();
+        if (!currentToken) return;
         try {
           const res = await fetch('/api/transactions?type=withdraw', {
             cache: 'no-store',
-            headers: { Authorization: 'Bearer ' + token }
+            headers: { Authorization: 'Bearer ' + currentToken }
           });
           if (!res.ok) return;
           const data = await res.json();
@@ -1579,18 +1693,23 @@
       }
 
       async function initWithdraw() {
+        const currentToken = getToken();
+        if (!currentToken) {
+          goToPage('home');
+          return;
+        }
+
         applyGlobalLang();
-        await fetchAdminWithdrawConfig();
+        await fetchAdminWithdrawConfig(false);
 
         try {
           const meRes = await fetch('/api/me', {
             cache: 'no-store',
-            headers: { Authorization: 'Bearer ' + token }
+            headers: { Authorization: 'Bearer ' + currentToken }
           });
           if (meRes && meRes.ok) {
             const me = await meRes.json();
             userWallets = Array.isArray(me.wallets) ? me.wallets : [];
-            updateAvailableBalanceDisplay();
             const totalBalance = computeTotalUserBalance(userWallets);
 
             if (me.user) {
@@ -1599,6 +1718,8 @@
               const kycOk = checkAccountKycStatus(me.user);
               applyWithdrawalGates(wag, req, totalBalance, kycOk);
             }
+            updateAvailableBalanceDisplay();
+            renderDynamicFieldsForMethod(getSelectedMethodObj());
           } else if (meRes && meRes.status === 401) {
             goToPage('home');
             return;
@@ -1609,6 +1730,11 @@
       }
 
       window.submitWithdraw = async function () {
+        const currentToken = getToken();
+        if (!currentToken) {
+          goToPage('home');
+          return;
+        }
         if (isKycLocked) {
           showToast(t('kyc_lock_title'), true);
           goToPage('settings');
@@ -1628,23 +1754,32 @@
           return showToast(t('invalid_amt_err'), true);
         }
 
-        const minAmt = Number(m.min_amount || 5);
+        // Collect & validate all dynamic fields configured in Admin Panel
+        const dynInputs = document.querySelectorAll('#dynamic-method-fields input[data-field-key]');
+        const fieldsData = {};
+        const summaryParts = [];
+
+        for (const inp of dynInputs) {
+          const val = inp.value.trim();
+          const key = inp.dataset.fieldKey || 'field';
+          const lbl = inp.dataset.fieldLabel || key;
+          const isReq = inp.dataset.required === '1';
+
+          if (isReq && !val) {
+            inp.focus();
+            return showToast(`${t('required_field_err')} ${lbl}`, true);
+          }
+          if (val) {
+            fieldsData[key] = val;
+            summaryParts.push(`${lbl}: ${val}`);
+          }
+        }
+
+        const minAmt = Number(m.min_amount || 0);
         const maxAmt = Number(m.max_amount || 0);
         const currency = m.currency || activeCur || 'USDT';
         const fee = computeFee(amount, m);
         const net = amount - fee;
-
-        let destination = '';
-        if (activeChannel === 'crypto') {
-          destination = document.getElementById('wdr-wallet-addr').value.trim();
-          if (!destination) return showToast(t('enter_wallet'), true);
-        } else {
-          const holder = document.getElementById('wdr-bank-holder').value.trim();
-          const iban = document.getElementById('wdr-bank-iban').value.trim();
-          if (!holder) return showToast(t('enter_bank_holder'), true);
-          if (!iban) return showToast(t('enter_bank_iban'), true);
-          destination = `${m.method_name || 'Bank'} | ${holder} | ${iban}`;
-        }
 
         if (amount < minAmt) {
           return showToast(`${t('min_amt_err')} ${minAmt.toFixed(2)} ${currency}`, true);
@@ -1661,6 +1796,10 @@
           return showToast(t('insufficient_bal_err'), true);
         }
 
+        const destination = summaryParts.length
+          ? `${m.method_name} | ${summaryParts.join(' | ')}`
+          : m.method_name;
+
         const btn = document.getElementById('submit-wdr-btn');
         if (btn) btn.disabled = true;
         try {
@@ -1668,7 +1807,7 @@
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              Authorization: 'Bearer ' + token
+              Authorization: 'Bearer ' + currentToken
             },
             body: JSON.stringify({
               channel: activeChannel,
@@ -1678,7 +1817,8 @@
               currency,
               amount,
               fee,
-              destination
+              destination,
+              fields_data: fieldsData
             })
           });
           const data = await res.json().catch(() => ({}));
@@ -1686,8 +1826,9 @@
             showToast(data.error || data.message || t('net_error'), true);
           } else {
             showToast(t('wdr_success'));
-            document.getElementById('wdr-wallet-addr').value = '';
-            document.getElementById('wdr-bank-iban').value = '';
+            dynInputs.forEach((inp) => {
+              if (inp.dataset.fieldKey !== 'full_name') inp.value = '';
+            });
             document.getElementById('wdr-amount').value = '';
             window.calcNetWdr();
             syncParentWallets();
@@ -1697,6 +1838,66 @@
           showToast(t('net_error'), true);
         } finally {
           if (btn) btn.disabled = false;
+        }
+      };
+
+      function onStorageChange(e) {
+        if (e.key === 'volton_lang') applyGlobalLang();
+        if (e.key === 'volton_currency' && e.newValue) {
+          activeCur = e.newValue;
+          updateAvailableBalanceDisplay();
+          window.calcNetWdr();
+        }
+        if (e.key === 'nexo_withdraw_methods_cache') {
+          fetchAdminWithdrawConfig(false);
+        }
+        if (e.key === 'volton_token' || e.key === 'token') {
+          initWithdraw();
+        }
+      }
+
+      function onShellLangChange() {
+        applyGlobalLang();
+      }
+
+      function onShellCurrencyChange(e) {
+        const nextCur = e?.detail?.currency || localStorage.getItem('volton_currency');
+        if (nextCur) {
+          activeCur = nextCur;
+          updateAvailableBalanceDisplay();
+          window.calcNetWdr();
+        }
+      }
+
+      function onShellAuthChange() {
+        initWithdraw();
+      }
+
+      function onSocketPaymentsUpdate() {
+        fetchAdminWithdrawConfig(false);
+      }
+
+      window.addEventListener('storage', onStorageChange);
+      window.addEventListener('volton:lang_change', onShellLangChange);
+      window.addEventListener('volton:currency_change', onShellCurrencyChange);
+      window.addEventListener('volton:auth_change', onShellAuthChange);
+
+      if (window.socket && typeof window.socket.on === 'function') {
+        window.socket.on('payments_updated', onSocketPaymentsUpdate);
+        window.socket.on('withdraw_methods_updated', onSocketPaymentsUpdate);
+        window.socket.on('nexoadmin:update', onSocketPaymentsUpdate);
+      }
+
+      // Cleanup hook called by index.html before leaving this subpage
+      window.__voltonCleanupSubpage = function () {
+        window.removeEventListener('storage', onStorageChange);
+        window.removeEventListener('volton:lang_change', onShellLangChange);
+        window.removeEventListener('volton:currency_change', onShellCurrencyChange);
+        window.removeEventListener('volton:auth_change', onShellAuthChange);
+        if (window.socket && typeof window.socket.off === 'function') {
+          window.socket.off('payments_updated', onSocketPaymentsUpdate);
+          window.socket.off('withdraw_methods_updated', onSocketPaymentsUpdate);
+          window.socket.off('nexoadmin:update', onSocketPaymentsUpdate);
         }
       };
 
