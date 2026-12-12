@@ -130,20 +130,7 @@ function sendSpaShell(res) {
 
 // Helper: Render unified 404 page inside VoltOn SPA Shell (with fallback to 404.html)
 function sendNotFoundPage(req, res) {
-  const indexFile = path.join(__dirname, 'public', 'index.html');
-  const fallback404 = path.join(__dirname, 'public', '404.html');
-  if (fs.existsSync(indexFile)) {
-    try {
-      let html = fs.readFileSync(indexFile, 'utf8');
-      const boot404Script = `<script>window.__VOLTON_404=true;window.addEventListener('DOMContentLoaded',function(){if(typeof window.navigate==='function'){setTimeout(function(){window.navigate('404');},0);}});</script>`;
-      html = html.replace('</head>', `${boot404Script}</head>`);
-      return res.status(404).type('html').send(html);
-    } catch (e) {}
-  }
-  if (fs.existsSync(fallback404)) {
-    return res.status(404).sendFile(fallback404);
-  }
-  return res.status(404).send('404 Not Found');
+  return res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
 }
 
 // Block standard /admin paths for security -> Show 404 Page (Compatible with Express 4 & 5)
@@ -193,20 +180,14 @@ app.use((req, res, next) => {
   }
 
   // Dedicated game routes (/game/:slug or /games/:slug) -> always serve SPA shell
-  if (lower.startsWith('/game/') || lower.startsWith('/games/')) {
-    return sendSpaShell(res);
-  }
-
+  app.get(['/game/:slug', '/games/:slug'], (req, res) => {
+  const q = new URLSearchParams({ slug: req.params.slug, ...req.query }).toString();
+  res.redirect(302, `/game.html?${q}`);
+});
   // If browser navigates directly to a .html subpage (except index.html), wrap in SPA shell
   // while allowing internal fetch('/subpage.html') calls from SPA JS to load the partial HTML
   const ext = path.extname(lower);
-  if (ext === '.html' && lower !== '/index.html') {
-    const isDocumentNav = req.headers['sec-fetch-dest'] === 'document';
-    if (isDocumentNav) {
-      return sendSpaShell(res);
-    }
-    return next();
-  }
+if (ext) return next();
 
   // Skip other static assets (.js, .css, .png, .jpg, .svg, .ico, .woff2, etc.)
   if (ext) return next();
@@ -550,7 +531,8 @@ app.get('/r/:slug', async (req, res) => {
 
 // ================= DEDICATED GAME & CLEAN ROUTES (SPA Shell) =================
 app.get(['/game/:slug', '/games/:slug'], (req, res) => {
-  return sendSpaShell(res);
+  const q = new URLSearchParams({ slug: req.params.slug, ...req.query }).toString();
+  res.redirect(302, `/game.html?${q}`);
 });
 
 // ================= PUBLIC & AUTH ROUTES =================
@@ -3783,8 +3765,10 @@ app.get(['/api/withdraw/methods', '/api/public/payments-config'], async (req, re
 // Static Files (supports both /page.html and /page)
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
-// ================= SPA SHELL FALLBACK FOR DIRECT BROWSER NAVIGATION =================
-const SPA_SHELL_ROUTES = new Set([
+// ================= FULL-PAGE ROUTING (NO SPA SHELL FALLBACK) =================
+// Static middleware above serves the real standalone *.html files.
+// Keep extensionless legacy URLs working by redirecting them to those files.
+const STANDALONE_ROUTES = new Set([
   'casino', 'sports', 'promotions', 'rewards', 'elite-club', 'vip',
   'deposit', 'withdraw', 'tip', 'vault', 'exchange', 'transactions',
   'my-bets', 'currency', 'settings', 'stats', 'referrals',
@@ -3792,10 +3776,20 @@ const SPA_SHELL_ROUTES = new Set([
 ]);
 
 app.get(['/:spaRoute', '/game/:slug'], (req, res, next) => {
-  if (req.headers['x-volton-partial'] === '1') return next();
-  const routeName = String(req.params.spaRoute || (req.params.slug ? 'game' : '')).replace(/\.html$/i, '').toLowerCase();
-  if (!SPA_SHELL_ROUTES.has(routeName)) return next();
-  return res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  const routeName = String(req.params.spaRoute || (req.params.slug ? 'game' : ''))
+    .replace(/\.html$/i, '')
+    .toLowerCase();
+
+  if (!STANDALONE_ROUTES.has(routeName)) return next();
+
+  if (routeName === 'game' && req.params.slug) {
+    const query = new URLSearchParams({ slug: req.params.slug, ...req.query }).toString();
+    return res.redirect(302, `/game.html?${query}`);
+  }
+
+  const target = routeName === 'vip' ? 'elite-club' : routeName;
+  const query = new URLSearchParams(req.query).toString();
+  return res.redirect(302, `/${target}.html${query ? `?${query}` : ''}`);
 });
 
 // ================= GLOBAL JSON ERROR HANDLER & 404 CATCH-ALL =================

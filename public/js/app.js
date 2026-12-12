@@ -200,7 +200,7 @@ async function initApp() {
     if (langSel) langSel.value = lang;
     applyLangSafe(lang);
 
-    await navigate('home');
+    /* standalone pages render themselves: no redirect here */
 
     const boot = await api('/api/public/bootstrap');
     if (boot && !boot.error) {
@@ -211,7 +211,7 @@ async function initApp() {
         setDisplay('sidebar-sponsoring', 'flex');
       }
       if (state.currentView === 'home') {
-        await navigate('home');
+        /* standalone pages render themselves: no redirect here */
       }
     }
 
@@ -222,7 +222,7 @@ async function initApp() {
     }
   } catch (e) {
     console.error('initApp error:', e);
-    await navigate('home');
+    /* standalone pages render themselves: no redirect here */
   }
 }
 
@@ -294,7 +294,7 @@ async function changeLanguage(lang) {
   if (state.token) {
     await api('/api/user/settings', 'POST', { language: lang });
   }
-  navigate(state.currentView);
+  /* language is applied in place by applyLangSafe(); no navigation/reload here */
 }
 
 // ================= AUTH HANDLERS =================
