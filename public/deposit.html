@@ -2,9 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>VoltOn — إيداع الرصيد</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
     :root {
       --bg-body: #090D12;
       --bg-surface: #111821;
@@ -34,29 +36,43 @@
       --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
 
     html, body {
+      width: 100%;
+      max-width: 100%;
       min-height: 100%;
       background:
         radial-gradient(ellipse at 50% -18%, rgba(56, 189, 248, 0.075), transparent 48%),
         var(--bg-body);
       color: var(--text-primary);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 13.5px;
-      line-height: 1.5;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.55;
       overflow-x: hidden;
     }
 
-    html[dir="rtl"], html[dir="rtl"] body {
-      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+    html[dir="rtl"], html[dir="rtl"] body,
+    .deposit-container[dir="rtl"], html[dir="rtl"] .deposit-container {
+      font-family: 'Cairo', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .deposit-container,
+    .deposit-container *,
+    .deposit-container *::before,
+    .deposit-container *::after {
+      box-sizing: border-box;
     }
 
     a { color: inherit; text-decoration: none; }
@@ -64,22 +80,29 @@
 
     /* ================= MAIN DEPOSIT CONTAINER ================= */
     .deposit-container {
-      width: min(100%, 1240px);
+      width: 100%;
       max-width: 1240px;
       margin-inline: auto;
-      padding: 24px clamp(12px, 2.2vw, 28px) 42px;
+      padding: 22px clamp(12px, 2.2vw, 28px) 44px;
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.55;
+      overflow-x: hidden;
     }
 
     .deposit-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.24fr) minmax(290px, 0.76fr);
+      grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.76fr);
       gap: 20px;
       align-items: start;
+      width: 100%;
     }
 
     .panel-card {
+      width: 100%;
       min-width: 0;
-      padding: clamp(16px, 2vw, 24px);
+      max-width: 100%;
+      padding: clamp(15px, 2vw, 24px);
       border: 1px solid rgba(220, 232, 242, 0.11);
       border-radius: 22px;
       background: linear-gradient(155deg, rgba(20, 29, 39, 0.98), rgba(13, 20, 28, 0.98));
@@ -88,14 +111,15 @@
       overflow: visible;
     }
 
-    /* Hero Header Frame (Sapphire Blue Accent — No Green) */
+    /* Hero Header Frame */
     .panel-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
-      padding: 16px 18px;
-      margin-bottom: 22px;
+      padding: 15px 18px;
+      margin-bottom: 20px;
       border-radius: 16px;
       background:
         radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 60%),
@@ -108,6 +132,7 @@
       align-items: center;
       gap: 12px;
       min-width: 0;
+      flex: 1 1 210px;
     }
 
     .panel-head-icon {
@@ -125,23 +150,26 @@
     }
 
     .panel-head h1 {
-      font-size: clamp(16px, 1.45vw, 19px);
+      font-size: clamp(16px, 1.5vw, 19px);
       font-weight: 900;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.2px;
       color: #FFFFFF;
-      line-height: 1.25;
+      line-height: 1.3;
     }
 
     .panel-head p {
-      font-size: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
       color: var(--text-secondary);
       margin-top: 2px;
+      line-height: 1.45;
     }
 
     .panel-head h2 {
-      font-size: 16px;
+      font-size: 16.5px;
       font-weight: 900;
       color: #FFFFFF;
+      line-height: 1.3;
     }
 
     .status-pill {
@@ -151,7 +179,7 @@
       background: var(--hero-accent-soft);
       border: 1px solid var(--hero-accent-border);
       color: var(--hero-accent);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       padding: 5px 12px;
       border-radius: 99px;
@@ -178,8 +206,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--text-secondary);
       margin: 18px 0 9px;
@@ -190,20 +219,21 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
     }
 
     .step-num {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
+      width: 23px;
+      height: 23px;
       border-radius: 7px;
       background: var(--hero-accent-soft);
       border: 1px solid var(--hero-accent-border);
       color: var(--hero-accent);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       flex-shrink: 0;
     }
@@ -211,12 +241,13 @@
     /* Category Segmented Switch (Crypto vs Bank) */
     .category-switch {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       background: rgba(5, 10, 15, 0.58);
       border: 1px solid var(--border-color);
       padding: 5px;
       border-radius: 14px;
+      width: 100%;
     }
 
     .cat-option {
@@ -233,6 +264,7 @@
       gap: 10px;
       text-align: start;
       min-width: 0;
+      width: 100%;
     }
 
     .cat-option:hover {
@@ -241,9 +273,9 @@
     }
 
     .cat-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid var(--border-color);
       color: var(--text-secondary);
@@ -254,18 +286,23 @@
       transition: var(--transition);
     }
 
+    .cat-text {
+      min-width: 0;
+    }
+
     .cat-text strong {
       display: block;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 900;
-      line-height: 1.25;
+      line-height: 1.3;
     }
 
     .cat-text span {
       display: block;
-      font-size: 11px;
-      opacity: 0.78;
-      font-weight: 600;
+      font-size: 11.5px;
+      opacity: 0.84;
+      font-weight: 700;
+      line-height: 1.35;
     }
 
     .cat-option.active {
@@ -288,14 +325,20 @@
     /* ================= CRYPTO & NETWORK PICKERS ================= */
     .selectors-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
+      width: 100%;
     }
 
-    .custom-picker { position: relative; }
+    .custom-picker {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+    }
 
     .picker-trigger {
       width: 100%;
+      min-width: 0;
       min-height: 62px;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
@@ -322,6 +365,7 @@
       gap: 10px;
       text-align: inherit;
       min-width: 0;
+      flex: 1;
     }
 
     .picker-badge {
@@ -347,7 +391,10 @@
       color: var(--accent);
     }
 
-    .picker-text { min-width: 0; }
+    .picker-text {
+      min-width: 0;
+      flex: 1;
+    }
     .picker-text strong {
       display: block;
       font-size: 13.5px;
@@ -361,7 +408,7 @@
       display: block;
       font-size: 11px;
       color: var(--text-secondary);
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -378,15 +425,15 @@
       text-align: end;
       background: var(--bg-input);
       border: 1px solid var(--border-color);
-      padding: 3px 8px;
+      padding: 4px 8px;
       border-radius: 8px;
     }
 
     .picker-bal-pill small {
       display: block;
-      font-size: 9px;
+      font-size: 9.5px;
       color: var(--text-muted);
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.1;
     }
 
@@ -402,6 +449,7 @@
       transition: transform 0.22s ease, color 0.22s ease;
       display: flex;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .custom-picker.open .picker-caret {
@@ -414,7 +462,8 @@
       top: calc(100% + 7px);
       left: 0;
       right: 0;
-      min-width: 240px;
+      width: 100%;
+      min-width: 0;
       background: #151F29;
       border: 1px solid var(--border-strong);
       border-radius: 14px;
@@ -443,7 +492,7 @@
       background: transparent;
       border: 1px solid transparent;
       border-radius: 10px;
-      padding: 9px 11px;
+      padding: 10px 11px;
       color: #FFFFFF;
       display: flex;
       align-items: center;
@@ -460,7 +509,12 @@
       border-color: rgba(56, 189, 248, 0.35);
     }
 
-    .picker-item-left { display: flex; align-items: center; gap: 9px; }
+    .picker-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
     .picker-item-code {
       min-width: 36px;
       height: 32px;
@@ -475,11 +529,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
-    .picker-item-meta strong { display: block; font-size: 12.5px; font-weight: 800; }
-    .picker-item-meta span { font-size: 10.5px; color: var(--text-secondary); }
-    .picker-item-right { text-align: end; }
+    .picker-item-meta { min-width: 0; }
+    .picker-item-meta strong { display: block; font-size: 13px; font-weight: 800; }
+    .picker-item-meta span { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+    .picker-item-right { text-align: end; flex-shrink: 0; }
     .picker-item-bal {
       display: block;
       font-family: 'JetBrains Mono', monospace;
@@ -490,17 +546,19 @@
     .picker-item-bal.has-funds { color: var(--hero-accent); }
     .picker-item-tag { font-size: 10px; font-weight: 700; color: var(--text-muted); }
 
-    /* ================= SQUARE BANK CARDS GRID ================= */
+    /* ================= BANK CARDS GRID ================= */
     .bank-cards-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
       margin-top: 6px;
+      width: 100%;
     }
 
     .bank-card {
       aspect-ratio: 1 / 1;
       width: 100%;
+      min-width: 0;
       background: linear-gradient(145deg, rgba(24, 34, 45, 0.98), rgba(16, 24, 33, 0.98));
       border: 1.5px solid var(--border-strong);
       border-radius: 18px;
@@ -510,6 +568,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 8px;
       text-align: start;
       position: relative;
       overflow: hidden;
@@ -533,6 +592,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      width: 100%;
     }
 
     .bank-icon-box {
@@ -557,24 +617,27 @@
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border-color);
       color: var(--text-secondary);
+      flex-shrink: 0;
     }
 
     .bank-card-center {
       margin: auto 0;
-      padding: 6px 0;
+      padding: 4px 0;
+      min-width: 0;
     }
 
     .bank-card-center strong {
       display: block;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 900;
       color: #FFFFFF;
       line-height: 1.3;
+      word-break: break-word;
     }
 
     .bank-card-center span {
       display: block;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--hero-accent);
       margin-top: 2px;
@@ -588,20 +651,29 @@
       padding-top: 8px;
       border-top: 1px solid var(--border-color);
       font-size: 10.5px;
+      width: 100%;
+    }
+
+    .bank-limit-item {
+      min-width: 0;
     }
 
     .bank-limit-item span {
       display: block;
       color: var(--text-muted);
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 700;
     }
 
     .bank-limit-item strong {
+      display: block;
       font-family: 'JetBrains Mono', monospace;
       font-size: 10.5px;
       font-weight: 800;
       color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .bank-select-prompt {
@@ -612,7 +684,7 @@
       border: 1px dashed var(--border-strong);
       text-align: center;
       color: var(--text-secondary);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
     }
 
@@ -621,6 +693,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
       padding: 12px 14px;
       border-radius: 14px;
@@ -634,27 +707,30 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      flex: 1 1 180px;
     }
 
     .selected-bank-info strong {
       display: block;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 900;
       color: #FFFFFF;
     }
 
     .selected-bank-info span {
       display: block;
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--hero-accent);
       font-weight: 700;
+      word-break: break-word;
     }
 
     .mad-conversion-banner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-top: 12px;
       padding: 11px 14px;
       border-radius: 12px;
@@ -663,19 +739,19 @@
     }
 
     .mad-conversion-banner span {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--text-secondary);
     }
 
     .mad-conversion-banner strong {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 900;
       color: var(--hero-accent);
     }
 
-    /* ================= DEPOSIT AMOUNT INPUT (USD UNIT ON OPPOSITE SIDE) ================= */
+    /* ================= DEPOSIT AMOUNT INPUT ================= */
     .input-box {
       display: flex;
       align-items: stretch;
@@ -695,18 +771,17 @@
     .input-box .input-field {
       flex: 1;
       min-width: 0;
-      min-height: 56px;
+      min-height: 54px;
       background: transparent;
       border: none;
       color: #FFFFFF;
-      padding: 13px 16px;
+      padding: 12px 15px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 19px;
       font-weight: 800;
       text-align: start;
     }
 
-    /* Dedicated side block on the opposite side of the number — zero overlap */
     .input-unit {
       display: inline-flex;
       align-items: center;
@@ -730,7 +805,7 @@
       color: #FFFFFF;
       padding: 12px 14px;
       border-radius: 12px;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
@@ -742,20 +817,22 @@
 
     .quick-amts {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 8px;
       margin-top: 10px;
+      width: 100%;
     }
 
     .q-btn {
-      min-height: 38px;
+      min-height: 40px;
+      min-width: 0;
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid var(--border-color);
       color: #DCE4EA;
-      padding: 8px 6px;
+      padding: 8px 4px;
       border-radius: 10px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       transition: var(--transition);
@@ -772,15 +849,16 @@
       background: linear-gradient(155deg, rgba(25, 36, 47, 0.94), rgba(16, 24, 33, 0.96));
       border: 1px solid var(--border-strong);
       border-radius: 15px;
-      padding: 16px;
+      padding: 15px;
       margin-top: 14px;
+      width: 100%;
     }
 
     .copy-block { margin-bottom: 12px; }
     .copy-block:last-of-type { margin-bottom: 0; }
     .copy-label {
       display: block;
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text-secondary);
       font-weight: 800;
       margin-bottom: 6px;
@@ -795,30 +873,34 @@
       border: 1px solid var(--border-color);
       padding: 10px 12px;
       border-radius: 11px;
+      width: 100%;
     }
 
     .copy-value {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #FFFFFF;
-      word-break: break-all;
+      overflow-wrap: anywhere;
+      word-break: break-word;
       min-width: 0;
+      flex: 1;
     }
-    .copy-value.highlight { color: var(--hero-accent); font-size: 14.5px; font-weight: 900; }
+    .copy-value.highlight { color: var(--hero-accent); font-size: 15px; font-weight: 900; }
     .copy-value.unconfigured {
       font-family: inherit;
       color: var(--danger);
       font-size: 12.5px;
+      font-weight: 700;
     }
 
     .btn-copy {
       background: #263442;
       border: 1px solid rgba(220, 232, 242, 0.14);
       color: #FFFFFF;
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 8px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -832,15 +914,16 @@
     }
 
     .hint-note {
-      font-size: 11.5px;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--text-secondary);
       margin-top: 11px;
       padding-top: 10px;
       border-top: 1px solid var(--border-color);
-      line-height: 1.55;
+      line-height: 1.6;
     }
 
-    /* Quiet Receipt Upload (No image preview shown so layout stays clean) */
+    /* Quiet Receipt Upload */
     .dropzone {
       border: 1.5px dashed rgba(56, 189, 248, 0.36);
       background: rgba(8, 14, 21, 0.56);
@@ -853,14 +936,15 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
+      width: 100%;
     }
     .dropzone:hover {
       border-color: var(--hero-accent);
       background: rgba(56, 189, 248, 0.05);
     }
     .dropzone-icon {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
       background: var(--hero-accent-soft);
       color: var(--hero-accent);
@@ -869,8 +953,8 @@
       justify-content: center;
       margin-bottom: 2px;
     }
-    .dropzone-title { font-size: 13px; font-weight: 800; color: #FFFFFF; }
-    .dropzone-sub { font-size: 11.5px; color: var(--text-secondary); }
+    .dropzone-title { font-size: 13.5px; font-weight: 800; color: #FFFFFF; }
+    .dropzone-sub { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
 
     .receipt-attached-bar {
       display: none;
@@ -882,6 +966,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      width: 100%;
     }
 
     .receipt-attached-info {
@@ -889,6 +974,7 @@
       align-items: center;
       gap: 9px;
       min-width: 0;
+      flex: 1;
     }
 
     .receipt-check-dot {
@@ -904,7 +990,7 @@
     }
 
     .receipt-file-label {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #FFFFFF;
       white-space: nowrap;
@@ -918,6 +1004,7 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 14px;
+      width: 100%;
     }
 
     .bank-action {
@@ -925,12 +1012,13 @@
       background: rgba(56, 189, 248, 0.10);
       color: #E0F2FE;
       border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 11.5px;
+      padding: 10px 13px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     }
@@ -960,14 +1048,14 @@
 
     .btn-submit {
       width: 100%;
-      min-height: 50px;
+      min-height: 52px;
       margin-top: 18px;
       padding: 14px 18px;
       border-radius: 13px;
       border: none;
       background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
       color: #041019;
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 900;
       cursor: pointer;
       transition: var(--transition);
@@ -991,16 +1079,41 @@
     /* History Table */
     .table-wrap {
       width: 100%;
+      max-width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border-color);
       border-radius: 13px;
       background: rgba(7, 13, 19, 0.28);
     }
-    table { width: 100%; min-width: 420px; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 12px 10px; border-bottom: 1px solid var(--border-color); text-align: start; }
-    th { color: var(--text-secondary); font-size: 11px; font-weight: 800; white-space: nowrap; background: rgba(255, 255, 255, 0.02); }
+    table {
+      width: 100%;
+      min-width: 340px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: start;
+      vertical-align: middle;
+    }
+    th {
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      background: rgba(255, 255, 255, 0.02);
+    }
     tbody tr:last-child td { border-bottom: none; }
-    .badge { padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; display: inline-block; }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-block;
+      white-space: nowrap;
+    }
     .st-pending { background: rgba(56, 189, 248, 0.14); color: var(--hero-accent); }
     .st-approved, .st-completed { background: rgba(167, 196, 178, 0.14); color: var(--accent); }
     .st-rejected, .st-failed, .st-cancelled { background: var(--danger-bg); color: var(--danger); }
@@ -1021,36 +1134,153 @@
       background: #1B2634;
       border: 1px solid var(--hero-accent);
       color: #FFFFFF;
-      padding: 10px 15px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
+      padding: 11px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 800;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
     }
 
-    /* ================= MOBILE RESPONSIVE ================= */
-    @media (max-width: 900px) {
-      .deposit-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    /* ================= TABLET & MOBILE RESPONSIVE ================= */
+    @media (max-width: 960px) {
+      .deposit-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
     }
 
     @media (max-width: 640px) {
-      .deposit-container { padding: 12px 10px 26px; }
-      .panel-card { padding: 14px; border-radius: 17px; }
-      .panel-head { padding: 12px; margin-bottom: 16px; }
-      .panel-head-icon { width: 38px; height: 38px; border-radius: 11px; }
-      .panel-head h1 { font-size: 16px; }
-      .panel-head p { font-size: 11px; }
-      .status-pill { padding: 4px 9px; font-size: 10px; }
-      .selectors-row { grid-template-columns: 1fr; gap: 10px; }
-      .bank-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-      .bank-card { padding: 11px; border-radius: 15px; }
-      .bank-icon-box { width: 32px; height: 32px; border-radius: 9px; }
-      .bank-card-center strong { font-size: 13px; }
-      .bank-limit-item span { font-size: 9px; }
-      .bank-limit-item strong { font-size: 9.5px; }
-      .quick-amts { gap: 5px; }
-      .q-btn { font-size: 11px; padding-inline: 3px; }
-      .deposit-toast-box { left: 10px; right: 10px; }
+      .deposit-container {
+        padding: 12px 10px 30px;
+      }
+      .panel-card {
+        padding: 14px;
+        border-radius: 18px;
+      }
+      .panel-head {
+        padding: 13px 14px;
+        margin-bottom: 16px;
+        gap: 10px;
+      }
+      .panel-head-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+      }
+      .panel-head h1 {
+        font-size: 16.5px;
+      }
+      .panel-head p {
+        font-size: 12px;
+      }
+      .status-pill {
+        padding: 4px 10px;
+        font-size: 11px;
+      }
+
+      /* Payment category buttons: vertical layout on phones so text never squishes */
+      .category-switch {
+        gap: 6px;
+        padding: 4px;
+      }
+      .cat-option {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 11px 8px;
+        gap: 7px;
+      }
+      .cat-icon {
+        width: 34px;
+        height: 34px;
+      }
+      .cat-text strong {
+        font-size: 13px;
+      }
+      .cat-text span {
+        font-size: 10.5px;
+      }
+
+      /* Stack crypto coin & network selectors cleanly on mobile */
+      .selectors-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .picker-trigger {
+        min-height: 58px;
+        padding: 10px 12px;
+      }
+
+      /* Bank cards: flexible height instead of rigid square so nothing overlaps */
+      .bank-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .bank-card {
+        aspect-ratio: auto;
+        min-height: 142px;
+        padding: 12px;
+        border-radius: 15px;
+      }
+      .bank-icon-box {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+      }
+      .bank-card-center strong {
+        font-size: 13.5px;
+      }
+      .bank-limit-item span {
+        font-size: 9.5px;
+      }
+      .bank-limit-item strong {
+        font-size: 10px;
+      }
+
+      /* Prevent iOS Safari zoom on input focus */
+      .input-box .input-field,
+      .input-field-plain {
+        font-size: 16px;
+      }
+
+      .quick-amts {
+        gap: 6px;
+      }
+      .q-btn {
+        font-size: 11.5px;
+        padding-inline: 2px;
+        min-height: 38px;
+      }
+
+      .copy-line {
+        padding: 9px 10px;
+        gap: 8px;
+      }
+      .copy-value {
+        font-size: 12px;
+      }
+      .copy-value.highlight {
+        font-size: 14px;
+      }
+
+      .bank-flow-actions .bank-action {
+        flex: 1 1 calc(50% - 4px);
+      }
+
+      .deposit-toast-box {
+        left: 10px;
+        right: 10px;
+        top: 60px;
+      }
+    }
+
+    @media (max-width: 370px) {
+      .bank-cards-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .bank-card {
+        min-height: auto;
+      }
     }
   </style>
 </head>
@@ -1161,7 +1391,7 @@
               <span class="step-num">03</span>
               <span data-i18n="step_amount">مبلغ الإيداع</span>
             </span>
-            <span id="crypto-limits-tag" style="font-size:11px;color:var(--hero-accent);font-weight:700;"></span>
+            <span id="crypto-limits-tag" style="font-size:11.5px;color:var(--hero-accent);font-weight:700;"></span>
           </div>
           <div class="input-box">
             <input type="number" id="crypto-dep-amount" class="input-field" dir="ltr" min="1" step="0.1" value="20" oninput="updateCryptoDetails()" />
@@ -1202,14 +1432,14 @@
               <span class="step-num">04</span>
               <span data-i18n="txid_label">رقم المعاملة (TXID)</span>
             </span>
-            <span style="color:var(--danger);font-size:11px;" data-i18n="required_tag">إجباري</span>
+            <span style="color:var(--danger);font-size:11.5px;font-weight:800;" data-i18n="required_tag">إجباري</span>
           </div>
           <input type="text" id="dep-txid" class="input-field-plain" dir="ltr" placeholder="0x9f8a7b..." />
 
           <!-- Optional Phone -->
           <div class="field-label">
             <span data-i18n="phone_label">رقم الهاتف (WhatsApp)</span>
-            <span style="color:var(--text-muted);font-size:11px;" data-i18n="phone_opt">(اختياري)</span>
+            <span style="color:var(--text-muted);font-size:11.5px;" data-i18n="phone_opt">(اختياري)</span>
           </div>
           <input type="tel" id="crypto-phone" class="input-field-plain" dir="ltr" placeholder="+212 6XX XX XX XX" />
 
@@ -1255,7 +1485,7 @@
                 <span class="step-num">02</span>
                 <span data-i18n="step_amount">مبلغ الإيداع</span>
               </span>
-              <span style="font-size:11px;color:var(--hero-accent);font-weight:800;" data-i18n="rate_badge">1 USD = 10 MAD</span>
+              <span style="font-size:11.5px;color:var(--hero-accent);font-weight:800;" data-i18n="rate_badge">1 USD = 10 MAD</span>
             </div>
             <div class="input-box">
               <input type="number" id="bank-dep-amount" class="input-field" dir="ltr" min="1" step="1" value="10" oninput="updateBankStepPreview()" />
@@ -1279,7 +1509,7 @@
                 <span class="step-num">03</span>
                 <span data-i18n="phone_label">رقم الهاتف (WhatsApp)</span>
               </span>
-              <span style="color:var(--danger);font-size:11px;font-weight:800;" data-i18n="required_tag">إجباري</span>
+              <span style="color:var(--danger);font-size:11.5px;font-weight:800;" data-i18n="required_tag">إجباري</span>
             </div>
             <input type="tel" id="bank-phone" class="input-field-plain" dir="ltr" placeholder="+212 6XX XX XX XX" />
 
@@ -1335,13 +1565,13 @@
               <div class="hint-note" id="bank-instructions"></div>
             </div>
 
-            <!-- Quiet Receipt Upload (No image preview rendered) -->
+            <!-- Quiet Receipt Upload -->
             <div class="field-label">
               <span class="step-title-wrap">
                 <span class="step-num">04</span>
                 <span data-i18n="receipt_label">صورة إيصال التحويل البنكي</span>
               </span>
-              <span style="color:var(--danger);font-size:11px;font-weight:800;" data-i18n="required_tag">إجباري</span>
+              <span style="color:var(--danger);font-size:11.5px;font-weight:800;" data-i18n="required_tag">إجباري</span>
             </div>
             <input type="file" id="receipt-file-input" accept="image/*" style="display:none;" onchange="handleReceiptUpload(event)" />
             <div class="dropzone" id="receipt-dropzone" onclick="document.getElementById('receipt-file-input').click()">
@@ -1359,7 +1589,7 @@
                 </span>
                 <span class="receipt-file-label" id="receipt-file-name">تم إرفاق صورة الإيصال بنجاح</span>
               </div>
-              <button type="button" class="q-btn" style="min-height:30px;padding:4px 10px;" onclick="clearReceiptImage()" data-i18n="remove_img">تغيير / حذف</button>
+              <button type="button" class="q-btn" style="min-height:32px;padding:4px 10px;" onclick="clearReceiptImage()" data-i18n="remove_img">تغيير / حذف</button>
             </div>
 
             <button type="button" class="btn-submit" id="submit-bank-btn" onclick="submitBankDeposit()">
@@ -1646,6 +1876,8 @@
         const l = getLang();
         document.documentElement.lang = l;
         document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+        const container = document.querySelector('.deposit-container');
+        if (container) container.dir = l === 'ar' ? 'rtl' : 'ltr';
         document.title = t('page_title');
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const val = t(el.dataset.i18n);
@@ -2169,7 +2401,6 @@
             ctx.drawImage(img, 0, 0, w, h);
             receiptBase64 = canvas.toDataURL('image/jpeg', 0.82);
 
-            // Quiet confirmation bar ONLY — no image displayed on screen
             document.getElementById('receipt-dropzone').style.display = 'none';
             document.getElementById('receipt-file-name').textContent =
               getLang() === 'ar' ? `تم إرفاق الإيصال: ${file.name}` : `Attached: ${file.name}`;
@@ -2342,7 +2573,7 @@
                   <td><strong>${esc(d.method_name || cur)}</strong></td>
                   <td style="color:var(--hero-accent);font-family:'JetBrains Mono',monospace;font-weight:800;" dir="ltr">${amtFormatted}</td>
                   <td><span class="badge st-${esc(stClass)}">${esc(formatStatusLabel(stClass))}</span></td>
-                  <td style="color:var(--text-secondary);font-size:11.5px;">${d.created_at ? esc(new Date(d.created_at).toLocaleDateString(l === 'ar' ? 'ar-MA' : l === 'en' ? 'en-US' : 'fr-FR')) : '-'}</td>
+                  <td style="color:var(--text-secondary);font-size:12px;">${d.created_at ? esc(new Date(d.created_at).toLocaleDateString(l === 'ar' ? 'ar-MA' : l === 'en' ? 'en-US' : 'fr-FR')) : '-'}</td>
                 </tr>`;
             })
             .join('');
