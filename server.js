@@ -138,68 +138,20 @@ app.use(['/admin', '/admin.html'], (req, res) => {
   return sendNotFoundPage(req, res);
 });
 
-// ================= SPA ROUTES & REFRESH HANDLER =================
-const spaRoutes = new Set([
-  '/home', '/lobby',
-  '/casino', '/slots', '/live-casino', '/originals', '/table-games', '/game-shows', '/popular', '/new-releases',
-  '/sports', '/sportsbook', '/live-sports', '/esports',
-  '/promotions', '/promo', '/vip', '/elite-club', '/rewards', '/reward', '/bonuses', '/rakeback',
-  '/deposit', '/withdraw', '/withdrawal', '/vault', '/exchange', '/tip', '/wallet',
-  '/settings', '/profile', '/security', '/verification',
-  '/my-bets', '/mybet', '/bets',
-  '/transactions', '/transaction', '/history',
-  '/stats', '/statistics',
-  '/referrals', '/referrers', '/affiliate', '/affiliates', '/partners', '/partners-dashboard',
-  '/provably-fair', '/fairness', '/terms', '/privacy', '/responsible-gambling', '/aml', '/support', '/help', '/faq'
-]);
-
+// ================= USER CONTEXT & 404 HANDLER =================
 app.use((req, res, next) => {
   if (req.method !== 'GET') return next();
 
   const cleanPath = (req.path || '/').replace(/\/+$/, '') || '/';
   const lower = cleanPath.toLowerCase();
 
-  // Skip API, Admin panel, Uploads, and Referral redirects
-  if (
-    lower.startsWith('/api') ||
-    lower.startsWith('/nexoadminbg') ||
-    lower.startsWith('/uploads') ||
-    lower.startsWith('/r/')
-  ) {
-    return next();
-  }
-
   if (lower === '/404' || lower === '/404.html') {
     return sendNotFoundPage(req, res);
   }
 
-  // Attach user payload if token exists (without redirecting back to '/' on refresh)
   const userPayload = verifyUserToken(extractUserToken(req));
   if (userPayload) {
     req.user = userPayload;
-  }
-
-  // Dedicated game routes (/game/:slug or /games/:slug) -> always serve SPA shell
-  app.get(['/game/:slug', '/games/:slug'], (req, res) => {
-  const q = new URLSearchParams({ slug: req.params.slug, ...req.query }).toString();
-  res.redirect(302, `/game.html?${q}`);
-});
-  // If browser navigates directly to a .html subpage (except index.html), wrap in SPA shell
-  // while allowing internal fetch('/subpage.html') calls from SPA JS to load the partial HTML
-  const ext = path.extname(lower);
-if (ext) return next();
-
-  // Skip other static assets (.js, .css, .png, .jpg, .svg, .ico, .woff2, etc.)
-  if (ext) return next();
-
-  if (cleanPath === '/' || spaRoutes.has(lower)) {
-    return sendSpaShell(res);
-  }
-
-  const pageName = lower === '/vip' ? 'elite-club' : cleanPath.slice(1);
-  const htmlFile = path.join(__dirname, 'public', `${pageName}.html`);
-  if (fs.existsSync(htmlFile)) {
-    return sendSpaShell(res);
   }
 
   next();
@@ -365,7 +317,6 @@ async function runAutoMigrations() {
     await safeExec(`INSERT INTO platform_settings (key, value) VALUES ('${k}', '${v}') ON CONFLICT (key) DO NOTHING`);
   }
 }
-
 async function ensureUserWallets(userId) {
   const cryptos = await db.all("SELECT currency FROM crypto_settings WHERE is_active = 1");
   for (const c of cryptos) {
@@ -529,11 +480,7 @@ app.get('/r/:slug', async (req, res) => {
   }
 });
 
-// ================= DEDICATED GAME & CLEAN ROUTES (SPA Shell) =================
-app.get(['/game/:slug', '/games/:slug'], (req, res) => {
-  const q = new URLSearchParams({ slug: req.params.slug, ...req.query }).toString();
-  res.redirect(302, `/game.html?${q}`);
-});
+
 
 // ================= PUBLIC & AUTH ROUTES =================
 app.get('/api/public/bootstrap', async (req, res) => {
@@ -3774,8 +3721,7 @@ const STANDALONE_ROUTES = new Set([
   'my-bets', 'currency', 'settings', 'stats', 'referrals',
   'partners', 'partners-dashboard', 'game'
 ]);
-
-app.get(['/:spaRoute', '/game/:slug'], (req, res, next) => {
+app.get(['/:spaRoute', '/game/:slug', '/games/:slug'], (req, res, next) => {
   const routeName = String(req.params.spaRoute || (req.params.slug ? 'game' : ''))
     .replace(/\.html$/i, '')
     .toLowerCase();
