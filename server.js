@@ -837,17 +837,47 @@ app.post('/api/settings/password', authUser, async (req, res) => {
 });
 
 app.post(['/api/settings/send-email-code','/api/user/verify-email/request'],authUser,guard.limit,async(req,res)=>{
+ let challenge, email;
  try{
-  const url=process.env.MAIL_WEBHOOK_URL, key=process.env.MAIL_WEBHOOK_KEY;
-  if(!url?.startsWith('https://')||!key)return res.status(503).json({error:'EMAIL_DELIVERY_NOT_CONFIGURED'});
-  const {email}=await db.get('SELECT email FROM users WHERE id=$1',[req.user.id]);
-  if(req.body?.email&&req.body.email!==email)return res.status(400).json({error:'Save email first'});
-  const code=String(crypto.randomInt(100000,1000000));
-  await db.run('UPDATE users SET email_verify_code=$1 WHERE id=$2 AND email=$3',[guard.challenge(email,code,JWT_SECRET),req.user.id,email]);
-  const response=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({email,code})});
-  if(!response.ok)throw Error();
+  const brevoKey = (process.env.BREVO_API_KEY || '').trim();
+  const senderEmail = (process.env.BREVO_SENDER_EMAIL || '').trim();
+  const senderName = (process.env.BREVO_SENDER_NAME || 'VoltOn').trim() || 'VoltOn';
+  const webhookUrl = (process.env.MAIL_WEBHOOK_URL || '').trim();
+  const webhookKey = (process.env.MAIL_WEBHOOK_KEY || '').trim();
+  const useBrevo = Boolean(brevoKey && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail));
+  if(!useBrevo && (!webhookUrl.startsWith('https://') || !webhookKey))
+    return res.status(503).json({error:'EMAIL_DELIVERY_NOT_CONFIGURED'});
+  const account = await db.get('SELECT email FROM users WHERE id=$1',[req.user.id]);
+  email = account?.email;
+  if(!email) return res.status(400).json({error:'EMAIL_REQUIRED'});
+  if(req.body?.email && String(req.body.email).trim().toLowerCase() !== email.toLowerCase())
+    return res.status(400).json({error:'Save email first'});
+  const code = String(crypto.randomInt(100000,1000000));
+  challenge = guard.challenge(email,code,JWT_SECRET);
+  const updated = await db.run('UPDATE users SET email_verify_code=$1 WHERE id=$2 AND email=$3',[challenge,req.user.id,email]);
+  if(!updated.changes) return res.status(409).json({error:'EMAIL_CHANGED'});
+  const url = useBrevo ? 'https://api.brevo.com/v3/smtp/email' : webhookUrl;
+  const headers = useBrevo ? {'api-key':brevoKey,'Accept':'application/json','Content-Type':'application/json'} : {Authorization:'Bearer '+webhookKey,'Content-Type':'application/json'};
+  const payload = useBrevo ? {
+    sender: {email:senderEmail,name:senderName},
+    to: [{email}],
+    subject: 'VoltOn — Code de vérification',
+    textContent: 'Your VoltOn verification code is: ' + code + '\n\nThis code expires in 10 minutes. Do not share it with anyone. If you did not request this code, ignore this email.'
+  } : {email,code};
+  const response = await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers,body:JSON.stringify(payload)});
+  if(!response.ok){
+    console.warn('VoltOn email provider returned HTTP',response.status);
+    throw new Error('MAIL_PROVIDER_FAILED');
+  }
   res.json({success:true});
- }catch{res.status(502).json({error:'EMAIL_DELIVERY_FAILED'})}
+ }catch{
+  if(challenge && email){
+    try{
+      await db.run("UPDATE users SET email_verify_code='' WHERE id=$1 AND email=$2 AND email_verify_code=$3",[req.user.id,email,challenge]);
+    }catch{}
+  }
+  res.status(502).json({error:'EMAIL_DELIVERY_FAILED'});
+ }
 });
 app.post(['/api/settings/verify-email','/api/user/verify-email/confirm'],authUser,guard.limit,async(req,res)=>{
  try{

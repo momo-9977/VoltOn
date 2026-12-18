@@ -1504,7 +1504,7 @@
           const data = await res.json();
           const u = data.user || {};
 
-          accountState.userId = String(u.public_user_id || '');
+          accountState.userId = String(u.public_user_id || u.id || '');
           accountState.username = u.username || '';
 
           const cached = readLocalVerificationCache();
