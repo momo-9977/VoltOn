@@ -18,11 +18,11 @@
       --text-muted: #64748B;
 
       /* Global Tier-1 Accent: Emerald Volt + Electric Cyan */
-      --accent: #00E701;
-      --accent-hover: #2BFF2C;
-      --accent-dark: #00B801;
-      --accent-gradient: linear-gradient(135deg, #00E701 0%, #00B801 100%);
-      --accent-glow: rgba(0, 231, 1, 0.25);
+      --accent: #D6B36A;
+      --accent-hover: #F0CF86;
+      --accent-dark: #B98B43;
+      --accent-gradient: linear-gradient(135deg, #F0CF86 0%, #B98B43 100%);
+      --accent-glow: rgba(214, 179, 106, 0.25);
 
       --cyan: #06B6D4;
       --cyan-gradient: linear-gradient(135deg, #06B6D4 0%, #0284C7 100%);
@@ -162,7 +162,7 @@
     /* Hero Header */
     .settings-hero {
       position: relative;
-      background: radial-gradient(circle at 86% 18%, rgba(0, 231, 1, 0.16), transparent 48%),
+      background: radial-gradient(circle at 86% 18%, rgba(214, 179, 106, 0.16), transparent 48%),
                   radial-gradient(circle at 12% 86%, rgba(6, 182, 212, 0.15), transparent 48%),
                   linear-gradient(135deg, #101722 0%, #0B0F16 100%);
       border: 1px solid var(--border-strong);
@@ -179,8 +179,8 @@
 
     .hero-badge {
       display: inline-block;
-      background: rgba(0, 231, 1, 0.12);
-      border: 1px solid rgba(0, 231, 1, 0.32);
+      background: rgba(214, 179, 106, 0.12);
+      border: 1px solid rgba(214, 179, 106, 0.32);
       color: var(--accent);
       font-size: 11px;
       font-weight: 800;
@@ -227,8 +227,8 @@
     }
 
     .kyc-banner.verified {
-      background: rgba(0, 231, 1, 0.08);
-      border-color: rgba(0, 231, 1, 0.35);
+      background: rgba(214, 179, 106, 0.08);
+      border-color: rgba(214, 179, 106, 0.35);
     }
 
     .kyc-banner-title {
@@ -271,8 +271,8 @@
     }
 
     .kyc-pill.done {
-      background: rgba(0, 231, 1, 0.12);
-      border-color: rgba(0, 231, 1, 0.34);
+      background: rgba(214, 179, 106, 0.12);
+      border-color: rgba(214, 179, 106, 0.34);
       color: var(--accent);
     }
 
@@ -352,8 +352,8 @@
     }
 
     .status-badge.verified {
-      background: rgba(0, 231, 1, 0.14);
-      border: 1px solid rgba(0, 231, 1, 0.34);
+      background: rgba(214, 179, 106, 0.14);
+      border: 1px solid rgba(214, 179, 106, 0.34);
       color: var(--accent);
     }
 
@@ -390,7 +390,7 @@
 
     .form-control:focus:not([readonly]) {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(0, 231, 1, 0.14);
+      box-shadow: 0 0 0 3px rgba(214, 179, 106, 0.14);
     }
 
     .form-control[readonly] {
@@ -402,8 +402,8 @@
 
     .form-control.verified-locked[readonly] {
       color: #E2E8F0;
-      border-color: rgba(0, 231, 1, 0.25);
-      background: rgba(0, 231, 1, 0.04);
+      border-color: rgba(214, 179, 106, 0.25);
+      background: rgba(214, 179, 106, 0.04);
     }
 
     .form-control.mono {
@@ -439,8 +439,8 @@
       gap: 8px;
       padding: 8px 11px;
       border-radius: 9px;
-      background: rgba(0, 231, 1, 0.1);
-      border: 1px solid rgba(0, 231, 1, 0.28);
+      background: rgba(214, 179, 106, 0.1);
+      border: 1px solid rgba(214, 179, 106, 0.28);
       margin-bottom: 10px;
       font-size: 12px;
       color: #FFFFFF;
@@ -455,7 +455,7 @@
       background: var(--bg-input);
       padding: 2px 9px;
       border-radius: 6px;
-      border: 1px solid rgba(0, 231, 1, 0.35);
+      border: 1px solid rgba(214, 179, 106, 0.35);
     }
 
     .otp-input-row {
@@ -564,7 +564,7 @@
     }
 
     .switch input:checked + .slider {
-      background: rgba(0, 231, 1, 0.2);
+      background: rgba(214, 179, 106, 0.2);
       border-color: var(--accent);
     }
 
@@ -734,7 +734,7 @@
 
           <!-- Inline Auto-Fill Email OTP Drawer -->
           <div class="otp-drawer" id="email-otp-box">
-            <div class="otp-inbox-notice">
+            <div class="otp-inbox-notice" style="display:none">
               <span id="email-otp-sent-label">Code reçu :</span>
               <span class="otp-code-chip" id="email-otp-preview">------</span>
             </div>
@@ -758,7 +758,7 @@
 
           <!-- Inline Auto-Fill Phone OTP Drawer -->
           <div class="otp-drawer" id="phone-otp-box">
-            <div class="otp-inbox-notice">
+            <div class="otp-inbox-notice" style="display:none">
               <span id="phone-otp-sent-label">Code SMS reçu :</span>
               <span class="otp-code-chip" id="phone-otp-preview">------</span>
             </div>
@@ -1288,95 +1288,29 @@
         const btn = document.getElementById('btn-send-email-otp');
         if (btn) btn.disabled = true;
 
-        let generatedCode = String(Math.floor(100000 + Math.random() * 900000));
-
-        // Server-ready endpoint call (uses server code if provided, falls back seamlessly)
         try {
-          const res = await fetch('/api/settings/send-email-code', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: 'Bearer ' + token
-            },
-            body: JSON.stringify({ email })
-          });
-          if (res.ok) {
-            const data = await res.json().catch(() => ({}));
-            if (data.error) {
-              showToast(data.error, true);
-              if (btn) btn.disabled = false;
-              return;
-            }
-            if (data.code) generatedCode = String(data.code);
-          }
-        } catch (e) {}
-
-        pendingEmailCode = generatedCode;
-        pendingEmailTarget = email;
-
-        const box = document.getElementById('email-otp-box');
-        const preview = document.getElementById('email-otp-preview');
-        const otpInput = document.getElementById('email-otp-input');
-
-        if (preview) preview.textContent = generatedCode;
-        if (box) box.classList.add('open');
-
-        // Auto-fill received verification code inside the page
-        if (otpInput) {
-          otpInput.value = '';
-          setTimeout(() => {
-            otpInput.value = generatedCode;
-          }, 350);
-        }
-
-        showToast(t('toast_code_sent'));
-        if (btn) btn.disabled = false;
+          const res=await fetch('/api/settings/send-email-code',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({email})});
+          const data=await res.json();
+          if(!res.ok||!data.success)return showToast(data.error||'Delivery failed',true);
+          pendingEmailTarget=email;
+          document.getElementById('email-otp-input').value='';
+          document.getElementById('email-otp-box').classList.add('open');
+          showToast(t('toast_code_sent'));
+        }catch{showToast('Network error',true)}finally{if(btn)btn.disabled=false}
       };
-
-      window.confirmEmailVerification = async function () {
-        const otpInput = document.getElementById('email-otp-input');
-        const entered = otpInput ? otpInput.value.trim() : '';
-
-        if (!entered || entered !== pendingEmailCode) {
-          showToast(t('toast_invalid_code'), true);
-          return;
-        }
-
-        const btn = document.getElementById('btn-confirm-email-otp');
-        if (btn) btn.disabled = true;
-
-        // Server-ready verification endpoint
-        try {
-          const res = await fetch('/api/settings/verify-email', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: 'Bearer ' + token
-            },
-            body: JSON.stringify({ email: pendingEmailTarget, code: entered })
-          });
-          if (res.ok) {
-            const data = await res.json().catch(() => ({}));
-            if (data.error) {
-              showToast(data.error, true);
-              if (btn) btn.disabled = false;
-              return;
-            }
-          }
-        } catch (e) {}
-
-        accountState.email = pendingEmailTarget;
-        accountState.emailVerified = true;
+      window.confirmEmailVerification=async function(){
+        const btn=document.getElementById('btn-confirm-email-otp');
+        const code=document.getElementById('email-otp-input').value.trim();
+        if(!/^\d{6}$/.test(code))return showToast(t('toast_invalid_code'),true);
+        btn.disabled=true;
+        try{
+          const res=await fetch('/api/settings/verify-email',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({email:pendingEmailTarget,code})});
+          const data=await res.json();
+          if(!res.ok||!data.success)return showToast(data.error||t('toast_invalid_code'),true);
+        }catch{return showToast('Network error',true)}finally{btn.disabled=false}
+        accountState.email=pendingEmailTarget;
+        accountState.emailVerified=true;
         persistVerificationCache();
-
-        await syncProfileToServer({
-          full_name: accountState.fullName,
-          email: accountState.email,
-          email_verified: 1,
-          phone: accountState.phone,
-          phone_verified: accountState.phoneVerified ? 1 : 0
-        });
-
         syncVerificationUI();
         showToast(t('toast_email_verified'));
         if (btn) btn.disabled = false;
@@ -1397,95 +1331,29 @@
         const btn = document.getElementById('btn-send-phone-otp');
         if (btn) btn.disabled = true;
 
-        let generatedCode = String(Math.floor(100000 + Math.random() * 900000));
-
-        // Server-ready endpoint call
         try {
-          const res = await fetch('/api/settings/send-phone-code', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: 'Bearer ' + token
-            },
-            body: JSON.stringify({ phone })
-          });
-          if (res.ok) {
-            const data = await res.json().catch(() => ({}));
-            if (data.error) {
-              showToast(data.error, true);
-              if (btn) btn.disabled = false;
-              return;
-            }
-            if (data.code) generatedCode = String(data.code);
-          }
-        } catch (e) {}
-
-        pendingPhoneCode = generatedCode;
-        pendingPhoneTarget = phone;
-
-        const box = document.getElementById('phone-otp-box');
-        const preview = document.getElementById('phone-otp-preview');
-        const otpInput = document.getElementById('phone-otp-input');
-
-        if (preview) preview.textContent = generatedCode;
-        if (box) box.classList.add('open');
-
-        // Auto-fill received SMS code inside the page
-        if (otpInput) {
-          otpInput.value = '';
-          setTimeout(() => {
-            otpInput.value = generatedCode;
-          }, 350);
-        }
-
-        showToast(t('toast_code_sent'));
-        if (btn) btn.disabled = false;
+          const res=await fetch('/api/settings/send-phone-code',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({phone})});
+          const data=await res.json();
+          if(!res.ok||!data.success)return showToast(data.error||'Delivery failed',true);
+          pendingPhoneTarget=phone;
+          document.getElementById('phone-otp-input').value='';
+          document.getElementById('phone-otp-box').classList.add('open');
+          showToast(t('toast_code_sent'));
+        }catch{showToast('Network error',true)}finally{if(btn)btn.disabled=false}
       };
-
-      window.confirmPhoneVerification = async function () {
-        const otpInput = document.getElementById('phone-otp-input');
-        const entered = otpInput ? otpInput.value.trim() : '';
-
-        if (!entered || entered !== pendingPhoneCode) {
-          showToast(t('toast_invalid_code'), true);
-          return;
-        }
-
-        const btn = document.getElementById('btn-confirm-phone-otp');
-        if (btn) btn.disabled = true;
-
-        // Server-ready verification endpoint
-        try {
-          const res = await fetch('/api/settings/verify-phone', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: 'Bearer ' + token
-            },
-            body: JSON.stringify({ phone: pendingPhoneTarget, code: entered })
-          });
-          if (res.ok) {
-            const data = await res.json().catch(() => ({}));
-            if (data.error) {
-              showToast(data.error, true);
-              if (btn) btn.disabled = false;
-              return;
-            }
-          }
-        } catch (e) {}
-
-        accountState.phone = pendingPhoneTarget;
-        accountState.phoneVerified = true;
+      window.confirmPhoneVerification=async function(){
+        const btn=document.getElementById('btn-confirm-phone-otp');
+        const code=document.getElementById('phone-otp-input').value.trim();
+        if(!/^\d{6}$/.test(code))return showToast(t('toast_invalid_code'),true);
+        btn.disabled=true;
+        try{
+          const res=await fetch('/api/settings/verify-phone',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({phone:pendingPhoneTarget,code})});
+          const data=await res.json();
+          if(!res.ok||!data.success)return showToast(data.error||t('toast_invalid_code'),true);
+        }catch{return showToast('Network error',true)}finally{btn.disabled=false}
+        accountState.phone=pendingPhoneTarget;
+        accountState.phoneVerified=true;
         persistVerificationCache();
-
-        await syncProfileToServer({
-          full_name: accountState.fullName,
-          email: accountState.email,
-          email_verified: accountState.emailVerified ? 1 : 0,
-          phone: accountState.phone,
-          phone_verified: 1
-        });
-
         syncVerificationUI();
         showToast(t('toast_phone_verified'));
         if (btn) btn.disabled = false;
@@ -1636,7 +1504,7 @@
           const data = await res.json();
           const u = data.user || {};
 
-          accountState.userId = String(u.id || '');
+          accountState.userId = String(u.public_user_id || '');
           accountState.username = u.username || '';
 
           const cached = readLocalVerificationCache();
@@ -1647,19 +1515,11 @@
 
           const serverEmail = String(u.email || '').trim().toLowerCase();
           accountState.email = serverEmail || cached.email || '';
-          accountState.emailVerified = Boolean(
-            u.email_verified === 1 ||
-            u.email_verified === true ||
-            (cached.emailVerified && cached.email && cached.email === accountState.email)
-          );
+          accountState.emailVerified = Number(u.email_verified)===1;
 
           const serverPhone = String(u.phone || '').trim();
           accountState.phone = serverPhone || cached.phone || '';
-          accountState.phoneVerified = Boolean(
-            u.phone_verified === 1 ||
-            u.phone_verified === true ||
-            (cached.phoneVerified && cached.phone && cached.phone === accountState.phone)
-          );
+          accountState.phoneVerified = Number(u.phone_verified)===1;
 
           const idInput = document.getElementById('set-id');
           const userInput = document.getElementById('set-username');

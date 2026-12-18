@@ -30,7 +30,7 @@ const DISPLAY_FX = {
 };
 
 const DEFAULT_FIAT_BANKS = [
-  { bank_name: 'CIH Bank', beneficiary_name: 'VOLTON DIGITAL', rib_number: '230 780 000000000000' }
+  { bank_name: 'CIH Bank', beneficiary_name: 'NEXOBET DIGITAL', rib_number: '230 780 000000000000' }
 ];
 
 function getSafeLang() {
@@ -313,7 +313,7 @@ function switchAuthTab(tab) {
   if (tabReg) tabReg.classList.toggle('active', tab === 'register');
   setDisplay('login-form', tab === 'login' ? 'block' : 'none');
   setDisplay('register-form', tab === 'register' ? 'block' : 'none');
-  setText('auth-modal-title', tab === 'login' ? 'Connexion à VoltOn' : 'Créer un compte VoltOn');
+  setText('auth-modal-title', tab === 'login' ? 'Connexion à NexoBet' : 'Créer un compte NexoBet');
 }
 
 async function handleLogin(e) {
@@ -330,7 +330,7 @@ async function handleLogin(e) {
     localStorage.setItem('volton_token', res.token);
     closeModal('auth-modal');
     await loadUserState();
-    showToast('Bienvenue sur VoltOn ⚡');
+    showToast('Bienvenue sur NexoBet ⚡');
     navigate('home');
   } finally {
     if (btn) btn.disabled = false;
@@ -427,7 +427,7 @@ async function navigate(viewName, param = null) {
         </div>
       ` : ''}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
-        <h3>🎰 ${param ? escHtml(String(param).toUpperCase()) : 'Jeux VoltOn Originals & Slots'}</h3>
+        <h3>🎰 ${param ? escHtml(String(param).toUpperCase()) : 'Jeux NexoBet Originals & Slots'}</h3>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-sm ${!param ? 'btn-accent' : 'btn-dark'}" onclick="navigate('home')">Tout</button>
           <button class="btn btn-sm ${param === 'slots' ? 'btn-accent' : 'btn-dark'}" onclick="navigate('home','slots')">Slots</button>
@@ -447,7 +447,7 @@ async function navigate(viewName, param = null) {
                 <div class="game-info">
                   <div class="game-title">${escHtml(g.name)}</div>
                   <div class="game-meta">
-                    <span>${escHtml(g.provider || 'VoltOn')}</span>
+                    <span>${escHtml(g.provider || 'NexoBet')}</span>
                     <span style="color:var(--success);">● ${Number(g.players_online || 12)}</span>
                   </div>
                 </div>
@@ -464,7 +464,7 @@ async function navigate(viewName, param = null) {
   } else if (viewName === 'promotions') {
     const promos = state.bootstrap.promotions || [];
     view.innerHTML = `
-      <h2 style="margin-bottom:16px;">🏆 Promotions & Tirages au Sort VoltOn</h2>
+      <h2 style="margin-bottom:16px;">🏆 Promotions & Tirages au Sort NexoBet</h2>
       ${promos.length === 0
         ? '<div class="card" style="color:var(--text-secondary);">Aucune promotion active pour le moment.</div>'
         : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
@@ -521,7 +521,7 @@ async function navigate(viewName, param = null) {
       { name: 'Diamant', xp: '24,000,000+ XP', perks: 'Avantages illimités, Voyages VIP, Cashback maximal' }
     ];
     view.innerHTML = `
-      <h2 style="margin-bottom:14px;">👑 VoltOn Elite Club VIP</h2>
+      <h2 style="margin-bottom:14px;">👑 NexoBet Elite Club VIP</h2>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;">
         ${tiers.map((tier) => `
           <div class="card">
@@ -935,7 +935,7 @@ function renderDepositSubtab(sub) {
           </div>
         </div>
         <div class="card" style="background:var(--bg-input);text-align:center;">
-          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">Adresse de dépôt officielle VoltOn</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">Adresse de dépôt officielle NexoBet</div>
           <div id="crypto-dep-addr" style="font-family:monospace;font-size:13px;word-break:break-all;color:var(--accent);font-weight:700;margin-bottom:8px;">
             ${escHtml(first?.addresses?.[firstNet] || 'Adresse non disponible')}
           </div>
@@ -1180,7 +1180,7 @@ function renderWithdrawSubtab(sub) {
         <div style="margin-bottom:12px;">
           <label>Méthode de retrait</label>
           <select id="wdr-fiat-method">
-            <option value="VoltOn Vault">VoltOn Vault (Illimité ∞ • Instantané)</option>
+            <option value="NexoBet Vault">NexoBet Vault (Illimité ∞ • Instantané)</option>
             <option value="Bank Transfer">Virement Bancaire (Bank Transfer)</option>
             <option value="Bank to Bank">Bank to Bank</option>
           </select>
@@ -1318,7 +1318,7 @@ async function submitWithdraw(e, type) {
     if (!res || res.error) return showToast(res?.error || 'Erreur lors du retrait');
     closeModal('withdraw-modal');
     await loadUserState();
-    showToast(res.moved_to_vault ? '🔐 Transféré vers VoltOn Vault !' : '💸 Demande de retrait enregistrée !');
+    showToast(res.moved_to_vault ? '🔐 Transféré vers NexoBet Vault !' : '💸 Demande de retrait enregistrée !');
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -1491,7 +1491,7 @@ async function savePhoneNumber() {
   const res = await api('/api/user/settings', 'POST', { phone });
   if (res?.error) return showToast(res.error);
   await loadUserState();
-  showToast('✅ Numéro de téléphone vérifié !');
+  showToast('✅ Numéro de téléphone enregistré !');
 }
 
 async function updatePassword(e) {
@@ -1500,7 +1500,8 @@ async function updatePassword(e) {
   if (new_password.length < 6) {
     return showToast('Le mot de passe doit contenir au moins 6 caractères.');
   }
-  const res = await api('/api/user/security', 'POST', { new_password });
+  const current_password=prompt('Mot de passe actuel'); if(!current_password)return;
+  const res = await api('/api/user/security', 'POST', { new_password,current_password });
   if (!res || res.error) return showToast(res?.error || 'Erreur');
   document.getElementById('sec-new-pass').value = '';
   showToast('✅ Mot de passe mis à jour !');
@@ -1576,7 +1577,7 @@ async function submitPartnerRequest() {
   } else {
     await loadUserState();
     closeModal('affiliate-modal');
-    showToast("📩 Demande envoyée à l'administration VoltOn !");
+    showToast("📩 Demande envoyée à l'administration NexoBet !");
   }
 }
 
@@ -1683,7 +1684,7 @@ async function sendRain() {
 }
 
 function openSearchModal() {
-  setText('generic-modal-title', '🔍 Explorer les jeux VoltOn');
+  setText('generic-modal-title', '🔍 Explorer les jeux NexoBet');
   setHtml('generic-modal-body', `
     <input type="text" placeholder="Rechercher un jeu..." oninput="filterSearchModal(this.value)" style="margin-bottom:12px;" />
     <div id="search-modal-results" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;"></div>
@@ -1718,7 +1719,7 @@ function openEliteBenefitsModal() {
 function openSupportModal() {
   setText('generic-modal-title', '🎧 Assistance en direct 24/7');
   setHtml('generic-modal-body', `
-    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">Notre équipe support VoltOn est disponible 24h/24 sur Telegram et WhatsApp.</p>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">Notre équipe support NexoBet est disponible 24h/24 sur Telegram et WhatsApp.</p>
     <a href="${escHtml(state.bootstrap.settings?.telegram_url || '#')}" target="_blank" class="btn btn-accent btn-block" style="margin-bottom:8px;">✈️ Contacter sur Telegram</a>
     <a href="${escHtml(state.bootstrap.settings?.whatsapp_url || '#')}" target="_blank" class="btn btn-dark btn-block">💬 Chaîne WhatsApp Officielle</a>
   `);

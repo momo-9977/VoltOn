@@ -929,6 +929,7 @@
       .bonus-grid { grid-template-columns: 1fr; }
     }
   </style>
+  <link rel="stylesheet" href="/NexoAdminBG/css/nexobet-admin.css" />
 </head>
 <body>
 
@@ -1069,33 +1070,11 @@
         <p style="font-size:12px;color:var(--muted-silver);margin-bottom:12px;font-weight:700;" id="cp-user-label">—</p>
 
         <label>كلمة المرور الجديدة للحساب *</label>
-        <input type="text" id="cp-new-password" class="mono" placeholder="أدخل كلمة السر الجديدة..." onkeydown="if(event.key==='Enter') submitUserPasswordChange()" />
+        <input type="password" id="cp-new-password" class="mono" placeholder="أدخل كلمة السر الجديدة..." onkeydown="if(event.key==='Enter') submitUserPasswordChange()" />
 
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
           <button type="button" class="btn btn-dark" onclick="closeModal('change-pass-modal')">إلغاء</button>
           <button type="button" class="btn btn-white" id="cp-submit-btn" onclick="submitUserPasswordChange()">✓ حفظ كلمة السر</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- نافذة عرض كلمة السر بالتصميم الماسي -->
-  <div class="modal-bg" id="show-pass-modal" onclick="if(event.target===this) closeModal('show-pass-modal')">
-    <div class="modal-box">
-      <div class="modal-head">
-        <span>👁️ كلمة سر الحساب</span>
-        <button type="button" class="btn btn-danger" style="padding:4px 10px;" onclick="closeModal('show-pass-modal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:12px;color:var(--muted-silver);font-weight:700;" id="sp-user-label">—</p>
-
-        <div class="pass-reveal-box">
-          <span id="sp-password-value">••••••••</span>
-          <button type="button" class="btn btn-info btn-sm" onclick="copyRevealedPassword()">نسخ</button>
-        </div>
-
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
-          <button type="button" class="btn btn-white" onclick="closeModal('show-pass-modal')">إغلاق</button>
         </div>
       </div>
     </div>
@@ -1145,6 +1124,7 @@
       { href: 'partners-requests.html', label: 'طلبات الشركاء', badgeId: 'badge-part', icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>' },
       { href: 'support-chat.html', label: 'الدعم والشات المباشر', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
       { href: 'security-antifraud.html', label: 'الحماية ومكافحة الاحتيال', icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+      { href: 'announcements.html', label: 'إشعارات الصفحة الرئيسية', icon: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>' },
       { href: 'settings.html', label: 'الإعدادات العامة', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
     ];
 
@@ -1153,7 +1133,7 @@
       if (!side) return;
       side.innerHTML = `
         <div class="sidebar-brand-box">
-          <div class="sidebar-brand-title"><span>VoltOn</span><span class="diamond-badge">DIAMOND</span></div>
+          <div class="sidebar-brand-title"><span>VoltOn</span><span class="diamond-badge">ADMIN</span></div>
         </div>
         ${ALL_ADMIN_PAGES.map(p => `
           <a href="/NexoAdminBG/${p.href}" data-slide-link class="${p.href === activeHref ? 'active' : ''}">
@@ -1545,9 +1525,7 @@
                     تغيير كلمة السر
                   </button>
 
-                  <button type="button" class="btn btn-info btn-sm" data-username="${esc(u.username)}" onclick="revealUserPassword(${uid}, this.dataset.username)">
-                    👁️ كلمة السر
-                  </button>
+                  
                 </div>
               </td>
             </tr>
@@ -1674,33 +1652,6 @@
       }
     }
 
-    async function revealUserPassword(uid, username) {
-      const userObj = allUsers.find((u) => Number(u.id) === Number(uid));
-      let passVal = userObj?.plain_password || userObj?.password_plain || userObj?.raw_password || '';
-
-      if (!passVal) {
-        try {
-          const res = await usersRequest('/action', 'POST', {
-            action: 'get_password',
-            user_id: Number(uid),
-          });
-          if (res && res.password) passVal = res.password;
-        } catch (err) {}
-      }
-
-      document.getElementById('sp-user-label').textContent = `الحساب: ${username} (#${uid})`;
-      document.getElementById('sp-password-value').textContent =
-        passVal || 'مشفّرة (اضغط "تغيير كلمة السر" لتعيين كلمة سر جديدة)';
-      document.getElementById('show-pass-modal').classList.add('open');
-    }
-
-    function copyRevealedPassword() {
-      const val = document.getElementById('sp-password-value').textContent;
-      if (!val || val.startsWith('مشفّرة')) return;
-      navigator.clipboard?.writeText(val);
-      notify('تم نسخ كلمة السر إلى الحافظة', 'success');
-    }
-
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
     }
@@ -1749,7 +1700,7 @@
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           closeModal('change-pass-modal');
-          closeModal('show-pass-modal');
+          
           document.querySelectorAll('.inline-adjust-box.open').forEach((el) => el.classList.remove('open'));
         }
       });

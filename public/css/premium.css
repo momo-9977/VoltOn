@@ -1,0 +1,57 @@
+/* VoltOn Premium visual system — graphite, electric violet and champagne */
+:root {
+  color-scheme: dark;
+  --accent: #9B8CFF !important;
+  --accent-hover: #B5AAFF !important;
+  --accent-text: #090817 !important;
+  --accent-gradient: linear-gradient(135deg,#B2A7FF 0%,#6D5CE7 100%) !important;
+  --accent-glow: rgba(155,140,255,.22) !important;
+  --accent-dark: #6D5CE7 !important;
+  --cyan: #9B8CFF !important;
+  --cyan-gradient: linear-gradient(135deg,#B2A7FF 0%,#6D5CE7 100%) !important;
+  --cyan-glow: rgba(155,140,255,.22) !important;
+  --hero-accent: #9B8CFF !important;
+  --hero-accent-dark: #6D5CE7 !important;
+  --hero-accent-soft: rgba(155,140,255,.14) !important;
+  --hero-accent-border: rgba(155,140,255,.38) !important;
+  --bg-main: #090A10 !important;
+  --bg-body: #090A10 !important;
+  --bg-sidebar: #10111A !important;
+  --bg-surface: #11121C !important;
+  --bg-card: #151724 !important;
+  --bg-card-hover: #1D2030 !important;
+  --bg-elevated: #202338 !important;
+  --bg-input: #10121D !important;
+  --border-color: rgba(190,190,230,.12) !important;
+  --border-strong: rgba(190,190,230,.2) !important;
+  --text-primary: #F5F4FC !important;
+  --text-secondary: #A7A8BC !important;
+  --text-muted: #777A93 !important;
+  --radius: 16px;
+}
+html { scroll-behavior: smooth; scrollbar-color: #494568 #0A0B12; }
+body { background-color: #090A10 !important; color: #F5F4FC; }
+button, input, select, textarea { font: inherit; }
+button, .btn, .nav-pill, .icon-btn, .wallet-deposit-btn, .game-card, a { transition-timing-function: cubic-bezier(.2,.75,.25,1); }
+.btn-accent, .wallet-deposit-btn, .nav-pill.active, .btn-primary, .button-primary {
+  background: linear-gradient(135deg,#B2A7FF 0%,#8172F4 55%,#6D5CE7 100%) !important;
+  color: #0A0917 !important; border: 1px solid rgba(204,197,255,.32) !important;
+  box-shadow: 0 8px 24px rgba(109,92,231,.2);
+}
+.btn-accent:hover, .wallet-deposit-btn:hover, .btn-primary:hover, .button-primary:hover {
+  filter: brightness(1.08); box-shadow: 0 12px 30px rgba(109,92,231,.3); transform: translateY(-1px);
+}
+input:focus, select:focus, textarea:focus { border-color: #9B8CFF !important; box-shadow: 0 0 0 3px rgba(155,140,255,.12); }
+.hero-banner { background: radial-gradient(ellipse at 85% 15%,rgba(155,140,255,.18),transparent 45%),linear-gradient(125deg,#19182A,#131522 58%,#171A29) !important; border-color: rgba(155,140,255,.28) !important; }
+.hero-title span, .nav-item.active, .section-title span, .text-accent { color: #B5AAFF !important; }
+.logo-badge { background: linear-gradient(135deg,#B2A7FF,#7667E8) !important; color:#090817 !important; }
+.nav-item.active { border-inline-start-color: #9B8CFF !important; }
+.game-card, .card, .panel, .deposit-card, .withdraw-card, .stat-card, .method-card, .promo-card {
+  border-color: rgba(190,190,230,.12) !important;
+  box-shadow: 0 12px 36px rgba(0,0,0,.16);
+}
+.game-card:hover, .method-card:hover, .promo-card:hover { border-color: rgba(155,140,255,.55) !important; }
+::selection { background: rgba(155,140,255,.35); color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}

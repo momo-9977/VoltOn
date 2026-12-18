@@ -18,11 +18,11 @@
       --text-muted: #64748B;
 
       /* Global Tier-1 Accent: Emerald Volt + Electric Cyan */
-      --accent: #00E701;
-      --accent-hover: #2BFF2C;
-      --accent-dark: #00B801;
-      --accent-gradient: linear-gradient(135deg, #00E701 0%, #00B801 100%);
-      --accent-glow: rgba(0, 231, 1, 0.25);
+      --accent: #D6B36A;
+      --accent-hover: #F0CF86;
+      --accent-dark: #B98B43;
+      --accent-gradient: linear-gradient(135deg, #F0CF86 0%, #B98B43 100%);
+      --accent-glow: rgba(214, 179, 106, 0.25);
 
       --cyan: #06B6D4;
       --cyan-gradient: linear-gradient(135deg, #06B6D4 0%, #0284C7 100%);
@@ -173,7 +173,7 @@
     /* Premium Hero Banner */
     .promo-hero {
       position: relative;
-      background: radial-gradient(circle at 86% 18%, rgba(0, 231, 1, 0.16), transparent 48%),
+      background: radial-gradient(circle at 86% 18%, rgba(214, 179, 106, 0.16), transparent 48%),
                   radial-gradient(circle at 12% 86%, rgba(6, 182, 212, 0.15), transparent 48%),
                   linear-gradient(135deg, #101722 0%, #0B0F16 100%);
       border: 1px solid var(--border-strong);
@@ -193,8 +193,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(0, 231, 1, 0.12);
-      border: 1px solid rgba(0, 231, 1, 0.32);
+      background: rgba(214, 179, 106, 0.12);
+      border: 1px solid rgba(214, 179, 106, 0.32);
       color: var(--accent);
       font-size: 11px;
       font-weight: 800;
@@ -305,8 +305,8 @@
 
     .promo-card:hover {
       transform: translateY(-4px);
-      border-color: rgba(0, 231, 1, 0.45);
-      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.55), 0 0 20px rgba(0, 231, 1, 0.12);
+      border-color: rgba(214, 179, 106, 0.45);
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.55), 0 0 20px rgba(214, 179, 106, 0.12);
     }
 
     .promo-media {
@@ -314,7 +314,7 @@
       height: 176px;
       width: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 82% 20%, rgba(0, 231, 1, 0.22), transparent 55%),
+      background: radial-gradient(circle at 82% 20%, rgba(214, 179, 106, 0.22), transparent 55%),
                   radial-gradient(circle at 18% 82%, rgba(6, 182, 212, 0.22), transparent 55%),
                   linear-gradient(135deg, #151C26 0%, #0D131C 100%);
       border-bottom: 1px solid var(--border-color);
@@ -357,7 +357,7 @@
       background: rgba(9, 12, 16, 0.82);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(0, 231, 1, 0.42);
+      border: 1px solid rgba(214, 179, 106, 0.42);
       color: var(--accent);
       font-size: 10.5px;
       font-weight: 800;
@@ -402,7 +402,7 @@
       justify-content: space-between;
       gap: 8px;
       background: var(--bg-input);
-      border: 1px dashed rgba(0, 231, 1, 0.4);
+      border: 1px dashed rgba(214, 179, 106, 0.4);
       border-radius: 10px;
       padding: 7px 11px;
       margin-top: 10px;
@@ -417,7 +417,7 @@
     }
 
     .promo-copy-btn {
-      background: rgba(0, 231, 1, 0.14);
+      background: rgba(214, 179, 106, 0.14);
       border: none;
       color: var(--accent);
       font-size: 11px;
@@ -430,7 +430,7 @@
     }
 
     .promo-copy-btn:hover {
-      background: rgba(0, 231, 1, 0.26);
+      background: rgba(214, 179, 106, 0.26);
     }
 
     .promo-actions {
@@ -876,7 +876,7 @@
           mediaEl.innerHTML = `<img src="${esc(imgUrl)}" alt="${esc(title)}" onerror="this.style.display='none'" style="width:100%;max-height:200px;object-fit:cover;display:block;" />`;
         } else {
           mediaEl.innerHTML = `
-            <div style="height:120px;background:linear-gradient(135deg,rgba(0,231,1,0.18),rgba(6,182,212,0.18));display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;">
+            <div style="height:120px;background:linear-gradient(135deg,rgba(214, 179, 106,0.18),rgba(6,182,212,0.18));display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;">
               <strong style="font-size:18px;color:var(--accent);">${esc(badge)}</strong>
             </div>`;
         }

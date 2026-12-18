@@ -1,0 +1,11 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),g=require('../protection')
+test('OTP binds recipient, code and expiry',()=>{
+ const d=g.challenge('abc','312567','secret')
+ assert(g.matches('abc','312567','secret',d))
+ assert(!g.matches('abcd','312567','secret',d))
+ assert(!g.matches('abc','000000','secret',d))
+ assert(!g.matches('abc','312567','secret',g.challenge('abc','312567','secret',1)))
+})
+test('nested JSON redaction',()=>assert.equal(JSON.stringify([{plain_password:'a',password_hash:'b',email_verify_code:'x',id:1}],g.redact),'[{"id":1}]'))
+test('rate limit',()=>{let ok=0;for(let i=0;i<11;i++)g.limit({body:{email:'test'}},{status(n){assert.equal(n,429);return {json(){}}}},()=>ok++);assert.equal(ok,10)})
+test('page scripts',()=>{for(const dir of ['public','NexoAdminBG'])for(const file of fs.readdirSync(dir).filter(x=>x.endsWith('.html'))){for(const s of fs.readFileSync(dir+'/'+file,'utf8').matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi))new vm.Script(s[1],{filename:file})}})

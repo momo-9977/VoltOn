@@ -17,10 +17,10 @@
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
 
-      --accent: #00E701;
-      --accent-dark: #00B801;
-      --accent-grad: linear-gradient(135deg, #00E701 0%, #00B801 100%);
-      --accent-glow: rgba(0, 231, 1, 0.25);
+      --accent: #D6B36A;
+      --accent-dark: #B98B43;
+      --accent-grad: linear-gradient(135deg, #F0CF86 0%, #B98B43 100%);
+      --accent-glow: rgba(214, 179, 106, 0.25);
       --cyan: #06B6D4;
       --danger: #EF4444;
       --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
@@ -223,7 +223,7 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      border: 3px solid rgba(0, 231, 1, 0.18);
+      border: 3px solid rgba(214, 179, 106, 0.18);
       border-top-color: var(--accent);
       animation: spinGame 0.75s linear infinite;
     }
@@ -314,8 +314,8 @@
     }
 
     .fair-badge {
-      background: rgba(0, 231, 1, 0.1);
-      border: 1px solid rgba(0, 231, 1, 0.28);
+      background: rgba(214, 179, 106, 0.1);
+      border: 1px solid rgba(214, 179, 106, 0.28);
       color: var(--accent);
       padding: 2px 8px;
       border-radius: 6px;
@@ -712,7 +712,7 @@
         try {
           frame.contentWindow.postMessage(
             {
-              type: 'VOLTON_INIT',
+              type: 'NEXOBET_INIT',
               slug: currentSlug,
               playMode: currentPlayMode,
               currency: activeCur,

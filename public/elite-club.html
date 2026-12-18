@@ -17,11 +17,11 @@
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
 
-      --accent: #00E701;
-      --accent-hover: #2BFF2C;
-      --accent-dark: #00B801;
-      --accent-gradient: linear-gradient(135deg, #00E701 0%, #00B801 100%);
-      --accent-glow: rgba(0, 231, 1, 0.25);
+      --accent: #D6B36A;
+      --accent-hover: #F0CF86;
+      --accent-dark: #B98B43;
+      --accent-gradient: linear-gradient(135deg, #F0CF86 0%, #B98B43 100%);
+      --accent-glow: rgba(214, 179, 106, 0.25);
 
       --cyan: #06B6D4;
       --cyan-gradient: linear-gradient(135deg, #06B6D4 0%, #0284C7 100%);
@@ -64,10 +64,10 @@
     .vip-hero {
       position: relative;
       background:
-        radial-gradient(circle at 90% 10%, rgba(0, 231, 1, 0.14), transparent 48%),
+        radial-gradient(circle at 90% 10%, rgba(214, 179, 106, 0.14), transparent 48%),
         radial-gradient(circle at 10% 90%, rgba(6, 182, 212, 0.14), transparent 48%),
         linear-gradient(145deg, var(--bg-surface) 0%, #0A0E14 100%);
-      border: 1px solid rgba(0, 231, 1, 0.25);
+      border: 1px solid rgba(214, 179, 106, 0.25);
       border-radius: 20px;
       padding: 26px;
       margin-bottom: 18px;
@@ -91,8 +91,8 @@
       letter-spacing: 0.7px;
       text-transform: uppercase;
       color: var(--accent);
-      background: rgba(0, 231, 1, 0.1);
-      border: 1px solid rgba(0, 231, 1, 0.28);
+      background: rgba(214, 179, 106, 0.1);
+      border: 1px solid rgba(214, 179, 106, 0.28);
       padding: 4px 11px;
       border-radius: 99px;
       margin-bottom: 12px;
@@ -183,8 +183,8 @@
       width: 42px;
       height: 42px;
       border-radius: 11px;
-      background: rgba(0, 231, 1, 0.12);
-      border: 1px solid rgba(0, 231, 1, 0.34);
+      background: rgba(214, 179, 106, 0.12);
+      border: 1px solid rgba(214, 179, 106, 0.34);
       color: var(--accent);
       display: flex;
       align-items: center;
@@ -305,7 +305,7 @@
     .tier-picker-trigger:hover, .tier-picker.open .tier-picker-trigger {
       border-color: var(--accent);
       background: var(--bg-elevated);
-      box-shadow: 0 0 0 3px rgba(0, 231, 1, 0.08);
+      box-shadow: 0 0 0 3px rgba(214, 179, 106, 0.08);
     }
 
     .tier-picker-left {
@@ -374,8 +374,8 @@
     }
     .tier-opt:hover { background: var(--bg-card); }
     .tier-opt.active {
-      background: rgba(0, 231, 1, 0.09);
-      border-color: rgba(0, 231, 1, 0.35);
+      background: rgba(214, 179, 106, 0.09);
+      border-color: rgba(214, 179, 106, 0.35);
     }
 
     /* ================= TIERS CARDS GRID ================= */
@@ -407,8 +407,8 @@
 
     .tier-card.current {
       border-color: var(--accent);
-      background: linear-gradient(180deg, rgba(0, 231, 1, 0.08) 0%, var(--bg-surface) 100%);
-      box-shadow: 0 12px 32px rgba(0, 231, 1, 0.14);
+      background: linear-gradient(180deg, rgba(214, 179, 106, 0.08) 0%, var(--bg-surface) 100%);
+      box-shadow: 0 12px 32px rgba(214, 179, 106, 0.14);
     }
 
     .tier-card.focused {
@@ -533,18 +533,8 @@
         <div>
           <span class="eyebrow" data-i18n="vip_eyebrow">Programme de Fidélité</span>
           <h1 data-i18n="vip_title">VoltOn Elite Club</h1>
-          <p data-i18n="vip_sub">Chaque mise au casino et aux paris sportifs fait évoluer votre rang VIP et débloque du rakeback instantané, du cashback hebdomadaire et des privilèges sur mesure.</p>
+          <p data-i18n="vip_sub"></p>
           <div class="hero-cta-row">
-            <button type="button" class="btn-primary" onclick="goToPage('rewards')">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-              <span data-i18n="vip_btn_rewards">Réclamer mes récompenses</span>
-            </button>
-            <button type="button" class="btn-secondary" onclick="goToPage('casino')">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span data-i18n="vip_btn_play">Jouer maintenant</span>
-            </button>
-          </div>
-        </div>
 
         <div class="progress-card">
           <div class="progress-top">
@@ -732,7 +722,7 @@
           code: 'ELT',
           min: 500000,
           rakeback: '20%',
-          color: '#00E701',
+          color: '#D6B36A',
           perks_fr: ['Rakeback instantané 20%', 'Cadeaux exclusifs et événements', 'Limites de dépôt et retrait illimitées'],
           perks_en: ['20% instant rakeback', 'Exclusive gifts & private events', 'Unlimited deposit & withdrawal limits'],
           perks_ar: ['استرداد نقدي فوري 20%', 'هدايا حصرية ودعوات خاصة', 'حدود إيداع وسحب غير محدودة']
@@ -842,7 +832,7 @@
             : t('all_tiers');
         }
         if (dotEl) {
-          dotEl.style.background = chosenTierObj ? chosenTierObj.color : '#00E701';
+          dotEl.style.background = chosenTierObj ? chosenTierObj.color : '#D6B36A';
         }
 
         const pickerMenuEl = document.getElementById('tier-picker-menu');

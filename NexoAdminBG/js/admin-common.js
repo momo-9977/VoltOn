@@ -1,5 +1,5 @@
 /**
- * VoltOn Secret Admin Panel - Core Shared Library (NexoAdminBG/adminCommon.js)
+ * NexoBet Secret Admin Panel - Core Shared Library (NexoAdminBG/adminCommon.js)
  */
 (function (window) {
   'use strict';
@@ -307,7 +307,7 @@
     }
   }
 
-  function exportTableToCSV(tableSelector, filename = 'volton_export.csv') {
+  function exportTableToCSV(tableSelector, filename = 'nexobet_export.csv') {
     const table = typeof tableSelector === 'string' ? document.querySelector(tableSelector) : tableSelector;
     if (!table) return toast('الجدول غير موجود للتصدير', 'error');
 
@@ -448,7 +448,7 @@
             <span style="font-size:22px;">⚡</span>
             <div>
               <div style="font-weight:800;font-size:16px;color:#fff;">NexoAdminBG</div>
-              <div style="font-size:11px;color:#38bdf8;">VoltOn Control Center</div>
+              <div style="font-size:11px;color:#38bdf8;">NexoBet Control Center</div>
             </div>
           </div>
           <nav style="padding:10px 8px;display:flex;flex-direction:column;gap:4px;">
@@ -511,10 +511,32 @@
   window.formatDate = fmtDate;
   window.copyText = copyText;
 
+  function installNexoBetMobileNavigation() {
+    if (isLoginPage() || document.getElementById('nexobet-mobile-toggle')) return;
+    const sidebar = document.getElementById('admin-sidebar') || document.querySelector('.sidebar');
+    if (!sidebar) return;
+    const shade = document.createElement('div'); shade.className = 'nexobet-drawer-shade';
+    shade.addEventListener('click', () => { sidebar.classList.remove('nexobet-open'); shade.classList.remove('open'); });
+    const toggle = document.createElement('button'); toggle.id = 'nexobet-mobile-toggle'; toggle.type = 'button'; toggle.setAttribute('aria-label','فتح قائمة لوحة التحكم'); toggle.textContent = '☰';
+    toggle.addEventListener('click', () => { sidebar.classList.toggle('nexobet-open'); shade.classList.toggle('open'); });
+    const dock = document.createElement('nav'); dock.className = 'nexobet-admin-dock'; dock.setAttribute('aria-label','اختصارات لوحة التحكم');
+    const links = [
+      ['/NexoAdminBG/dashboard.html','📊','الرئيسية'],
+      ['/NexoAdminBG/users.html','👥','المستخدمون'],
+      ['/NexoAdminBG/deposits.html','💳','الإيداعات'],
+      ['/NexoAdminBG/games.html','🎮','الألعاب'],
+      ['/NexoAdminBG/settings.html','⚙️','الإعدادات']
+    ];
+    const current = location.pathname.toLowerCase();
+    dock.innerHTML = links.map(([href,icon,label]) => `<a href="${href}" class="${current.endsWith(href.toLowerCase()) ? 'active' : ''}"><span>${icon}</span>${label}</a>`).join('');
+    document.body.append(shade,toggle,dock);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     if (!isLoginPage() && requireAuth()) {
       renderSidebar();
       initRealtime();
+      installNexoBetMobileNavigation();
     }
   });
 })(window);

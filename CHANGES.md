@@ -1,0 +1,10 @@
+# VoltOn — original NexoBet11 branch
+This package is based on the original NexoBet11.zip, not the replacement application. Keep the existing Node / PostgreSQL configuration, admin route /NexoAdminBG/login.html and original project layout. No separate database or new game engine is included. Use the directory containing package.json as the service root. Put this version on a separate review branch derived from the original main. Do not overwrite newer commits without comparing them.
+ 
+## Verification
+Run node --test tests/check.cjs. Before release run npm ci and npm start in an isolated environment with a backup clone of the original PostgreSQL database. The original bootstrap runs schema initialization and may seed data. Check Arabic/French/English, narrow and desktop navigation, session login/logout, receipt preview with admin cookie, deposit/withdraw review, realtime events, games and two concurrent requests. No production deploy or database operation has been run here.
+ 
+## Security changes
+New passwords are hashed without saving a readable copy. Existing plaintext rows and backups were not erased. Plan a reviewed cleanup and password rotation separately. Admin password reveal removed. Protect existing JWT keys, rotate secrets from previously distributed .env files. The unchanged legacy game loader still requires trusted HTML and URLs and can share session credentials. Ledger operations, 2FA and role enforcement still require review. Restrict testing to trusted data without customer funds.
+ 
+For actual delivery configure MAIL_WEBHOOK_URL and MAIL_WEBHOOK_KEY and/or SMS_WEBHOOK_URL and SMS_WEBHOOK_KEY. Each endpoint must accept an HTTPS POST with Authorization Bearer and JSON {email,code} or {phone,code}, return 2xx after delivery acceptance, and keep codes confidential. Without a provider, requests fail visibly. Save a changed email before requesting its code. Codes last ten minutes. SMS challenges and rate limits are local to one server instance. Receipts remain on the original uploads filesystem. The old uploads need persistent storage. Do not include customer receipts in Git.

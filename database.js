@@ -354,7 +354,7 @@ async function initDB() {
         id SERIAL PRIMARY KEY,
         slug TEXT UNIQUE NOT NULL,
         name TEXT NOT NULL,
-        provider TEXT DEFAULT 'VoltOn Originals',
+        provider TEXT DEFAULT 'NexoBet Originals',
         category TEXT NOT NULL,
         image_url TEXT DEFAULT '',
         image_color TEXT DEFAULT '#c6f135',
@@ -563,6 +563,20 @@ async function initDB() {
       );`
     },
     {
+      name: 'site_announcements',
+      sql: `CREATE TABLE IF NOT EXISTS site_announcements (
+        id SERIAL PRIMARY KEY,
+        title TEXT NOT NULL,
+        message TEXT NOT NULL,
+        type TEXT DEFAULT 'info',
+        target_url TEXT DEFAULT '',
+        is_active INTEGER DEFAULT 1,
+        starts_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        ends_at TIMESTAMP DEFAULT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );`
+    },
+    {
       name: 'platform_settings',
       sql: `CREATE TABLE IF NOT EXISTS platform_settings (
         key TEXT PRIMARY KEY,
@@ -624,25 +638,26 @@ async function initDB() {
   }
 
   // ================= 3. الإعدادات الافتراضية والمدير الأساسي =================
-  const defaultAdminPassHash = bcrypt.hashSync('VoltOn@2026!', 10);
+  const configuredAdminPassword = String(process.env.ADMIN_PASSWORD || '');
+  const defaultAdminPassHash = configuredAdminPassword.length >= 12 ? bcrypt.hashSync(configuredAdminPassword, 12) : null;
 
   const defaultSettings = {
-    site_name: 'VoltOn',
-    platform_name: 'VoltOn',
+    site_name: 'NexoBet',
+    platform_name: 'NexoBet',
     logo_url: '',
     banner_url: '',
     banner_link: '/promotions.html',
     chat_enabled: '1',
     maintenance_mode: '0',
-    admin_user: 'NexoAdmin',
-    admin_pass_hash: defaultAdminPassHash,
+    admin_user: process.env.ADMIN_USERNAME || 'NexoAdmin',
+    ...(defaultAdminPassHash ? { admin_pass_hash: defaultAdminPassHash } : {}),
     min_tip_usd: '10',
     sports_max_bet: '500',
     sports_max_payout: '5000',
-    whatsapp_url: 'https://whatsapp.com/channel/volton',
-    telegram_url: 'https://t.me/volton_official',
-    twitter_url: 'https://x.com/volton_casino',
-    instagram_url: 'https://instagram.com/volton_casino',
+    whatsapp_url: '',
+    telegram_url: '',
+    twitter_url: '',
+    instagram_url: '',
     app_download_url: '#download-apk',
     referral_commission_pct: '20'
   };
@@ -655,11 +670,39 @@ async function initDB() {
   }
 
   // التأكد من وجود المدير الأساسي في جدول admins
-  await dbInstance.run(
-    `INSERT INTO admins (username, email, password_hash, role, is_primary, is_active)
-     VALUES ($1, $2, $3, 'superadmin', 1, 1) ON CONFLICT (username) DO NOTHING`,
-    ['NexoAdmin', 'admin@volton.io', defaultAdminPassHash]
-  );
+  if (defaultAdminPassHash) {
+    await dbInstance.run(
+      `INSERT INTO admins (username, email, password_hash, role, is_primary, is_active)
+       VALUES ($1, $2, $3, 'superadmin', 1, 1) ON CONFLICT (username) DO NOTHING`,
+      [process.env.ADMIN_USERNAME || 'NexoAdmin', process.env.ADMIN_EMAIL || '', defaultAdminPassHash]
+    );
+  } else {
+    console.warn('ADMIN_PASSWORD is not set: no default administrator account was created. Configure ADMIN_PASSWORD before first admin login.');
+  }
+  await dbInstance.run("UPDATE platform_settings SET value = 'NexoBet' WHERE key IN ('site_name','platform_name') AND value = 'VoltOn'");
+
+  // Remove only known factory-default admin hashes from older project versions.
+  // Custom administrator passwords are preserved. Configure ADMIN_PASSWORD to seed a new admin.
+  try {
+    let removedFactoryAdmin = false;
+    const oldPrimary = await dbInstance.get("SELECT value FROM platform_settings WHERE key = 'admin_pass_hash'");
+    if (oldPrimary?.value && (await bcrypt.compare('VoltOn@2026!', oldPrimary.value) || await bcrypt.compare('NexoBet@2026!', oldPrimary.value))) {
+      await dbInstance.run("DELETE FROM platform_settings WHERE key = 'admin_pass_hash'");
+      removedFactoryAdmin = true;
+    }
+    const oldAdmins = await dbInstance.all("SELECT id, password_hash FROM admins WHERE username = 'NexoAdmin'");
+    for (const admin of (oldAdmins || [])) {
+      if (admin.password_hash && (await bcrypt.compare('VoltOn@2026!', admin.password_hash) || await bcrypt.compare('NexoBet@2026!', admin.password_hash))) {
+        await dbInstance.run('DELETE FROM admins WHERE id = $1', [admin.id]);
+        removedFactoryAdmin = true;
+      }
+    }
+    if (removedFactoryAdmin && defaultAdminPassHash) {
+      await dbInstance.run("INSERT INTO platform_settings (key,value) VALUES ('admin_pass_hash',$1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [defaultAdminPassHash]);
+      await dbInstance.run("INSERT INTO admins (username,email,password_hash,role,is_primary,is_active) VALUES ($1,$2,$3,'superadmin',1,1) ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash, email = EXCLUDED.email, is_active = 1", [process.env.ADMIN_USERNAME || 'NexoAdmin', process.env.ADMIN_EMAIL || '', defaultAdminPassHash]);
+    }
+    if (removedFactoryAdmin) console.warn('Removed a known factory-default administrator credential. A new secure ADMIN_PASSWORD was applied only if configured.');
+  } catch (e) { console.warn('Legacy default-admin cleanup skipped:', e.message); }
 
   // ================= 4. العملات الرقمية الافتراضية =================
   const cryptos = [
@@ -780,27 +823,27 @@ async function initDB() {
 
   const bankCount = await dbInstance.get('SELECT COUNT(*) as cnt FROM fiat_banks');
   if (bankCount.cnt === 0) {
-    await dbInstance.run("INSERT INTO fiat_banks (bank_name, beneficiary_name, rib_number) VALUES ('CIH Bank', 'VOLTON DIGITAL SERVICES', '230 780 4591827364500123 88')");
-    await dbInstance.run("INSERT INTO fiat_banks (bank_name, beneficiary_name, rib_number) VALUES ('BMCE / Bank of Africa', 'VOLTON PAY MAROC', '011 780 0000192837465512 41')");
-    await dbInstance.run("INSERT INTO fiat_banks (bank_name, beneficiary_name, rib_number) VALUES ('Attijariwafa Bank', 'VOLTON COMMERCE SARL', '007 780 0009182736450918 15')");
+    await dbInstance.run("INSERT INTO fiat_banks (bank_name, beneficiary_name, rib_number) VALUES ('CIH Bank', 'NEXOBET DIGITAL SERVICES', '230 780 4591827364500123 88')");
+    await dbInstance.run("INSERT INTO fiat_banks (bank_name, beneficiary_name, rib_number) VALUES ('BMCE / Bank of Africa', 'NEXOBET PAY MAROC', '011 780 0000192837465512 41')");
+    await dbInstance.run("INSERT INTO fiat_banks (bank_name, beneficiary_name, rib_number) VALUES ('Attijariwafa Bank', 'NEXOBET COMMERCE SARL', '007 780 0009182736450918 15')");
   }
 
   // ================= 6. كتالوج الألعاب الافتراضي =================
   const gameCount = await dbInstance.get('SELECT COUNT(*) as cnt FROM games_catalog');
   if (gameCount.cnt === 0) {
     const games = [
-      { slug: 'volt-crash', name: 'VOLT CRASH', provider: 'VoltOn Originals', category: 'crash', image_color: 'linear-gradient(135deg,#ff512f,#dd2476)', icon: '🚀', rtp: 98.5, house_edge: 1.5, is_popular: 1, is_new: 0, has_bonus_buy: 0, players_online: 248 },
-      { slug: 'gates-of-volt', name: 'GATES OF VOLT', provider: 'VoltOn Slots', category: 'slots', image_color: 'linear-gradient(135deg,#f7971e,#ffd200)', icon: '⚡', rtp: 96.8, house_edge: 3.2, is_popular: 1, is_new: 1, has_bonus_buy: 1, players_online: 412 },
-      { slug: 'volt-mines', name: 'VOLT MINES', provider: 'VoltOn Originals', category: 'crash', image_color: 'linear-gradient(135deg,#00b09b,#96c93d)', icon: '💎', rtp: 99.0, house_edge: 1.0, is_popular: 1, is_new: 0, has_bonus_buy: 0, players_online: 189 },
-      { slug: 'sweet-volt-1000', name: 'SWEET VOLT 1000', provider: 'VoltOn Slots', category: 'slots', image_color: 'linear-gradient(135deg,#ff6a88,#ff99ac)', icon: '🍭', rtp: 96.5, house_edge: 3.5, is_popular: 1, is_new: 1, has_bonus_buy: 1, players_online: 534 },
-      { slug: 'chicken-volt-2', name: 'CHICKEN VOLT 2', provider: 'VoltOn Originals', category: 'crash', image_color: 'linear-gradient(135deg,#f12711,#f5af19)', icon: '🐔', rtp: 97.5, house_edge: 2.5, is_popular: 1, is_new: 1, has_bonus_buy: 0, players_online: 165 },
-      { slug: 'volt-dice', name: 'VOLT DICE', provider: 'VoltOn Originals', category: 'crash', image_color: 'linear-gradient(135deg,#4776E6,#8E54E9)', icon: '🎲', rtp: 99.0, house_edge: 1.0, is_popular: 1, is_new: 0, has_bonus_buy: 0, players_online: 143 },
-      { slug: 'volt-plinko', name: 'VOLT PLINKO', provider: 'VoltOn Originals', category: 'crash', image_color: 'linear-gradient(135deg,#11998e,#38ef7d)', icon: '🟢', rtp: 98.0, house_edge: 2.0, is_popular: 1, is_new: 0, has_bonus_buy: 0, players_online: 210 },
-      { slug: 'volt-roulette', name: 'VOLT ROULETTE LIVE', provider: 'VoltOn Live', category: 'roulette', image_color: 'linear-gradient(135deg,#cb2d3e,#ef473a)', icon: '🎡', rtp: 97.3, house_edge: 2.7, is_popular: 1, is_new: 0, has_bonus_buy: 0, players_online: 318 },
-      { slug: 'sugar-volt-rush', name: 'SUGAR VOLT RUSH', provider: 'VoltOn Slots', category: 'slots', image_color: 'linear-gradient(135deg,#834d9b,#d04ed6)', icon: '🍬', rtp: 96.6, house_edge: 3.4, is_popular: 1, is_new: 0, has_bonus_buy: 1, players_online: 295 },
-      { slug: 'volt-blackjack', name: 'BLACKJACK ELITE', provider: 'VoltOn Live', category: 'blackjack', image_color: 'linear-gradient(135deg,#232526,#414345)', icon: '🃏', rtp: 99.2, house_edge: 0.8, is_popular: 0, is_new: 0, has_bonus_buy: 0, players_online: 98 },
-      { slug: 'volt-baccarat', name: 'BACCARA VIP', provider: 'VoltOn Live', category: 'baccarat', image_color: 'linear-gradient(135deg,#b79891,#94716b)', icon: '👑', rtp: 98.9, house_edge: 1.1, is_popular: 0, is_new: 0, has_bonus_buy: 0, players_online: 74 },
-      { slug: 'mega-volt-wheel', name: 'MEGA VOLT SHOW', provider: 'VoltOn TV', category: 'gameshow', image_color: 'linear-gradient(135deg,#fc4a1a,#f7b733)', icon: '🎪', rtp: 96.5, house_edge: 3.5, is_popular: 0, is_new: 1, has_bonus_buy: 0, players_online: 184 }
+      { slug: 'volt-crash', name: 'VOLT CRASH', provider: 'NexoBet Originals', category: 'crash', image_color: 'linear-gradient(135deg,#ff512f,#dd2476)', icon: '🚀', rtp: 98.5, house_edge: 1.5, is_popular: 1, is_new: 0, has_bonus_buy: 0, players_online: 248 },
+      { slug: 'gates-of-volt', name: 'GATES OF VOLT', provider: 'NexoBet Slots', category: 'slots', image_color: 'linear-gradient(135deg,#f7971e,#ffd200)', icon: '⚡', rtp: 96.8, house_edge: 3.2, is_popular: 1, is_new: 1, has_bonus_buy: 1, players_online: 412 },
+      { slug: 'volt-mines', name: 'VOLT MINES', provider: 'NexoBet Originals', category: 'crash', image_color: 'linear-gradient(135deg,#00b09b,#96c93d)', icon: '💎', rtp: 99.0, house_edge: 1.0, is_popular: 1, is_new: 0, has_bonus_buy: 0, players_online: 189 },
+      { slug: 'sweet-volt-1000', name: 'SWEET VOLT 1000', provider: 'NexoBet Slots', category: 'slots', image_color: 'linear-gradient(135deg,#ff6a88,#ff99ac)', icon: '🍭', rtp: 96.5, house_edge: 3.5, is_popular: 1, is_new: 1, has_bonus_buy: 1, players_online: 534 },
+      { slug: 'chicken-volt-2', name: 'CHICKEN VOLT 2', provider: 'NexoBet Originals', category: 'crash', image_color: 'linear-gradient(135deg,#f12711,#f5af19)', icon: '🐔', rtp: 97.5, house_edge: 2.5, is_popular: 1, is_new: 1, has_bonus_buy: 0, players_online: 165 },
+      { slug: 'volt-dice', name: 'VOLT DICE', provider: 'NexoBet Originals', category: 'crash', image_color: 'linear-gradient(135deg,#4776E6,#8E54E9)', icon: '🎲', rtp: 99.0, house_edge: 1.0, is_popular: 1, is_new: 0, has_bonus_buy: 0, players_online: 143 },
+      { slug: 'volt-plinko', name: 'VOLT PLINKO', provider: 'NexoBet Originals', category: 'crash', image_color: 'linear-gradient(135deg,#11998e,#38ef7d)', icon: '🟢', rtp: 98.0, house_edge: 2.0, is_popular: 1, is_new: 0, has_bonus_buy: 0, players_online: 210 },
+      { slug: 'volt-roulette', name: 'VOLT ROULETTE LIVE', provider: 'NexoBet Live', category: 'roulette', image_color: 'linear-gradient(135deg,#cb2d3e,#ef473a)', icon: '🎡', rtp: 97.3, house_edge: 2.7, is_popular: 1, is_new: 0, has_bonus_buy: 0, players_online: 318 },
+      { slug: 'sugar-volt-rush', name: 'SUGAR VOLT RUSH', provider: 'NexoBet Slots', category: 'slots', image_color: 'linear-gradient(135deg,#834d9b,#d04ed6)', icon: '🍬', rtp: 96.6, house_edge: 3.4, is_popular: 1, is_new: 0, has_bonus_buy: 1, players_online: 295 },
+      { slug: 'volt-blackjack', name: 'BLACKJACK ELITE', provider: 'NexoBet Live', category: 'blackjack', image_color: 'linear-gradient(135deg,#232526,#414345)', icon: '🃏', rtp: 99.2, house_edge: 0.8, is_popular: 0, is_new: 0, has_bonus_buy: 0, players_online: 98 },
+      { slug: 'volt-baccarat', name: 'BACCARA VIP', provider: 'NexoBet Live', category: 'baccarat', image_color: 'linear-gradient(135deg,#b79891,#94716b)', icon: '👑', rtp: 98.9, house_edge: 1.1, is_popular: 0, is_new: 0, has_bonus_buy: 0, players_online: 74 },
+      { slug: 'mega-volt-wheel', name: 'MEGA VOLT SHOW', provider: 'NexoBet TV', category: 'gameshow', image_color: 'linear-gradient(135deg,#fc4a1a,#f7b733)', icon: '🎪', rtp: 96.5, house_edge: 3.5, is_popular: 0, is_new: 1, has_bonus_buy: 0, players_online: 184 }
     ];
     for (const g of games) {
       await dbInstance.run(
@@ -827,7 +870,7 @@ async function initDB() {
   // ================= 8. العروض الترويجية CMS الافتراضية =================
   const cmsCount = await dbInstance.get('SELECT COUNT(*) as cnt FROM promotions_cms');
   if (cmsCount.cnt === 0) {
-    await dbInstance.run("INSERT INTO promotions_cms (category, title, subtitle, prize_pool, description, badge) VALUES ('tirage_en_cours', 'Tirage Hebdomadaire VoltOn', 'Chaque mise de 10$ vous donne 1 ticket de participation', '$50,000 USDT', 'Participez automatiquement en jouant sur les machines à sous et jeux originaux VoltOn.', 'EN COURS')");
+    await dbInstance.run("INSERT INTO promotions_cms (category, title, subtitle, prize_pool, description, badge) VALUES ('tirage_en_cours', 'Tirage Hebdomadaire NexoBet', 'Chaque mise de 10$ vous donne 1 ticket de participation', '$50,000 USDT', 'Participez automatiquement en jouant sur les machines à sous et jeux originaux NexoBet.', 'EN COURS')");
     await dbInstance.run("INSERT INTO promotions_cms (category, title, subtitle, prize_pool, description, badge) VALUES ('tirage_mega', 'Tirage au Sort Méga Mensuel', 'Grand tirage VIP avec 100 gagnants garantis', '$250,000 USDT', 'Plus votre niveau Elite Club est élevé, plus vous accumulez de tickets Méga.', 'MÉGA')");
     await dbInstance.run("INSERT INTO promotions_cms (category, title, subtitle, prize_pool, description, badge) VALUES ('gagnants', 'Gagnants des Tirages Précédents', 'Liste officielle vérifiée par Provably Fair', '$50,000 Distribués', '1er: User_9482 ($15,000) • 2ème: AtlasKing ($8,500) • 3ème: CryptoLion ($5,000)', 'VÉRIFIÉ')");
     await dbInstance.run("INSERT INTO promotions_cms (category, title, subtitle, prize_pool, description, badge) VALUES ('details', 'Détails & Règlement du Tirage', 'Transparence totale et tirage cryptographique', '100% Équitable', 'Les gagnants sont crédités instantanément en USDT sans aucune exigence de mise supplémentaire.', 'RÈGLES')");
@@ -837,7 +880,7 @@ async function initDB() {
   const chatCount = await dbInstance.get('SELECT COUNT(*) as cnt FROM chat_messages');
   if (chatCount.cnt === 0) {
     const msgs = [
-      ['Global', 'VoltAdmin', 'Diamond', 'Bienvenue sur VoltOn ! Bonne chance à tous ⚡🔥', 1],
+      ['Global', 'VoltAdmin', 'Diamond', 'Bienvenue sur NexoBet ! Bonne chance à tous ⚡🔥', 1],
       ['Global', 'AtlasBet99', 'Gold II', 'Gates of Volt vient de lâcher un x240 !', 0],
       ['Global', 'Simo_BM', 'Silver I', 'Les retraits USDT TRON sont ultra rapides 🚀', 0],
       ['Sport', 'Madridista_MA', 'Gold I', 'Real Madrid vs Man City ce soir va être incroyable ⚽', 0],

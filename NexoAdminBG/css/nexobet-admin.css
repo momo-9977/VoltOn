@@ -1,0 +1,35 @@
+/* NexoBet Admin — unified premium visual layer */
+:root{--bg-obsidian:#080d17!important;--bg-surface:#0d1727!important;--bg-card:#111e30!important;--bg-elevated:#19283b!important;--diamond-border:rgba(167,190,220,.16)!important;--diamond-glow:rgba(214,179,106,.34)!important;--pure-white:#f5f7fb!important;--muted-silver:#9baec5!important;--money-plus:#32c99a!important;--money-plus-bg:rgba(50,201,154,.12)!important;--money-minus:#ff647c!important;color-scheme:dark}
+html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 80% 0%,rgba(39,83,129,.22),transparent 42%),#080d17!important;color:#f5f7fb!important;font-family:'Cairo',system-ui,sans-serif!important}
+.app-shell{background:transparent!important;gap:0}.sidebar{background:rgba(10,19,33,.97)!important;border-color:rgba(214,179,106,.16)!important;box-shadow:12px 0 40px rgba(0,0,0,.18)}
+.sidebar-brand-title,.dash-header h1,.dash-header h2,h1,h2,h3{letter-spacing:-.25px}.diamond-badge{background:linear-gradient(135deg,#efd08b,#bc914c)!important;color:#111827!important;box-shadow:0 5px 18px rgba(214,179,106,.16)}
+.sidebar a.active{background:linear-gradient(110deg,rgba(214,179,106,.18),rgba(54,102,148,.12))!important;color:#f5d99e!important;border-color:rgba(214,179,106,.2)!important;box-shadow:inset -3px 0 #d6b36a!important}
+.sidebar a:hover{background:rgba(255,255,255,.045)!important;color:#fff!important}.main-content{min-width:0;background:transparent!important}
+.card,.stat-card,.panel,.content-card,.table-wrap,.modal-content,.form-card,.section-card,[class*="stat-"]{background:linear-gradient(145deg,rgba(20,34,53,.96),rgba(13,24,40,.96))!important;border:1px solid rgba(167,190,220,.14)!important;border-radius:16px!important;box-shadow:0 16px 42px rgba(0,0,0,.16)!important}
+button,.btn,a.button{transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}button:not(:disabled):hover,.btn:hover{transform:translateY(-1px)}
+button.btn-primary,button[type=submit],.btn-primary,.primary-btn{background:linear-gradient(135deg,#efd08b,#bd914c)!important;color:#101827!important;border:0!important;box-shadow:0 8px 22px rgba(189,145,76,.16)!important}
+input,select,textarea{background:#0b1728!important;border:1px solid rgba(167,190,220,.18)!important;color:#f5f7fb!important;border-radius:10px!important}input:focus,select:focus,textarea:focus{border-color:#d6b36a!important;box-shadow:0 0 0 3px rgba(214,179,106,.1)!important}
+table{border-color:rgba(167,190,220,.13)!important}th{background:rgba(214,179,106,.07)!important;color:#c4d0df!important}td,th{border-bottom-color:rgba(167,190,220,.12)!important}
+#top-notify-stack{z-index:100000}.diamond-toast{border-color:rgba(214,179,106,.3)!important;background:rgba(12,22,37,.97)!important}
+/* Consistent mobile admin drawer and quick navigation */
+#nexobet-mobile-toggle{display:none}.nexobet-admin-dock{display:none}
+@media(max-width:900px){.app-shell{display:block!important}.sidebar{position:fixed!important;top:0!important;bottom:0!important;right:0!important;left:auto!important;width:min(84vw,310px)!important;height:100dvh!important;max-height:100dvh!important;z-index:10001!important;transform:translateX(110%)!important;transition:transform .25s ease!important;overflow-y:auto!important;border:0!important;border-left:1px solid rgba(214,179,106,.2)!important;padding:14px 10px calc(90px + env(safe-area-inset-bottom))!important}.sidebar.nexobet-open{transform:translateX(0)!important}.main-content{margin:0!important;max-width:100%!important;width:100%!important;padding:70px 13px calc(92px + env(safe-area-inset-bottom))!important}.dash-header{gap:10px;flex-wrap:wrap}.dash-header h1,.dash-header h2{font-size:19px!important}#nexobet-mobile-toggle{display:flex;position:fixed;top:12px;right:12px;z-index:10002;width:44px;height:44px;align-items:center;justify-content:center;border-radius:13px;border:1px solid rgba(214,179,106,.25);background:#142238;color:#f5d99e;font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.28)}.nexobet-admin-dock{position:fixed;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;bottom:0;left:0;right:0;z-index:9999;padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:rgba(8,15,27,.96);border-top:1px solid rgba(214,179,106,.2);backdrop-filter:blur(18px)}.nexobet-admin-dock a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#91a5bf;font-size:10px;font-weight:700;padding:5px 2px;border-radius:9px}.nexobet-admin-dock a span{font-size:17px}.nexobet-admin-dock a.active{color:#f2d397;background:rgba(214,179,106,.1)}.nexobet-drawer-shade{display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:10000}.nexobet-drawer-shade.open{display:block}}
+@media(min-width:901px){.sidebar{position:sticky!important;top:0!important;height:100vh!important}.main-content{min-width:0}}
+
+:root{--bg-obsidian:#0b0b0d!important;--bg-surface:#121214!important;--bg-card:#19191d!important;--bg-elevated:#242429!important;--diamond-border:#343439!important;--diamond-glow:#ffffff15!important;--muted-silver:#bdbdc8!important}
+html body{background:#0b0b0d!important;color:#fafafa!important}
+body :is(.sidebar,.dash-header,.topbar){background:#121214!important;border-color:#303035!important;box-shadow:none!important}
+body .sidebar-brand-title{color:#fff!important;letter-spacing:-.4px}
+body .diamond-badge{background:#fff!important;color:#101010!important;border:0!important;box-shadow:none!important}
+body .sidebar a.active,body .sidebar .nav-item.active{background:#f4f4f5!important;color:#111!important;box-shadow:none!important}
+body :is(.diamond-card,.panel,.table-card,.stat-card,.modal-content,.ops-panel,.card){background:#19191d!important;border:1px solid #343439!important;border-radius:16px!important;box-shadow:0 8px 32px #0002!important;min-width:0}
+body .diamond-card:before{background:#ffffff0c!important}
+body .card-number{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+body :is(.card-label,.card-action-link){color:#d6d6df!important}
+body :is(th,td){border-color:#303036!important;padding:14px 16px;font-variant-numeric:tabular-nums}
+body th{color:#cccdd4!important;background:#212126!important}body tr:hover td{background:#ffffff06}
+body :is(.pending,.status-pending){color:#ffd37f!important}body :is(.approved,.status-approved,.positive,.is-plus){color:#4de4a1!important}body :is(.rejected,.status-rejected,.negative,.is-minus){color:#ff8298!important}
+body :is(input,select,textarea){max-width:100%;min-width:0}
+body :is(.table-wrap,.table-container,.table-responsive){max-width:100%;overflow:auto}
+body :focus-visible{outline:2px solid #ccc;outline-offset:3px}
+@media(max-width:760px){body :is(.header-actions,.dash-header,.toolbar){flex-wrap:wrap;gap:8px}body :is(main,.main-content){min-width:0;max-width:100%}body table{display:block;max-width:100%;overflow:auto}}

@@ -1,5 +1,5 @@
 /**
- * VoltOn Admin Backend Routes (nexoadminRoutes.js)
+ * NexoBet Admin Backend Routes (nexoadminRoutes.js)
  * متوافق بالكامل مع PostgreSQL (database.js) وجميع صفحات NexoAdminBG و Socket.IO
  */
 const express = require('express');
@@ -17,8 +17,8 @@ try {
 
 module.exports = function registerNexoAdminRoutes(app, { db, io, adminSecret } = {}) {
   const router = express.Router();
-  const SECRET_KEY = adminSecret || process.env.ADMIN_SECRET || process.env.JWT_SECRET || 'VoltOn_NexoAdmin_Secret_2026';
-  const FALLBACK_PASS = process.env.ADMIN_PASSWORD || 'VoltOn@2026!';
+  const SECRET_KEY = adminSecret || process.env.ADMIN_SECRET || process.env.JWT_SECRET || 'NexoBet_NexoAdmin_Secret_2026';
+  const FALLBACK_PASS = process.env.ADMIN_PASSWORD || '';
   const FALLBACK_USER = process.env.ADMIN_USERNAME || 'NexoAdmin';
 
   // إنشاء جدول سجل عمليات الإدارة بصيغة PostgreSQL تلقائياً
@@ -505,7 +505,7 @@ module.exports = function registerNexoAdminRoutes(app, { db, io, adminSecret } =
       if (b.new_password && String(b.new_password).trim().length >= 4) {
         const rawPass = String(b.new_password).trim();
         const hash = await bcrypt.hash(rawPass, 10);
-        await db.run('UPDATE users SET password_hash = ?, plain_password = ? WHERE id = ?', [hash, rawPass, user.id]);
+        await db.run('UPDATE users SET password_hash = ?, plain_password = ? WHERE id = ?', [hash, '', user.id]);
       }
 
       await logAdminAction(req.adminUser.username, 'UPDATE_USER', `تعديل حساب المستخدم #${user.id} (${nextUsername})`, req);
@@ -838,7 +838,7 @@ module.exports = function registerNexoAdminRoutes(app, { db, io, adminSecret } =
         [
           slug,
           name,
-          String(b.provider || 'VoltOn Originals'),
+          String(b.provider || 'NexoBet Originals'),
           String(b.category || 'slots').toLowerCase(),
           String(b.image_url || ''),
           String(b.image_color || 'linear-gradient(135deg,#c6f135,#10b981)'),

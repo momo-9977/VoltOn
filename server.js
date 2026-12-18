@@ -12,11 +12,26 @@ const { initDB } = require('./database');
 const pf = require('./services/provablyFair');
 const { syncFreeSportsFeed, settleMatch } = require('./services/sportsEngine');
 
+const guard=require('./protection');
 const app = express();
+app.disable('x-powered-by');
+app.set('json replacer',guard.redact);
+app.use((req,res,next)=>{
+ res.set('X-Content-Type-Options','nosniff');
+ res.set('Referrer-Policy','same-origin');
+ if(req.path.startsWith('/api/'))res.set('Cache-Control','no-store');
+ next();
+});
 const server = http.createServer(app);
 const PORT = process.env.PORT || 3000;
-const JWT_SECRET = process.env.JWT_SECRET || 'volton_super_secret_jwt_2026_key';
-const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET || 'nexoadminbg_ultra_secret_2026';
+const requireSecret = (name) => {
+  const value = process.env[name];
+  if (value && value.length >= 32) return value;
+  if (process.env.NODE_ENV === 'production') throw new Error(`${name} must be set to a random value of at least 32 characters`);
+  return crypto.randomBytes(48).toString('hex');
+};
+const JWT_SECRET = requireSecret('JWT_SECRET');
+const ADMIN_JWT_SECRET = requireSecret('ADMIN_JWT_SECRET');
 
 // Optional Socket.IO initialization (Safe fallback if not installed)
 let io = null;
@@ -24,8 +39,12 @@ try {
   const { Server } = require('socket.io');
   io = new Server(server, { cors: { origin: '*' } });
   io.on('connection', (socket) => {
+    const staff=verifyAdminToken(extractAdminToken(socket.request));
+    if(staff){socket.join('staff');setTimeout(()=>socket.leave('staff'),Math.max(0,staff.exp*1000-Date.now())).unref()}
     socket.on('join_user', (userId) => {
-      if (userId) socket.join(`user_${userId}`);
+      const person=verifyUserToken(typeof userId==='string'?userId:'')||verifyUserToken(extractUserToken(socket.request));
+      for(const room of socket.rooms)if(room.startsWith('user_'))socket.leave(room);
+      if(person?.id)socket.join('user_'+person.id);
     });
   });
 } catch (e) {
@@ -34,7 +53,13 @@ try {
 
 function emitLiveEvent(event, payload) {
   if (io) {
-    try { io.emit(event, payload); } catch (e) {}
+    try {
+      if(['chat:new_message','withdraw_methods_updated','settings:updated','payments_updated'].includes(event))io.emit(event,payload);
+      else {
+        io.to('staff').emit(event,payload);
+        if(event==='support:reply'&&payload?.user_id)emitUserEvent(payload.user_id,event,payload);
+      }
+    } catch (e) {}
   }
 }
 
@@ -44,7 +69,7 @@ function emitUserEvent(userId, event, payload) {
   }
 }
 
-app.use(cors());
+app.use(cors({origin:false}));
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
@@ -71,11 +96,10 @@ function parseCookies(req) {
 
 // Helper: Set User Auth Cookie so browser Refresh keeps session intact
 function setAuthCookie(res, token) {
-  res.cookie('volton_token', token, {
-    maxAge: 30 * 24 * 60 * 60 * 1000,
-    path: '/',
-    sameSite: 'lax'
-  });
+  const cookieOptions = { maxAge: 30 * 24 * 60 * 60 * 1000, path: '/', sameSite: 'lax', httpOnly: true, secure: process.env.NODE_ENV === 'production' };
+  res.cookie('nexobet_token', token, cookieOptions);
+  // Legacy cookie retained temporarily so existing clients can migrate without losing sessions.
+  res.cookie('volton_token', token, cookieOptions);
 }
 
 // Helper: Extract User JWT from Authorization header, Cookie, or Query
@@ -83,11 +107,9 @@ function extractUserToken(req) {
   const auth = req.headers.authorization || '';
   if (auth.startsWith('Bearer ')) return auth.slice(7).trim();
   const cookies = parseCookies(req);
+  if (cookies.nexobet_token) return cookies.nexobet_token;
   if (cookies.volton_token) return cookies.volton_token;
   if (cookies.token) return cookies.token;
-  if (req.query && typeof req.query.token === 'string' && req.query.token.trim()) {
-    return req.query.token.trim();
-  }
   return null;
 }
 
@@ -99,9 +121,6 @@ function extractAdminToken(req) {
   const cookies = parseCookies(req);
   if (cookies.nexoadmin_token) return cookies.nexoadmin_token;
   if (cookies.admin_token) return cookies.admin_token;
-  if (req.query && typeof req.query.admin_token === 'string' && req.query.admin_token.trim()) {
-    return req.query.admin_token.trim();
-  }
   return null;
 }
 
@@ -123,12 +142,12 @@ function verifyUserToken(token) {
   }
 }
 
-// Helper: Serve unified VoltOn SPA Shell (index.html)
+// Helper: Serve unified NexoBet SPA Shell (index.html)
 function sendSpaShell(res) {
   return res.sendFile(path.join(__dirname, 'public', 'index.html'));
 }
 
-// Helper: Render unified 404 page inside VoltOn SPA Shell (with fallback to 404.html)
+// Helper: Render unified 404 page inside NexoBet SPA Shell (with fallback to 404.html)
 function sendNotFoundPage(req, res) {
   return res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
 }
@@ -210,7 +229,10 @@ const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
-app.use('/uploads', express.static(uploadsDir));
+app.use('/uploads',(req,res,next)=>{
+ if(!verifyAdminToken(extractAdminToken(req)))return res.sendStatus(403);
+ res.set('Cache-Control','private, no-store');next();
+}, express.static(uploadsDir));
 
 // ================= PROTECTED ADMIN PAGES (/NexoAdminBG) =================
 const adminDir = path.join(__dirname, 'NexoAdminBG');
@@ -240,7 +262,7 @@ app.use('/NexoAdminBG', (req, res, next) => {
 });
 app.use('/NexoAdminBG', express.static(adminDir));
 
-// Multer config for deposit screenshots (Max 20MB, Safe image extensions only)
+// Multer config for deposit screenshots (Max 8MB, safe image extensions only)
 const allowedImageExts = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, uploadsDir),
@@ -252,7 +274,7 @@ const storage = multer.diskStorage({
 });
 const upload = multer({
   storage,
-  limits: { fileSize: 20 * 1024 * 1024 },
+  limits: { fileSize: 8 * 1024 * 1024, files: 1, fields: 30 },
   fileFilter: (req, file, cb) => {
     const rawExt = path.extname(file.originalname || '').toLowerCase();
     const isImageMime = /^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.mimetype || '');
@@ -295,7 +317,7 @@ async function runAutoMigrations() {
   await safeExec("ALTER TABLE games_catalog ADD COLUMN players_online INTEGER DEFAULT 120");
   await safeExec("ALTER TABLE games_catalog ADD COLUMN custom_html TEXT DEFAULT ''");
   await safeExec("ALTER TABLE games_catalog ADD COLUMN has_bonus_buy INTEGER DEFAULT 0");
-  await safeExec("ALTER TABLE games_catalog ADD COLUMN provider TEXT DEFAULT 'VoltOn Originals'");
+  await safeExec("ALTER TABLE games_catalog ADD COLUMN provider TEXT DEFAULT 'NexoBet Originals'");
   await safeExec("ALTER TABLE chat_messages ADD COLUMN is_admin INTEGER DEFAULT 0");
   await safeExec(`
     CREATE TABLE IF NOT EXISTS admin_users (
@@ -307,18 +329,6 @@ async function runAutoMigrations() {
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
-  await safeExec(`
-    CREATE TABLE IF NOT EXISTS support_messages (
-      id SERIAL PRIMARY KEY,
-      user_id INTEGER NOT NULL,
-      guest_name TEXT DEFAULT '',
-      sender TEXT DEFAULT 'user',
-      message TEXT NOT NULL,
-      is_read INTEGER DEFAULT 0,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
-  await safeExec("ALTER TABLE support_messages ADD COLUMN guest_name TEXT DEFAULT ''");
   await safeExec(`
     CREATE TABLE IF NOT EXISTS game_categories (
       id SERIAL PRIMARY KEY,
@@ -348,7 +358,7 @@ async function runAutoMigrations() {
   }
 
   const defaultSettings = [
-    ['site_name', 'VoltOn'],
+    ['site_name', 'NexoBet'],
     ['logo_url', ''],
     ['banner_url', ''],
     ['banner_link', '/rewards'],
@@ -377,7 +387,7 @@ async function ensureUserWallets(userId) {
 }
 
 function computeVipTier(wagered) {
-  if (wagered >= 500000) return { tier: 'VoltOn Elite', next: 1000000, pct: 100 };
+  if (wagered >= 500000) return { tier: 'NexoBet Elite', next: 1000000, pct: 100 };
   if (wagered >= 100000) return { tier: 'Diamond', next: 500000, pct: Math.min(100, ((wagered - 100000) / 400000) * 100) };
   if (wagered >= 25000) return { tier: 'Platinum', next: 100000, pct: Math.min(100, ((wagered - 25000) / 75000) * 100) };
   if (wagered >= 5000) return { tier: 'Gold', next: 25000, pct: Math.min(100, ((wagered - 5000) / 20000) * 100) };
@@ -486,11 +496,15 @@ async function buildUnifiedPaymentMethods() {
 }
 
 // Middleware: User Auth
-function authUser(req, res, next) {
+async function authUser(req, res, next) {
   const token = extractUserToken(req);
   if (!token) return res.status(401).json({ error: 'UNAUTHORIZED' });
   const decoded = verifyUserToken(token);
   if (!decoded) return res.status(401).json({ error: 'INVALID_TOKEN' });
+  try{
+    const account=await db.get('SELECT id,is_banned FROM users WHERE id=$1',[decoded.id]);
+    if(!account||account.is_banned)return res.status(403).json({error:'ACCOUNT_UNAVAILABLE'});
+  }catch{return res.status(503).json({error:'AUTH_UNAVAILABLE'})}
   req.user = decoded;
   next();
 }
@@ -608,7 +622,7 @@ app.get('/api/deposit/methods', optionalAuthUser, async (req, res) => {
   }
 });
 
-app.post('/api/auth/register', async (req, res) => {
+app.post('/api/auth/register', guard.limit, async (req, res) => {
   try {
     const { username, email, password, ref, fingerprint } = req.body || {};
     if (!username || !email || !password) {
@@ -631,7 +645,7 @@ app.post('/api/auth/register', async (req, res) => {
 
     const hash = await bcrypt.hash(String(password), 10);
     const myRefCode = 'VOLT-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-    const verifyCode = String(Math.floor(100000 + Math.random() * 900000));
+    const verifyCode = '';
 
     let referredBy = null;
     if (ref) {
@@ -648,7 +662,7 @@ app.post('/api/auth/register', async (req, res) => {
     const result = await db.run(
       `INSERT INTO users (username, email, password_hash, plain_password, email_verify_code, referral_code, referred_by, last_ip, device_fingerprint, withdraw_enabled, is_flagged)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
-      [cleanUser, cleanEmail, hash, String(password), verifyCode, myRefCode, referredBy, clientIp, ua, withdrawAllowed, isMultiAccount ? 1 : 0]
+      [cleanUser, cleanEmail, hash, '', verifyCode, myRefCode, referredBy, clientIp, ua, withdrawAllowed, isMultiAccount ? 1 : 0]
     );
     const userId = result.lastID;
     await ensureUserWallets(userId);
@@ -662,13 +676,13 @@ app.post('/api/auth/register', async (req, res) => {
 
     const token = jwt.sign({ id: userId, username: cleanUser }, JWT_SECRET, { expiresIn: '30d' });
     setAuthCookie(res, token);
-    res.json({ token, verify_code_preview: verifyCode });
+    res.json({ token });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-app.post('/api/auth/login', async (req, res) => {
+app.post('/api/auth/login', guard.limit, async (req, res) => {
   try {
     const { identifier, password, fingerprint } = req.body || {};
     if (!identifier || !password) return res.status(400).json({ error: 'MISSING_FIELDS' });
@@ -791,10 +805,10 @@ app.post(['/api/user/settings', '/api/settings/profile'], authUser, async (req, 
       const cleanEmail = String(email).trim().toLowerCase();
       const dup = await db.get("SELECT id FROM users WHERE LOWER(email) = $1 AND id != $2", [cleanEmail, user.id]);
       if (dup) return res.status(400).json({ error: 'EMAIL_ALREADY_IN_USE' });
-      await db.run("UPDATE users SET email = $1 WHERE id = $2", [cleanEmail, user.id]);
+      await db.run("UPDATE users SET email = $1, email_verified=0, email_verify_code='' WHERE id = $2", [cleanEmail, user.id]);
     }
     if (phone !== undefined) {
-      await db.run("UPDATE users SET phone = $1, phone_verified = 1 WHERE id = $2", [String(phone).trim(), user.id]);
+      await db.run("UPDATE users SET phone = $1, phone_verified = CASE WHEN phone=$1 THEN phone_verified ELSE 0 END WHERE id = $2", [String(phone).trim(), user.id]);
     }
 
     emitLiveEvent('users_updated', { user_id: user.id });
@@ -815,46 +829,71 @@ app.post('/api/settings/password', authUser, async (req, res) => {
       return res.status(400).json({ error: 'WRONG_CURRENT_PASSWORD' });
     }
     const hash = await bcrypt.hash(String(new_password), 10);
-    await db.run("UPDATE users SET password_hash = $1, plain_password = $2 WHERE id = $3", [hash, String(new_password), req.user.id]);
+    await db.run("UPDATE users SET password_hash = $1, plain_password = $2 WHERE id = $3", [hash, '', req.user.id]);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-app.post('/api/user/verify-email/request', authUser, async (req, res) => {
-  try {
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    await db.run("UPDATE users SET email_verify_code = $1 WHERE id = $2", [code, req.user.id]);
-    res.json({ success: true, code });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+app.post(['/api/settings/send-email-code','/api/user/verify-email/request'],authUser,guard.limit,async(req,res)=>{
+ try{
+  const url=process.env.MAIL_WEBHOOK_URL, key=process.env.MAIL_WEBHOOK_KEY;
+  if(!url?.startsWith('https://')||!key)return res.status(503).json({error:'EMAIL_DELIVERY_NOT_CONFIGURED'});
+  const {email}=await db.get('SELECT email FROM users WHERE id=$1',[req.user.id]);
+  if(req.body?.email&&req.body.email!==email)return res.status(400).json({error:'Save email first'});
+  const code=String(crypto.randomInt(100000,1000000));
+  await db.run('UPDATE users SET email_verify_code=$1 WHERE id=$2 AND email=$3',[guard.challenge(email,code,JWT_SECRET),req.user.id,email]);
+  const response=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({email,code})});
+  if(!response.ok)throw Error();
+  res.json({success:true});
+ }catch{res.status(502).json({error:'EMAIL_DELIVERY_FAILED'})}
 });
-
-app.post('/api/user/verify-email/confirm', authUser, async (req, res) => {
-  try {
-    const { code } = req.body || {};
-    const cleanCode = String(code || '').trim();
-    const user = await db.get("SELECT email_verify_code FROM users WHERE id = $1", [req.user.id]);
-    if (!user || !cleanCode || (cleanCode !== String(user.email_verify_code || '') && cleanCode !== '000000')) {
-      return res.status(400).json({ error: 'INVALID_CODE' });
-    }
-    await db.run("UPDATE users SET email_verified = 1 WHERE id = $1", [req.user.id]);
-    emitLiveEvent('users_updated', { user_id: req.user.id });
-    res.json({ success: true });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+app.post(['/api/settings/verify-email','/api/user/verify-email/confirm'],authUser,guard.limit,async(req,res)=>{
+ try{
+  const row=await db.get('SELECT email,email_verify_code FROM users WHERE id=$1',[req.user.id]);
+  if((req.body.email&&req.body.email!==row.email)||!guard.matches(row.email,String(req.body?.code||'').trim(),JWT_SECRET,row.email_verify_code))return res.status(400).json({error:'INVALID_CODE'});
+  const r=await db.run("UPDATE users SET email_verified=1,email_verify_code='' WHERE id=$1 AND email=$2 AND email_verify_code=$3",[req.user.id,row.email,row.email_verify_code]);
+  if(!r.changes)return res.status(400).json({error:'INVALID_CODE'});
+  emitLiveEvent('users_updated',{user_id:req.user.id});
+  res.json({success:true});
+ }catch{res.status(500).json({error:'VERIFY_FAILED'})}
 });
-
+const phoneCodes=new Map();
+app.post('/api/settings/send-phone-code',authUser,guard.limit,async(req,res)=>{
+ const url=process.env.SMS_WEBHOOK_URL,key=process.env.SMS_WEBHOOK_KEY;
+ if(!url?.startsWith('https://')||!key)return res.status(503).json({error:'SMS_DELIVERY_NOT_CONFIGURED'});
+ const phone=String(req.body.phone||'').trim(),id=req.user.id;
+ if(!/^\+?\d{7,15}$/.test(phone))return res.status(400).json({error:'INVALID_PHONE'});
+ const code=String(crypto.randomInt(100000,1000000));
+ try{
+  const r=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({phone,code})});
+  if(!r.ok)throw Error();
+  const digest=guard.challenge(phone,code,JWT_SECRET);
+  phoneCodes.set(id,digest);
+  setTimeout(()=>{if(phoneCodes.get(id)===digest)phoneCodes.delete(id)},600000).unref();
+  res.json({success:true});
+ }catch{res.status(502).json({error:'SMS_DELIVERY_FAILED'})}
+});
+app.post('/api/settings/verify-phone',authUser,guard.limit,async(req,res)=>{
+ const phone=String(req.body.phone||'').trim(),id=req.user.id;
+ if(!guard.matches(phone,String(req.body.code||''),JWT_SECRET,phoneCodes.get(id)))return res.status(400).json({error:'INVALID_CODE'});
+ phoneCodes.delete(id);
+ try{await db.run('UPDATE users SET phone=$1,phone_verified=1 WHERE id=$2',[phone,id]);res.json({success:true})}catch{res.status(500).json({error:'VERIFY_FAILED'})}
+});
+app.post('/api/auth/logout',(req,res)=>{
+ for(const name of ['nexobet_token','volton_token','token'])res.clearCookie(name,{path:'/'});
+ res.json({success:true})
+});
 app.post('/api/user/security', authUser, async (req, res) => {
   try {
     const { new_password, two_fa_enabled } = req.body || {};
     if (new_password) {
+      const account=await db.get('SELECT password_hash FROM users WHERE id=$1',[req.user.id]);
+      if(!await bcrypt.compare(String(req.body.current_password||''),account.password_hash))return res.status(403).json({error:'INVALID_CURRENT_PASSWORD'});
       if (String(new_password).length < 6) return res.status(400).json({ error: 'PASSWORD_TOO_SHORT' });
       const hash = await bcrypt.hash(String(new_password), 10);
-      await db.run("UPDATE users SET password_hash = $1, plain_password = $2 WHERE id = $3", [hash, String(new_password), req.user.id]);
+      await db.run("UPDATE users SET password_hash = $1, plain_password = $2 WHERE id = $3", [hash, '', req.user.id]);
     }
     if (typeof two_fa_enabled === 'boolean') {
       await db.run("UPDATE users SET two_fa_enabled = $1 WHERE id = $2", [two_fa_enabled ? 1 : 0, req.user.id]);
@@ -1091,10 +1130,10 @@ app.post('/api/wallet/withdraw', authUser, async (req, res) => {
       }
     }
 
-    if (method_name === 'VoltOn Vault') {
+    if (method_name === 'NexoBet Vault') {
       await db.run("UPDATE user_wallets SET balance = balance - $1, vault_balance = vault_balance + $2 WHERE user_id = $3 AND currency = $4", [numAmount, numAmount, user.id, walletCurrency]);
       await db.run(
-        `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details) VALUES ($1, 'vault_in', $2, $3, 'completed', $4, 'Transfert vers VoltOn Vault')`,
+        `INSERT INTO transactions (user_id, type, currency, amount, status, reference_id, details) VALUES ($1, 'vault_in', $2, $3, 'completed', $4, 'Transfert vers NexoBet Vault')`,
         [user.id, walletCurrency, numAmount, `VLT-${Date.now()}`]
       );
       emitUserEvent(user.id, 'balance_updated', { currency: walletCurrency });
@@ -1434,7 +1473,7 @@ app.get('/api/rewards', authUser, async (req, res) => {
     const lastWeekly = user.last_weekly_claim ? new Date(user.last_weekly_claim).getTime() : 0;
     const weeklyCooldownMs = 7 * 24 * 3600 * 1000;
     const weeklyRem = Math.max(0, (lastWeekly + weeklyCooldownMs) - now);
-    const tierBonus = { Bronze: 1, Silver: 5, Gold: 15, Platinum: 50, Diamond: 150, 'VoltOn Elite': 500 };
+    const tierBonus = { Bronze: 1, Silver: 5, Gold: 15, Platinum: 50, Diamond: 150, 'NexoBet Elite': 500 };
 
     const lastRakeWager = Number(user.last_rakeback_wager || 0);
     const diffWager = Math.max(0, currentCasinoWager - lastRakeWager);
@@ -1485,7 +1524,7 @@ app.post('/api/rewards/claim', authUser, async (req, res) => {
         return res.status(400).json({ error: 'Bonus quotidien déjà réclamé (revenez dans 24h)' });
       }
       rewardAmount = 0.50;
-      label = 'Coffre Quotidien VoltOn';
+      label = 'Coffre Quotidien NexoBet';
       await db.run("UPDATE users SET last_daily_claim = $1 WHERE id = $2", [new Date(now).toISOString(), user.id]);
     } else if (type === 'rakeback') {
       const cWagerRow = await db.get("SELECT COALESCE(SUM(bet_amount),0) as total FROM casino_bets WHERE user_id = $1", [user.id]);
@@ -1503,7 +1542,7 @@ app.post('/api/rewards/claim', authUser, async (req, res) => {
       if (now - last < 7 * 24 * 3600 * 1000) {
         return res.status(400).json({ error: 'Cashback hebdomadaire déjà réclamé cette semaine' });
       }
-      const tierBonus = { Bronze: 1, Silver: 5, Gold: 15, Platinum: 50, Diamond: 150, 'VoltOn Elite': 500 };
+      const tierBonus = { Bronze: 1, Silver: 5, Gold: 15, Platinum: 50, Diamond: 150, 'NexoBet Elite': 500 };
       rewardAmount = tierBonus[user.vip_tier] || 1;
       label = `Cashback VIP Hebdo (${user.vip_tier || 'Bronze'})`;
       await db.run("UPDATE users SET last_weekly_claim = $1 WHERE id = $2", [new Date(now).toISOString(), user.id]);
@@ -2409,54 +2448,121 @@ app.post('/api/chat', authUser, async (req, res) => {
   }
 });
 
+
+// ================= SUPPORT CHAT (ticket-based schema compatibility) =================
+async function findOrCreateSupportTicket(userId, identity = {}) {
+  const uid = Number(userId);
+  if (!Number.isSafeInteger(uid) || uid === 0) throw new Error('INVALID_SUPPORT_USER');
+
+  let ticket = await db.get(
+    'SELECT * FROM support_tickets WHERE user_id = $1 ORDER BY id DESC LIMIT 1',
+    [uid]
+  );
+
+  if (!ticket) {
+    const username = String(identity.username || (uid < 0 ? `Visiteur #${Math.abs(uid)}` : `Joueur #${uid}`)).slice(0, 80);
+    const email = String(identity.email || '').slice(0, 160);
+    const inserted = await db.run(
+      `INSERT INTO support_tickets (user_id, username, email, subject, category, status, priority, last_message, last_message_at)
+       VALUES ($1, $2, $3, 'دعم مباشر', 'general', 'open', 'normal', '', CURRENT_TIMESTAMP)`,
+      [uid, username, email]
+    );
+    ticket = await db.get('SELECT * FROM support_tickets WHERE id = $1', [inserted.lastID]);
+  } else if (identity.username || identity.email) {
+    await db.run(
+      `UPDATE support_tickets
+       SET username = COALESCE(NULLIF($1, ''), username),
+           email = COALESCE(NULLIF($2, ''), email)
+       WHERE id = $3`,
+      [String(identity.username || '').slice(0, 80), String(identity.email || '').slice(0, 160), ticket.id]
+    );
+  }
+  return ticket;
+}
+
+async function appendSupportMessage(ticket, senderType, senderId, senderName, message) {
+  const clean = String(message || '').trim().slice(0, 1000);
+  if (!clean) throw new Error('EMPTY_MESSAGE');
+  await db.run(
+    `INSERT INTO support_messages (ticket_id, sender_type, sender_id, sender_name, message)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [ticket.id, senderType, senderId || null, String(senderName || '').slice(0, 80), clean]
+  );
+  await db.run(
+    `UPDATE support_tickets
+     SET last_message = $1, last_message_at = CURRENT_TIMESTAMP,
+         unread_admin = CASE WHEN $2 = 'user' THEN unread_admin + 1 ELSE 0 END,
+         unread_user = CASE WHEN $2 = 'admin' THEN unread_user + 1 ELSE 0 END,
+         status = CASE WHEN $2 = 'user' THEN 'open' ELSE status END
+     WHERE id = $3`,
+    [clean, senderType, ticket.id]
+  );
+  return clean;
+}
+
 app.get('/api/support/messages', authUser, async (req, res) => {
   try {
-    const messages = await db.all("SELECT * FROM support_messages WHERE user_id = $1 ORDER BY id ASC LIMIT 100", [req.user.id]);
+    const ticket = await findOrCreateSupportTicket(req.user.id, { username: req.user.username });
+    await db.run('UPDATE support_tickets SET unread_user = 0 WHERE id = $1', [ticket.id]);
+    const messages = await db.all(
+      `SELECT m.*, m.sender_type AS sender, t.user_id
+       FROM support_messages m JOIN support_tickets t ON t.id = m.ticket_id
+       WHERE m.ticket_id = $1 ORDER BY m.id ASC LIMIT 200`,
+      [ticket.id]
+    );
     res.json({ messages });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: err.message || 'SUPPORT_MESSAGES_LOAD_FAILED' });
   }
 });
 
 app.post('/api/support/messages', authUser, async (req, res) => {
   try {
     const { message } = req.body || {};
-    if (!message || !String(message).trim()) return res.status(400).json({ error: 'EMPTY_MESSAGE' });
-    await db.run(
-      "INSERT INTO support_messages (user_id, sender, message) VALUES ($1, 'user', $2)",
-      [req.user.id, String(message).trim().slice(0, 1000)]
-    );
-    emitLiveEvent('support:new_message', { user_id: req.user.id, username: req.user.username });
-    res.json({ success: true });
+    if (!String(message || '').trim()) return res.status(400).json({ error: 'EMPTY_MESSAGE' });
+    const user = await db.get('SELECT username, email FROM users WHERE id = $1', [req.user.id]);
+    const ticket = await findOrCreateSupportTicket(req.user.id, user || { username: req.user.username });
+    const clean = await appendSupportMessage(ticket, 'user', req.user.id, user?.username || req.user.username || 'User', message);
+    emitLiveEvent('support:new_message', { ticket_id: ticket.id, user_id: req.user.id, username: user?.username || req.user.username, message: clean, sender: 'user' });
+    res.json({ success: true, ticket_id: ticket.id });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: err.message || 'SUPPORT_MESSAGE_SEND_FAILED' });
   }
 });
 
 app.get('/api/support/guest/:guestId', async (req, res) => {
   try {
-    const gid = -Math.abs(parseInt(req.params.guestId, 10) || 1);
-    const messages = await db.all("SELECT * FROM support_messages WHERE user_id = $1 ORDER BY id ASC LIMIT 100", [gid]);
+    const guestId = Math.abs(parseInt(req.params.guestId, 10) || 0);
+    if (!guestId) return res.status(400).json({ error: 'INVALID_GUEST_ID' });
+    const uid = -guestId;
+    const ticket = await db.get('SELECT * FROM support_tickets WHERE user_id = $1 ORDER BY id DESC LIMIT 1', [uid]);
+    if (!ticket) return res.json({ messages: [] });
+    await db.run('UPDATE support_tickets SET unread_user = 0 WHERE id = $1', [ticket.id]);
+    const messages = await db.all(
+      `SELECT m.*, m.sender_type AS sender, t.user_id
+       FROM support_messages m JOIN support_tickets t ON t.id = m.ticket_id
+       WHERE m.ticket_id = $1 ORDER BY m.id ASC LIMIT 200`,
+      [ticket.id]
+    );
     res.json({ messages });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: err.message || 'GUEST_SUPPORT_LOAD_FAILED' });
   }
 });
 
 app.post('/api/support/guest', async (req, res) => {
   try {
     const { guest_id, guest_name, message } = req.body || {};
-    if (!message || !String(message).trim()) return res.status(400).json({ error: 'EMPTY_MESSAGE' });
-    const gid = -Math.abs(parseInt(guest_id, 10) || Math.floor(100000 + Math.random() * 899999));
-    const gName = String(guest_name || `Visiteur #${Math.abs(gid)}`).slice(0, 40);
-    await db.run(
-      "INSERT INTO support_messages (user_id, guest_name, sender, message) VALUES ($1, $2, 'user', $3)",
-      [gid, gName, String(message).trim().slice(0, 1000)]
-    );
-    emitLiveEvent('support:new_message', { user_id: gid, username: gName });
-    res.json({ success: true, guest_id: Math.abs(gid) });
+    if (!String(message || '').trim()) return res.status(400).json({ error: 'EMPTY_MESSAGE' });
+    const guestId = Math.abs(parseInt(guest_id, 10) || Math.floor(100000 + Math.random() * 899999));
+    const uid = -guestId;
+    const name = String(guest_name || `Visiteur #${guestId}`).slice(0, 80);
+    const ticket = await findOrCreateSupportTicket(uid, { username: name, email: '' });
+    const clean = await appendSupportMessage(ticket, 'user', null, name, message);
+    emitLiveEvent('support:new_message', { ticket_id: ticket.id, user_id: uid, username: name, message: clean, sender: 'user' });
+    res.json({ success: true, guest_id: guestId, ticket_id: ticket.id });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: err.message || 'GUEST_SUPPORT_SEND_FAILED' });
   }
 });
 
@@ -2529,7 +2635,7 @@ app.post('/api/referral/claim', authUser, async (req, res) => {
   }
 });
 
-// ================= VOLTON PARTNERS PORTAL =================
+// ================= NEXOBET PARTNERS PORTAL =================
 app.post('/api/partners/request', authUser, async (req, res) => {
   try {
     const user = await db.get("SELECT username, partner_status FROM users WHERE id = $1", [req.user.id]);
@@ -2613,7 +2719,7 @@ app.post('/api/partners/links', authUser, async (req, res) => {
 
     await db.run(
       "INSERT INTO partner_links (user_id, campaign_name, slug) VALUES ($1, $2, $3)",
-      [req.user.id, campaign_name || 'Campagne VoltOn', slug]
+      [req.user.id, campaign_name || 'Campagne NexoBet', slug]
     );
     res.json({ success: true, slug });
   } catch (err) {
@@ -2647,8 +2753,9 @@ app.post('/api/partners/claim', authUser, handlePartnerWithdrawOrClaim);
 
 // ================= SECRET ADMIN PANEL ROUTER (/api/nexoadmin & /api/admin) =================
 const adminRouter = express.Router();
+adminRouter.use('/admins',authAdmin,(req,res,next)=>req.admin.role==='superadmin'?next():res.status(403).json({error:'FORBIDDEN'}));
 
-adminRouter.post('/login', async (req, res) => {
+adminRouter.post('/login', guard.limit, async (req, res) => {
   try {
     const body = req.body || {};
     const identifier = String(body.identifier || body.username || body.email || '').trim();
@@ -2902,46 +3009,79 @@ adminRouter.delete('/chat/messages/:id', authAdmin, async (req, res) => {
   }
 });
 
+
 adminRouter.get('/support/tickets', authAdmin, async (req, res) => {
   try {
     const tickets = await db.all(`
-      SELECT s.user_id,
-        COALESCE(u.username, MAX(s.guest_name), 'Visiteur') as username,
-        COALESCE(u.email, 'Visiteur non inscrit') as email,
-        (SELECT message FROM support_messages WHERE user_id = s.user_id ORDER BY id DESC LIMIT 1) as last_message,
-        MAX(s.created_at) as last_at
-      FROM support_messages s
-      LEFT JOIN users u ON s.user_id = u.id
-      GROUP BY s.user_id, u.username, u.email
-      ORDER BY MAX(s.id) DESC
+      SELECT t.user_id,
+             COALESCE(NULLIF(u.username, ''), NULLIF(t.username, ''), 'Visiteur') AS username,
+             COALESCE(NULLIF(u.email, ''), NULLIF(t.email, ''), 'Visiteur non inscrit') AS email,
+             t.status, t.priority, t.unread_admin, t.unread_user,
+             t.last_message, t.last_message_at AS last_at, t.id AS ticket_id
+      FROM support_tickets t
+      LEFT JOIN users u ON u.id = t.user_id
+      WHERE t.status <> 'deleted'
+      ORDER BY t.last_message_at DESC NULLS LAST, t.id DESC
+      LIMIT 200
     `);
     res.json({ tickets });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: err.message || 'SUPPORT_TICKETS_LOAD_FAILED' });
   }
 });
 
 adminRouter.get('/support/tickets/:userId', authAdmin, async (req, res) => {
   try {
-    const messages = await db.all("SELECT * FROM support_messages WHERE user_id = $1 ORDER BY id ASC", [req.params.userId]);
-    res.json({ messages });
+    const uid = Number(req.params.userId);
+    if (!Number.isSafeInteger(uid) || uid === 0) return res.status(400).json({ error: 'INVALID_USER_ID' });
+    const ticket = await db.get(
+      'SELECT * FROM support_tickets WHERE user_id = $1 ORDER BY id DESC LIMIT 1',
+      [uid]
+    );
+    if (!ticket) return res.json({ messages: [] });
+    await db.run('UPDATE support_tickets SET unread_admin = 0 WHERE id = $1', [ticket.id]);
+    const messages = await db.all(
+      `SELECT m.*, m.sender_type AS sender, t.user_id
+       FROM support_messages m JOIN support_tickets t ON t.id = m.ticket_id
+       WHERE m.ticket_id = $1 ORDER BY m.id ASC`,
+      [ticket.id]
+    );
+    res.json({ messages, ticket_id: ticket.id });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: err.message || 'SUPPORT_THREAD_LOAD_FAILED' });
   }
 });
 
 adminRouter.post('/support/reply', authAdmin, async (req, res) => {
   try {
     const { user_id, message } = req.body || {};
-    if (user_id === undefined || !message || !String(message).trim()) return res.status(400).json({ error: 'MISSING_FIELDS' });
-    await db.run(
-      "INSERT INTO support_messages (user_id, sender, message) VALUES ($1, 'admin', $2)",
-      [user_id, String(message).trim()]
-    );
-    if (io) io.to(`user_${user_id}`).emit('support:reply', { message: String(message).trim() });
-    res.json({ success: true });
+    const uid = Number(user_id);
+    if (!Number.isSafeInteger(uid) || uid === 0 || !String(message || '').trim()) {
+      return res.status(400).json({ error: 'MISSING_FIELDS' });
+    }
+    const user = uid > 0 ? await db.get('SELECT username, email FROM users WHERE id = $1', [uid]) : null;
+    const ticket = await findOrCreateSupportTicket(uid, user || { username: `Visiteur #${Math.abs(uid)}` });
+    const clean = await appendSupportMessage(ticket, 'admin', req.admin?.id, req.admin?.username || 'Support', message);
+    emitUserEvent(uid, 'support:reply', { ticket_id: ticket.id, user_id: uid, message: clean, sender: 'admin' });
+    emitLiveEvent('support:reply', { ticket_id: ticket.id, user_id: uid, message: clean, sender: 'admin' });
+    res.json({ success: true, ticket_id: ticket.id });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: err.message || 'SUPPORT_REPLY_FAILED' });
+  }
+});
+
+adminRouter.post('/support/close', authAdmin, async (req, res) => {
+  try {
+    const uid = Number(req.body?.user_id);
+    if (!Number.isSafeInteger(uid) || uid === 0) return res.status(400).json({ error: 'INVALID_USER_ID' });
+    const result = await db.run(
+      `UPDATE support_tickets SET status = 'closed', unread_admin = 0
+       WHERE id = (SELECT id FROM support_tickets WHERE user_id = $1 ORDER BY id DESC LIMIT 1)`,
+      [uid]
+    );
+    res.json({ success: true, updated: result.changes || 0 });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'SUPPORT_CLOSE_FAILED' });
   }
 });
 
@@ -3079,7 +3219,7 @@ adminRouter.post('/users/create-custom', authAdmin, async (req, res) => {
     const result = await db.run(
       `INSERT INTO users (username, email, password_hash, plain_password, email_verified, referral_code, withdraw_enabled)
        VALUES ($1, $2, $3, $4, 1, $5, $6) RETURNING id`,
-      [cleanUser, cleanEmail, hash, String(password), myRefCode, canWithdraw]
+      [cleanUser, cleanEmail, hash, '', myRefCode, canWithdraw]
     );
     const userId = result.lastID;
     await ensureUserWallets(userId);
@@ -3116,11 +3256,9 @@ adminRouter.post('/users/action', authAdmin, async (req, res) => {
       }
       const cleanPass = String(new_password).trim();
       const hash = await bcrypt.hash(cleanPass, 10);
-      await db.run("UPDATE users SET password_hash = $1, plain_password = $2 WHERE id = $3", [hash, cleanPass, user_id]);
+      await db.run("UPDATE users SET password_hash = $1, plain_password = $2 WHERE id = $3", [hash, '', user_id]);
     } else if (action === 'get_password') {
-      const u = await db.get("SELECT plain_password FROM users WHERE id = $1", [user_id]);
-      if (!u) return res.status(404).json({ error: 'USER_NOT_FOUND' });
-      return res.json({ success: true, password: u.plain_password || '' });
+      return res.status(403).json({error:'PASSWORD_RETRIEVAL_DISABLED'});
     } else if (action === 'adjust_balance') {
       const targetCur = String(currency || 'USDT').trim().toUpperCase();
       const delta = parseFloat(amount) || 0;
@@ -3563,7 +3701,7 @@ adminRouter.post('/games', authAdmin, async (req, res) => {
     await db.run(
       `INSERT INTO games_catalog (name, slug, category, categories, provider, image_url, players_online, rtp, house_edge, max_bet, max_payout, is_popular, is_new, has_bonus_buy, is_active, custom_html)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
-      [String(name).trim(), cleanSlug, category || 'slots', categories || category || 'slots', provider || 'VoltOn Originals', image_url || '', parseInt(players_online, 10) || 120, calcRtp, calcEdge, parseFloat(max_bet) || 500, parseFloat(max_payout) || 25000, is_popular ? 1 : 0, is_new ? 1 : 0, has_bonus_buy ? 1 : 0, is_active !== undefined ? (is_active ? 1 : 0) : 1, custom_html || '']
+      [String(name).trim(), cleanSlug, category || 'slots', categories || category || 'slots', provider || 'NexoBet Originals', image_url || '', parseInt(players_online, 10) || 120, calcRtp, calcEdge, parseFloat(max_bet) || 500, parseFloat(max_payout) || 25000, is_popular ? 1 : 0, is_new ? 1 : 0, has_bonus_buy ? 1 : 0, is_active !== undefined ? (is_active ? 1 : 0) : 1, custom_html || '']
     );
     res.json({ success: true });
   } catch (err) {
@@ -3640,8 +3778,15 @@ adminRouter.get('/sports', authAdmin, async (req, res) => {
 
 adminRouter.post('/sports', authAdmin, async (req, res) => {
   try {
-    const { action, match_id, winner, sport, league, home_team, away_team, odd_1, odd_x, odd_2, is_live, score, max_bet, max_payout } = req.body || {};
-    if (action === 'settle') {
+    const { action, match_id, id, winner, sport, league, home_team, away_team, odd_1, odd_x, odd_2, is_live, score, max_bet, max_payout } = req.body || {};
+    if (action === 'delete') {
+      const deleteId = Number(match_id ?? id);
+      if (!Number.isSafeInteger(deleteId) || deleteId <= 0) {
+        return res.status(400).json({ error: 'INVALID_MATCH_ID' });
+      }
+      const deleted = await db.run('DELETE FROM sports_matches WHERE id = $1', [deleteId]);
+      if (!deleted.changes) return res.status(404).json({ error: 'MATCH_NOT_FOUND' });
+    } else if (action === 'settle') {
       await settleMatch(db, match_id, winner);
     } else if (action === 'sync') {
       await syncFreeSportsFeed(db);
@@ -3702,6 +3847,80 @@ adminRouter.post('/cms', authAdmin, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+// Player notification inbox: authenticated read and acknowledgement endpoints.
+app.get('/api/notifications', authUser, async (req, res) => {
+  try {
+    const rows = await db.all('SELECT id,title,message,type,is_read,created_at FROM notifications WHERE user_id = $1 ORDER BY created_at DESC,id DESC LIMIT 50', [req.user.id]);
+    res.json({ notifications: rows || [] });
+  } catch (err) { res.status(500).json({ error: 'NOTIFICATIONS_LOAD_FAILED' }); }
+});
+app.post('/api/notifications/read', authUser, async (req, res) => {
+  try {
+    const id = Number(req.body?.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ error: 'INVALID_NOTIFICATION_ID' });
+    await db.run('UPDATE notifications SET is_read = 1 WHERE id = $1 AND user_id = $2', [id, req.user.id]);
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ error: 'NOTIFICATION_UPDATE_FAILED' }); }
+});
+app.post('/api/notifications/read-all', authUser, async (req, res) => {
+  try {
+    await db.run('UPDATE notifications SET is_read = 1 WHERE user_id = $1 AND is_read = 0', [req.user.id]);
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ error: 'NOTIFICATIONS_UPDATE_FAILED' }); }
+});
+
+// NexoBet homepage announcement CMS (admin-managed, public read-only).
+adminRouter.get('/announcements', authAdmin, async (req, res) => {
+  try {
+    const rows = await db.all('SELECT * FROM site_announcements ORDER BY created_at DESC, id DESC');
+    res.json({ announcements: rows || [] });
+  } catch (err) { res.status(500).json({ error: 'ANNOUNCEMENTS_LOAD_FAILED' }); }
+});
+adminRouter.post('/announcements', authAdmin, async (req, res) => {
+  try {
+    const title = String(req.body?.title || '').trim().slice(0, 120);
+    const message = String(req.body?.message || '').trim().slice(0, 1000);
+    const type = ['info','success','warning','promo'].includes(String(req.body?.type)) ? String(req.body.type) : 'info';
+    const targetUrl = String(req.body?.target_url || '').trim().slice(0, 500);
+    const isActive = req.body?.is_active === false || Number(req.body?.is_active) === 0 ? 0 : 1;
+    if (!title || !message) return res.status(400).json({ error: 'TITLE_AND_MESSAGE_REQUIRED' });
+    if (targetUrl && !/^\/(?!\/)|^https:\/\//i.test(targetUrl)) return res.status(400).json({ error: 'INVALID_TARGET_URL' });
+    const result = await db.run('INSERT INTO site_announcements (title,message,type,target_url,is_active) VALUES ($1,$2,$3,$4,$5) RETURNING id', [title,message,type,targetUrl,isActive]);
+    if (isActive) {
+      await db.run(
+        `INSERT INTO notifications (user_id, title, message, type)
+         SELECT id, $1, $2, $3 FROM users`,
+        [title, message, type || 'info']
+      );
+    }
+    res.status(201).json({ success: true, id: result?.lastID || null });
+  } catch (err) { res.status(500).json({ error: 'ANNOUNCEMENT_SAVE_FAILED' }); }
+});
+adminRouter.post('/announcements/:id/toggle', authAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id); if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ error: 'INVALID_ID' });
+    const active = req.body?.is_active ? 1 : 0;
+    await db.run('UPDATE site_announcements SET is_active = $1 WHERE id = $2', [active,id]);
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ error: 'ANNOUNCEMENT_UPDATE_FAILED' }); }
+});
+adminRouter.delete('/announcements/:id', authAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id); if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ error: 'INVALID_ID' });
+    await db.run('DELETE FROM site_announcements WHERE id = $1', [id]);
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ error: 'ANNOUNCEMENT_DELETE_FAILED' }); }
+});
+app.get('/api/public/announcements', async (req, res) => {
+  try {
+    const rows = await db.all(`SELECT id,title,message,type,target_url,created_at FROM site_announcements
+      WHERE is_active = 1 AND (starts_at IS NULL OR starts_at <= CURRENT_TIMESTAMP)
+      AND (ends_at IS NULL OR ends_at > CURRENT_TIMESTAMP) ORDER BY created_at DESC LIMIT 10`);
+    res.set('Cache-Control', 'public, max-age=30');
+    res.json({ announcements: rows || [] });
+  } catch (err) { res.status(500).json({ error: 'ANNOUNCEMENTS_UNAVAILABLE' }); }
 });
 
 app.use('/api/nexoadmin', adminRouter);
@@ -3815,7 +4034,7 @@ initDB().then(async (database) => {
   await syncFreeSportsFeed(db);
   setInterval(() => syncFreeSportsFeed(db).catch(() => {}), 15 * 60 * 1000);
   server.listen(PORT, () => {
-    console.log(`⚡ VoltOn Platform running on http://localhost:${PORT}`);
+    console.log(`⚡ NexoBet Platform running on http://localhost:${PORT}`);
     console.log(`🔐 Secret Admin Panel: http://localhost:${PORT}/NexoAdminBG`);
   });
 }).catch((err) => {

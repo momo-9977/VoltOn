@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>إشعارات المنصة — VoltOn</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{--violet:#9b8cff;--surface:#151724;--line:rgba(190,190,230,.14)}
+    body{background:#090a10!important;color:#f5f4fc!important;font-family:Cairo,sans-serif!important}
+    .app-shell{display:flex;min-height:100vh}.main-content{flex:1;min-width:0;padding:28px;max-width:100%}
+    .page-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+    .page-head h1{font-size:24px;font-weight:900}.page-head p{color:#a7a8bc;margin-top:5px}
+    .layout{display:grid;grid-template-columns:minmax(280px,420px) minmax(0,1fr);gap:18px;align-items:start}
+    .panel{background:linear-gradient(145deg,#171929,#11131f);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 50px #0003}
+    .panel h2{font-size:17px;margin-bottom:14px}.field{margin:13px 0}.field label{display:block;color:#a7a8bc;margin-bottom:6px;font-size:13px}
+    .field input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:#0d0f19;color:#fff;border-radius:11px;padding:12px;font:inherit}
+    .field textarea{min-height:130px;resize:vertical}.send{border:0;border-radius:11px;padding:12px 18px;background:linear-gradient(135deg,#b2a7ff,#6d5ce7);font:800 14px Cairo;color:#0a0917;cursor:pointer;width:100%}
+    .hint{font-size:12px;color:#8588a1;line-height:1.7;margin-top:10px}.history{display:flex;flex-direction:column;gap:10px}.item{padding:14px;border:1px solid var(--line);border-radius:13px;background:#11131e}.item strong{display:block;margin-bottom:5px}.item p{color:#b2b3c5;font-size:13px;white-space:pre-wrap}.meta{color:#8588a1;font-size:11px;margin-top:8px}
+    #feedback{margin-top:12px;font-size:13px;min-height:22px;color:#b2a7ff}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.main-content{padding:18px 12px}}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="nexo-sidebar-mount" data-active="notifications"></aside>
+    <main class="main-content">
+      <header class="page-head"><div><h1>مركز إشعارات VoltOn</h1><p>أرسل إعلاناً يظهر في صندوق الإشعارات الخاص بالمستخدمين.</p></div><button class="btn btn-dark" onclick="loadHistory()">↻ تحديث السجل</button></header>
+      <div class="layout">
+        <section class="panel">
+          <h2>إنشاء إشعار جديد</h2>
+          <form id="broadcast-form">
+            <div class="field"><label for="notice-title">عنوان الإشعار</label><input id="notice-title" maxlength="120" required placeholder="مثال: تحديث جديد على المنصة"></div>
+            <div class="field"><label for="notice-message">نص الإشعار</label><textarea id="notice-message" maxlength="1000" required placeholder="اكتب الرسالة التي ستصل للمستخدمين..."></textarea></div>
+            <div class="field"><label for="notice-type">نوع الإشعار</label><select id="notice-type"><option value="info">معلومات</option><option value="promo">عرض ترويجي</option><option value="success">نجاح</option><option value="warning">تنبيه</option></select></div>
+            <button class="send" id="send-btn" type="submit">إرسال إلى جميع المستخدمين</button>
+            <div class="hint">سيتم إنشاء إشعار لكل حساب مسجل. راجع العنوان والمحتوى قبل الإرسال؛ الإرسال جماعي ولا يمكن التراجع عنه من هذه الصفحة.</div>
+            <div id="feedback" role="status" aria-live="polite"></div>
+          </form>
+        </section>
+        <section class="panel"><h2>آخر الإشعارات المرسلة</h2><div class="history" id="history"><div class="hint">جارٍ تحميل السجل...</div></div></section>
+      </div>
+    </main>
+  </div>
+  <script src="/NexoAdminBG/js/admin-common.js"></script>
+  <script>
+    async function loadHistory(){const el=document.getElementById('history');try{const d=await AdminApp.api('/notifications');const rows=d.notifications||[];el.innerHTML=rows.length?rows.map(n=>`<article class="item"><strong>${AdminApp.escapeHtml(n.title)}</strong><p>${AdminApp.escapeHtml(n.message)}</p><div class="meta">${AdminApp.escapeHtml(n.type||'info')} · ${Number(n.recipients||0)} مستلم · ${AdminApp.escapeHtml(n.created_at||'')}</div></article>`).join(''):'<div class="hint">لا توجد إشعارات مرسلة بعد.</div>';}catch(e){el.innerHTML=`<div class="hint">${AdminApp.escapeHtml(e.message)}</div>`}}
+    document.getElementById('broadcast-form').addEventListener('submit',async e=>{e.preventDefault();const btn=document.getElementById('send-btn'),fb=document.getElementById('feedback');const payload={title:document.getElementById('notice-title').value.trim(),message:document.getElementById('notice-message').value.trim(),type:document.getElementById('notice-type').value};if(!payload.title||!payload.message)return; if(!confirm('هل تريد إرسال هذا الإشعار إلى جميع المستخدمين؟'))return;btn.disabled=true;fb.textContent='جارٍ الإرسال...';try{const d=await AdminApp.api('/notifications/broadcast','POST',payload);fb.textContent=`تم إرسال الإشعار بنجاح إلى ${Number(d.recipients||0)} حساب.`;e.target.reset();await loadHistory();}catch(err){fb.textContent=err.message||'تعذر إرسال الإشعار.';}finally{btn.disabled=false;}});
+    document.addEventListener('DOMContentLoaded',loadHistory);
+  </script>
+</body>
+</html>

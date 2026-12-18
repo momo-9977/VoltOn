@@ -1,13 +1,13 @@
-css_content.app-shell {
-  --bg-main: #0f1115;
-  --bg-sidebar: #14171c;
-  --bg-card: #1a1e24;
-  --bg-card-hover: #222730;
-  --bg-input: #111318;
-  --border-color: #272c35;
-  --accent: #c6f135;
-  --accent-hover: #d4ff47;
-  --accent-text: #0d1015;
+.app-shell {
+  --bg-main: #080d17;
+  --bg-sidebar: #0c1422;
+  --bg-card: #111c2d;
+  --bg-card-hover: #19283c;
+  --bg-input: #0b1524;
+  --border-color: rgba(157,180,208,.16);
+  --accent: #d6b36a;
+  --accent-hover: #f0cf86;
+  --accent-text: #101522;
   --text-primary: #f3f5f8;
   --text-secondary: #8e96a4;
   --danger: #ff4d4f;
@@ -185,8 +185,8 @@ label { display: block; font-size: 12px; color: var(--text-secondary); margin-bo
 
 /* Hero & Banners */
 .hero-banner {
-  background: linear-gradient(125deg, #1b2214 0%, #171b22 55%, #202618 100%);
-  border: 1px solid rgba(198, 241, 53, 0.25); border-radius: 16px;
+  background: radial-gradient(ellipse at 82% 12%, rgba(44,91,132,.32), transparent 48%), linear-gradient(125deg, #17263a 0%, #101a2a 58%, #1b2635 100%);
+  border: 1px solid rgba(214, 179, 106, 0.28); border-radius: 16px;
   padding: 28px 32px; display: flex; align-items: center; justify-content: space-between;
   gap: 20px; margin-bottom: 22px; position: relative; overflow: hidden; width: 100%;
 }
@@ -416,3 +416,21 @@ th { color: var(--text-secondary); font-weight: 600; font-size: 12px; white-spac
   .slot-cell { height: 44px; font-size: 19px; }
 }
 
+
+
+/* NexoBet premium system layer */
+:root { color-scheme: dark; }
+body { background-image: radial-gradient(ellipse at 50% -20%, rgba(39,78,119,.18), transparent 58%); }
+.topbar { background: rgba(9,16,28,.92); border-bottom-color: rgba(214,179,106,.18); }
+.logo-badge { background: linear-gradient(135deg,#f0cf86,#b98b43); box-shadow: 0 5px 18px rgba(214,179,106,.18); }
+.btn-accent,.wallet-deposit-btn { background: linear-gradient(135deg,#efd08b,#c39a54); box-shadow: 0 7px 18px rgba(195,154,84,.14); }
+.btn-accent:hover,.wallet-deposit-btn:hover { background: linear-gradient(135deg,#f7dfa4,#d2aa64); }
+.card,.game-card,.modal-box,.wallet-pill,.win-chip { box-shadow: 0 14px 38px rgba(0,0,0,.16); }
+.game-card:hover { box-shadow: 0 18px 36px rgba(0,0,0,.28),0 0 0 1px rgba(214,179,106,.2); }
+input:focus,select:focus,textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(214,179,106,.10); }
+@media (max-width:640px) {
+  .topbar { background: rgba(8,13,23,.97); }
+  .main-content { padding-bottom: calc(82px + env(safe-area-inset-bottom,0px)); }
+  .hero-banner { border-radius: 14px; }
+  .games-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

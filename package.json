@@ -1,7 +1,7 @@
 {
-  "name": "volton-casino-sportsbook",
+  "name": "nexobet-platform",
   "version": "1.0.0",
-  "description": "VoltOn - Full-Stack Crypto & Fiat Casino, Custom Slots, Mini-Games, Sportsbook & Partners Platform",
+  "description": "NexoBet — responsive casino and sportsbook platform",
   "main": "server.js",
   "engines": {
     "node": "20.x"

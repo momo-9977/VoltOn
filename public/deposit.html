@@ -19,7 +19,7 @@
       --text-secondary: #A5B1BE;
       --text-muted: #778594;
 
-      --accent: #A7C4B2;
+      --accent: #D6B36A;
       --hero-accent: #38BDF8;
       --hero-accent-dark: #0284C7;
       --hero-accent-soft: rgba(56, 189, 248, 0.12);
@@ -1395,37 +1395,76 @@
         };
       }
 
-      function extractAllDepositMethods(payload) {
-        if (!payload || typeof payload !== 'object') return [];
-        const lists = [
-          payload.deposit_methods,
-          payload.depositMethods,
-          payload.crypto_wallets,
-          payload.bank_accounts,
-          payload.methods,
-          payload.payment_methods,
-          payload.data?.deposit_methods,
-          payload.data?.depositMethods,
-          payload.data?.methods
-        ];
-        const results = [];
-        const seen = new Set();
-        for (const list of lists) {
-          if (Array.isArray(list) && list.length) {
-            list.forEach((item, idx) => {
-              if (isMethodEnabled(item)) {
-                const norm = classifyDepositMethod(item, idx);
-                const dedupKey = `${norm.category}:${norm.id}:${norm.coin}:${norm.network.toLowerCase()}:${norm.method_name.toLowerCase()}`;
-                if (!seen.has(dedupKey)) {
-                  seen.add(dedupKey);
-                  results.push(norm);
-                }
-              }
-            });
-          }
+
+function extractAllDepositMethods(payload) {
+  if (!payload || typeof payload !== 'object') return [];
+
+  const sources = [payload, payload.data, payload.settings, payload.data?.settings]
+    .filter(Boolean);
+
+  // Prefer the API's already-normalized paymentMethods array.
+  let lists = [];
+
+  for (const source of sources) {
+    const canonical = source.paymentMethods || source.payment_methods;
+
+    if (Array.isArray(canonical) && canonical.length) {
+      lists = [canonical];
+      break;
+    }
+  }
+
+  // Fallback for older API response formats.
+  if (!lists.length) {
+    const keys = [
+      'cryptos',
+      'fiatMethods',
+      'fiatBanks',
+      'deposit_methods',
+      'depositMethods',
+      'crypto_wallets',
+      'bank_accounts',
+      'methods',
+      'payment_methods'
+    ];
+
+    for (const source of sources) {
+      for (const key of keys) {
+        const list = source[key];
+        if (Array.isArray(list) && list.length) {
+          lists.push(list);
         }
-        return results;
       }
+    }
+  }
+
+  const results = [];
+  const seen = new Set();
+
+  for (const list of lists) {
+    list.forEach((item, idx) => {
+      if (!isMethodEnabled(item)) return;
+
+      const method = classifyDepositMethod(item, idx);
+
+      const dedupKey = [
+        method.category,
+        method.id,
+        method.coin,
+        method.network.toLowerCase(),
+        method.method_name.toLowerCase()
+      ].join(':');
+
+      if (!seen.has(dedupKey)) {
+        seen.add(dedupKey);
+        results.push(method);
+      }
+    });
+  }
+
+  return results;
+}
+
 
       function getCachedAdminDepositMethods() {
         try {

@@ -3,30 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoltOn — Crypto & Fiat Casino, Slots & Sportsbook</title>
+  <title>VoltOn — Casino & Sportsbook</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-body: #090C10;
-      --bg-surface: #0F141C;
-      --bg-card: #151C26;
-      --bg-elevated: #1C2533;
-      --bg-input: #0B0F15;
-      --border-color: rgba(255, 255, 255, 0.07);
-      --border-strong: rgba(255, 255, 255, 0.14);
+      --bg-body: #080F1C;
+      --bg-surface: #101C2D;
+      --bg-card: #14243A;
+      --bg-elevated: #1B3045;
+      --bg-input: #091625;
+      --border-color: rgba(122, 153, 184, 0.16);
+      --border-strong: rgba(122, 153, 184, 0.28);
       --text-primary: #FFFFFF;
-      --text-secondary: #94A3B8;
-      --text-muted: #64748B;
-      --accent: #00E701;
-      --accent-hover: #2BFF2C;
-      --accent-dark: #00B801;
-      --accent-gradient: linear-gradient(135deg, #00E701 0%, #00B801 100%);
-      --accent-glow: rgba(0, 231, 1, 0.25);
-      --cyan: #06B6D4;
-      --cyan-gradient: linear-gradient(135deg, #06B6D4 0%, #0284C7 100%);
-      --cyan-glow: rgba(6, 182, 212, 0.25);
+      --text-secondary: #9AACC3;
+      --text-muted: #71839B;
+      --accent: #39D6A0;
+      --accent-hover: #65E7B8;
+      --accent-dark: #159C75;
+      --accent-gradient: linear-gradient(100deg, #39D6A0 0%, #159C75 100%);
+      --accent-glow: rgba(57, 214, 160, 0.22);
+      --cyan: #39D6A0;
+      --cyan-gradient: linear-gradient(100deg, #39D6A0 0%, #159C75 100%);
+      --cyan-glow: rgba(57, 214, 160, 0.18);
       --success: #10B981;
       --danger: #EF4444;
       --radius-sm: 8px;
@@ -252,8 +252,8 @@
       gap: 7px;
       padding: 6px 14px;
       border-radius: 9px;
-      background: rgba(0, 231, 1, 0.12);
-      border: 1px solid rgba(0, 231, 1, 0.35);
+      background: rgba(57, 214, 160, 0.12);
+      border: 1px solid rgba(57, 214, 160, 0.35);
       color: var(--accent);
       font-size: 12.5px;
       font-weight: 900;
@@ -319,7 +319,7 @@
       transition: var(--transition);
     }
     .wallet-currency-option:hover { background: var(--bg-elevated); border-color: rgba(255, 255, 255, 0.1); }
-    .wallet-currency-option.active { background: rgba(0, 231, 1, 0.1); border-color: rgba(0, 231, 1, 0.35); }
+    .wallet-currency-option.active { background: rgba(57, 214, 160, 0.1); border-color: rgba(57, 214, 160, 0.35); }
     .wallet-currency-option .cur-code { color: var(--accent); font-weight: 900; }
     .wallet-currency-option .cur-bal { font-family: 'Plus Jakarta Sans', monospace; font-weight: 800; color: #FFFFFF; }
     .wallet-currency-option.has-balance .cur-bal { color: var(--accent); }
@@ -376,15 +376,15 @@
       transition: var(--transition);
     }
     .notif-item.unread {
-      border-color: rgba(0, 231, 1, 0.35);
-      background: rgba(0, 231, 1, 0.06);
+      border-color: rgba(57, 214, 160, 0.35);
+      background: rgba(57, 214, 160, 0.06);
     }
     .notif-item:hover { border-color: var(--accent); background: var(--bg-elevated); }
     .notif-item:last-child { margin-bottom: 0; }
 
     .vip-mini-card {
-      background: linear-gradient(135deg, rgba(0, 231, 1, 0.12), rgba(6, 182, 212, 0.12));
-      border: 1px solid rgba(0, 231, 1, 0.28);
+      background: linear-gradient(135deg, rgba(57, 214, 160, 0.12), rgba(57, 214, 160, 0.12));
+      border: 1px solid rgba(57, 214, 160, 0.28);
       border-radius: 10px;
       padding: 10px;
       margin-bottom: 8px;
@@ -510,8 +510,8 @@
     .volton-hero {
       position: relative;
       background:
-        radial-gradient(circle at 85% 25%, rgba(0, 231, 1, 0.18), transparent 48%),
-        radial-gradient(circle at 12% 85%, rgba(6, 182, 212, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(57, 214, 160, 0.18), transparent 48%),
+        radial-gradient(circle at 12% 85%, rgba(57, 214, 160, 0.16), transparent 45%),
         linear-gradient(135deg, #121822 0%, #0B0F15 100%);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
@@ -583,8 +583,8 @@
       width: 42px;
       height: 42px;
       border-radius: 11px;
-      background: rgba(0, 231, 1, 0.12);
-      border: 1px solid rgba(0, 231, 1, 0.28);
+      background: rgba(57, 214, 160, 0.12);
+      border: 1px solid rgba(57, 214, 160, 0.28);
       color: var(--accent);
       display: flex;
       align-items: center;
@@ -592,8 +592,8 @@
       flex-shrink: 0;
     }
     .lobby-quick-card.sports-card .lobby-card-icon {
-      background: rgba(6, 182, 212, 0.12);
-      border-color: rgba(6, 182, 212, 0.28);
+      background: rgba(57, 214, 160, 0.12);
+      border-color: rgba(57, 214, 160, 0.28);
       color: var(--cyan);
     }
     .lobby-card-info h3 {
@@ -771,8 +771,8 @@
       justify-content: space-between;
       gap: 14px;
       background:
-        radial-gradient(circle at 88% 50%, rgba(0, 231, 1, 0.2), transparent 52%),
-        linear-gradient(120deg, rgba(6, 182, 212, 0.16), rgba(0, 231, 1, 0.12));
+        radial-gradient(circle at 88% 50%, rgba(57, 214, 160, 0.2), transparent 52%),
+        linear-gradient(120deg, rgba(57, 214, 160, 0.16), rgba(57, 214, 160, 0.12));
     }
 
     /* ================= 4. HORIZONTAL CAROUSEL SECTIONS ================= */
@@ -1059,9 +1059,9 @@
     html[dir="rtl"] .wins-table th { text-align: right; }
     .wins-table td { padding: 9px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); color: var(--text-primary); white-space: nowrap; }
     .mult-pill {
-      background: rgba(6, 182, 212, 0.14);
+      background: rgba(57, 214, 160, 0.14);
       color: #22D3EE;
-      border: 1px solid rgba(6, 182, 212, 0.28);
+      border: 1px solid rgba(57, 214, 160, 0.28);
       padding: 2px 8px;
       border-radius: 99px;
       font-weight: 700;
@@ -1170,8 +1170,8 @@
     }
     .modal-box.wide { max-width: 780px; }
     .auth-welcome-banner {
-      background: linear-gradient(135deg, rgba(0, 231, 1, 0.14), rgba(6, 182, 212, 0.14));
-      border: 1px solid rgba(0, 231, 1, 0.28);
+      background: linear-gradient(135deg, rgba(57, 214, 160, 0.14), rgba(57, 214, 160, 0.14));
+      border: 1px solid rgba(57, 214, 160, 0.28);
       border-radius: 12px;
       padding: 12px 14px;
       display: flex;
@@ -1268,14 +1268,14 @@
 
     .chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .chat-msg-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; }
-    .chat-msg-card.is-admin { border-color: rgba(0, 231, 1, 0.45); background: rgba(0, 231, 1, 0.08); }
-    .chat-msg-card.is-rain { border-color: rgba(6, 182, 212, 0.45); background: linear-gradient(135deg, rgba(0, 231, 1, 0.12), rgba(6, 182, 212, 0.14)); }
+    .chat-msg-card.is-admin { border-color: rgba(57, 214, 160, 0.45); background: rgba(57, 214, 160, 0.08); }
+    .chat-msg-card.is-rain { border-color: rgba(57, 214, 160, 0.45); background: linear-gradient(135deg, rgba(57, 214, 160, 0.12), rgba(57, 214, 160, 0.14)); }
 
     .support-social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .support-social-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--border-strong); background: var(--bg-card); color: #FFFFFF; }
     .support-chat-box { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 12px; height: 240px; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
     .sup-bubble { max-width: 82%; padding: 8px 11px; border-radius: 11px; font-size: 12.5px; line-height: 1.45; word-break: break-word; }
-    .sup-bubble.user { align-self: flex-end; background: rgba(0, 231, 1, 0.16); border: 1px solid rgba(0, 231, 1, 0.35); color: #FFFFFF; }
+    .sup-bubble.user { align-self: flex-end; background: rgba(57, 214, 160, 0.16); border: 1px solid rgba(57, 214, 160, 0.35); color: #FFFFFF; }
     .sup-bubble.admin { align-self: flex-start; background: var(--bg-card); border: 1px solid var(--border-strong); color: #FFFFFF; }
 
     .toast { position: fixed; bottom: 74px; right: 16px; background: var(--bg-elevated); border: 1px solid var(--accent); color: #FFFFFF; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 700; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); transform: translateY(120%); opacity: 0; transition: all 0.25s ease; z-index: 3000; }
@@ -1361,9 +1361,20 @@
       .mobile-bottom-bar { display: flex; }
       .hide-mobile { display: none !important; }
     }
+
+    /* VoltOn Deposit-inspired home refinements */
+    body { background: radial-gradient(850px 440px at 90% -10%, #1b3850 0, transparent 62%), radial-gradient(650px 400px at -10% 40%, #12332e 0, transparent 60%), var(--bg-body); }
+    .volton-hero { background: radial-gradient(circle at 88% 18%, rgba(57,214,160,.16), transparent 48%), radial-gradient(circle at 12% 85%, rgba(57,214,160,.10), transparent 45%), linear-gradient(135deg,#142238 0%,#0b1727 100%); border-color:rgba(57,214,160,.22); }
+    .btn-accent { background:linear-gradient(100deg,#39d6a0,#159c75); color:#05251b; }
+    .hero-title { letter-spacing:-.5px; }
+    .wallet-pill { background:#101c2d; border-color:#293d56; }
+    .notif-item.unread { border-color:rgba(57,214,160,.38); background:rgba(57,214,160,.07); }
+    #betslip-clear-btn { min-width:32px; }
+    @media(max-width:768px){ .topbar-right #guest-controls .btn{padding:6px 8px;font-size:10.5px;} .volton-hero{min-height:150px;} }
+
   </style>
-</head>
-<body>
+<link rel="stylesheet" href="/css/volton-theme.css"></head>
+<body><div id="v-intro" dir="ltr" aria-hidden="true"><b><span>ϟ</span> Volt<span>On</span></b></div><script>try{if(sessionStorage.voSeen)document.getElementById('v-intro').remove();sessionStorage.voSeen='1'}catch{}</script>
 
   <!-- TOP SLIDE BAR -->
   <div id="volton-slide-bar"></div>
@@ -1380,7 +1391,7 @@
       <button type="button" class="icon-btn" onclick="handleSidebarToggle()" title="Menu">
         <svg class="svg-ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
-      <a class="logo" onclick="navigateWithGlass('home')">
+      <a class="logo" href="/" onclick="event.preventDefault();navigateWithGlass('home')" aria-label="VoltOn Home">
         <div class="logo-api-wrap" id="topbar-logo-wrap">
           <img id="platform-api-logo" src="" alt="VoltOn Logo" style="display:none;" />
         </div>
@@ -1650,7 +1661,7 @@
         <section class="volton-hero">
           <div>
             <div class="hero-eyebrow" data-i18n="hero_eyebrow">PREPARE TO</div>
-            <h1 class="hero-title" data-i18n="hero_title">PLAY <span>GREAT</span> ON VOLTON</h1>
+            <h1 class="hero-title" data-i18n="hero_title">PLAY GREAT ON VOLTON</h1>
             <div class="hero-actions">
               <button type="button" class="btn btn-accent" id="hero-primary-cta" onclick="openAuthModal('register')" data-i18n="register">S'inscrire</button>
               <a class="hero-social-pill" id="hero-tg-pill" href="https://t.me/volton_official" target="_blank" rel="noopener" title="Telegram">
@@ -1702,7 +1713,6 @@
           <button type="button" class="search-clear-btn" id="home-search-clear-btn" onclick="clearHomeSearch()" aria-label="Effacer">✕</button>
           <div class="search-live-dropdown" id="home-search-results-dropdown"></div>
         </div>
-
         <section class="hero-banner-slot" id="hero-banner-slot">
           <div class="banner-placeholder">
             <div>
@@ -1948,7 +1958,7 @@
   <!-- BET SLIP DRAWER -->
   <aside class="right-drawer" id="betslip-drawer">
     <div style="padding:12px 14px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
-      <strong data-i18n="bet_slip">Coupon de pari</strong>
+      <div style="display:flex;align-items:center;gap:9px;"><strong data-i18n="bet_slip">Coupon de pari</strong><button type="button" id="betslip-clear-btn" class="btn btn-danger btn-sm" onclick="clearHomeBetSlip()" style="padding:5px 8px;">🗑</button></div>
       <button type="button" class="modal-close" onclick="closeAllDrawers()" aria-label="Fermer" title="Fermer">✕</button>
     </div>
     <div id="betslip-items" style="flex:1;overflow-y:auto;padding:12px;">
@@ -2020,6 +2030,7 @@
           <button type="button" id="support-change-guest-btn" onclick="resetGuestSupportEmail()" style="display:none;background:transparent;border:none;color:var(--accent);font-size:11px;cursor:pointer;" data-i18n="change_btn">Changer</button>
         </div>
         <div class="support-chat-box" id="support-overlay-messages"></div>
+        <div id="support-overlay-error" role="status" style="color:#ff8f8f;font-size:11px;padding:0 2px;"></div>
         <form onsubmit="sendSupportOverlayMessage(event)" style="display:flex;gap:8px;">
           <input type="text" id="support-overlay-input" data-i18n-placeholder="write_msg" placeholder="Écrivez votre message..." autocomplete="off" required />
           <button type="submit" class="btn btn-accent" id="support-send-btn" data-i18n="send_btn">Envoyer</button>
@@ -2143,7 +2154,7 @@
     let notificationsCache = [];
     let navRequestCounter = 0;
     let activeNavController = null;
-    window.__VOLTON_SPA_SHELL = true;
+    window.__NEXOBET_SPA_SHELL = true;
 
     const loadedExternalScripts = new Set([
       '/socket.io/socket.io.js',
@@ -2155,7 +2166,7 @@
 
     const LOCAL_I18N = {
       fr: {
-        home: 'Accueil', promotions: 'Promotions', recent_played: 'Derniers Joués', for_you: 'Pour vous',
+        home: 'Accueil', hero_eyebrow: 'PRÉPAREZ-VOUS À', hero_title: 'JOUEZ ET GAGNEZ SUR VOLTON', promotions: 'Promotions', recent_played: 'Derniers Joués', for_you: 'Pour vous',
         rewards: 'Récompenses', my_bets: 'Mes mises', elite_club: 'VoltOn Elite Club', casino: 'Casino',
         popular_games: 'Jeux populaires', new_games: 'Nouveaux jeux', slots: 'Machines à sous',
         crash_games: 'Jeux de Crash', live_casino: 'Casino en direct', game_shows: 'Jeu télévisé',
@@ -2199,10 +2210,10 @@
         continue_btn: 'Continuer', change_btn: 'Changer', send_btn: 'Envoyer',
         rain_title: '🌧️ Faire pleuvoir (Rain USDT)', rain_amount_label: 'Montant total (USDT — Minimum 5.00 $)',
         rain_players_label: 'Nombre de joueurs (2 à 50)', rain_per_player: 'Gain par joueur :',
-        rain_launch: '🌧️ Lancer la pluie', footer_rights: '© 2026 VoltOn. Tous droits réservés.'
+        rain_launch: '🌧️ Lancer la pluie', app_not_configured: 'Le lien de téléchargement de l’application n’est pas encore configuré.', footer_rights: '© 2026 VoltOn. Tous droits réservés.'
       },
       ar: {
-        home: 'الرئيسية', promotions: 'العروض الترويجية', recent_played: 'آخر الألعاب الملعوبة', for_you: 'مقترحة لك',
+        home: 'الرئيسية', hero_eyebrow: 'استعد للمتعة', hero_title: 'العب واستمتع مع VOLTON', promotions: 'العروض الترويجية', recent_played: 'آخر الألعاب الملعوبة', for_you: 'مقترحة لك',
         rewards: 'المكافآت', my_bets: 'رهاناتي', elite_club: 'نادي النخبة VoltOn', casino: 'الكازينو',
         popular_games: 'الألعاب الشائعة', new_games: 'ألعاب جديدة', slots: 'ماكينات السلوتس',
         crash_games: 'ألعاب الكراش', live_casino: 'كازينو مباشر', game_shows: 'عروض الألعاب',
@@ -2246,10 +2257,10 @@
         continue_btn: 'متابعة', change_btn: 'تغيير', send_btn: 'إرسال',
         rain_title: '🌧️ توزيع هدايا (Rain USDT)', rain_amount_label: 'المبلغ الإجمالي (USDT — الحد الأدنى 5.00 $)',
         rain_players_label: 'عدد اللاعبين (من 2 إلى 50)', rain_per_player: 'نصيب كل لاعب:',
-        rain_launch: '🌧️ إرسال الهدايا', footer_rights: '© 2026 VoltOn. جميع الحقوق محفوظة.'
+        rain_launch: '🌧️ إرسال الهدايا', app_not_configured: 'رابط تحميل التطبيق غير متوفر حالياً.', footer_rights: '© 2026 VoltOn. جميع الحقوق محفوظة.'
       },
       en: {
-        home: 'Home', promotions: 'Promotions', recent_played: 'Recently Played', for_you: 'For You',
+        home: 'Home', hero_eyebrow: 'GET READY TO', hero_title: 'PLAY GREAT ON VOLTON', promotions: 'Promotions', recent_played: 'Recently Played', for_you: 'For You',
         rewards: 'Rewards', my_bets: 'My Bets', elite_club: 'VoltOn Elite Club', casino: 'Casino',
         popular_games: 'Popular Games', new_games: 'New Games', slots: 'Slots',
         crash_games: 'Crash Games', live_casino: 'Live Casino', game_shows: 'Game Shows',
@@ -2272,7 +2283,6 @@
         write_msg: 'Write a message...', bet_slip: 'Bet Slip', total_odds: 'Total Odds',
         stake: 'Stake', potential_win: 'Potential Win', place_bet: 'Place Bet',
         players_label: 'Players', play_btn: 'Play', explore_casino: 'Explore Casino',
-        exclusive_bonus_tag: 'EXCLUSIVE BONUS', exclusive_bonus_title: '$15 FREE BONUS + UP TO $30,000',
         no_recent_wins: 'No recent big wins.', no_games_found: 'No games found.', no_recent_bets: 'No recent bets.',
         no_betslip_items: 'No selections in your bet slip.',
         auth_required_page: 'Please log in to access this page.',
@@ -2293,7 +2303,7 @@
         continue_btn: 'Continue', change_btn: 'Change', send_btn: 'Send',
         rain_title: '🌧️ Make It Rain (Rain USDT)', rain_amount_label: 'Total Amount (USDT — Minimum $5.00)',
         rain_players_label: 'Number of players (2 to 50)', rain_per_player: 'Per player:',
-        rain_launch: '🌧️ Launch Rain', footer_rights: '© 2026 VoltOn. All rights reserved.'
+        rain_launch: '🌧️ Launch Rain', app_not_configured: 'The app download link has not been configured yet.', footer_rights: '© 2026 VoltOn. All rights reserved.'
       }
     };
 
@@ -2448,7 +2458,7 @@
         document.getElementById('wallet-currencies-menu')?.classList.remove('open');
       }
     }
-    window.setVoltOnInGame = setWalletInGameState;
+    window.setNexoBetInGame = setWalletInGameState;
 
     function stopChatPolling() {
       if (chatPollInterval) {
@@ -2517,6 +2527,7 @@
       if (typeof io !== 'function') return;
       if (!voltSocket) {
         voltSocket = io();
+        voltSocket.on('connect',()=>voltSocket.emit('join_user',getAuthToken()));
         voltSocket.on('balance_updated', () => {
           refreshUserWalletsOnly();
         });
@@ -2537,7 +2548,7 @@
         });
       }
       if (userId) {
-        voltSocket.emit('join_user', userId);
+        voltSocket.emit('join_user', getAuthToken());
       }
     }
 
@@ -2661,7 +2672,7 @@
       const listEl = document.getElementById('wallet-currencies-list');
       if (!listEl) return;
       const cur = (localStorage.getItem('volton_currency') || 'USDT').toUpperCase();
-      const merged = [...userWalletsList];
+      const merged = [...userWalletsList].filter(w => w && w.currency).map(w => ({...w, currency: String(w.currency).toUpperCase(), balance: Number(w.balance ?? w.available_balance ?? 0)}));
       if (!merged.some(x => String(x.currency).toUpperCase() === cur)) {
         merged.unshift({ currency: cur, balance: 0 });
       }
@@ -2726,12 +2737,9 @@
 
     function syncBetslipBadge() {
       try {
-        const raw = localStorage.getItem('volton_betslip') || localStorage.getItem('betslip') || '[]';
-        const items = JSON.parse(raw);
+        const items = typeof readHomeBetSlip === 'function' ? readHomeBetSlip() : JSON.parse(localStorage.getItem('volton_betslip') || localStorage.getItem('betslip') || '[]');
         const countEl = document.getElementById('betslip-count');
-        if (countEl && Array.isArray(items)) {
-          countEl.textContent = String(items.length);
-        }
+        if (countEl) countEl.textContent = String(Array.isArray(items) ? items.length : 0);
       } catch (e) {}
     }
 
@@ -2864,7 +2872,7 @@
         saveAuthSession(data.token, data.user || null);
         closeModal('auth-modal');
         showVoltToast(t('login_success'));
-        await hydrateVoltOnHome();
+        await hydrateNexoBetHome();
       } catch (err) {
         showVoltToast(t('server_error'));
       } finally {
@@ -2894,7 +2902,7 @@
         saveAuthSession(data.token, data.user || null);
         closeModal('auth-modal');
         showVoltToast(t('register_success'));
-        await hydrateVoltOnHome();
+        await hydrateNexoBetHome();
       } catch (err) {
         showVoltToast(t('server_error'));
       } finally {
@@ -2907,7 +2915,9 @@
       document.getElementById('logout-modal').classList.add('open');
     }
 
-    function confirmLogout() {
+    async function confirmLogout() {
+      try{const response=await fetch('/api/auth/logout',{method:'POST'});if(!response.ok)throw Error()}catch{return showVoltToast('Logout failed')}
+      voltSocket?.disconnect();
       clearAuthSession();
       closeModal('logout-modal');
       window.location.href = '/';
@@ -2990,7 +3000,7 @@
     }
 
     function resolveInitialRouteFromUrl() {
-      if (window.__VOLTON_404) {
+      if (window.__NEXOBET_404) {
         return { view: '404', param: '', extraQuery: '' };
       }
 
@@ -3398,7 +3408,7 @@
       }
       const queryStr = params.toString() ? ('?' + params.toString()) : '';
 
-      window.__VOLTON_ROUTE = {
+      window.__NEXOBET_ROUTE = {
         view: normalizedView,
         param: param || '',
         slug: normalizedView === 'game' ? (param || params.get('slug') || '') : (params.get('slug') || ''),
@@ -3509,6 +3519,7 @@
         });
 
         dynView.innerHTML = bodyClone.innerHTML;
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)dynView.animate?.([{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:180});
 
         const queuedReadyCallbacks = [];
         const origWinAddEvent = window.addEventListener.bind(window);
@@ -3567,7 +3578,7 @@
 
         changeLanguage(localStorage.getItem('volton_lang') || 'fr');
         window.navigate = navigateWithGlass;
-        window.launchGame = launchVoltOnGame;
+        window.launchGame = launchNexoBetGame;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
         if (reqId !== navRequestCounter) return;
@@ -3643,7 +3654,7 @@
       const href = document.getElementById('sidebar-app')?.getAttribute('href');
       if (!href || href === '#download-app') {
         e.preventDefault();
-        showVoltToast('VoltOn App...');
+        showVoltToast(t('app_not_configured'));
       }
     }
 
@@ -3687,7 +3698,7 @@
         dropdown.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:14px;">${escapeHtml(t('no_games_found'))}</div>`;
       } else {
         dropdown.innerHTML = matches.map(g => `
-          <div class="search-result-row" onclick="document.getElementById('home-search-results-dropdown').classList.remove('open');launchVoltOnGame('${escapeHtml(g.slug)}')">
+          <div class="search-result-row" onclick="document.getElementById('home-search-results-dropdown').classList.remove('open');launchNexoBetGame('${escapeHtml(g.slug)}')">
             <div class="search-result-left">
               ${g.image_url
                 ? `<img class="search-result-thumb" src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" />`
@@ -3755,9 +3766,10 @@
     function renderCarousels() {
       const popRow = document.getElementById('popular-row');
       if (popRow) {
-        const popGames = homeBootstrapGames.slice(0, 12);
+        const flaggedPopular = homeBootstrapGames.filter(g => g.is_popular === 1 || g.is_popular === true || String(g.categories || g.category || '').split(',').map(x => x.trim().toLowerCase()).includes('popular'));
+        const popGames = (flaggedPopular.length ? flaggedPopular : homeBootstrapGames).slice(0, 24);
         popRow.innerHTML = popGames.map(g => `
-          <div class="game-poster-card" onclick="launchVoltOnGame('${escapeHtml(g.slug)}')">
+          <div class="game-poster-card" onclick="launchNexoBetGame('${escapeHtml(g.slug)}')">
             <div class="poster-thumb">
               ${g.is_new ? `<span class="poster-badge">NEW</span>` : ''}
               ${g.image_url
@@ -3826,7 +3838,7 @@
           ? `<img class="game-cover-img" src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" loading="lazy" />`
           : `<div style="width:100%;height:100%;background:${escapeHtml(g.image_color || 'linear-gradient(135deg,#1E293B,#0F172A)')};"></div>`;
         return `
-          <div class="game-card-pro" onclick="launchVoltOnGame('${escapeHtml(g.slug)}')">
+          <div class="game-card-pro" onclick="launchNexoBetGame('${escapeHtml(g.slug)}')">
             ${imgTag}
             <div class="game-card-overlay">
               <span class="game-live-dot">${escapeHtml(g.players_online || 120)}</span>
@@ -3883,7 +3895,7 @@
       const term = String(q || '').trim().toLowerCase();
       const matches = homeBootstrapGames.filter(g => matchesGameSearch(g, term)).slice(0, 18);
       container.innerHTML = matches.length ? matches.map(g => `
-        <div class="game-card-pro" onclick="closeModal('generic-modal');launchVoltOnGame('${escapeHtml(g.slug)}')">
+        <div class="game-card-pro" onclick="closeModal('generic-modal');launchNexoBetGame('${escapeHtml(g.slug)}')">
           ${g.image_url ? `<img class="game-cover-img" src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" />` : `<div style="width:100%;height:100%;background:#1C2533;"></div>`}
           <div class="game-card-overlay">
             <span class="game-live-dot">${escapeHtml(g.players_online || 120)}</span>
@@ -3893,7 +3905,7 @@
       `).join('') : `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;">${escapeHtml(t('no_games_found'))}</div>`;
     }
 
-    function recordRecentVoltOnGame(slug) {
+    function recordRecentNexoBetGame(slug) {
       try {
         const key = 'volton_recent_games';
         const list = JSON.parse(localStorage.getItem(key) || '[]').filter(s => s !== slug);
@@ -3902,18 +3914,18 @@
       } catch (e) {}
     }
 
-    function launchVoltOnGame(slug, mode) {
+    function launchNexoBetGame(slug, mode) {
       if (!slug) return;
       if (!getAuthToken()) {
         showVoltToast(t('auth_required_play'));
         openAuthModal('login');
         return;
       }
-      recordRecentVoltOnGame(slug);
+      recordRecentNexoBetGame(slug);
       const playMode = mode === 'demo' ? 'demo' : 'real';
       navigateWithGlass('game', slug, 'play=' + encodeURIComponent(playMode));
     }
-    window.launchGame = launchVoltOnGame;
+    window.launchGame = launchNexoBetGame;
 
     /* ================= CHAT & SUPPORT ================= */
     function getOrCreateGuestSupportId() {
@@ -3979,11 +3991,12 @@
       const box = document.getElementById('support-overlay-messages');
       if (!box) return;
       try {
-        const res = (tok && currentUserData)
+        const res = tok
           ? await fetch('/api/support/messages', { headers: { Authorization: 'Bearer ' + tok } })
           : (guestEmail ? await fetch(`/api/support/guest/${getOrCreateGuestSupportId()}`) : null);
-        if (!res || !res.ok) return;
-        const data = await res.json();
+        if (!res) return;
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `HTTP_${res.status}`);
         const msgs = data.messages || [];
         box.innerHTML = msgs.map(m => `
           <div class="sup-bubble ${m.sender === 'admin' || m.sender_type === 'admin' ? 'admin' : 'user'}">
@@ -3991,30 +4004,44 @@
           </div>
         `).join('');
         box.scrollTop = box.scrollHeight;
-      } catch (e) {}
+      } catch (e) {
+        const hint = document.getElementById('support-overlay-error');
+        if (hint) hint.textContent = e.message || 'تعذر تحميل رسائل الدعم';
+      }
     }
 
     async function sendSupportOverlayMessage(e) {
       e.preventDefault();
       const inp = document.getElementById('support-overlay-input');
+      const btn = e.submitter || e.currentTarget?.querySelector('button[type="submit"]');
       const message = inp.value.trim();
       if (!message) return;
       const tok = getAuthToken();
       const guestEmail = localStorage.getItem('volton_guest_support_email') || '';
-      const res = (tok && currentUserData)
-        ? await fetch('/api/support/messages', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
-            body: JSON.stringify({ message })
-          })
-        : await fetch('/api/support/guest', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ guest_id: getOrCreateGuestSupportId(), guest_name: guestEmail, message })
-          });
-      if (res && res.ok) {
+      if (btn) btn.disabled = true;
+      try {
+        const res = tok
+          ? await fetch('/api/support/messages', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+              body: JSON.stringify({ message })
+            })
+          : await fetch('/api/support/guest', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ guest_id: getOrCreateGuestSupportId(), guest_name: guestEmail, message })
+            });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `HTTP_${res.status}`);
         inp.value = '';
-        loadSupportOverlayMessages();
+        const hint = document.getElementById('support-overlay-error');
+        if (hint) hint.textContent = '';
+        await loadSupportOverlayMessages();
+      } catch (err) {
+        const hint = document.getElementById('support-overlay-error');
+        if (hint) hint.textContent = err.message || 'تعذر إرسال الرسالة';
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -4101,10 +4128,107 @@
       }
     }
 
+
+    /* ================= PERSISTENT HOME BET SLIP ================= */
+    function readHomeBetSlip() {
+      const candidates = [];
+      for (const key of ['volton_betslip', 'betslip']) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+          if (Array.isArray(parsed)) candidates.push(parsed);
+          else if (Array.isArray(parsed?.selections)) candidates.push(parsed.selections);
+          else if (Array.isArray(parsed?.items)) candidates.push(parsed.items);
+        } catch (_) {}
+      }
+      return candidates.sort((a, b) => b.length - a.length)[0] || [];
+    }
+
+    function getSlipLabel(item, keys, fallback) {
+      for (const key of keys) if (item && item[key] != null && String(item[key]).trim()) return String(item[key]);
+      return fallback;
+    }
+
+    function renderHomeBetSlip() {
+      const host = document.getElementById('betslip-items');
+      if (!host) return;
+      const items = readHomeBetSlip();
+      const clearBtn = document.getElementById('betslip-clear-btn');
+      if (clearBtn) clearBtn.style.display = items.length ? 'inline-flex' : 'none';
+      if (!items.length) {
+        host.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin-top:30px;">${escapeHtml(t('no_betslip_items'))}</div>`;
+        const oddsEl = document.getElementById('betslip-total-odds'); if (oddsEl) oddsEl.textContent = '1.00';
+        const potentialEl = document.getElementById('betslip-potential'); if (potentialEl) potentialEl.textContent = `0.00 ${escapeHtml((localStorage.getItem('volton_currency') || 'USDT').toUpperCase())}`;
+        syncBetslipBadge();
+        return;
+      }
+      let totalOdds = 1;
+      host.innerHTML = items.map((item, index) => {
+        const eventName = getSlipLabel(item, ['event_name','event','match_name','match','fixture','home_team'], `Selection ${index + 1}`);
+        const selection = getSlipLabel(item, ['selection_name','selection','outcome','pick','team','market_name','market','name','label'], '');
+        const odd = Number(item?.odds ?? item?.odd ?? item?.price ?? item?.decimal_odds ?? 1);
+        if (Number.isFinite(odd) && odd > 0) totalOdds *= odd;
+        return `<article style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:11px;padding:10px;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+            <div style="min-width:0;">
+              <strong style="display:block;font-size:12px;overflow-wrap:anywhere;">${escapeHtml(eventName)}</strong>
+              <span style="display:block;color:var(--text-secondary);font-size:11px;margin-top:3px;overflow-wrap:anywhere;">${escapeHtml(selection || getSlipLabel(item,['description'],'Selected outcome'))}</span>
+              <span style="display:inline-block;color:var(--accent);font-weight:900;font-size:11px;margin-top:6px;">${Number.isFinite(odd) ? odd.toFixed(2) : '1.00'}</span>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeHomeBetSlipItem(${index})" aria-label="Remove selection" title="Remove">🗑</button>
+          </div>
+        </article>`;
+      }).join('');
+      const oddsEl = document.getElementById('betslip-total-odds'); if (oddsEl) oddsEl.textContent = totalOdds.toFixed(2);
+      const stake = Math.max(0, Number(document.getElementById('betslip-stake')?.value || 5));
+      const cur = (localStorage.getItem('volton_currency') || 'USDT').toUpperCase();
+      const potentialEl = document.getElementById('betslip-potential'); if (potentialEl) potentialEl.textContent = `${(stake * totalOdds).toFixed(2)} ${cur}`;
+      syncBetslipBadge();
+    }
+
+    function writeHomeBetSlip(items) {
+      const value = JSON.stringify(items);
+      localStorage.setItem('volton_betslip', value);
+      localStorage.setItem('betslip', value);
+      renderHomeBetSlip();
+    }
+
+    function removeHomeBetSlipItem(index) {
+      const items = readHomeBetSlip();
+      if (index < 0 || index >= items.length) return;
+      items.splice(index, 1);
+      writeHomeBetSlip(items);
+    }
+
+    function clearHomeBetSlip() {
+      writeHomeBetSlip([]);
+    }
+
+    // Existing sportsbook scripts may write to either legacy key. Mirror changes and refresh the visible coupon.
+    (function watchBetSlipStorageWrites() {
+      if (window.__nexoBetSlipStorageHooked) return;
+      window.__nexoBetSlipStorageHooked = true;
+      const originalSetItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        const result = originalSetItem.apply(this, arguments);
+        if (this === localStorage && (key === 'volton_betslip' || key === 'betslip')) {
+          try {
+            const items = JSON.parse(value || '[]');
+            if (Array.isArray(items)) {
+              const other = key === 'betslip' ? 'volton_betslip' : 'betslip';
+              if (localStorage.getItem(other) !== value) originalSetItem.call(localStorage, other, value);
+            }
+          } catch (_) {}
+          setTimeout(() => { syncBetslipBadge(); renderHomeBetSlip(); }, 0);
+        }
+        return result;
+      };
+    })();
+
     /* ================= HYDRATE API DATA ================= */
-    async function hydrateVoltOnHome() {
+    async function hydrateNexoBetHome() {
       changeLanguage(localStorage.getItem('volton_lang') || localStorage.getItem('lang') || 'fr');
       syncBetslipBadge();
+      renderHomeBetSlip();
 
       const tok = getAuthToken();
       applyGuestOrAuthUI(Boolean(tok));
@@ -4153,6 +4277,9 @@
           const data = await res.json();
           if (data.settings) {
             applyAdminSectionSettings(data.settings);
+            const appDownload = sanitizeSafeUrl(data.settings.app_download_url || data.settings.android_app_url || data.settings.download_app_url || data.settings.app_url, '');
+            const appLink = document.getElementById('sidebar-app');
+            if (appLink && appDownload) { appLink.href = appDownload; appLink.target = '_blank'; appLink.rel = 'noopener'; }
             if (data.settings.logo_url) {
               const el = document.getElementById('platform-api-logo');
               if (el) {
@@ -4176,11 +4303,12 @@
             }
             if (data.settings.telegram_url) {
               const tg = sanitizeSafeUrl(data.settings.telegram_url, 'https://t.me/volton_official');
+              const supportTg = document.getElementById('sup-tg-link'); if (supportTg) supportTg.href = tg;
               document.getElementById('sidebar-telegram').href = tg;
               document.getElementById('footer-telegram').href = tg;
               document.getElementById('hero-tg-pill').href = tg;
             }
-            if (data.settings.whatsapp_url) document.getElementById('footer-whatsapp').href = sanitizeSafeUrl(data.settings.whatsapp_url, '#');
+            if (data.settings.whatsapp_url) { const wa = sanitizeSafeUrl(data.settings.whatsapp_url, '#'); document.getElementById('footer-whatsapp').href = wa; const supportWa = document.getElementById('sup-wa-link'); if (supportWa) supportWa.href = wa; }
             if (data.settings.instagram_url) document.getElementById('footer-instagram').href = sanitizeSafeUrl(data.settings.instagram_url, '#');
             if (data.settings.twitter_url) document.getElementById('footer-twitter').href = sanitizeSafeUrl(data.settings.twitter_url, '#');
           }
@@ -4193,7 +4321,7 @@
       } catch (e) {}
 
       window.navigate = navigateWithGlass;
-      window.launchGame = launchVoltOnGame;
+      window.launchGame = launchNexoBetGame;
     }
 
     window.addEventListener('pageshow', () => {
@@ -4202,13 +4330,14 @@
     });
     window.addEventListener('storage', (e) => {
       if (e.key === 'volton_currency') applyActiveWalletDisplay();
-      if (e.key === 'volton_betslip' || e.key === 'betslip') syncBetslipBadge();
+      if (e.key === 'volton_betslip' || e.key === 'betslip') { syncBetslipBadge(); renderHomeBetSlip(); }
     });
     document.addEventListener('DOMContentLoaded', () => {
       window.navigate = navigateWithGlass;
-      window.launchGame = launchVoltOnGame;
-      hydrateVoltOnHome();
+      window.launchGame = launchNexoBetGame;
+      hydrateNexoBetHome();
     });
   </script>
+
 </body>
 </html>

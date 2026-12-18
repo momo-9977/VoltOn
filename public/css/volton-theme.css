@@ -1,0 +1,26 @@
+:root{--bg-body:#08121f!important;--bg-surface:#101f30!important;--bg-card:#14273b!important;--bg-elevated:#1c344b!important;--bg-input:#081522!important;--accent:#48efbd!important;--accent-gradient:linear-gradient(110deg,#64f7c1,#25d6ac)!important;--text-secondary:#afc2d6!important;--border-color:#24384e!important}
+body{background:#08121f!important}
+body .topbar{background:#0d1c2cf7!important;border-bottom:1px solid #24394c;box-shadow:0 4px 20px #020b131f}
+body .sidebar{background:#0d1c2c!important}
+.sidebar .nav-item{transition:background .16s,color .16s;border-radius:11px}
+.sidebar .nav-item.active,.sidebar .nav-item:hover{background:#153940!important;color:#69ffcc!important;box-shadow:inset 0 0 0 1px #296258}
+body .volton-hero{isolation:isolate;min-height:clamp(200px,20vw,280px);padding:clamp(22px,3.2vw,52px);border-radius:22px;border:1px solid #2b5b61;background:radial-gradient(ellipse at 78% 45%,#137167,#103241 39%,#101f34 80%)}
+.volton-hero:after{content:"";position:absolute;inset-block:0;inset-inline-end:0;width:47%;background:url(/images/volt.svg) center/contain no-repeat;z-index:-1}
+.volton-hero>div{width:56%}.volton-hero .hero-title{font-size:clamp(25px,3vw,46px);line-height:1.17;letter-spacing:-.035em;text-wrap:balance}.volton-hero .hero-eyebrow{color:#76ffce;letter-spacing:.1em}
+[dir=rtl] .volton-hero :is(.hero-title,.hero-eyebrow){letter-spacing:normal;line-height:1.5}
+body .lobby-quick-card{background:linear-gradient(110deg,#163d40,#132639);border:1px solid #265254;padding:19px;border-radius:16px}
+body .lobby-quick-card.sports-card{background:linear-gradient(110deg,#222f59,#132639);border-color:#33486c}
+body :is(.game-poster-card,.game-card-pro,.sport-poster-card){border-radius:15px;box-shadow:0 6px 18px #02091542;transition:transform .2s,box-shadow .2s}
+@media(hover:hover){body :is(.game-poster-card,.game-card-pro,.sport-poster-card):hover{transform:translateY(-4px);box-shadow:0 0 0 2px #64dfbf,0 14px 25px #02091566}}
+body :is(.wallet-pill,.modal-content,.auth-modal,.live-chat-drawer){border:1px solid #30475f}
+body .btn-accent{background:var(--accent-gradient)!important;color:#042f28!important}
+:focus-visible{outline:2px solid #53efbf;outline-offset:3px}
+#spa-dynamic-view{min-width:0;max-width:100%}
+#spa-dynamic-view :is(input,select,textarea){min-width:0;max-width:100%}
+#spa-dynamic-view .bank-detail-row{overflow-wrap:anywhere;flex-wrap:wrap}
+#spa-dynamic-view .st-pending{color:#ffd080}#spa-dynamic-view .st-rejected{color:#ff8998}
+#v-intro{position:fixed;inset:0;z-index:9999999;pointer-events:none;display:grid;place-items:center;background:#071625;color:#fff;animation:vout .32s .59s both}
+#v-intro b{font:italic 900 clamp(46px,7vw,84px) system-ui;letter-spacing:-.06em;animation:vin .52s both}
+#v-intro span{color:#55efb5}@keyframes vin{from{transform:translateX(-75px);opacity:0}}@keyframes vout{to{opacity:0;visibility:hidden}}
+@media(max-width:680px){body .volton-hero{padding:18px;min-height:180px}.volton-hero .hero-title{font-size:21px}.volton-hero>div{width:62%}.volton-hero:after{width:41%}.lobby-quick-card .lobby-card-info{min-width:0}body .lobby-quick-card{padding:11px;gap:8px}}
+@media(prefers-reduced-motion:reduce){#v-intro{display:none}body *{transition:none!important}}
