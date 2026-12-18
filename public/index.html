@@ -2838,6 +2838,30 @@
     }
 
     /* ================= AUTH MODAL & HANDLERS ================= */
+    // Keep referral in this tab across navigation, up to the first successful sign-in.
+    const invitation = (() => {
+      const key = 'volton.signup.ref';
+      const field = document.getElementById('reg-ref');
+      const read = () => new URLSearchParams(location.search).get('ref');
+      const valid = v => /^[a-zA-Z0-9_-]{1,128}$/.test(v || '');
+      let value = read();
+      try {
+        if (value === null) value = sessionStorage.getItem(key);
+        if (valid(value)) sessionStorage.setItem(key,value);
+        else sessionStorage.removeItem(key);
+      } catch {}
+      if (valid(value) && !field.value) field.value = value;
+      return {clear(){
+        field.value = '';
+        try { sessionStorage.removeItem(key); } catch {}
+        const url = new URL(location.href);
+        if (url.searchParams.has('ref')) {
+          url.searchParams.delete('ref');
+          history.replaceState(history.state,'',url.href);
+        }
+      }};
+    })();
+
     function openAuthModal(tab) {
       switchAuthTab(tab || 'login');
       document.getElementById('auth-modal').classList.add('open');
@@ -2870,6 +2894,7 @@
           return;
         }
         saveAuthSession(data.token, data.user || null);
+        invitation.clear();
         closeModal('auth-modal');
         showVoltToast(t('login_success'));
         await hydrateNexoBetHome();
@@ -2900,6 +2925,7 @@
           return;
         }
         saveAuthSession(data.token, data.user || null);
+        invitation.clear();
         closeModal('auth-modal');
         showVoltToast(t('register_success'));
         await hydrateNexoBetHome();
