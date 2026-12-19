@@ -41,3 +41,5 @@ coverage/
 .cache/
 install-flight-count.cjs
 install-flight-combined-count.cjs
+install-volt-mines.cjs
+install-volton-ids.cjs
