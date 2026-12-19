@@ -958,6 +958,14 @@
         });
       }
 
+      function flightCountLabel(game) {
+        const real = Math.max(0, Number(game.players_online) || 0);
+        const simulated = Math.max(0, Math.trunc(Number(game.simulated_players) || 0));
+        const lang = localStorage.getItem('volton_lang') || 'fr';
+        const liveLabel = ({fr:'réel',en:'live',ar:'فعلي'})[lang] || 'live';
+        return real + ' ' + liveLabel + ' · ' + simulated + ' SIM';
+      }
+
       function getGamePlayers(game) {
         if(game?.slug==='volt-flight') return Number(game.players_online)||0;
         const count = Number(game?.players_online);
@@ -1091,7 +1099,7 @@
               <div class="game-overlay">
                 <div class="game-top-badges">
                   ${g.is_new === 1 ? `<span class="tag-new">NEW</span>` : ''}
-                  <span class="live-badge">${getGamePlayers(g)}</span>
+                  <span class="live-badge">${g.slug === 'volt-flight' ? esc(flightCountLabel(g)) : getGamePlayers(g)}</span>
                 </div>
                 <div class="game-meta">
                   <div class="game-name">${esc(g.name)}</div>

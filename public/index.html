@@ -3731,7 +3731,7 @@
                 : `<div class="search-result-thumb" style="display:flex;align-items:center;justify-content:center;font-weight:900;font-size:10px;color:var(--accent);">V</div>`}
               <div style="min-width:0;">
                 <div style="font-size:13px;font-weight:800;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(g.name)}</div>
-                <div style="font-size:11px;color:var(--text-secondary);">${escapeHtml(g.provider || 'VoltOn')} • ${escapeHtml(g.players_online || 120)} ${escapeHtml(t('players_label'))}</div>
+                <div style="font-size:11px;color:var(--text-secondary);">${escapeHtml(g.provider || 'VoltOn')} • ${g.slug === 'volt-flight' ? escapeHtml(flightCountLabel(g)) : escapeHtml(g.players_online || 120) + ' ' + escapeHtml(t('players_label'))}</div>
               </div>
             </div>
             <span class="btn btn-accent btn-sm">${escapeHtml(t('play_btn'))}</span>
@@ -3789,6 +3789,14 @@
       }
     }
 
+    function flightCountLabel(game) {
+      const real = Math.max(0, Number(game.players_online) || 0);
+      const simulated = Math.max(0, Math.trunc(Number(game.simulated_players) || 0));
+      const lang = localStorage.getItem('volton_lang') || 'fr';
+      const liveLabel = ({fr:'réel',en:'live',ar:'فعلي'})[lang] || 'live';
+      return real + ' ' + liveLabel + ' · ' + simulated + ' SIM';
+    }
+
     function renderCarousels() {
       const popRow = document.getElementById('popular-row');
       if (popRow) {
@@ -3802,7 +3810,7 @@
                 ? `<img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" loading="lazy" />`
                 : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#1E293B,#0F172A);display:flex;align-items:center;justify-content:center;font-weight:800;padding:8px;text-align:center;">${escapeHtml(g.name)}</div>`}
             </div>
-            <div class="poster-players">${escapeHtml(g.players_online || 180)} ${escapeHtml(t('players_label'))}</div>
+            <div class="poster-players">${g.slug === 'volt-flight' ? escapeHtml(flightCountLabel(g)) : escapeHtml(g.players_online || 180) + ' ' + escapeHtml(t('players_label'))}</div>
           </div>
         `).join('');
       }
@@ -3867,7 +3875,7 @@
           <div class="game-card-pro" onclick="launchNexoBetGame('${escapeHtml(g.slug)}')">
             ${imgTag}
             <div class="game-card-overlay">
-              <span class="game-live-dot">${escapeHtml(g.players_online || 120)}</span>
+              <span class="game-live-dot">${g.slug === 'volt-flight' ? escapeHtml(flightCountLabel(g)) : escapeHtml(g.players_online || 120)}</span>
               <div class="game-card-title-float">${escapeHtml(g.name)}</div>
             </div>
           </div>
@@ -3924,7 +3932,7 @@
         <div class="game-card-pro" onclick="closeModal('generic-modal');launchNexoBetGame('${escapeHtml(g.slug)}')">
           ${g.image_url ? `<img class="game-cover-img" src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" />` : `<div style="width:100%;height:100%;background:#1C2533;"></div>`}
           <div class="game-card-overlay">
-            <span class="game-live-dot">${escapeHtml(g.players_online || 120)}</span>
+            <span class="game-live-dot">${g.slug === 'volt-flight' ? escapeHtml(flightCountLabel(g)) : escapeHtml(g.players_online || 120)}</span>
             <div class="game-card-title-float">${escapeHtml(g.name)}</div>
           </div>
         </div>

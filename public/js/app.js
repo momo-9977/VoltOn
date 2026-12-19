@@ -448,7 +448,7 @@ async function navigate(viewName, param = null) {
                   <div class="game-title">${escHtml(g.name)}</div>
                   <div class="game-meta">
                     <span>${escHtml(g.provider || 'NexoBet')}</span>
-                    <span style="color:var(--success);">● ${Number(g.players_online || 12)}</span>
+                    <span style="color:var(--success);">● ${g.slug === 'volt-flight' ? Math.max(0, Number(g.players_online) || 0) + ' live · ' + Math.max(0, Math.trunc(Number(g.simulated_players) || 0)) + ' SIM' : Number(g.players_online || 12)}</span>
                   </div>
                 </div>
               </div>
