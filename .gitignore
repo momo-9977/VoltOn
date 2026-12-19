@@ -27,3 +27,6 @@ Thumbs.db
 .vscode/
 .idea/
 .env.example
+.env.test
+.env.production
+.env.csa.example

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoltOn — Studios</title>
+<style>
+.csa-view{max-width:1400px;margin:auto;padding:18px;color:var(--text-primary,#ecf6ff);font:inherit}
+
+.csa-view *{box-sizing:border-box}.csa-view h1{margin:0;font-size:clamp(23px,3vw,32px)}.csa-view p{margin:0}
+.csa-heading,.csa-control,.csa-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.csa-view a,.csa-view button,.csa-view input,.csa-view select{color:inherit;font:inherit}
+.csa-view a,.csa-view button{cursor:pointer;text-decoration:none}
+.csa-view button,.csa-view input,.csa-view select,.csa-back{background:#142638;border:1px solid #2c4359;border-radius:9px;padding:10px 14px}
+.csa-view button:disabled{opacity:.5;cursor:not-allowed}.csa-view button.csa-primary{background:#33d6ad;color:#082421;font-weight:750;border-color:transparent}
+.csa-view input[type=search]{flex:1;min-width:160px}.csa-view select{max-width:100%}
+.csa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(162px,1fr));gap:12px;margin:15px 0}
+.csa-card{overflow:hidden;border:1px solid #2a4053;background:#12202f;border-radius:12px;display:flex;flex-direction:column}
+.csa-image{aspect-ratio:16/10;background:linear-gradient(135deg,#172e3d,#1c5650);display:flex;align-items:center;justify-content:center;color:#8bdccd;font-size:24px;font-weight:800;overflow:hidden}
+.csa-image img{width:100%;height:100%;object-fit:cover}.csa-info{padding:11px;display:grid;gap:8px;flex:1}
+.csa-name{font-weight:750;overflow-wrap:anywhere}.csa-muted{color:#9bb1c5;font-size:12px}
+.csa-actions{display:flex;gap:6px;flex-wrap:wrap}.csa-actions button{flex:1;padding:8px 9px;font-size:12px}
+.csa-notice{background:#152738;border:1px solid #28465d;border-radius:10px;padding:13px;margin-bottom:14px;line-height:1.5}
+.csa-stage{background:#0b1722;border:1px solid #294258;border-radius:12px;padding:12px;margin:0 0 15px}
+.csa-stage iframe{width:100%;height:clamp(420px,72dvh,850px);border:0;border-radius:8px;background:#060c13}
+.csa-view [hidden]{display:none!important}
+.csa-consent{display:flex;align-items:flex-start;gap:10px;padding:11px 0;font-size:13px;color:#a9bdce}.csa-consent input{margin-top:3px}
+@media(max-width:480px){.csa-view{padding:12px}.csa-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.csa-info{padding:8px}.csa-view button{padding:8px}.csa-stage{padding:6px}}
+</style>
+</head>
+<body>
+<section class="csa-view" id="csa-view">
+  <div class="csa-heading"><div><h1 id="csa-title">Studios externes</h1><p class="csa-muted" id="csa-sub">CasinoSoftwareAggregator</p></div><a class="csa-back" href="/casino" id="csa-back">← Casino</a></div>
+  <div id="csa-status" class="csa-notice" role="status">Chargement…</div>
+  <div id="csa-controls" hidden>
+    <div class="csa-control"><input id="csa-query" type="search" placeholder="Rechercher un jeu" aria-label="Search"><select id="csa-studios" aria-label="Studio"><option value="">Tous les studios</option></select></div>
+    <label class="csa-consent" id="csa-consent-wrap" hidden><input type="checkbox" id="csa-consent"><span id="csa-consent-text"></span></label>
+  </div>
+  <div class="csa-stage" id="csa-stage" hidden><div class="csa-heading"><strong id="csa-game-title"></strong><button id="csa-close" type="button">Fermer</button></div><iframe id="csa-frame" title="Game" referrerpolicy="no-referrer" allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock" allowfullscreen></iframe></div>
+  <div class="csa-grid" id="csa-grid" aria-live="polite"></div>
+  <div class="csa-pager" id="csa-pager" hidden><button type="button" id="csa-prev">←</button><span id="csa-page"></span><button type="button" id="csa-next">→</button></div>
+</section>
+<script>
+(()=>{
+const root=document.getElementById('csa-view'); if(!root)return;
+const find=id=>root.querySelector('#'+id);
+const lang=localStorage.getItem('volton_lang')||'fr';
+const dict={
+fr:{title:'Studios externes',loading:'Chargement…',disabled:'Service indisponible. Réessayez plus tard.',demo:'Démo',real:'Argent réel',demoOnly:'Mode démo — aucun débit sur votre portefeuille.',live:'Mode réel réservé aux comptes pilotes autorisés. Devise : ',search:'Rechercher un jeu',all:'Tous les studios',close:'Fermer',empty:'Aucun jeu trouvé.',consent:'Je suis majeur et j’accepte la transmission de mon e-mail et téléphone vérifiés au prestataire pour cette session réelle.',verify:'Compte vérifié et autorisé requis.',noDemo:'Démo indisponible',error:'Impossible de démarrer le jeu.',page:'Page'},
+en:{title:'External studios',loading:'Loading…',disabled:'Service unavailable. Try again later.',demo:'Demo',real:'Real money',demoOnly:'Demo mode — your wallet is not charged.',live:'Real mode is limited to approved pilot accounts. Currency: ',search:'Search games',all:'All studios',close:'Close',empty:'No games found.',consent:'I am of legal age and consent to sharing my verified email and phone with the provider for this real session.',verify:'A verified and approved account is required.',noDemo:'Demo unavailable',error:'Unable to start the game.',page:'Page'},
+ar:{title:'ألعاب المزودين',loading:'جاري التحميل…',disabled:'الخدمة غير متاحة حالياً.',demo:'تجريبي',real:'رصيد حقيقي',demoOnly:'الوضع التجريبي لا يخصم من محفظتك.',live:'اللعب الحقيقي للحسابات التجريبية المعتمدة فقط. العملة: ',search:'ابحث عن لعبة',all:'جميع المزودين',close:'إغلاق',empty:'لا توجد ألعاب.',consent:'أؤكد أنني بالغ وأوافق على مشاركة بريدي وهاتفي المؤكدين مع المزود لهذه الجلسة الحقيقية.',verify:'يلزم حساب موثّق ومصرّح له.',noDemo:'غير متاح تجريبياً',error:'تعذر تشغيل اللعبة.',page:'صفحة'}
+}[lang]||null;
+const t=dict||{title:'External studios',loading:'Loading…',disabled:'Service unavailable',demo:'Demo',real:'Real',demoOnly:'Demo mode',live:'Pilot mode: ',search:'Search',all:'All studios',close:'Close',empty:'No games found',consent:'I consent to sharing verified email and phone and confirm I am of legal age.',verify:'Verified account required',noDemo:'No demo',error:'Launch failed',page:'Page'};
+root.dir=lang==='ar'?'rtl':'ltr';
+find('csa-title').textContent=t.title;find('csa-query').placeholder=t.search;find('csa-studios').options[0].textContent=t.all;find('csa-close').textContent=t.close;
+let page=1,total=0,real=false,currency='',active=true,busy=false,seq=0,timer,controller;
+const headers=()=>{const tok=localStorage.getItem('volton_token')||localStorage.getItem('token')||'';return tok?{Authorization:'Bearer '+tok}:{}};
+const notice=s=>{if(active)find('csa-status').textContent=s};
+async function read(url,opts={}){const r=await fetch(url,{cache:'no-store',credentials:'same-origin',...opts});const d=await r.json();if(!r.ok)throw Error(d.error||'CSA_UNAVAILABLE');return d}
+function renderCard(g){
+  const card=document.createElement('article');card.className='csa-card';
+  const pic=document.createElement('div');pic.className='csa-image';pic.textContent='VoltOn';
+  if(g.image){const img=document.createElement('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.alt='';img.src=g.image;img.addEventListener('error',()=>img.remove());pic.appendChild(img)}
+  const info=document.createElement('div');info.className='csa-info';
+  const name=document.createElement('div');name.className='csa-name';name.textContent=g.name;
+  const desc=document.createElement('div');desc.className='csa-muted';desc.textContent=[g.studio,g.category].filter(Boolean).join(' · ');
+  const actions=document.createElement('div');actions.className='csa-actions';
+  const demo=document.createElement('button');demo.type='button';demo.textContent=g.demo?t.demo:t.noDemo;demo.disabled=!g.demo;demo.addEventListener('click',()=>launch(g,true));actions.appendChild(demo);
+  if(real){const btn=document.createElement('button');btn.type='button';btn.className='csa-primary';btn.textContent=t.real;btn.addEventListener('click',()=>launch(g,false));actions.appendChild(btn)}
+  info.append(name,desc,actions);card.append(pic,info);return card;
+}
+async function load(){
+  controller?.abort();controller=new AbortController();const serial=++seq;
+  notice(t.loading);
+  try{
+    const q=new URLSearchParams({q:find('csa-query').value,studio:find('csa-studios').value,page:String(page)});
+    const data=await read('/api/csa/games?'+q,{signal:controller.signal});
+    if(!active||serial!==seq)return;
+    total=data.total;
+    const sel=find('csa-studios'),previous=sel.value;
+    sel.replaceChildren(new Option(t.all,''));for(const name of data.studios)sel.add(new Option(name,name));sel.value=previous;
+    const grid=find('csa-grid');grid.replaceChildren(...data.games.map(renderCard));
+    find('csa-page').textContent=t.page+' '+page+' / '+Math.max(1,Math.ceil(total/48));
+    find('csa-prev').disabled=page===1;find('csa-next').disabled=page*48>=total;find('csa-pager').hidden=total<=48;
+    notice(total===0?t.empty:(real?t.live+currency:t.demoOnly));
+  }catch(e){if(active&&serial===seq&&e.name!=='AbortError')notice(t.disabled+' ('+e.message+')')}
+}
+async function launch(game,demo){
+  if(!active||busy)return;
+  if(!demo&&!find('csa-consent').checked){notice(t.consent);return}
+  const selected=(localStorage.getItem('volton_currency')||'USDT').toUpperCase();
+  if(!demo&&selected!==currency){notice('Select '+currency+' / Sélectionnez '+currency+' / اختر '+currency);return}
+  busy=true;notice(t.loading);
+  try{
+    const data=await read(demo?'/api/csa/demo':'/api/csa/launch',{method:'POST',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify({game_id:game.id,lang,device:matchMedia('(max-width:720px)').matches?'mobile':'desktop',consent:!demo&&find('csa-consent').checked,currency:selected})});
+    if(!active)return;
+    const url=new URL(data.url);
+    if(url.origin!=='https://api.casinosoftwareaggregator.com'||!url.pathname.startsWith('/play/'))throw Error('CSA_INVALID_LAUNCH_URL');
+    find('csa-game-title').textContent=game.name+' — '+(demo?t.demo:t.real+' • '+data.currency);
+    find('csa-frame').src=url.href;find('csa-stage').hidden=false;find('csa-stage').scrollIntoView({block:'start'});
+    notice(demo?t.demoOnly:t.live+currency);
+  }catch(e){notice((e.message==='CSA_REAL_DISABLED'||e.message==='CSA_VERIFIED_CONTACT_REQUIRED'?t.verify:t.error)+' ('+e.message+')')}finally{busy=false}
+}
+find('csa-close').addEventListener('click',()=>{find('csa-frame').removeAttribute('src');find('csa-stage').hidden=true;});
+find('csa-query').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{page=1;load()},650)});
+find('csa-studios').addEventListener('change',()=>{page=1;load()});
+find('csa-prev').addEventListener('click',()=>{if(page>1){page--;load()}});
+find('csa-next').addEventListener('click',()=>{if(page*48<total){page++;load()}});
+window.__voltonCleanupSubpage=()=>{active=false;clearTimeout(timer);controller?.abort();find('csa-frame').removeAttribute('src')};
+(async()=>{try{
+ const status=await read('/api/csa/status',{headers:headers()});if(!active)return;
+ if(!status.enabled){notice(t.disabled);return}
+ real=status.realConfigured;currency=status.currency;find('csa-controls').hidden=false;
+ find('csa-consent-wrap').hidden=!real;find('csa-consent-text').textContent=t.consent;await load();
+}catch{notice(t.disabled)}})();
+})();
+</script>
+</body>
+</html>

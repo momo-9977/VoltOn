@@ -70,7 +70,12 @@ function emitUserEvent(userId, event, payload) {
 }
 
 app.use(cors({origin:false}));
-app.use(express.json({ limit: '25mb' }));
+app.use(express.json({ limit: '25mb', verify(req, res, buf) {
+  if (req.path === '/api/csa/wallet') {
+    if (buf.length > 32768) throw new Error('CSA_BODY_TOO_LARGE');
+    req.csaRawBody = Buffer.from(buf);
+  }
+} }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
 // Helper: Parse cookies without external dependency
@@ -4011,6 +4016,11 @@ app.get(['/api/withdraw/methods', '/api/public/payments-config'], async (req, re
   }
 });
 
+// CSA provider: isolated routes, using the existing session and wallet database.
+const csaProvider = require('./services/csaProvider').mount(app, {
+  authUser, optionalAuthUser, getDb: () => db, emitUserEvent
+});
+
 // Static Files (supports both /page.html and /page)
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
@@ -4061,6 +4071,7 @@ app.use((req, res) => {
 initDB().then(async (database) => {
   db = database;
   await runAutoMigrations();
+  await csaProvider.init();
   await syncFreeSportsFeed(db);
   setInterval(() => syncFreeSportsFeed(db).catch(() => {}), 15 * 60 * 1000);
   server.listen(PORT, () => {
