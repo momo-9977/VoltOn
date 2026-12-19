@@ -68,6 +68,18 @@ function validateMovement(m) {
     typeof m.game_id==='string' && TOKEN.test(m.game_id) &&
     (m.rollback===undefined||typeof m.rollback==='boolean');
 }
+// Explicitly isolated portal balance test; never a real player, debit or credit.
+function portalTestBalance(c,m,env=process.env) {
+  if (!c.enabled || c.real || env.CSA_TEST_MODE!=='true' || !validateMovement(m) ||
+      m.type!=='balance' || m.player_id.startsWith('volt-')) return null;
+  const digest=crypto.createHash('sha256').update(m.player_id).digest('hex');
+  const wanted=(env.CSA_TEST_PLAYER_SHA256||'').trim().toLowerCase();
+  const testId=(env.CSA_TEST_PLAYER_ID||'').trim();
+  if ((wanted && /^[a-f0-9]{64}$/.test(wanted) && wanted===digest) ||
+      (testId && TOKEN.test(testId) && testId===m.player_id))
+    return {status:'OK',balance:12345};
+  return null;
+}
 function movementFingerprint(m) {
   return crypto.createHash('sha256').update(JSON.stringify([m.type,m.player_id,m.currency,m.amount,m.round_id,m.game_id,Boolean(m.rollback)])).digest('hex');
 }
@@ -185,14 +197,40 @@ function mount(app, {authUser,optionalAuthUser,getDb,emitUserEvent}) {
   app.post('/api/csa/wallet',async(req,res)=>{
     const c=cfg();
     try {
-      if (!schemaReady||!verifyWebhook(c,req.headers,req.csaRawBody)) return res.status(200).json({status:'ERROR'});
-      // Parse the exact bytes authenticated by HMAC, not an alternate representation.
+      if(!schemaReady) {
+        console.warn('CSA_WEBHOOK_SCHEMA_NOT_READY');
+        return res.status(200).json({status:'ERROR'});
+      }
+      if(!c.key || !c.secret) {
+        console.warn('CSA_WEBHOOK_KEYS_MISSING');
+        return res.status(200).json({status:'ERROR'});
+      }
+      if(!Buffer.isBuffer(req.csaRawBody)){
+        console.warn('CSA_WEBHOOK_RAW_BODY_MISSING');
+        return res.status(200).json({status:'ERROR'});
+      }
+      if(!verifyWebhook(c,req.headers,req.csaRawBody)){
+        console.warn('CSA_WEBHOOK_SIGNATURE_REJECTED');
+        return res.status(200).json({status:'ERROR'});
+      }
       const m=JSON.parse(req.csaRawBody.toString('utf8'));
-      const testId=(process.env.CSA_TEST_PLAYER_ID||'').trim();
-      if(c.enabled&&!c.real&&testId&&TOKEN.test(testId)&&!testId.startsWith('volt-')&&
-        validateMovement(m)&&m.type==='balance'&&m.player_id===testId)
-        return res.status(200).json({status:'OK',balance:0});
+      if(!validateMovement(m)){
+        console.warn('CSA_WEBHOOK_INVALID_PAYLOAD');
+        return res.status(200).json({status:'ERROR'});
+      }
+      const testReply=portalTestBalance(c,m);
+      if(testReply){
+        console.info('CSA_WEBHOOK_SYNTHETIC_BALANCE_OK');
+        return res.status(200).json(testReply);
+      }
       const out=await applyMovement(getDb().pool,m);
+      if(out.reply.status==='ERROR'){
+        if(c.enabled&&!c.real&&m.type==='balance'&&!m.player_id.startsWith('volt-')){
+          // Only print a hash of the signed synthetic/unknown identifier. No PII, tokens or raw payload.
+          const digest=crypto.createHash('sha256').update(m.player_id).digest('hex');
+          console.warn('CSA_WEBHOOK_UNKNOWN_TEST_PLAYER_SHA256='+digest);
+        }else console.warn('CSA_WEBHOOK_PLAYER_OR_CURRENCY_REJECTED');
+      }
       if(out.changed) emitUserEvent(out.userId,'balance_updated',{currency:out.currency});
       return res.status(200).json(out.reply);
     }catch(e){console.warn('CSA wallet request failed:',e.code||'REJECTED');return res.status(200).json({status:'ERROR'});}
@@ -263,4 +301,4 @@ function mount(app, {authUser,optionalAuthUser,getDb,emitUserEvent}) {
     try {await migrate(getDb().pool);schemaReady=true;}catch(e){console.warn('CSA schema unavailable:',e.code||'MIGRATION_FAILED');}
   }};
 }
-module.exports={mount,verifyWebhook,signedHeaders,validateMovement,movementFingerprint,applyMovement,cleanGame,safeLaunch,call,migrate};
+module.exports={mount,portalTestBalance,verifyWebhook,signedHeaders,validateMovement,movementFingerprint,applyMovement,cleanGame,safeLaunch,call,migrate};

@@ -86,3 +86,16 @@ test('failed history write rolls back both balance and movement record',async()=
  pool.state.failHistory=false;
  assert.equal((await csa.applyMovement(pool,m)).reply.balance,750);
 });
+test('explicit synthetic portal test returns required fixture without real wallet access',()=>{
+ const player_id='test-player';
+ const request={type:'balance',player_id,currency:'USDT'};
+ const hash=crypto.createHash('sha256').update(player_id).digest('hex');
+ const env={CSA_TEST_MODE:'true',CSA_TEST_PLAYER_SHA256:hash};
+ assert.deepEqual(csa.portalTestBalance({...cfg,real:false},request,env),{status:'OK',balance:12345});
+ assert.equal(csa.portalTestBalance({...cfg,real:true},request,env),null);
+ assert.equal(csa.portalTestBalance({...cfg,enabled:false},request,env),null);
+ assert.equal(csa.portalTestBalance(cfg,request,{...env,CSA_TEST_MODE:'false'}),null);
+ assert.equal(csa.portalTestBalance(cfg,{...request,player_id:'different'},env),null);
+ assert.equal(csa.portalTestBalance(cfg,{...m,player_id},env),null);
+ assert.equal(csa.portalTestBalance(cfg,{...request,player_id:'volt-test'},{CSA_TEST_MODE:'true',CSA_TEST_PLAYER_ID:'volt-test'}),null);
+});

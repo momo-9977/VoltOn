@@ -1,0 +1,23 @@
+VoltOn CSA portal test diagnostic — replace ONLY services/csaProvider.js.
+Optional updated tests/csaProvider.test.cjs.
+
+1. Keep CSA_ENABLED=true and CSA_REAL_ENABLED=false.
+2. Deploy this file, and press Send test webhook ONCE in CSA portal.
+3. Look in Render Logs:
+   CSA_WEBHOOK_SCHEMA_NOT_READY: database setup failed; check startup logs.
+   CSA_WEBHOOK_KEYS_MISSING: environment key or secret missing.
+   CSA_WEBHOOK_RAW_BODY_MISSING: original server.js patch is missing or incorrect.
+   CSA_WEBHOOK_SIGNATURE_REJECTED: compare key ID and rotated secret with portal;
+     confirm signing headers and timestamp format with provider; don't disable validation.
+   CSA_WEBHOOK_INVALID_PAYLOAD: vendor payload doesn't match documented shape.
+   CSA_WEBHOOK_UNKNOWN_TEST_PLAYER_SHA256=<64 hex characters>:
+     after confirming you just pressed the vendor's test button, copy only that hash
+     into Render as CSA_TEST_PLAYER_SHA256. Add CSA_TEST_MODE=true. Save and deploy.
+     Then press Send test webhook again.
+   CSA_WEBHOOK_SYNTHETIC_BALANCE_OK: signed synthetic balance test replied with 12345,
+     matching the portal's expected test fixture. This does NOT test live funds.
+4. After testing, set CSA_TEST_MODE=false and remove CSA_TEST_PLAYER_SHA256 and any
+   CSA_TEST_PLAYER_ID. Never use the fixture for real money.
+The fixture is only available with real mode disabled, for exact signed test balance
+requests, and cannot debit/credit or match any real provider player ID (volt- prefix).
+No database changes. No changes to any other files.
