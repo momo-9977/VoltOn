@@ -39,3 +39,5 @@ yarn-error.log*
 # Coverage and cache
 coverage/
 .cache/
+install-flight-count.cjs
+install-flight-combined-count.cjs

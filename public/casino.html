@@ -959,11 +959,23 @@
       }
 
       function flightCountLabel(game) {
-        const real = Math.max(0, Number(game.players_online) || 0);
-        const simulated = Math.max(0, Math.trunc(Number(game.simulated_players) || 0));
-        const lang = localStorage.getItem('volton_lang') || 'fr';
-        const liveLabel = ({fr:'réel',en:'live',ar:'فعلي'})[lang] || 'live';
-        return real + ' ' + liveLabel + ' · ' + simulated + ' SIM';
+        if (game.display_players != null && Number.isFinite(Number(game.display_players))) return Math.max(0, Math.trunc(Number(game.display_players)));
+        return Math.max(0, Math.trunc(Number(game.players_online) || 0)) + Math.max(0, Math.trunc(Number(game.simulated_players) || 0));
+      }
+      function flightCountNoteText() {
+        return ({fr:'VOLT FLIGHT : le compteur inclut des joueurs simulés.',en:'VOLT FLIGHT: the count includes simulated players.',ar:'VOLT FLIGHT: العداد يشمل اللاعبين الافتراضيين.'})[localStorage.getItem('volton_lang') || 'fr'] || 'VOLT FLIGHT: the count includes simulated players.';
+      }
+      function flightCountNotice(container, games) {
+        const id = container.id + '-flight-count-note';
+        let note = document.getElementById(id);
+        if (!games.some(g => g.slug === 'volt-flight')) { note?.remove(); return; }
+        if (!note) {
+          note = document.createElement('p');
+          note.id = id;
+          note.style.cssText = 'font-size:12px;color:var(--text-secondary,#aab9c9);margin:6px 0 10px;';
+          container.before(note);
+        }
+        note.textContent = flightCountNoteText();
       }
 
       function getGamePlayers(game) {
@@ -1078,11 +1090,12 @@
         });
 
         if (sortBy === 'players') {
-          list = [...list].sort((a, b) => getGamePlayers(b) - getGamePlayers(a));
+          list = [...list].sort((a, b) => (b.slug === 'volt-flight' ? flightCountLabel(b) : getGamePlayers(b)) - (a.slug === 'volt-flight' ? flightCountLabel(a) : getGamePlayers(a)));
         } else if (sortBy === 'az') {
           list = [...list].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
         }
 
+        flightCountNotice(grid, list);
         if (!list.length) {
           grid.innerHTML = `<div class="empty-state" data-i18n="casino_no_games">${esc(t('casino_no_games'))}</div>`;
           return;

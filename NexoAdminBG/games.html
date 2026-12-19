@@ -1257,6 +1257,7 @@
       document.getElementById('edit-image').value = g.image_url || '';
       document.getElementById('edit-cats').value = g.categories || g.category || 'slots';
       document.getElementById('edit-players').value = g.players_online ?? 120;
+      document.getElementById('edit-players').previousElementSibling.textContent = g.slug === 'volt-flight' ? 'عدد اللاعبين الافتراضيين (يضاف للعدد الفعلي)' : 'عدد اللاعبين المتصلين (للعرض)';
       document.getElementById('edit-html').value = g.custom_html || '';
       document.getElementById('edit-game-modal').classList.add('open');
     }
@@ -1278,7 +1279,8 @@
 
       const image_url = document.getElementById('edit-image').value.trim();
       const categories = document.getElementById('edit-cats').value.trim() || 'slots';
-      const players_online = Math.max(0, parseInt(document.getElementById('edit-players').value, 10) || 120);
+      const playersInput = parseInt(document.getElementById('edit-players').value, 10);
+      const players_online = Number.isFinite(playersInput) ? Math.max(0, Math.min(2147483647, playersInput)) : 120;
       const custom_html = document.getElementById('edit-html').value;
 
       const saveBtn = document.getElementById('save-adv-btn');

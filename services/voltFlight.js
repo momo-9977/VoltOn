@@ -256,6 +256,7 @@ function mount(app, { authUser, emitUserEvent }) {
         report(e);
       }
     }
+    game.display_players = Math.max(0, Math.trunc(Number(game.players_online) || 0)) + Math.max(0, Math.trunc(Number(game.simulated_players) || 0));
   }
   function route(fn) {
     return async (req, res) => {

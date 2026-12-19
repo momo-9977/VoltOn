@@ -435,6 +435,7 @@ async function navigate(viewName, param = null) {
           <button class="btn btn-sm ${param === 'roulette' ? 'btn-accent' : 'btn-dark'}" onclick="navigate('home','roulette')">Roulette</button>
         </div>
       </div>
+      ${games.some(g => g.slug === 'volt-flight') ? '<p style="font-size:12px;color:var(--text-secondary,#aab9c9);margin:6px 0 10px;">'+escHtml(({fr:'VOLT FLIGHT : le compteur inclut des joueurs simulés.',en:'VOLT FLIGHT: the count includes simulated players.',ar:'VOLT FLIGHT: العداد يشمل اللاعبين الافتراضيين.'})[localStorage.getItem('volton_lang') || 'fr'] || 'VOLT FLIGHT: the count includes simulated players.')+'</p>' : ''}
       ${games.length === 0
         ? '<div class="card" style="color:var(--text-secondary);text-align:center;">Aucun jeu disponible dans cette catégorie pour le moment.</div>'
         : `<div class="games-grid">
@@ -448,7 +449,7 @@ async function navigate(viewName, param = null) {
                   <div class="game-title">${escHtml(g.name)}</div>
                   <div class="game-meta">
                     <span>${escHtml(g.provider || 'NexoBet')}</span>
-                    <span style="color:var(--success);">● ${g.slug === 'volt-flight' ? Math.max(0, Number(g.players_online) || 0) + ' live · ' + Math.max(0, Math.trunc(Number(g.simulated_players) || 0)) + ' SIM' : Number(g.players_online || 12)}</span>
+                    <span style="color:var(--success);">● ${g.slug === 'volt-flight' ? Math.max(0, Math.trunc(Number(g.display_players ?? (Math.max(0, Math.trunc(Number(g.players_online) || 0)) + Math.max(0, Math.trunc(Number(g.simulated_players) || 0)))) || 0)) : Number(g.players_online || 12)}</span>
                   </div>
                 </div>
               </div>
