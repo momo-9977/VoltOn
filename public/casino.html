@@ -959,6 +959,7 @@
       }
 
       function getGamePlayers(game) {
+        if(game?.slug==='volt-flight') return Number(game.players_online)||0;
         const count = Number(game?.players_online);
         return count > 0 ? count : 95;
       }
@@ -1103,6 +1104,14 @@
       };
 
       window.openGame = function (slug) {
+        if(slug==='volt-flight'){
+          if(typeof window.navigateWithGlass==='function' && getToken()){
+            window.navigateWithGlass('game',slug,'play=real');
+          }else{
+            location.assign('/game/volt-flight?play='+(getToken()?'real':'demo'));
+          }
+          return;
+        }
         const g = allGames.find((x) => x.slug === slug);
         if (!g) return;
         const currentToken = getToken();

@@ -582,6 +582,8 @@ app.get(['/game/:slug', '/games/:slug'], (req, res) => {
 });
 
 // ================= PUBLIC & AUTH ROUTES =================
+const voltFlight = require('./services/voltFlight').mount(app, {authUser, emitUserEvent});
+
 app.get('/api/public/bootstrap', async (req, res) => {
   try {
     const publicKeys = ['site_name','platform_name','logo_url','banner_url','banner_link','chat_enabled','maintenance_mode','min_tip_usd','sports_max_bet','sports_max_payout','whatsapp_url','telegram_url','twitter_url','instagram_url','app_download_url','android_app_url','app_url','download_app_url','casino_banner_url','casino_playing_count','sports_playing_count','footer_about','home_sections','sections','usd_to_mad','eur_to_usd'];
@@ -590,6 +592,7 @@ app.get('/api/public/bootstrap', async (req, res) => {
     settingsRows.forEach(r => settings[r.key] = r.value);
 
     const games = await db.all("SELECT * FROM games_catalog WHERE is_active = 1 ORDER BY is_popular DESC, id ASC");
+    await voltFlight.decorate(games.find(g => g.slug === 'volt-flight'));
     const custom_categories = await db.all("SELECT * FROM game_categories ORDER BY id ASC").catch(() => []);
     const promotions = await db.all("SELECT * FROM promotions_cms ORDER BY id ASC");
     const sponsors = await db.all("SELECT * FROM sponsors_cms WHERE is_active = 1 ORDER BY id ASC");
@@ -630,6 +633,7 @@ app.get('/api/public/games/:slug', async (req, res) => {
       "SELECT id, name, slug, category, categories, provider, image_url, players_online, rtp, is_popular, is_new FROM games_catalog WHERE is_active = 1 AND slug != $1 ORDER BY is_popular DESC, id ASC LIMIT 12",
       [slug]
     );
+    await voltFlight.decorate(game);
     res.json({ game, related });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -4168,6 +4172,7 @@ app.use((req, res) => {
 initDB().then(async (database) => {
   db = database;
   await runAutoMigrations();
+  await voltFlight.init(db);
   await syncFreeSportsFeed(db);
   setInterval(() => syncFreeSportsFeed(db).catch(() => {}), 15 * 60 * 1000);
   server.listen(PORT, () => {

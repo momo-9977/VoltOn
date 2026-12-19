@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e1c">
+<title>VOLT FLIGHT · VoltOn Originals</title>
+<link rel="icon" href="jet.svg">
+<link rel="preload" as="image" href="jet.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="sky.js"></script>
+<script defer src="flight.js"></script>
+</head>
+<body>
+<div id="splash"><img src="jet.svg" width="157" alt=""><b>Volt<span>On</span><small> ORIGINALS</small></b><i></i></div>
+<main>
+<header>
+  <div class="brand" dir="ltr"><svg viewBox="0 0 42 32" width="38" height="30" aria-hidden="true"><path fill="#46f3d1" d="M0 4h14l5 10L34 0h8L17 31z"/><path fill="#fff" d="M28 14h12L23 28z"/></svg>VOLT <em>FLIGHT</em></div>
+  <div id="wallet"><span id="mode"></span><strong id="bal" dir="ltr">—</strong></div>
+  <button class="icon" id="sound" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="off" d="m17 10 5 5m0-5-5 5"/><path class="on" d="M17 9q3 3 0 6m2-9q6 6 0 12"/></svg></button>
+  <button class="icon" id="help"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.8"/></svg></button>
+</header>
+<div id="workspace">
+<section class="play">
+  <div class="history"><button class="icon" id="history"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 10 10 0 00-8 4M3 3v5h5m4 0v5l4 2"/></svg></button><div id="chips" dir="ltr"></div></div>
+  <div id="stage">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="flightNo" dir="ltr"><i></i><span id="rid">VF —</span></div>
+    <div class="readout">
+      <div id="phase" role="status"></div>
+      <b id="display" dir="ltr">—</b>
+      <div id="track"><i></i></div>
+    </div>
+    <div id="flash" role="status"></div>
+  </div>
+  <div id="decks"></div>
+</section>
+<aside>
+  <div id="tabs"><button id="all" class="selected" data-t="live"></button><button id="personal" data-t="mine"></button></div>
+  <div id="summary"><span id="counts"></span><label><input type="checkbox" id="sim" checked><span data-t="sim"></span></label></div>
+  <div class="row headings"><span id="who"></span><span data-t="stake"></span><span data-t="out"></span><span data-t="return"></span></div>
+  <div id="feed"></div>
+</aside>
+</div>
+</main>
+<template id="deck">
+  <section class="deck">
+    <div class="deckTop"><b class="lane"></b><small class="coin" dir="ltr">USDT</small>
+      <label class="auto"><input type="checkbox" class="autoToggle"><span>Auto Cash Out</span></label>
+      <label class="target" dir="ltr"><input type="text" inputmode="decimal" value="2.00" maxlength="6" aria-label="Auto Cash Out">×</label>
+    </div>
+    <div class="deckMain">
+      <div class="size">
+        <div class="step" dir="ltr"><button data-step="-1" aria-label="−">−</button><input type="text" maxlength="8" inputmode="decimal" value="1.00"><button data-step="1" aria-label="+">+</button></div>
+        <div class="quick" dir="ltr"><button data-step="half">½</button><button data-step="double">2×</button><button data-step="5">5</button><button data-step="10">10</button></div>
+      </div>
+      <button class="action" disabled><span></span><small dir="ltr"></small></button>
+    </div>
+  </section>
+</template>
+<dialog id="modal"><button id="close" aria-label="Close">×</button><h2></h2><div id="detail"></div></dialog>
+</body>
+</html>
