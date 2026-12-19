@@ -4059,6 +4059,7 @@
             });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || `HTTP_${res.status}`);
+        if (!tok && data.guest_id) localStorage.setItem('volton_guest_support_id', String(data.guest_id));
         inp.value = '';
         const hint = document.getElementById('support-overlay-error');
         if (hint) hint.textContent = '';

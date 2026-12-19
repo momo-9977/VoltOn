@@ -128,7 +128,8 @@ async function settleMatch(db, matchId, winnerSelection, finalScore = null) {
     throw new Error('نتيجة المباراة غير صالحة (يجب أن تكون 1 أو X أو 2 أو VOID)');
   }
 
-  const match = await db.get('SELECT id, status, score FROM sports_matches WHERE id = ?', [id]);
+  return db.transaction(async()=>{
+  const match = await db.get('SELECT id, status, score FROM sports_matches WHERE id = ? FOR UPDATE', [id]);
   if (!match) {
     throw new Error('المباراة غير موجودة');
   }
@@ -139,8 +140,7 @@ async function settleMatch(db, matchId, winnerSelection, finalScore = null) {
   let settledBets = 0;
   let totalPaidOut = 0;
 
-  await db.run('BEGIN TRANSACTION');
-  try {
+  {
     const nextScore = finalScore ? String(finalScore).trim() : match.score;
     await db.run(
       "UPDATE sports_matches SET status = 'finished', result = ?, score = ?, is_live = 0 WHERE id = ?",
@@ -232,7 +232,6 @@ async function settleMatch(db, matchId, winnerSelection, finalScore = null) {
       }
     }
 
-    await db.run('COMMIT');
     return {
       success: true,
       match_id: id,
@@ -240,10 +239,8 @@ async function settleMatch(db, matchId, winnerSelection, finalScore = null) {
       settled_bets: settledBets,
       total_paid_out: Number(totalPaidOut.toFixed(4))
     };
-  } catch (err) {
-    await db.run('ROLLBACK').catch(() => {});
-    throw err;
   }
+  });
 }
 
 module.exports = { syncFreeSportsFeed, settleMatch };

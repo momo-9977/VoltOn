@@ -706,6 +706,10 @@
         }
       };
 
+      function gameFrameOrigin(frame) {
+        if(frame.hasAttribute('srcdoc')) return window.location.origin;
+        try { return new URL(frame.src, window.location.origin).origin; } catch { return ''; }
+      }
       function postGameContext() {
         const frame = document.getElementById('game-frame');
         if (!frame || !frame.contentWindow || !currentGameObj) return;
@@ -717,7 +721,7 @@
               playMode: currentPlayMode,
               currency: activeCur,
               lang: getLang(),
-              token: currentPlayMode === 'real' ? getToken() : '',
+              token: currentPlayMode === 'real' && gameFrameOrigin(frame) === window.location.origin ? getToken() : '',
               limits: {
                 minBet: currentGameObj.min_bet,
                 maxBet: currentGameObj.max_bet,
@@ -725,7 +729,7 @@
                 rtp: currentGameObj.rtp
               }
             },
-            '*'
+            gameFrameOrigin(frame) || window.location.origin
           );
         } catch (e) {}
       }
@@ -776,6 +780,8 @@
           };
         } else if (currentGameObj.game_url || currentGameObj.url) {
           const target = new URL(currentGameObj.game_url || currentGameObj.url, window.location.origin);
+          if(!['https:','http:'].includes(target.protocol)){showStageError('game_unavailable_title','game_unavailable_desc','casino');return;}
+          frame.removeAttribute('srcdoc');
           target.searchParams.set('slug', currentSlug);
           target.searchParams.set('play', currentPlayMode);
           target.searchParams.set('currency', activeCur);
@@ -848,6 +854,8 @@
       }
 
       function onGameMessage(e) {
+        const frame=document.getElementById('game-frame');
+        if(!frame||e.source!==frame.contentWindow||e.origin!==gameFrameOrigin(frame))return;
         if (!e.data || typeof e.data !== 'object') return;
 
         if (e.data.type === 'GAME_READY' || e.data.type === 'REQUEST_INIT') {
@@ -881,7 +889,7 @@
         const frame = document.getElementById('game-frame');
         if (frame && frame.contentWindow) {
           try {
-            frame.contentWindow.postMessage({ type: 'CURRENCY_CHANGE', currency: activeCur }, '*');
+            frame.contentWindow.postMessage({ type: 'CURRENCY_CHANGE', currency: activeCur }, gameFrameOrigin(frame) || window.location.origin);
           } catch (err) {}
         }
       }

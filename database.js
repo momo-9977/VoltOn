@@ -1,5 +1,8 @@
 const { Pool, types } = require('pg');
 const bcrypt = require('bcryptjs');
+const { AsyncLocalStorage } = require('node:async_hooks');
+const transactionContext = new AsyncLocalStorage();
+const queryClient=()=>transactionContext.getStore()?.client||pool;
 
 // تحويل BIGINT (مثل نتائج COUNT و SUM) إلى أرقام JavaScript تلقائياً
 types.setTypeParser(20, (val) => parseInt(val, 10));
@@ -69,21 +72,45 @@ async function initDB() {
 
   dbInstance = {
     pool,
+    deferAfterCommit(fn){
+      const ctx=transactionContext.getStore();
+      if(!ctx)return false;
+      ctx.after.push(fn);return true;
+    },
+    async transaction(fn) {
+      if(transactionContext.getStore())return fn();
+      const client=await pool.connect(), after=[];
+      let result;
+      try {
+        await client.query('BEGIN');
+        await client.query("SET LOCAL lock_timeout = '8s'");
+        await client.query("SET LOCAL statement_timeout = '25s'");
+        // Serialize ledger writers across worker processes; all participants share this lock.
+        await client.query('SELECT pg_advisory_xact_lock(84723019)');
+        result=await transactionContext.run({client,after},fn);
+        if((await client.query('COMMIT')).command!=='COMMIT')throw new Error('TRANSACTION_NOT_COMMITTED');
+      }catch(e){
+        try{await client.query('ROLLBACK')}catch{}
+        throw e;
+      }finally{client.release()}
+      for(const cb of after){try{cb()}catch{}}
+      return result;
+    },
     async query(sql, ...args) {
       const params = normalizeParams(args);
       const pgSql = formatSQL(sql);
-      return await pool.query(pgSql, params);
+      return await queryClient().query(pgSql, params);
     },
     async get(sql, ...args) {
       const params = normalizeParams(args);
       const pgSql = formatSQL(sql);
-      const res = await pool.query(pgSql, params);
+      const res = await queryClient().query(pgSql, params);
       return res.rows[0];
     },
     async all(sql, ...args) {
       const params = normalizeParams(args);
       const pgSql = formatSQL(sql);
-      const res = await pool.query(pgSql, params);
+      const res = await queryClient().query(pgSql, params);
       return res.rows;
     },
     async run(sql, ...args) {
@@ -93,14 +120,14 @@ async function initDB() {
       if (isInsert && !/RETURNING\s+/i.test(pgSql)) {
         pgSql = pgSql.replace(/;\s*$/, '') + ' RETURNING *';
       }
-      const res = await pool.query(pgSql, params);
+      const res = await queryClient().query(pgSql, params);
       return {
         lastID: res.rows && res.rows[0] && res.rows[0].id ? res.rows[0].id : null,
         changes: res.rowCount
       };
     },
     async exec(sql) {
-      await pool.query(sql);
+      await queryClient().query(sql);
     }
   };
 

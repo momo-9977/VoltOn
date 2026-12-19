@@ -17,7 +17,8 @@ try {
 
 module.exports = function registerNexoAdminRoutes(app, { db, io, adminSecret } = {}) {
   const router = express.Router();
-  const SECRET_KEY = adminSecret || process.env.ADMIN_SECRET || process.env.JWT_SECRET || 'NexoBet_NexoAdmin_Secret_2026';
+  const SECRET_KEY = adminSecret || process.env.ADMIN_JWT_SECRET;
+  if(!SECRET_KEY || SECRET_KEY.length<32 || SECRET_KEY===process.env.JWT_SECRET)throw new Error('Configure a distinct ADMIN_JWT_SECRET');
   const FALLBACK_PASS = process.env.ADMIN_PASSWORD || '';
   const FALLBACK_USER = process.env.ADMIN_USERNAME || 'NexoAdmin';
 
@@ -115,7 +116,7 @@ module.exports = function registerNexoAdminRoutes(app, { db, io, adminSecret } =
       if (cleanUser.toLowerCase() === expectedUser.toLowerCase()) {
         if (savedHash?.value && (await bcrypt.compare(cleanPass, savedHash.value))) {
           fallbackValid = true;
-        } else if (cleanPass === FALLBACK_PASS) {
+        } else if (!savedHash?.value && FALLBACK_PASS.length>=12 && cleanPass === FALLBACK_PASS) {
           fallbackValid = true;
         }
       }

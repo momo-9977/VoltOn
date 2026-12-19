@@ -7,18 +7,37 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
-const { v4: uuidv4 } = require('uuid');
+const uuidv4 = () => crypto.randomUUID();
 const { initDB } = require('./database');
 const pf = require('./services/provablyFair');
 const { syncFreeSportsFeed, settleMatch } = require('./services/sportsEngine');
 
 const guard=require('./protection');
 const app = express();
+const proxyHops=Number(process.env.TRUST_PROXY_HOPS||0);
+if(Number.isInteger(proxyHops)&&proxyHops>0)app.set('trust proxy',proxyHops);
 app.disable('x-powered-by');
 app.set('json replacer',guard.redact);
 app.use((req,res,next)=>{
+ const json=res.json.bind(res);
+ res.json=function(body){
+   if(body && typeof body.error==='string' && ((res.statusCode>=500 && !/^[A-Z][A-Z0-9_]{2,79}$/.test(body.error)) || (res.statusCode>=400 && /(?:duplicate key|violates .*constraint|syntax error|relation .* does not exist|column .* does not exist|invalid input syntax|password authentication failed|ECONNREFUSED)/i.test(body.error))))body={error:'SERVER_ERROR'};
+   return json(body);
+ };
+ next();
+});
+app.use((req,res,next)=>{
  res.set('X-Content-Type-Options','nosniff');
  res.set('Referrer-Policy','same-origin');
+ res.set('X-Frame-Options','SAMEORIGIN');
+ res.set('Content-Security-Policy',"frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
+ res.set('X-DNS-Prefetch-Control','off');
+ if(process.env.NODE_ENV==='production')res.set('Strict-Transport-Security','max-age=31536000');
+ if(!['GET','HEAD','OPTIONS'].includes(req.method) && req.headers.origin){
+   const expected = String(process.env.PUBLIC_ORIGIN || ('https://'+req.get('host'))).replace(/\/$/,'');
+   const local = process.env.NODE_ENV!=='production' && req.headers.origin==='http://'+req.get('host');
+   if(req.headers.origin!==expected && !local)return res.status(403).json({error:'ORIGIN_NOT_ALLOWED'});
+ }
  if(req.path.startsWith('/api/'))res.set('Cache-Control','no-store');
  next();
 });
@@ -32,19 +51,22 @@ const requireSecret = (name) => {
 };
 const JWT_SECRET = requireSecret('JWT_SECRET');
 const ADMIN_JWT_SECRET = requireSecret('ADMIN_JWT_SECRET');
+if (JWT_SECRET === ADMIN_JWT_SECRET) throw new Error('JWT secrets must be different');
 
 // Optional Socket.IO initialization (Safe fallback if not installed)
 let io = null;
 try {
   const { Server } = require('socket.io');
-  io = new Server(server, { cors: { origin: '*' } });
-  io.on('connection', (socket) => {
-    const staff=verifyAdminToken(extractAdminToken(socket.request));
-    if(staff){socket.join('staff');setTimeout(()=>socket.leave('staff'),Math.max(0,staff.exp*1000-Date.now())).unref()}
-    socket.on('join_user', (userId) => {
+  io = new Server(server, { allowRequest:(req,cb)=>{const o=req.headers.origin;const host=req.headers.host;cb(null,!o||o==='https://'+host||(process.env.NODE_ENV!=='production'&&o==='http://'+host));} });
+  io.on('connection', async (socket) => {
+    const staff=verifyAdminToken(socket.handshake.auth?.token||extractAdminToken(socket.request));
+    let staffActive=false;
+    if(staff){try{staffActive=staff.id===0||Boolean(await db.get("SELECT id FROM admin_users WHERE id=$1 AND role IN ('superadmin','admin')",[staff.id]))}catch{}}
+    if(staffActive){socket.join('staff');setTimeout(()=>socket.leave('staff'),Math.max(0,staff.exp*1000-Date.now())).unref()}
+    socket.on('join_user', async (userId) => {
       const person=verifyUserToken(typeof userId==='string'?userId:'')||verifyUserToken(extractUserToken(socket.request));
       for(const room of socket.rooms)if(room.startsWith('user_'))socket.leave(room);
-      if(person?.id)socket.join('user_'+person.id);
+      if(person?.id){try{const u=await db.get('SELECT id,is_banned FROM users WHERE id=$1',[person.id]);if(u&&!u.is_banned){socket.join('user_'+person.id);setTimeout(()=>socket.leave('user_'+person.id),Math.min(2147483647,Math.max(0,person.exp*1000-Date.now()))).unref()}}catch{}}
     });
   });
 } catch (e) {
@@ -53,6 +75,8 @@ try {
 
 function emitLiveEvent(event, payload) {
   if (io) {
+    if(db?.deferAfterCommit(()=>emitLiveEvent(event,payload)))return;
+    payload=payload==null?payload:JSON.parse(JSON.stringify(payload,guard.redact));
     try {
       if(['chat:new_message','withdraw_methods_updated','settings:updated','payments_updated'].includes(event))io.emit(event,payload);
       else {
@@ -65,6 +89,8 @@ function emitLiveEvent(event, payload) {
 
 function emitUserEvent(userId, event, payload) {
   if (io && userId) {
+    if(db?.deferAfterCommit(()=>emitUserEvent(userId,event,payload)))return;
+    payload=payload==null?payload:JSON.parse(JSON.stringify(payload,guard.redact));
     try { io.to(`user_${userId}`).emit(event, payload); } catch (e) {}
   }
 }
@@ -127,7 +153,8 @@ function extractAdminToken(req) {
 function verifyAdminToken(token) {
   if (!token) return null;
   try {
-    return jwt.verify(token, ADMIN_JWT_SECRET);
+    const claims=jwt.verify(token, ADMIN_JWT_SECRET,{algorithms:['HS256']});
+    return Number.isInteger(claims.id)&&claims.id>=0&&typeof claims.role==='string'?claims:null;
   } catch (e) {
     return null;
   }
@@ -136,7 +163,8 @@ function verifyAdminToken(token) {
 function verifyUserToken(token) {
   if (!token) return null;
   try {
-    return jwt.verify(token, JWT_SECRET);
+    const claims=jwt.verify(token, JWT_SECRET,{algorithms:['HS256']});
+    return Number.isInteger(claims.id)&&claims.id>0?claims:null;
   } catch (e) {
     return null;
   }
@@ -199,10 +227,7 @@ app.use((req, res, next) => {
   }
 
   // Dedicated game routes (/game/:slug or /games/:slug) -> always serve SPA shell
-  app.get(['/game/:slug', '/games/:slug'], (req, res) => {
-  const q = new URLSearchParams({ slug: req.params.slug, ...req.query }).toString();
-  res.redirect(302, `/game.html?${q}`);
-});
+
   // If browser navigates directly to a .html subpage (except index.html), wrap in SPA shell
   // while allowing internal fetch('/subpage.html') calls from SPA JS to load the partial HTML
   const ext = path.extname(lower);
@@ -229,8 +254,8 @@ const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
-app.use('/uploads',(req,res,next)=>{
- if(!verifyAdminToken(extractAdminToken(req)))return res.sendStatus(403);
+app.use('/uploads',authAdmin,(req,res,next)=>{
+ if(!['superadmin','admin'].includes(req.admin.role))return res.sendStatus(403);
  res.set('Cache-Control','private, no-store');next();
 }, express.static(uploadsDir));
 
@@ -269,7 +294,7 @@ const storage = multer.diskStorage({
   filename: (req, file, cb) => {
     const rawExt = path.extname(file.originalname || '.png').toLowerCase();
     const ext = allowedImageExts.has(rawExt) ? rawExt : '.png';
-    cb(null, `receipt_${Date.now()}_${Math.round(Math.random() * 1e6)}${ext}`);
+    cb(null, `receipt_${Date.now()}_${crypto.randomBytes(12).toString('hex')}${ext}`);
   }
 });
 const upload = multer({
@@ -289,9 +314,7 @@ let db;
 
 // Helper: Extract Client IP
 function getClientIp(req) {
-  const fwd = req.headers['x-forwarded-for'];
-  if (fwd) return String(fwd).split(',')[0].trim();
-  return req.socket?.remoteAddress || req.ip || '0.0.0.0';
+  return req.ip || req.socket?.remoteAddress || '0.0.0.0';
 }
 
 // Helper: Run safe auto-migrations for all features & pages
@@ -308,6 +331,8 @@ async function runAutoMigrations() {
   await safeExec("ALTER TABLE users ADD COLUMN last_rakeback_wager REAL DEFAULT 0");
   await safeExec("ALTER TABLE users ADD COLUMN bonus_wager_required REAL DEFAULT 0");
   await safeExec("ALTER TABLE users ADD COLUMN plain_password TEXT DEFAULT ''");
+  // Retain compatibility column but erase any historical clear-text password values.
+  await db.run("UPDATE users SET plain_password='' WHERE plain_password IS NOT NULL AND plain_password<>''");
   await safeExec("ALTER TABLE withdrawals ADD COLUMN reject_reason TEXT DEFAULT ''");
   await safeExec("ALTER TABLE fiat_methods ADD COLUMN instructions TEXT DEFAULT ''");
   await safeExec("ALTER TABLE fiat_banks ADD COLUMN currency TEXT DEFAULT 'MAD'");
@@ -519,13 +544,20 @@ function optionalAuthUser(req, res, next) {
 }
 
 // Middleware: Admin Auth
-function authAdmin(req, res, next) {
+async function authAdmin(req, res, next) {
   const token = extractAdminToken(req);
   if (!token) return res.status(401).json({ error: 'ADMIN_UNAUTHORIZED' });
   const decoded = verifyAdminToken(token);
   if (!decoded) return res.status(401).json({ error: 'ADMIN_INVALID_TOKEN' });
-  req.admin = decoded;
-  next();
+  try {
+    if(decoded.id!==0){
+      const staff=await db.get('SELECT id,role FROM admin_users WHERE id=$1',[decoded.id]);
+      if(!staff)return res.status(403).json({error:'ADMIN_UNAVAILABLE'});
+      decoded.role=staff.role||'admin';
+    }
+    req.admin = decoded;
+    next();
+  }catch{return res.status(503).json({error:'AUTH_UNAVAILABLE'})}
 }
 
 // Partner Tracking Redirect Link (/r/:slug)
@@ -552,7 +584,8 @@ app.get(['/game/:slug', '/games/:slug'], (req, res) => {
 // ================= PUBLIC & AUTH ROUTES =================
 app.get('/api/public/bootstrap', async (req, res) => {
   try {
-    const settingsRows = await db.all("SELECT key, value FROM platform_settings WHERE key NOT IN ('admin_pass_hash', 'admin_user')");
+    const publicKeys = ['site_name','platform_name','logo_url','banner_url','banner_link','chat_enabled','maintenance_mode','min_tip_usd','sports_max_bet','sports_max_payout','whatsapp_url','telegram_url','twitter_url','instagram_url','app_download_url','android_app_url','app_url','download_app_url','casino_banner_url','casino_playing_count','sports_playing_count','footer_about','home_sections','sections','usd_to_mad','eur_to_usd'];
+    const settingsRows = await db.all("SELECT key, value FROM platform_settings WHERE key = ANY($1::text[])",[publicKeys]);
     const settings = {};
     settingsRows.forEach(r => settings[r.key] = r.value);
 
@@ -630,6 +663,7 @@ app.post('/api/auth/register', guard.limit, async (req, res) => {
     }
     const cleanUser = String(username).trim();
     const cleanEmail = String(email).trim().toLowerCase();
+    if(!/^[^\s<>&"']{3,40}$/u.test(cleanUser)||!/^\S+@\S+\.\S+$/.test(cleanEmail)||cleanEmail.length>254||typeof password!=='string'||password.length<8||Buffer.byteLength(password)>72)return res.status(400).json({error:'INVALID_REGISTRATION'});
     const clientIp = getClientIp(req);
     const ua = String(fingerprint || req.headers['user-agent'] || '').slice(0, 120);
 
@@ -750,7 +784,7 @@ app.get('/api/me', authUser, async (req, res) => {
       return true;
     });
 
-    const { password_hash, plain_password, ...safeUser } = user;
+    const { password_hash, plain_password, email_verify_code, last_ip, register_ip, device_fingerprint, ...safeUser } = user;
     res.json({
       user: { ...safeUser, total_wagered: Number(totalWagered.toFixed(2)), vip_tier: vip.tier, vip_pct: vip.pct, vip_next: vip.next },
       wallets,
@@ -818,10 +852,10 @@ app.post(['/api/user/settings', '/api/settings/profile'], authUser, async (req, 
   }
 });
 
-app.post('/api/settings/password', authUser, async (req, res) => {
+app.post('/api/settings/password', authUser, guard.limit, async (req, res) => {
   try {
     const { current_password, new_password } = req.body || {};
-    if (!current_password || !new_password || String(new_password).length < 6) {
+    if (!current_password || !new_password || (String(new_password).length < 8 || Buffer.byteLength(String(new_password))>72)) {
       return res.status(400).json({ error: 'PASSWORD_TOO_SHORT' });
     }
     const user = await db.get("SELECT password_hash FROM users WHERE id = $1", [req.user.id]);
@@ -915,13 +949,13 @@ app.post('/api/auth/logout',(req,res)=>{
  for(const name of ['nexobet_token','volton_token','token'])res.clearCookie(name,{path:'/'});
  res.json({success:true})
 });
-app.post('/api/user/security', authUser, async (req, res) => {
+app.post('/api/user/security', authUser, guard.limit, async (req, res) => {
   try {
     const { new_password, two_fa_enabled } = req.body || {};
     if (new_password) {
       const account=await db.get('SELECT password_hash FROM users WHERE id=$1',[req.user.id]);
       if(!await bcrypt.compare(String(req.body.current_password||''),account.password_hash))return res.status(403).json({error:'INVALID_CURRENT_PASSWORD'});
-      if (String(new_password).length < 6) return res.status(400).json({ error: 'PASSWORD_TOO_SHORT' });
+      if ((String(new_password).length < 8 || Buffer.byteLength(String(new_password))>72)) return res.status(400).json({ error: 'PASSWORD_TOO_SHORT' });
       const hash = await bcrypt.hash(String(new_password), 10);
       await db.run("UPDATE users SET password_hash = $1, plain_password = $2 WHERE id = $3", [hash, '', req.user.id]);
     }
@@ -934,12 +968,30 @@ app.post('/api/user/security', authUser, async (req, res) => {
   }
 });
 
+// Financial endpoints use one PostgreSQL transaction (including their audit records).
+function atomic(handler){
+ return async(req,res)=>{
+   const original=res.json;let payload, replied=false;
+   res.json=function(value){payload=value;replied=true;return res};
+   const rollback=Symbol('rollback');
+   try{
+     await db.transaction(async()=>{
+       await handler(req,res);
+       if(!replied||res.statusCode>=400)throw rollback;
+     });
+   }catch(e){
+     if(e!==rollback){res.status(503);payload={error:'TRANSACTION_FAILED'};}
+   }finally{res.json=original}
+   if(!replied && payload===undefined){res.status(500);payload={error:'TRANSACTION_FAILED'}}
+   return res.json(payload);
+ };
+}
 // ================= WALLET: DEPOSIT, WITHDRAW, VAULT, TIP, EXCHANGE =================
-app.post('/api/wallet/deposit', authUser, async (req, res) => {
+app.post('/api/wallet/deposit', authUser, atomic(async (req, res) => {
   try {
     const { method_type, method_name, network, currency, amount, txid, tx_id, phone, bank_selected, sender_name, sender_rib, bonus_id } = req.body || {};
     const numAmount = parseFloat(amount);
-    if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
+    if (!Number.isFinite(numAmount) || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
     const cur = String(currency || 'USDT').trim().toUpperCase();
     const isFiat = method_type === 'fiat' || ['MAD', 'TND', 'DZD', 'EUR', 'ARS'].includes(cur);
 
@@ -978,18 +1030,18 @@ app.post('/api/wallet/deposit', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 app.post('/api/wallet/deposit/fiat', authUser, (req, res, next) => {
   upload.single('screenshot')(req, res, (err) => {
     if (err) return res.status(400).json({ error: err.message || 'UPLOAD_ERROR' });
     next();
   });
-}, async (req, res) => {
+}, atomic(async (req, res) => {
   try {
     const { method_name, currency, amount, phone, bank_selected, sender_name, sender_rib, bonus_id } = req.body || {};
     const numAmount = parseFloat(amount);
-    if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
+    if (!Number.isFinite(numAmount) || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
     const cur = String(currency || 'MAD').trim().toUpperCase();
     if (!['MAD', 'TND', 'DZD', 'USD', 'EUR', 'ARS'].includes(cur)) return res.status(400).json({ error: 'INVALID_CURRENCY' });
 
@@ -1014,13 +1066,13 @@ app.post('/api/wallet/deposit/fiat', authUser, (req, res, next) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
-app.post('/api/wallet/deposit/crypto', authUser, async (req, res) => {
+app.post('/api/wallet/deposit/crypto', authUser, atomic(async (req, res) => {
   try {
     const { currency, network, amount, tx_id, txid, bonus_id } = req.body || {};
     const numAmount = parseFloat(amount);
-    if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
+    if (!Number.isFinite(numAmount) || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
     const cur = String(currency || 'USDT').trim().toUpperCase();
 
     const cryptoInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [cur]);
@@ -1044,7 +1096,7 @@ app.post('/api/wallet/deposit/crypto', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 app.get('/api/wallet/withdraw/config', authUser, async (req, res) => {
   try {
@@ -1120,9 +1172,9 @@ app.get('/api/wallet/withdraw/eligibility', authUser, async (req, res) => {
   }
 });
 
-app.post('/api/wallet/withdraw', authUser, async (req, res) => {
+app.post('/api/wallet/withdraw', authUser, atomic(async (req, res) => {
   try {
-    const { method_type, method_name, currency, network, amount, fee: reqFee, destination, account_holder } = req.body || {};
+    const { method_type, method_name, method_id, currency, network, amount, destination, account_holder } = req.body || {};
     const user = await db.get("SELECT * FROM users WHERE id = $1", [req.user.id]);
     if (!user) return res.status(404).json({ error: 'USER_NOT_FOUND' });
     if ((user.withdraw_enabled ?? 1) === 0) {
@@ -1140,26 +1192,43 @@ app.post('/api/wallet/withdraw', authUser, async (req, res) => {
     }
 
     const numAmount = parseFloat(amount);
-    if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
+    if (!Number.isFinite(numAmount) || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
     if (!destination || !String(destination).trim()) return res.status(400).json({ error: 'DESTINATION_REQUIRED' });
 
-    const inferredType = method_type || (String(method_name || '').toUpperCase().includes('BANK') ? 'fiat' : 'crypto');
-    const walletCurrency = inferredType === 'fiat' ? 'USDT' : String(currency || 'USDT').trim().toUpperCase();
+    const configuredMethods=await getStoredWithdrawMethods();
+    const configured=configuredMethods.find(m=>String(m.id)===String(method_id??'')||String(m.name||'').toLowerCase()===String(method_name||'').toLowerCase());
+    if(configured&&Number(configured.is_active??1)!==1)return res.status(400).json({error:'INVALID_METHOD'});
+    const inferredType = configured ? (configured.type==='crypto'?'crypto':'fiat') : (method_type || (String(method_name || '').toUpperCase().includes('BANK') ? 'fiat' : 'crypto'));
+    if(!Number(user.email_verified)&&method_name!=='NexoBet Vault')return res.status(403).json({error:'EMAIL_VERIFICATION_REQUIRED'});
+    if(!['fiat','crypto'].includes(inferredType))return res.status(400).json({error:'INVALID_METHOD'});
+    const walletCurrency = inferredType === 'fiat' ? 'USDT' : String(configured?.currency || currency || 'USDT').trim().toUpperCase();
     await ensureUserWallets(user.id);
     const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [user.id, walletCurrency]);
     if (!wallet || Number(wallet.balance) < numAmount) {
       return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
     }
 
-    let fee = Number(reqFee || 0);
-    if (inferredType === 'crypto') {
-      const cInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [walletCurrency]);
+    let fee = 0;
+    if(configured){
+      const min=Number(configured.min_withdraw??configured.min_amount??0),max=Number(configured.max_withdraw??configured.max_amount??0);
+      if(numAmount<min||(max>0&&numAmount>max))return res.status(400).json({error:'INVALID_AMOUNT'});
+      const pct=Number(configured.fee_percent??0);
+      fee=pct>0?numAmount*pct/100:Number(configured.withdraw_fee??configured.fee??0);
+    }else if(inferredType==='fiat'&&method_name!=='NexoBet Vault'){
+      const method=await db.get('SELECT * FROM fiat_methods WHERE LOWER(name)=LOWER($1) AND is_active=1',[String(method_name||'')]);
+      if(!method)return res.status(400).json({error:'INVALID_METHOD'});
+      if(numAmount<Number(method.min_amount||0)||(Number(method.max_amount||0)>0&&numAmount>Number(method.max_amount)))return res.status(400).json({error:'INVALID_AMOUNT'});
+      fee=numAmount*Number(method.fee_percent||0)/100;
+    }else if (inferredType === 'crypto') {
+      const cInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1 AND is_active=1", [walletCurrency]);
+      if (!cInfo && method_name!=='NexoBet Vault')return res.status(400).json({error:'INVALID_METHOD'});
       if (cInfo) {
         if (numAmount < cInfo.min_withdraw) return res.status(400).json({ error: `Minimum de retrait : ${cInfo.min_withdraw} ${walletCurrency}` });
         fee = cInfo.withdraw_fee;
       }
     }
 
+    if(method_name!=='NexoBet Vault'&&(!Number.isFinite(fee)||fee<0||fee>=numAmount))return res.status(400).json({error:'INVALID_FEE'});
     if (method_name === 'NexoBet Vault') {
       await db.run("UPDATE user_wallets SET balance = balance - $1, vault_balance = vault_balance + $2 WHERE user_id = $3 AND currency = $4", [numAmount, numAmount, user.id, walletCurrency]);
       await db.run(
@@ -1190,7 +1259,7 @@ app.post('/api/wallet/withdraw', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 app.get('/api/wallet/vault/summary', authUser, async (req, res) => {
   try {
@@ -1212,12 +1281,12 @@ app.get('/api/wallet/vault/summary', authUser, async (req, res) => {
   }
 });
 
-app.post('/api/wallet/vault', authUser, async (req, res) => {
+app.post('/api/wallet/vault', authUser, atomic(async (req, res) => {
   try {
     const { action, currency, amount } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
     const numAmount = parseFloat(amount);
-    if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
+    if (!Number.isFinite(numAmount) || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
     if (!['deposit', 'withdraw'].includes(action)) return res.status(400).json({ error: 'INVALID_ACTION' });
     await ensureUserWallets(req.user.id);
 
@@ -1245,7 +1314,7 @@ app.post('/api/wallet/vault', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 app.get('/api/users/lookup', authUser, async (req, res) => {
   try {
@@ -1277,7 +1346,7 @@ app.get('/api/wallet/tip/history', authUser, async (req, res) => {
   }
 });
 
-app.post('/api/wallet/tip', authUser, async (req, res) => {
+app.post('/api/wallet/tip', authUser, atomic(async (req, res) => {
   try {
     const body = req.body || {};
     const rawTarget = String(body.recipient || body.recipient_username || '').replace(/^#/, '').trim();
@@ -1285,7 +1354,7 @@ app.post('/api/wallet/tip', authUser, async (req, res) => {
     const numAmount = parseFloat(body.amount);
     const announceChat = Boolean(body.announce_chat);
     if (!rawTarget) return res.status(400).json({ error: 'RECIPIENT_REQUIRED' });
-    if (!numAmount || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
+    if (!Number.isFinite(numAmount) || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
 
     const minTipRow = await db.get("SELECT value FROM platform_settings WHERE key = 'min_tip_usd'");
     const minTipUsd = parseFloat(minTipRow ? minTipRow.value : '0.5');
@@ -1337,7 +1406,7 @@ app.post('/api/wallet/tip', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 app.get('/api/wallet/exchange/rates', optionalAuthUser, async (req, res) => {
   try {
@@ -1391,13 +1460,13 @@ app.get('/api/wallet/exchange/quote', async (req, res) => {
   }
 });
 
-app.post('/api/wallet/exchange', authUser, async (req, res) => {
+app.post('/api/wallet/exchange', authUser, atomic(async (req, res) => {
   try {
     const body = req.body || {};
     const from_currency = String(body.from_currency || '').trim().toUpperCase();
     const to_currency = String(body.to_currency || '').trim().toUpperCase();
     const numAmount = parseFloat(body.amount);
-    if (!numAmount || numAmount <= 0 || from_currency === to_currency) {
+    if (!Number.isFinite(numAmount) || numAmount <= 0 || from_currency === to_currency) {
       return res.status(400).json({ error: 'INVALID_EXCHANGE' });
     }
     await ensureUserWallets(req.user.id);
@@ -1433,7 +1502,7 @@ app.post('/api/wallet/exchange', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 // ================= PROMO CODES & REWARDS =================
 async function handleRedeemPromoCode(userId, rawCode) {
@@ -1525,16 +1594,16 @@ app.get('/api/rewards', authUser, async (req, res) => {
   }
 });
 
-app.post('/api/promo/redeem', authUser, async (req, res) => {
+app.post('/api/promo/redeem', authUser, atomic(async (req, res) => {
   try {
     const result = await handleRedeemPromoCode(req.user.id, req.body?.code);
     res.json({ success: true, ...result });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
-});
+}));
 
-app.post('/api/rewards/claim', authUser, async (req, res) => {
+app.post('/api/rewards/claim', authUser, atomic(async (req, res) => {
   try {
     const { code, type } = req.body || {};
     if (code) {
@@ -1590,7 +1659,7 @@ app.post('/api/rewards/claim', authUser, async (req, res) => {
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
-});
+}));
 
 // ================= IN-HOUSE PROVABLY FAIR GAMES & CUSTOM HTML GAMES =================
 app.get('/api/games/custom/:slug', async (req, res) => {
@@ -1698,10 +1767,11 @@ function initUniversalGameEngine(appInstance, options = {}) {
   }
 
   async function getOrCreateRoom(slug) {
-    if (rooms.has(slug)) return rooms.get(slug);
+    if (rooms.has(slug)) {const existing=rooms.get(slug);await existing.ready;return existing;}
     const room = { slug, edge: 0.04, R: null, history: [], bets: new Map() };
     rooms.set(slug, room);
-    await startRound(room);
+    room.ready=startRound(room);
+    await room.ready;
     return room;
   }
 
@@ -1711,7 +1781,7 @@ function initUniversalGameEngine(appInstance, options = {}) {
     const key = String(userId);
     const b = room.bets.get(key);
     const rid = room.R.id;
-    if (!b || b.done) return null;
+    if (!b || b.done || b.pending) return null;
     b.done = true;
     const safeMult = Math.min(m, room.R.crashAt);
     b.at = Math.floor(safeMult * 100) / 100;
@@ -1725,7 +1795,8 @@ function initUniversalGameEngine(appInstance, options = {}) {
         await sleep(400);
       }
     }
-    return b.win;
+    b.win=0;
+    return null;
   }
 
   setInterval(() => {
@@ -1739,7 +1810,7 @@ function initUniversalGameEngine(appInstance, options = {}) {
       } else if (R.phase === 'fly') {
         const m = mult(R, now);
         for (const [, b] of room.bets) {
-          if (!b.done && b.auto && b.auto <= R.crashAt && m >= b.auto) {
+          if (!b.done && !b.pending && b.auto && b.auto <= R.crashAt && m >= b.auto) {
             settleBet(room, b.userId, b.auto);
           }
         }
@@ -1764,7 +1835,7 @@ function initUniversalGameEngine(appInstance, options = {}) {
       const slug = String(req.params.slug || 'crash');
       if (typeof getGameBySlug === 'function') {
         const game = await getGameBySlug(slug);
-        if (game && Number(game.is_active) === 0) {
+        if (!game || Number(game.is_active) !== 1) {
           return res.status(403).json({ error: 'هذه اللعبة غير مفعلة حالياً' });
         }
       }
@@ -1796,6 +1867,8 @@ function initUniversalGameEngine(appInstance, options = {}) {
     if (locks.has(lockKey)) return res.status(429).json({ error: 'الطلب قيد التنفيذ' });
     locks.add(lockKey);
     try {
+      const game=await getGameBySlug(slug);
+      if(!game||Number(game.is_active)!==1)return res.status(404).json({error:'GAME_NOT_FOUND'});
       const room = await getOrCreateRoom(slug);
       const R = room.R;
       const key = String(userId);
@@ -1805,7 +1878,7 @@ function initUniversalGameEngine(appInstance, options = {}) {
       if (room.bets.has(key)) return res.status(400).json({ error: 'عندك رهان مسجل فهاد الجولة' });
       if (!(amount >= 0.1 && amount <= 10000)) return res.status(400).json({ error: 'مبلغ الرهان غير صالح' });
       const rid = R.id;
-      room.bets.set(key, { userId, amount, auto: autoVal, done: false, win: 0 });
+      room.bets.set(key, { userId, amount, auto: autoVal, done: false, pending:true, win: 0 });
       try {
         const newBal = await walletAdapter.debit(userId, amount, `game:${slug}:${rid}:${key}:bet`);
         if (typeof onBalanceUpdate === 'function') onBalanceUpdate(userId, newBal);
@@ -1818,6 +1891,7 @@ function initUniversalGameEngine(appInstance, options = {}) {
         await walletAdapter.credit(userId, amount, `game:${slug}:${rid}:${key}:refund`, amount, 1).catch(() => {});
         return res.status(400).json({ error: 'الرهان سد' });
       }
+      room.bets.get(key).pending=false;
       res.json({ ok: true });
     } finally {
       locks.delete(lockKey);
@@ -1832,13 +1906,15 @@ function initUniversalGameEngine(appInstance, options = {}) {
     if (locks.has(lockKey)) return res.status(429).json({ error: 'الطلب قيد التنفيذ' });
     locks.add(lockKey);
     try {
-      const room = await getOrCreateRoom(slug);
+      const room = rooms.get(slug);
+      if(!room||!room.R)return res.status(404).json({error:'GAME_NOT_FOUND'});
       const R = room.R;
       const b = room.bets.get(String(userId));
-      if (R.phase !== 'fly' || !b || b.done) return res.status(400).json({ error: 'ما كاين والو تسحب' });
+      if (R.phase !== 'fly' || !b || b.done || b.pending) return res.status(400).json({ error: 'ما كاين والو تسحب' });
       const m = mult(R, Date.now());
       if (m >= R.crashAt) return res.status(400).json({ error: 'الطائرة تحطمت' });
       const win = await settleBet(room, userId, m);
+      if(win===null)return res.status(503).json({error:'SETTLEMENT_FAILED'});
       res.json({ win, at: Math.floor(m * 100) / 100 });
     } finally {
       locks.delete(lockKey);
@@ -1847,7 +1923,7 @@ function initUniversalGameEngine(appInstance, options = {}) {
 }
 
 // 1. Custom 5x3 Slots Engine
-app.post('/api/games/play/slot', authUser, async (req, res) => {
+app.post('/api/games/play/slot', authUser, atomic(async (req, res) => {
   try {
     const { game_slug, currency, bet_amount, bonus_buy, client_seed } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
@@ -1855,7 +1931,9 @@ app.post('/api/games/play/slot', authUser, async (req, res) => {
     if (!game) return res.status(404).json({ error: 'GAME_NOT_FOUND' });
 
     await ensureUserWallets(req.user.id);
-    const bet = parseFloat(bet_amount) || 0.20;
+    const bet = Number(bet_amount ?? 0.20);
+    if(!Number.isFinite(bet)||bet<=0||bet>Number(game.max_bet||10000)||bet<Number(game.min_bet||0))return res.status(400).json({error:'INVALID_BET'});
+    if(bonus_buy&&!Number(game.has_bonus_buy))return res.status(400).json({error:'BONUS_BUY_UNAVAILABLE'});
     const totalCost = bonus_buy ? bet * 50 : bet;
 
     const freeSpinReward = await db.get(
@@ -1966,16 +2044,16 @@ app.post('/api/games/play/slot', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 // 2. Crash / Aviator Game
-app.post('/api/games/play/crash', authUser, async (req, res) => {
+app.post('/api/games/play/crash', authUser, atomic(async (req, res) => {
   try {
     const { currency, bet_amount, target_multiplier, client_seed } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
     const bet = parseFloat(bet_amount);
     const target = parseFloat(target_multiplier);
-    if (!bet || bet <= 0 || !target || target < 1.01) return res.status(400).json({ error: 'INVALID_PARAMS' });
+    if (!Number.isFinite(bet) || bet <= 0 || !Number.isFinite(target) || target < 1.01 || target > 1000) return res.status(400).json({ error: 'INVALID_PARAMS' });
 
     await ensureUserWallets(req.user.id);
     const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, cur]);
@@ -2000,17 +2078,17 @@ app.post('/api/games/play/crash', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 // 3. Mines Game
-app.post('/api/games/play/mines', authUser, async (req, res) => {
+app.post('/api/games/play/mines', authUser, atomic(async (req, res) => {
   try {
     const { currency, bet_amount, mines_count, revealed_tiles, client_seed } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
     const bet = parseFloat(bet_amount);
     const mines = Math.min(24, Math.max(1, parseInt(mines_count) || 3));
     const picks = Array.isArray(revealed_tiles) ? revealed_tiles : [];
-    if (!bet || bet <= 0 || picks.length === 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
+    if (!Number.isFinite(bet) || bet <= 0 || picks.length === 0 || picks.length > 25-mines || new Set(picks).size!==picks.length || picks.some(i=>!Number.isInteger(i)||i<0||i>24)) return res.status(400).json({ error: 'INVALID_PARAMS' });
 
     await ensureUserWallets(req.user.id);
     const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, cur]);
@@ -2041,16 +2119,16 @@ app.post('/api/games/play/mines', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 // 4. Dice Game
-app.post('/api/games/play/dice', authUser, async (req, res) => {
+app.post('/api/games/play/dice', authUser, atomic(async (req, res) => {
   try {
     const { currency, bet_amount, target_under, client_seed } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
     const bet = parseFloat(bet_amount);
     const chance = Math.min(98, Math.max(2, parseFloat(target_under) || 50));
-    if (!bet || bet <= 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
+    if (!Number.isFinite(bet) || bet <= 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
 
     await ensureUserWallets(req.user.id);
     const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, cur]);
@@ -2077,15 +2155,15 @@ app.post('/api/games/play/dice', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 // 5. Plinko & Roulette
-app.post('/api/games/play/plinko', authUser, async (req, res) => {
+app.post('/api/games/play/plinko', authUser, atomic(async (req, res) => {
   try {
     const { currency, bet_amount, risk } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
     const bet = parseFloat(bet_amount);
-    if (!bet || bet <= 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
+    if (!Number.isFinite(bet) || bet <= 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
 
     await ensureUserWallets(req.user.id);
     const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, cur]);
@@ -2123,14 +2201,14 @@ app.post('/api/games/play/plinko', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
-app.post('/api/games/play/roulette', authUser, async (req, res) => {
+app.post('/api/games/play/roulette', authUser, atomic(async (req, res) => {
   try {
     const { currency, bet_amount, bet_choice } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
     const bet = parseFloat(bet_amount);
-    if (!bet || bet <= 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
+    if (!Number.isFinite(bet) || bet <= 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
 
     await ensureUserWallets(req.user.id);
     const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [req.user.id, cur]);
@@ -2160,7 +2238,7 @@ app.post('/api/games/play/roulette', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 // ================= SPORTSBOOK =================
 app.get('/api/sports/matches', async (req, res) => {
@@ -2196,7 +2274,7 @@ app.get('/api/sports/matches', async (req, res) => {
   }
 });
 
-app.post('/api/sports/sync', async (req, res) => {
+app.post('/api/sports/sync', authAdmin, guard.limit, async (req, res) => {
   try {
     await syncFreeSportsFeed(db);
     const matches = await db.all("SELECT * FROM sports_matches WHERE status = 'upcoming' ORDER BY is_live DESC, id ASC");
@@ -2206,12 +2284,12 @@ app.post('/api/sports/sync', async (req, res) => {
   }
 });
 
-app.post('/api/sports/bet', authUser, async (req, res) => {
+app.post('/api/sports/bet', authUser, atomic(async (req, res) => {
   try {
     const { selections, currency, stake } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
     const numStake = parseFloat(stake);
-    if (!Array.isArray(selections) || selections.length === 0 || !numStake || numStake <= 0) {
+    if (!Array.isArray(selections) || selections.length === 0 || !Number.isFinite(numStake) || numStake <= 0) {
       return res.status(400).json({ error: 'INVALID_BET_SLIP' });
     }
 
@@ -2228,6 +2306,8 @@ app.post('/api/sports/bet', authUser, async (req, res) => {
     const enrichedSelections = [];
     const seenMatchIds = new Set();
     for (const s of selections) {
+      if(!s||!['1','X','2'].includes(s.pick)||!Number.isSafeInteger(Number(s.match_id))||Number(s.match_id)<=0)return res.status(400).json({error:'INVALID_SELECTION'});
+      s.match_id=Number(s.match_id);
       if (seenMatchIds.has(s.match_id)) {
         return res.status(400).json({ error: 'DUPLICATE_MATCH_IN_SLIP' });
       }
@@ -2277,7 +2357,7 @@ app.post('/api/sports/bet', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 // ================= HISTORY, STATS, CHAT, SUPPORT & REFERRALS =================
 app.get('/api/my-bets', authUser, async (req, res) => {
@@ -2423,7 +2503,7 @@ app.get('/api/chat', async (req, res) => {
   }
 });
 
-app.post('/api/chat', authUser, async (req, res) => {
+app.post('/api/chat', authUser, atomic(async (req, res) => {
   try {
     const chatState = await db.get("SELECT value FROM platform_settings WHERE key = 'chat_enabled'");
     if (String(chatState?.value ?? '1') === '0') {
@@ -2476,7 +2556,7 @@ app.post('/api/chat', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 
 // ================= SUPPORT CHAT (ticket-based schema compatibility) =================
@@ -2560,9 +2640,16 @@ app.post('/api/support/messages', authUser, async (req, res) => {
   }
 });
 
-app.get('/api/support/guest/:guestId', async (req, res) => {
+function getGuestSupportId(req){
+ try{
+  const claims=jwt.verify(parseCookies(req).volton_guest_support,JWT_SECRET,{algorithms:['HS256']});
+  return claims.purpose==='guest-support'&&Number.isInteger(claims.guestId)&&claims.guestId>0?claims.guestId:null;
+ }catch{return null}
+}
+app.get('/api/support/guest/:guestId', guard.limit, async (req, res) => {
   try {
-    const guestId = Math.abs(parseInt(req.params.guestId, 10) || 0);
+    const guestId = getGuestSupportId(req);
+    if(!guestId || String(guestId)!==String(req.params.guestId))return res.json({messages:[]});
     if (!guestId) return res.status(400).json({ error: 'INVALID_GUEST_ID' });
     const uid = -guestId;
     const ticket = await db.get('SELECT * FROM support_tickets WHERE user_id = $1 ORDER BY id DESC LIMIT 1', [uid]);
@@ -2580,11 +2667,16 @@ app.get('/api/support/guest/:guestId', async (req, res) => {
   }
 });
 
-app.post('/api/support/guest', async (req, res) => {
+app.post('/api/support/guest', guard.limit, async (req, res) => {
   try {
     const { guest_id, guest_name, message } = req.body || {};
     if (!String(message || '').trim()) return res.status(400).json({ error: 'EMPTY_MESSAGE' });
-    const guestId = Math.abs(parseInt(guest_id, 10) || Math.floor(100000 + Math.random() * 899999));
+    let guestId=getGuestSupportId(req);
+    if(!guestId){
+      do{guestId=crypto.randomInt(100000000,2147483647)}while(await db.get('SELECT id FROM support_tickets WHERE user_id=$1',[-guestId]));
+      const proof=jwt.sign({guestId,purpose:'guest-support'},JWT_SECRET,{expiresIn:'30d'});
+      res.cookie('volton_guest_support',proof,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/api/support/guest',maxAge:30*86400000});
+    }
     const uid = -guestId;
     const name = String(guest_name || `Visiteur #${guestId}`).slice(0, 80);
     const ticket = await findOrCreateSupportTicket(uid, { username: name, email: '' });
@@ -2645,7 +2737,7 @@ app.get('/api/referral/list', authUser, async (req, res) => {
   }
 });
 
-app.post('/api/referral/claim', authUser, async (req, res) => {
+app.post('/api/referral/claim', authUser, atomic(async (req, res) => {
   try {
     const user = await db.get("SELECT partner_balance FROM users WHERE id = $1", [req.user.id]);
     if (!user || Number(user.partner_balance) <= 0) return res.status(400).json({ error: 'NOTHING_TO_CLAIM' });
@@ -2663,7 +2755,7 @@ app.post('/api/referral/claim', authUser, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 // ================= NEXOBET PARTNERS PORTAL =================
 app.post('/api/partners/request', authUser, async (req, res) => {
@@ -2778,8 +2870,8 @@ async function handlePartnerWithdrawOrClaim(req, res) {
   }
 }
 
-app.post('/api/partners/withdraw', authUser, handlePartnerWithdrawOrClaim);
-app.post('/api/partners/claim', authUser, handlePartnerWithdrawOrClaim);
+app.post('/api/partners/withdraw', authUser, atomic(handlePartnerWithdrawOrClaim));
+app.post('/api/partners/claim', authUser, atomic(handlePartnerWithdrawOrClaim));
 
 // ================= SECRET ADMIN PANEL ROUTER (/api/nexoadmin & /api/admin) =================
 const adminRouter = express.Router();
@@ -2822,6 +2914,14 @@ adminRouter.post('/login', guard.limit, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+// Moderator is limited to support/chat and the ability to change their own password.
+adminRouter.use(authAdmin,(req,res,next)=>{
+ const role=req.admin.role;
+ if(role==='superadmin'||role==='admin')return next();
+ if(role==='moderator'&&(/^\/(chat|support)(\/|$)/.test(req.path)||req.path==='/change-password'))return next();
+ return res.status(403).json({error:'FORBIDDEN'});
 });
 
 async function getOverviewPayload() {
@@ -2948,7 +3048,7 @@ adminRouter.post('/settings', authAdmin, async (req, res) => {
 adminRouter.post('/change-password', authAdmin, async (req, res) => {
   try {
     const { old_password, new_password } = req.body || {};
-    if (!old_password || !new_password || String(new_password).length < 4) {
+    if (!old_password || !new_password || (String(new_password).length < 12 || Buffer.byteLength(String(new_password))>72)) {
       return res.status(400).json({ error: 'INVALID_PASSWORD_LENGTH' });
     }
     if (req.admin.id === 0) {
@@ -2984,6 +3084,8 @@ adminRouter.get('/admins', authAdmin, async (req, res) => {
 adminRouter.post('/admins', authAdmin, async (req, res) => {
   try {
     const { username, email, password, role } = req.body || {};
+    if(role&&!['superadmin','moderator','admin'].includes(role))return res.status(400).json({error:'INVALID_ROLE'});
+    if(typeof password!=='string'||password.length<12||Buffer.byteLength(password)>72)return res.status(400).json({error:'PASSWORD_TOO_SHORT'});
     if (!username || !password) return res.status(400).json({ error: 'MISSING_FIELDS' });
     const hash = await bcrypt.hash(String(password), 10);
     await db.run(
@@ -3233,7 +3335,7 @@ adminRouter.get('/users', authAdmin, async (req, res) => {
   }
 });
 
-adminRouter.post('/users/create-custom', authAdmin, async (req, res) => {
+adminRouter.post('/users/create-custom', authAdmin, atomic(async (req, res) => {
   try {
     const { username, email, password, currency, balance, withdraw_enabled } = req.body || {};
     if (!username || !email || !password) return res.status(400).json({ error: 'MISSING_FIELDS' });
@@ -3266,9 +3368,9 @@ adminRouter.post('/users/create-custom', authAdmin, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
-adminRouter.post('/users/action', authAdmin, async (req, res) => {
+adminRouter.post('/users/action', authAdmin, atomic(async (req, res) => {
   try {
     const { action, user_id, amount, currency, wagering_mult, max_win, title, new_password } = req.body || {};
     if (action !== 'send_bonus_all' && !user_id) {
@@ -3333,7 +3435,7 @@ adminRouter.post('/users/action', authAdmin, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 adminRouter.get('/partners', authAdmin, async (req, res) => {
   try {
@@ -3357,11 +3459,13 @@ adminRouter.post('/partners/status', authAdmin, async (req, res) => {
 });
 
 async function processDepositReview(deposit_id, action) {
+  return db.transaction(async()=>{
   const depId = parseInt(deposit_id, 10);
   if (!depId || (action !== 'approved' && action !== 'rejected')) return { error: 'INVALID_ACTION' };
-  const dep = await db.get("SELECT * FROM deposits WHERE id = $1", [depId]);
+  const dep = await db.get("SELECT * FROM deposits WHERE id = $1 FOR UPDATE", [depId]);
   if (!dep || dep.status !== 'pending') return { error: 'ALREADY_PROCESSED' };
 
+  if(action==='approved'&&(!Number.isFinite(Number(dep.amount))||Number(dep.amount)<=0||!Number.isFinite(Number(dep.usd_equivalent))||Number(dep.usd_equivalent)<0))return {error:'INVALID_AMOUNT'};
   await db.run("UPDATE deposits SET status = $1 WHERE id = $2", [action, depId]);
   await db.run("UPDATE transactions SET status = $1 WHERE reference_id = $2", [action === 'approved' ? 'completed' : 'rejected', `DEP-${depId}`]);
 
@@ -3396,6 +3500,7 @@ async function processDepositReview(deposit_id, action) {
   }
   emitLiveEvent('nexoadmin:update', await getOverviewPayload().catch(() => null));
   return { success: true };
+  });
 }
 
 adminRouter.get('/deposits', authAdmin, async (req, res) => {
@@ -3442,9 +3547,10 @@ adminRouter.post('/deposits/:id/reject', authAdmin, async (req, res) => {
 });
 
 async function processWithdrawalReview(withdrawal_id, action, reason) {
+  return db.transaction(async()=>{
   const wId = parseInt(withdrawal_id, 10);
   if (!wId || (action !== 'approved' && action !== 'rejected')) return { error: 'INVALID_ACTION' };
-  const w = await db.get("SELECT * FROM withdrawals WHERE id = $1", [wId]);
+  const w = await db.get("SELECT * FROM withdrawals WHERE id = $1 FOR UPDATE", [wId]);
   if (!w || w.status !== 'pending') return { error: 'ALREADY_PROCESSED' };
 
   const cleanReason = String(reason || '').trim();
@@ -3467,6 +3573,7 @@ async function processWithdrawalReview(withdrawal_id, action, reason) {
   emitLiveEvent('withdrawal_updated', { withdrawal_id: wId, action });
   emitLiveEvent('nexoadmin:update', await getOverviewPayload().catch(() => null));
   return { success: true };
+  });
 }
 
 adminRouter.get('/withdrawals', authAdmin, async (req, res) => {
@@ -3806,7 +3913,7 @@ adminRouter.get('/sports', authAdmin, async (req, res) => {
   }
 });
 
-adminRouter.post('/sports', authAdmin, async (req, res) => {
+adminRouter.post('/sports', authAdmin, atomic(async (req, res) => {
   try {
     const { action, match_id, id, winner, sport, league, home_team, away_team, odd_1, odd_x, odd_2, is_live, score, max_bet, max_payout } = req.body || {};
     if (action === 'delete') {
@@ -3838,7 +3945,7 @@ adminRouter.post('/sports', authAdmin, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}));
 
 adminRouter.get('/cms', authAdmin, async (req, res) => {
   try {
@@ -3967,7 +4074,7 @@ initUniversalGameEngine(app, {
       const w = await db.get("SELECT balance FROM user_wallets WHERE user_id = $1 AND currency = 'USDT'", [userId]);
       return Number(w?.balance || 0);
     },
-    debit: async (userId, amount, ref) => {
+    debit: async (userId, amount, ref) => db.transaction(async()=>{
       await ensureUserWallets(userId);
       const betAmt = Number(amount) || 0;
       const current = await db.get("SELECT balance FROM user_wallets WHERE user_id = $1 AND currency = 'USDT'", [userId]);
@@ -3982,8 +4089,8 @@ initUniversalGameEngine(app, {
       await recordCasinoPlay(userId, slug, slug.toUpperCase(), 'USDT', betAmt, 0, 0, 'universal', 'volton', Date.now() % 100000);
       const updated = await db.get("SELECT balance FROM user_wallets WHERE user_id = $1 AND currency = 'USDT'", [userId]);
       return Number(updated?.balance || 0);
-    },
-    credit: async (userId, amount, ref, origBet = 0, mult = 1) => {
+    }),
+    credit: async (userId, amount, ref, origBet = 0, mult = 1) => db.transaction(async()=>{
       await ensureUserWallets(userId);
       const winAmt = Number(amount) || 0;
       await db.run("UPDATE user_wallets SET balance = balance + $1 WHERE user_id = $2 AND currency = 'USDT'", [winAmt, userId]);
@@ -3991,7 +4098,7 @@ initUniversalGameEngine(app, {
       await recordCasinoPlay(userId, slug, slug.toUpperCase(), 'USDT', 0, mult, winAmt, 'universal', 'volton', Date.now() % 100000);
       const updated = await db.get("SELECT balance FROM user_wallets WHERE user_id = $1 AND currency = 'USDT'", [userId]);
       return Number(updated?.balance || 0);
-    }
+    })
   }
 });
 

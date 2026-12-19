@@ -1,29 +1,19 @@
-# مجلد الحزم
 node_modules/
-
-# ملفات متغيرات البيئة والأسرار
 .env
-.env.local
-.env.*.local
-
-# قواعد بيانات SQLite المحلية وملفاتها المؤقتة
-*.sqlite
-*.sqlite3
-*.db
-*.db-shm
-*.db-wal
-
-# تجاهل الملفات المرفوعة أثناء التجربة مع الحفاظ على المجلد فارغاً عبر gitkeep
+.env.*
+!.env.example
+*.db*
+*.sqlite*
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
 uploads/*
 !uploads/.gitkeep
-
-# ملفات النظام والسجلات المؤقتة
 logs/
 *.log
-npm-debug.log*
-yarn-error.log*
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-.env.example
