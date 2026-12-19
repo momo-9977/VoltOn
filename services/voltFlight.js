@@ -245,6 +245,7 @@ function mount(app, { authUser, emitUserEvent }) {
     if (game?.slug !== SLUG) return;
     game.game_url = '/volt-flight/index.html';
     game.custom_html = '';
+    game.simulated_players = Number(game.players_online || 0);
     game.players_online = '0';
     if (ready) {
       try {

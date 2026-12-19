@@ -378,6 +378,22 @@
     'سلمى|ياسين|نوال|أمين|أيوب|مها|مروان|لينا|إلياس|أنس|ريم|آدم|نورة|يوسف|هبة|ميّ|علي|ليلى|زيد|أروى|ريان|هشام|ماهر|ريان_أطلس|Amira|Hana|Mila|Élodie|Alejo|Sandro|Mika|Aiko|Camilo|Marina|Kenji|Alba|Bora|Luka|Riko|Maxime|Yun|Pedro|Hamza|Arjun|Selin|Jules|Sofía|Kai|Tiago|Niko|Inez|İpek|Nadia|Leandro|Nora|Haruto|Vera|Minh|Dani|Yara|Khalil|Otto|Asha|Omar|Emre|Sora|Luca|Noé|Yuki|Nina|Basma|Rami|Nour|Avery|Mateo|Noor|Tomás|İrem|Amal|YaraSky|Sana|Léa|Dima|Rafa|Andrei|Taiga|Jin|Lucía|Kenza|Noa|Selma|Leo|Mouna|Ismaël|Alya|Inès|Max|Isa|Milo|Malik|Adil|Lara|Adam|Joon|Kian|Ayşe|Zoé|Sami'.split(
       '|',
     );
+  let configured = 0;
+  async function syncSimCount() {
+    try {
+      if (document.hidden) return;
+      const response = await fetch('/api/public/games/volt-flight', {
+        cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(7000)
+      });
+      if (!response.ok) return;
+      const value = Number((await response.json()).game?.simulated_players);
+      if (Number.isSafeInteger(value) && value >= 0 && value !== configured) {
+        configured = value;
+        feedKey = '';
+        renderFeed();
+      }
+    } catch {} // Retain last verified count on a transient network failure.
+  }
   function bots() {
     if (!$('#sim').checked) return [];
     if (simRound !== s.id) {
@@ -399,7 +415,7 @@
         };
       });
     }
-    const count = Math.min(100, s.count || 4 + ((s.id * 137) % 9)),
+    const count = Math.min(100, configured),
       clock = now(),
       x = factor();
     return simRows
@@ -434,7 +450,7 @@
     if (key === feedKey) return;
     feedKey = key;
     $('#summary').style.display = personal ? 'none' : 'flex';
-    $('#counts').textContent = s.count + ' ' + t('real') + ' · ' + sim.length + ' ' + t('virtual');
+    $('#counts').textContent = s.count + ' ' + t('real') + ' · ' + configured + ' ' + t('virtual');
     $('#who').textContent = t(personal ? 'round' : 'who');
     const nodes = rows.map((b) => {
       const row = document.createElement('div');
@@ -725,6 +741,8 @@
     if (['volton_token', 'token'].includes(e.key) && account) location.reload();
   });
   translate();
+  syncSimCount();
+  setInterval(syncSimCount, 15000);
   tell('GAME_READY');
   poll();
   requestAnimationFrame(animation);
