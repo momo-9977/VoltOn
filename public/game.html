@@ -649,11 +649,11 @@
         const btnDemo = document.getElementById('btn-mode-demo');
         const demoChip = document.getElementById('demo-wallet-chip');
         const modeWrap = document.getElementById('mode-switch-wrap');
-        if(currentSlug==='volt-flight' && btnReal){
+        if(['volt-flight','volt-mines'].includes(currentSlug) && btnReal){
           btnReal.removeAttribute('data-i18n');
           btnReal.textContent=({ar:'رصيد الحساب',fr:'Compte',en:'Account'})[getLang()]||'Account';
           const vp=document.getElementById('iframe-viewport');
-          if(vp)vp.style.minHeight='570px';
+          if(vp)vp.style.minHeight=currentSlug==='volt-mines'?(vp.clientWidth<=760?'740px':'560px'):'570px';
           const fair=document.querySelector('#game-stage-card .fair-badge');
           if(fair)fair.style.display='none';
         }
@@ -852,7 +852,7 @@
       };
 
       function syncShellWallets() {
-        if(currentSlug==='volt-flight' && typeof window.refreshUserWalletsOnly==='function')window.refreshUserWalletsOnly();
+        if(['volt-flight','volt-mines'].includes(currentSlug) && typeof window.refreshUserWalletsOnly==='function')window.refreshUserWalletsOnly();
         if (typeof window.refreshUserWallets === 'function') {
           window.refreshUserWallets();
         }
@@ -919,7 +919,7 @@
       }
 
       function onShellLangChange() {
-        if(currentSlug==='volt-flight')updateModeUI();
+        if(['volt-flight','volt-mines'].includes(currentSlug))updateModeUI();
         applyLanguage();
         postGameContext();
       }
@@ -964,6 +964,13 @@
             currentGameObj = gData.game || gData || currentGameObj;
           }
 
+          if(!currentGameObj && currentSlug==='volt-mines' && currentToken && currentPlayMode==='real'){
+            const pending = await fetch('/api/volt-mines/state',{cache:'no-store',headers});
+            if(pending.ok){
+              const oldRound = (await pending.json()).round;
+              if(oldRound?.status==='open') currentGameObj={name:'VOLT MINES',slug:'volt-mines',provider:'VoltOn Originals',rtp:oldRound.rtp/100,game_url:'/volt-mines/index.html',is_active:1,allow_demo:0};
+            }
+          }
           const titleEl = document.getElementById('stage-game-title');
           const provEl = document.getElementById('stage-provider-lbl');
 

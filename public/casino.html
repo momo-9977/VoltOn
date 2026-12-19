@@ -963,12 +963,12 @@
         return Math.max(0, Math.trunc(Number(game.players_online) || 0)) + Math.max(0, Math.trunc(Number(game.simulated_players) || 0));
       }
       function flightCountNoteText() {
-        return ({fr:'VOLT FLIGHT : le compteur inclut des joueurs simulés.',en:'VOLT FLIGHT: the count includes simulated players.',ar:'VOLT FLIGHT: العداد يشمل اللاعبين الافتراضيين.'})[localStorage.getItem('volton_lang') || 'fr'] || 'VOLT FLIGHT: the count includes simulated players.';
+        return ({fr:'VOLT FLIGHT / VOLT MINES : les compteurs incluent les joueurs simulés.',en:'VOLT FLIGHT / VOLT MINES: counts include simulated players.',ar:'VOLT FLIGHT / VOLT MINES: العدادات تشمل اللاعبين الافتراضيين.'})[localStorage.getItem('volton_lang') || 'fr'] || 'VOLT FLIGHT / VOLT MINES: counts include simulated players.';
       }
       function flightCountNotice(container, games) {
         const id = container.id + '-flight-count-note';
         let note = document.getElementById(id);
-        if (!games.some(g => g.slug === 'volt-flight')) { note?.remove(); return; }
+        if (!games.some(g => ['volt-flight','volt-mines'].includes(g.slug))) { note?.remove(); return; }
         if (!note) {
           note = document.createElement('p');
           note.id = id;
@@ -979,7 +979,7 @@
       }
 
       function getGamePlayers(game) {
-        if(game?.slug==='volt-flight') return Number(game.players_online)||0;
+        if(['volt-flight','volt-mines'].includes(game?.slug)) return Number(game.players_online)||0;
         const count = Number(game?.players_online);
         return count > 0 ? count : 95;
       }
@@ -1090,7 +1090,7 @@
         });
 
         if (sortBy === 'players') {
-          list = [...list].sort((a, b) => (b.slug === 'volt-flight' ? flightCountLabel(b) : getGamePlayers(b)) - (a.slug === 'volt-flight' ? flightCountLabel(a) : getGamePlayers(a)));
+          list = [...list].sort((a, b) => (['volt-flight','volt-mines'].includes(b.slug) ? flightCountLabel(b) : getGamePlayers(b)) - (['volt-flight','volt-mines'].includes(a.slug) ? flightCountLabel(a) : getGamePlayers(a)));
         } else if (sortBy === 'az') {
           list = [...list].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
         }
@@ -1112,7 +1112,7 @@
               <div class="game-overlay">
                 <div class="game-top-badges">
                   ${g.is_new === 1 ? `<span class="tag-new">NEW</span>` : ''}
-                  <span class="live-badge">${g.slug === 'volt-flight' ? esc(flightCountLabel(g)) : getGamePlayers(g)}</span>
+                  <span class="live-badge">${['volt-flight','volt-mines'].includes(g.slug) ? esc(flightCountLabel(g)) : getGamePlayers(g)}</span>
                 </div>
                 <div class="game-meta">
                   <div class="game-name">${esc(g.name)}</div>
@@ -1125,6 +1125,11 @@
       };
 
       window.openGame = function (slug) {
+        if(slug==='volt-mines'){
+          if(getToken() && typeof window.navigateWithGlass==='function')window.navigateWithGlass('game',slug,'play=real');
+          else location.assign('/game/volt-mines?play='+(getToken()?'real':'demo'));
+          return;
+        }
         if(slug==='volt-flight'){
           if(typeof window.navigateWithGlass==='function' && getToken()){
             window.navigateWithGlass('game',slug,'play=real');

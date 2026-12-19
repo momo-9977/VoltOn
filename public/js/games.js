@@ -12,6 +12,7 @@ function gTr(key, fallback) {
 }
 
 function openGameArena(slug) {
+  if(slug==='volt-mines'){location.assign('/game/volt-mines?play='+(state.token?'real':'demo'));return;}
   if (!state.token) {
     openAuthModal('login');
     return;

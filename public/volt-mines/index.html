@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>VOLT MINES · VoltOn Originals</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" as="image" href="orbit.webp" />
+    <link rel="preload" as="image" href="loot.webp" />
+    <script defer src="math.js"></script>
+    <script defer src="mines.js"></script>
+  </head>
+  <body>
+    <div class="sky"></div>
+    <canvas id="dust" aria-hidden="true"></canvas>
+    <div id="intro"><img src="cover.webp" alt="VOLT MINES" /><i></i></div>
+    <header>
+      <h1 dir="ltr"><i class="gem"></i>VOLT <strong>MINES</strong></h1>
+      <div id="wallet"><small id="mode"></small><b dir="ltr" id="balance">—</b></div>
+      <button id="sound" class="tool" aria-label="Sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9h4l5-5v16l-5-5H3Z" />
+          <path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14" />
+          <path class="silent" d="m16 9 6 6m0-6-6 6" />
+        </svg>
+      </button>
+      <button id="info" class="tool" aria-label="Information">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 16v-5m0-3v-.1" />
+        </svg>
+      </button>
+    </header>
+    <main>
+      <aside>
+        <div class="modes">
+          <button id="manual" data-i="manual" class="on"></button><button id="auto" data-i="auto"></button>
+        </div>
+        <div class="config">
+          <div>
+            <label for="stake" data-i="stake"></label>
+            <div class="inputbox">
+              <span class="coin">₮</span
+              ><input
+                id="stake"
+                inputmode="decimal"
+                type="number"
+                step=".01"
+                min=".01"
+                value="1.00"
+                dir="ltr"
+              /><button id="half">½</button><button id="double">2×</button>
+            </div>
+          </div>
+          <div>
+            <label for="mines" data-i="mines"></label>
+            <div class="inputbox">
+              <i class="bomb"></i
+              ><select id="mines"></select
+              ><button id="less">−</button><button id="more">+</button>
+            </div>
+            <div id="presets">
+              <button>1</button><button>3</button><button>5</button><button>10</button><button>15</button
+              ><button>24</button>
+            </div>
+          </div>
+        </div>
+        <div id="autobox" hidden>
+          <div class="pair">
+            <label
+              ><span data-i="rounds"></span><input type="number" id="runs" min="1" max="100" value="10"
+            /></label>
+            <label
+              ><span data-i="tiles"></span><input type="number" id="target" min="1" max="22" value="3"
+            /></label>
+          </div>
+          <div class="pair">
+            <label
+              ><span data-i="stopWin"></span
+              ><input type="number" id="profit" min="0" step="0.01" placeholder="—"
+            /></label>
+            <label
+              ><span data-i="stopLoss"></span
+              ><input type="number" id="loss" min="0" step="0.01" placeholder="—"
+            /></label>
+          </div>
+          <button id="clear" class="secondary"></button>
+        </div>
+        <div class="stats">
+          <div>
+            <small data-i="now"></small><b id="current" dir="ltr"></b><span id="value" dir="ltr"></span>
+          </div>
+          <div>
+            <small data-i="next"></small><b id="future" dir="ltr"></b><span id="nextValue" dir="ltr"></span>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="primary" disabled>…</button>
+          <button class="secondary" id="random" hidden>
+            <svg viewBox="0 0 24 24">
+              <path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-7q1-2 4-2h2m-3-3 3 3-3 3" /></svg
+            ><span data-i="random"></span>
+          </button>
+        </div>
+        <div id="feedback" role="status"></div>
+      </aside>
+      <section>
+        <div class="top">
+          <span><i class="gem"></i><b id="safe" dir="ltr"></b></span>
+          <div id="history" dir="ltr"></div>
+          <span><i class="bomb"></i><b id="danger"></b></span>
+        </div>
+        <div class="stage">
+          <div id="grid" dir="ltr"></div>
+          <div role="status" id="result" hidden></div>
+        </div>
+        <div id="hint"></div>
+      </section>
+    </main>
+    <dialog id="rules">
+      <button class="tool" id="close">×</button>
+      <h2 data-i="rules"></h2>
+      <p data-i="explain"></p>
+      <p data-i="howAuto"></p>
+      <p id="limits"></p>
+      <p id="proof" dir="ltr"></p>
+      <button id="refill" data-i="refill" class="secondary" hidden></button>
+    </dialog>
+  </body>
+</html>
