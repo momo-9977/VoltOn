@@ -1370,10 +1370,12 @@
         if (currentFilter === 'banned' && !isBanned) return false;
 
         if (!q) return true;
+        if (/^#\d{6}$/.test(q)) return String(u.public_user_id || '') === q.slice(1);
         const phoneStr = String(u.phone || u.phone_number || '').toLowerCase();
         const refStr = String(u.referral_code || u.ref_code || '').toLowerCase();
         const ipStr = String(u.last_ip || u.ip_address || u.register_ip || '').toLowerCase();
         return (
+          String(u.public_user_id || '').includes(q.replace('#', '')) ||
           String(u.id).includes(q.replace('#', '')) ||
           String(u.username || '').toLowerCase().includes(q) ||
           String(u.email || '').toLowerCase().includes(q) ||
@@ -1422,7 +1424,7 @@
 
           return `
             <tr class="${isBanned ? 'row-banned' : ''}">
-              <td><span class="id-pill">#${uid}</span></td>
+              <td><span dir="ltr" class="id-pill">${u.public_user_id ? '#' + esc(u.public_user_id) : '—'}</span><div class="meta-sub" dir="ltr">DB #${uid}</div></td>
 
               <td>
                 <div class="user-name-cell">

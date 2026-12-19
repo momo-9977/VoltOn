@@ -1504,7 +1504,7 @@
           const data = await res.json();
           const u = data.user || {};
 
-          accountState.userId = String(u.public_user_id || u.id || '');
+          accountState.userId = String(u.id || ''); // Preserve the account-specific verification cache key.
           accountState.username = u.username || '';
 
           const cached = readLocalVerificationCache();
@@ -1523,7 +1523,7 @@
 
           const idInput = document.getElementById('set-id');
           const userInput = document.getElementById('set-username');
-          if (idInput) idInput.value = '#' + (accountState.userId || '-');
+          if (idInput) { idInput.dir = 'ltr'; idInput.value = u.public_user_id ? '#' + u.public_user_id : '—'; }
           if (userInput) userInput.value = accountState.username;
 
           persistVerificationCache();

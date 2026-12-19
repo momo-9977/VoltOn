@@ -756,7 +756,7 @@ app.post('/api/auth/login', guard.limit, async (req, res) => {
 
 app.get('/api/me', authUser, async (req, res) => {
   try {
-    const user = await db.get("SELECT * FROM users WHERE id = $1", [req.user.id]);
+    const user = await db.get("SELECT u.*, p.public_user_id FROM users u LEFT JOIN volton_player_ids p ON p.user_id=u.id WHERE u.id=$1", [req.user.id]);
     if (!user) return res.status(404).json({ error: 'NOT_FOUND' });
     if (user.is_banned) return res.status(403).json({ error: 'ACCOUNT_BANNED' });
     await ensureUserWallets(user.id);
@@ -809,7 +809,7 @@ app.get('/api/me', authUser, async (req, res) => {
 app.get('/api/settings', authUser, async (req, res) => {
   try {
     const user = await db.get(
-      "SELECT id, username, email, phone, language, display_currency, ghost_mode, email_verified, phone_verified, two_fa_enabled, username_changed, vip_tier, created_at FROM users WHERE id = $1",
+      "SELECT id, (SELECT public_user_id FROM volton_player_ids WHERE user_id=users.id) AS public_user_id, username, email, phone, language, display_currency, ghost_mode, email_verified, phone_verified, two_fa_enabled, username_changed, vip_tier, created_at FROM users WHERE id = $1",
       [req.user.id]
     );
     if (!user) return res.status(404).json({ error: 'NOT_FOUND' });
@@ -1377,10 +1377,7 @@ app.post('/api/wallet/tip', authUser, atomic(async (req, res) => {
       return res.status(400).json({ error: `Minimum pourboire : $${minTipUsd}` });
     }
 
-    let recipient = await db.get("SELECT * FROM users WHERE LOWER(username) = $1", [rawTarget.toLowerCase()]);
-    if (!recipient && /^\d+$/.test(rawTarget)) {
-      recipient = await db.get("SELECT * FROM users WHERE id = $1", [parseInt(rawTarget, 10)]);
-    }
+    const recipient = await require('./services/playerIds').recipient(db, body.recipient || body.recipient_username);
     if (!recipient || recipient.id === sender.id) return res.status(400).json({ error: 'RECIPIENT_NOT_FOUND' });
 
     await ensureUserWallets(sender.id);
@@ -3332,7 +3329,7 @@ adminRouter.post('/security/action', authAdmin, async (req, res) => {
 adminRouter.get('/users', authAdmin, async (req, res) => {
   try {
     const users = await db.all(`
-      SELECT u.*,
+      SELECT u.*, (SELECT public_user_id FROM volton_player_ids WHERE user_id=u.id) AS public_user_id,
         COALESCE((SELECT balance FROM user_wallets WHERE user_id = u.id AND currency = 'USDT'), 0) as usdt_balance,
         COALESCE((SELECT bonus_balance FROM user_wallets WHERE user_id = u.id AND currency = 'USDT'), 0) as usdt_bonus,
         COALESCE(u.bonus_wager_required, 0) as bonus_wager_required
@@ -4177,6 +4174,7 @@ app.use((req, res) => {
 initDB().then(async (database) => {
   db = database;
   await runAutoMigrations();
+  await require('./services/playerIds').init(db);
   await voltFlight.init(db);
   await voltMines.init(db);
   await syncFreeSportsFeed(db);
