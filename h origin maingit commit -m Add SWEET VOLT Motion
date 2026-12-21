@@ -1,0 +1,26 @@
+ .gitignore                   |   5 [32m+[m[31m-[m
+ NexoAdminBG/games.html       |   2 [32m+[m[31m-[m
+ public/casino.html           |   8 [32m+[m[31m-[m
+ public/game.html             |   8 [32m+[m[31m-[m
+ public/index.html            |  20 [32m+[m[31m-[m
+ public/js/app.js             |   4 [32m+[m[31m-[m
+ public/js/games.js           |   2 [32m+[m[31m-[m
+ public/sweet-volt/0.webp     | Bin [31m0[m -> [32m13232[m bytes
+ public/sweet-volt/1.webp     | Bin [31m0[m -> [32m15068[m bytes
+ public/sweet-volt/2.webp     | Bin [31m0[m -> [32m11626[m bytes
+ public/sweet-volt/3.webp     | Bin [31m0[m -> [32m13280[m bytes
+ public/sweet-volt/4.webp     | Bin [31m0[m -> [32m15156[m bytes
+ public/sweet-volt/5.webp     | Bin [31m0[m -> [32m20430[m bytes
+ public/sweet-volt/6.webp     | Bin [31m0[m -> [32m12298[m bytes
+ public/sweet-volt/7.webp     | Bin [31m0[m -> [32m16018[m bytes
+ public/sweet-volt/8.webp     | Bin [31m0[m -> [32m14162[m bytes
+ public/sweet-volt/cover.webp | Bin [31m0[m -> [32m191454[m bytes
+ public/sweet-volt/engine.js  |  88 [32m+++++[m
+ public/sweet-volt/game.js    | 699 [32m++++++++++++++++++++++++++++++++++[m
+ public/sweet-volt/index.html | 100 [32m+++++[m
+ public/sweet-volt/sky.webp   | Bin [31m0[m -> [32m227286[m bytes
+ public/sweet-volt/style.css  | 878 [32m+++++++++++++++++++++++++++++++++++++++++++[m
+ public/transactions.html     |   2 [32m+[m[31m-[m
+ server.js                    |   5 [32m+[m
+ services/sweetVolt.js        | 189 [32m++++++++++[m
+ 25 files changed, 1986 insertions(+), 24 deletions(-)

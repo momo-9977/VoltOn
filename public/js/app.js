@@ -435,7 +435,7 @@ async function navigate(viewName, param = null) {
           <button class="btn btn-sm ${param === 'roulette' ? 'btn-accent' : 'btn-dark'}" onclick="navigate('home','roulette')">Roulette</button>
         </div>
       </div>
-      ${games.some(g => ['volt-flight','volt-mines'].includes(g.slug)) ? '<p style="font-size:12px;color:var(--text-secondary,#aab9c9);margin:6px 0 10px;">'+escHtml(({fr:'VOLT FLIGHT / VOLT MINES : les compteurs incluent les joueurs simulés.',en:'VOLT FLIGHT / VOLT MINES: counts include simulated players.',ar:'VOLT FLIGHT / VOLT MINES: العدادات تشمل اللاعبين الافتراضيين.'})[localStorage.getItem('volton_lang') || 'fr'] || 'VOLT FLIGHT / VOLT MINES: counts include simulated players.')+'</p>' : ''}
+      ${games.some(g => ['volt-flight','volt-mines','sweet-volt'].includes(g.slug)) ? '<p style="font-size:12px;color:var(--text-secondary,#aab9c9);margin:6px 0 10px;">'+escHtml(({fr:'VOLT FLIGHT / VOLT MINES / SWEET VOLT : les compteurs incluent les joueurs simulés.',en:'VOLT FLIGHT / VOLT MINES / SWEET VOLT: counts include simulated players.',ar:'VOLT FLIGHT / VOLT MINES / SWEET VOLT: العدادات تشمل اللاعبين الافتراضيين.'})[localStorage.getItem('volton_lang') || 'fr'] || 'VOLT FLIGHT / VOLT MINES / SWEET VOLT: counts include simulated players.')+'</p>' : ''}
       ${games.length === 0
         ? '<div class="card" style="color:var(--text-secondary);text-align:center;">Aucun jeu disponible dans cette catégorie pour le moment.</div>'
         : `<div class="games-grid">
@@ -449,7 +449,7 @@ async function navigate(viewName, param = null) {
                   <div class="game-title">${escHtml(g.name)}</div>
                   <div class="game-meta">
                     <span>${escHtml(g.provider || 'NexoBet')}</span>
-                    <span style="color:var(--success);">● ${['volt-flight','volt-mines'].includes(g.slug) ? Math.max(0, Math.trunc(Number(g.display_players ?? (Math.max(0, Math.trunc(Number(g.players_online) || 0)) + Math.max(0, Math.trunc(Number(g.simulated_players) || 0)))) || 0)) : Number(g.players_online || 12)}</span>
+                    <span style="color:var(--success);">● ${['volt-flight','volt-mines','sweet-volt'].includes(g.slug) ? Math.max(0, Math.trunc(Number(g.display_players ?? (Math.max(0, Math.trunc(Number(g.players_online) || 0)) + Math.max(0, Math.trunc(Number(g.simulated_players) || 0)))) || 0)) : Number(g.players_online || 12)}</span>
                   </div>
                 </div>
               </div>

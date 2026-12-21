@@ -1177,7 +1177,7 @@
             const bData = await betsRes.json();
 
             (bData.casinoBets || []).forEach((b) => {
-              if(['volt-flight','volt-mines'].includes(b.game_slug) && txRes?.ok) return;
+              if(['volt-flight','volt-mines','sweet-volt'].includes(b.game_slug) && txRes?.ok) return;
               const payout = Number(b.payout || 0);
               const betAmt = Number(b.bet_amount || 0);
               const isWin = payout > 0;

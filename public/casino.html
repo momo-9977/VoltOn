@@ -966,12 +966,12 @@
         return Math.max(0, Math.trunc(Number(game.players_online) || 0)) + Math.max(0, Math.trunc(Number(game.simulated_players) || 0));
       }
       function flightCountNoteText() {
-        return ({fr:'VOLT FLIGHT / VOLT MINES : les compteurs incluent les joueurs simulés.',en:'VOLT FLIGHT / VOLT MINES: counts include simulated players.',ar:'VOLT FLIGHT / VOLT MINES: العدادات تشمل اللاعبين الافتراضيين.'})[localStorage.getItem('volton_lang') || 'fr'] || 'VOLT FLIGHT / VOLT MINES: counts include simulated players.';
+        return ({fr:'VOLT FLIGHT / VOLT MINES / SWEET VOLT : les compteurs incluent les joueurs simulés.',en:'VOLT FLIGHT / VOLT MINES / SWEET VOLT: counts include simulated players.',ar:'VOLT FLIGHT / VOLT MINES / SWEET VOLT: العدادات تشمل اللاعبين الافتراضيين.'})[localStorage.getItem('volton_lang') || 'fr'] || 'VOLT FLIGHT / VOLT MINES / SWEET VOLT: counts include simulated players.';
       }
       function flightCountNotice(container, games) {
         const id = container.id + '-flight-count-note';
         let note = document.getElementById(id);
-        if (!games.some(g => ['volt-flight','volt-mines'].includes(g.slug))) { note?.remove(); return; }
+        if (!games.some(g => ['volt-flight','volt-mines','sweet-volt'].includes(g.slug))) { note?.remove(); return; }
         if (!note) {
           note = document.createElement('p');
           note.id = id;
@@ -1127,9 +1127,9 @@
       };
 
       window.openGame = function (slug) {
-        if(slug==='volt-mines'){
+        if(['volt-mines','sweet-volt'].includes(slug)){
           if(getToken() && typeof window.navigateWithGlass==='function')window.navigateWithGlass('game',slug,'play=real');
-          else location.assign('/game/volt-mines?play='+(getToken()?'real':'demo'));
+          else location.assign('/game/'+slug+'?play='+(getToken()?'real':'demo'));
           return;
         }
         if(slug==='volt-flight'){

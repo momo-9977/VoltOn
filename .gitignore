@@ -43,3 +43,6 @@ install-flight-count.cjs
 install-flight-combined-count.cjs
 install-volt-mines.cjs
 install-volton-ids.cjs
+install-sweet-volt.cjs
+sweet-volt-files/
+volt-mines-files/

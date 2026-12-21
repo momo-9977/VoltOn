@@ -1257,7 +1257,7 @@
       document.getElementById('edit-image').value = g.image_url || '';
       document.getElementById('edit-cats').value = g.categories || g.category || 'slots';
       document.getElementById('edit-players').value = g.players_online ?? 120;
-      document.getElementById('edit-players').previousElementSibling.textContent = ['volt-flight','volt-mines'].includes(g.slug) ? 'عدد اللاعبين الافتراضيين (يضاف للعدد الفعلي)' : 'عدد اللاعبين المتصلين (للعرض)';
+      document.getElementById('edit-players').previousElementSibling.textContent = ['volt-flight','volt-mines','sweet-volt'].includes(g.slug) ? 'عدد اللاعبين الافتراضيين (يضاف للعدد الفعلي)' : 'عدد اللاعبين المتصلين (للعرض)';
       document.getElementById('edit-html').value = g.custom_html || '';
       document.getElementById('edit-game-modal').classList.add('open');
     }
