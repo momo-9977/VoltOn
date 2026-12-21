@@ -649,11 +649,11 @@
         const btnDemo = document.getElementById('btn-mode-demo');
         const demoChip = document.getElementById('demo-wallet-chip');
         const modeWrap = document.getElementById('mode-switch-wrap');
-        if(['volt-flight','volt-mines','sweet-volt'].includes(currentSlug) && btnReal){
+        if(['volt-flight','volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(currentSlug) && btnReal){
           btnReal.removeAttribute('data-i18n');
           btnReal.textContent=({ar:'رصيد الحساب',fr:'Compte',en:'Account'})[getLang()]||'Account';
           const vp=document.getElementById('iframe-viewport');
-          if(vp)vp.style.minHeight=currentSlug==='sweet-volt'?(vp.clientWidth<=760?'620px':'550px'):currentSlug==='volt-mines'?(vp.clientWidth<=760?'740px':'560px'):'570px';
+          if(vp)vp.style.minHeight=['sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(currentSlug)?(vp.clientWidth<=760?'620px':'550px'):currentSlug==='volt-mines'?(vp.clientWidth<=760?'740px':'560px'):'570px';
           const fair=document.querySelector('#game-stage-card .fair-badge');
           if(fair)fair.style.display='none';
         }
@@ -852,7 +852,7 @@
       };
 
       function syncShellWallets() {
-        if(['volt-flight','volt-mines','sweet-volt'].includes(currentSlug) && typeof window.refreshUserWalletsOnly==='function')window.refreshUserWalletsOnly();
+        if(['volt-flight','volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(currentSlug) && typeof window.refreshUserWalletsOnly==='function')window.refreshUserWalletsOnly();
         if (typeof window.refreshUserWallets === 'function') {
           window.refreshUserWallets();
         }
@@ -919,7 +919,7 @@
       }
 
       function onShellLangChange() {
-        if(['volt-flight','volt-mines','sweet-volt'].includes(currentSlug))updateModeUI();
+        if(['volt-flight','volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(currentSlug))updateModeUI();
         applyLanguage();
         postGameContext();
       }
@@ -964,7 +964,11 @@
             currentGameObj = gData.game || gData || currentGameObj;
           }
 
-          if(!currentGameObj && currentSlug==='volt-mines' && currentToken && currentPlayMode==='real'){
+          if(!currentGameObj && currentSlug==='volt-sprint' && currentToken && currentPlayMode==='real'){
+const pending=await fetch('/api/volt-five/volt-sprint/state',{cache:'no-store',headers});
+if(pending.ok){const old=(await pending.json()).result;if(old?.open)currentGameObj={name:'CHICK SPRINT',slug:'volt-sprint',provider:'VoltOn Originals',rtp:old.rtp/100,game_url:'/volt-five/index.html',is_active:1,allow_demo:0};}
+}
+if(!currentGameObj && currentSlug==='volt-mines' && currentToken && currentPlayMode==='real'){
             const pending = await fetch('/api/volt-mines/state',{cache:'no-store',headers});
             if(pending.ok){
               const oldRound = (await pending.json()).round;
@@ -978,7 +982,7 @@
             document.title = `VoltOn — ${currentGameObj.name || currentSlug}`;
             if (titleEl) titleEl.textContent = currentGameObj.name || currentSlug;
             if (provEl) {
-              provEl.textContent = `${currentGameObj.provider || 'VoltOn Originals'} • RTP ${currentGameObj.rtp || 96}%`;
+              if (['volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(currentSlug)) provEl.textContent=currentGameObj.provider || 'VoltOn Originals'; else provEl.textContent = `${currentGameObj.provider || 'VoltOn Originals'} • RTP ${currentGameObj.rtp || 96}%`;
             }
             saveLastPlayedGame(currentGameObj);
           } else if (titleEl) {

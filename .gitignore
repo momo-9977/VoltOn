@@ -46,3 +46,19 @@ install-volton-ids.cjs
 install-sweet-volt.cjs
 sweet-volt-files/
 volt-mines-files/
+# VoltOn Five installation files
+/install-volt-five.cjs
+/verify-five.cjs
+/repair-volt-five.cjs
+/volton-five-files/
+/INSTALL-AR.txt
+
+# VoltOn Five downloads
+/VoltOn-Five.zip
+/VoltOn-Five-Repair.zip
+/VoltOn-Five-Demo.html
+/VoltOn-Five.mp4
+
+# Temporary files and backups
+*.vo5-tmp
+/VoltOn-Backups/

@@ -1127,7 +1127,7 @@
       };
 
       window.openGame = function (slug) {
-        if(['volt-mines','sweet-volt'].includes(slug)){
+        if(['volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(slug)){
           if(getToken() && typeof window.navigateWithGlass==='function')window.navigateWithGlass('game',slug,'play=real');
           else location.assign('/game/'+slug+'?play='+(getToken()?'real':'demo'));
           return;

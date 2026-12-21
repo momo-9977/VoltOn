@@ -12,7 +12,7 @@ function gTr(key, fallback) {
 }
 
 function openGameArena(slug) {
-  if(['volt-mines','sweet-volt'].includes(slug)){location.assign('/game/'+slug+'?play='+(state.token?'real':'demo'));return;}
+  if(['volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(slug)){location.assign('/game/'+slug+'?play='+(state.token?'real':'demo'));return;}
   if (!state.token) {
     openAuthModal('login');
     return;

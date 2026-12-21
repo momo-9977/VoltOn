@@ -586,6 +586,7 @@ const voltFlight = require('./services/voltFlight').mount(app, {authUser, emitUs
 
 const voltMines = require('./services/voltMines').mount(app, {authUser, emitUserEvent});
 const sweetVolt = require('./services/sweetVolt').mount(app, {authUser, emitUserEvent});
+const voltFive = require('./services/voltFive').mount(app, {authUser, emitUserEvent});
 
 app.get('/api/public/bootstrap', async (req, res) => {
   try {
@@ -598,6 +599,7 @@ app.get('/api/public/bootstrap', async (req, res) => {
     await voltFlight.decorate(games.find(g => g.slug === 'volt-flight'));
     await voltMines.decorate(games.find(g => g.slug === 'volt-mines'));
     await sweetVolt.decorate(games.find(g => g.slug === 'sweet-volt'));
+    await voltFive.decorate(games);
     const custom_categories = await db.all("SELECT * FROM game_categories ORDER BY id ASC").catch(() => []);
     const promotions = await db.all("SELECT * FROM promotions_cms ORDER BY id ASC");
     const sponsors = await db.all("SELECT * FROM sponsors_cms WHERE is_active = 1 ORDER BY id ASC");
@@ -643,6 +645,7 @@ app.get('/api/public/games/:slug', async (req, res) => {
     await voltMines.decorate(related.find(g => g.slug === 'volt-mines'));
     await sweetVolt.decorate(game);
     await sweetVolt.decorate(related.find(g => g.slug === 'sweet-volt'));
+    await voltFive.decorate([game,...related]);
     res.json({ game, related });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -4182,6 +4185,7 @@ initDB().then(async (database) => {
   await voltFlight.init(db);
   await voltMines.init(db);
   await sweetVolt.init(db);
+  await voltFive.init(db);
   await syncFreeSportsFeed(db);
   setInterval(() => syncFreeSportsFeed(db).catch(() => {}), 15 * 60 * 1000);
   server.listen(PORT, () => {

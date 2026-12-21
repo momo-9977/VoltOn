@@ -1205,6 +1205,7 @@
       const is_popular = document.getElementById('pop-' + id).checked;
       const is_active = document.getElementById('act-' + id).checked;
 
+      if (['volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(game?.slug) && (rtp < 90 || Math.abs(rtp+house_edge-100)>0.01)) return notify('اختر عائداً بين 90 و100 واجعل مجموع النسبتين 100','warning');
       if (!Number.isFinite(rtp) || rtp < 0 || rtp > 100) {
         return notify('يرجى إدخال نسبة RTP صحيحة بين 0 و 100', 'warning');
       }
@@ -1257,6 +1258,7 @@
       document.getElementById('edit-image').value = g.image_url || '';
       document.getElementById('edit-cats').value = g.categories || g.category || 'slots';
       document.getElementById('edit-players').value = g.players_online ?? 120;
+      document.getElementById('edit-players').parentElement.hidden=['volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(g.slug);
       document.getElementById('edit-players').previousElementSibling.textContent = ['volt-flight','volt-mines','sweet-volt'].includes(g.slug) ? 'عدد اللاعبين الافتراضيين (يضاف للعدد الفعلي)' : 'عدد اللاعبين المتصلين (للعرض)';
       document.getElementById('edit-html').value = g.custom_html || '';
       document.getElementById('edit-game-modal').classList.add('open');

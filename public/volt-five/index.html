@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>VoltOn Originals • Five</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <button id="back" aria-label="Lobby" hidden>‹</button><b class="logo">Volt<i>On</i></b
+      ><span id="name">Originals</span><span class="flex"></span>
+      <select id="lang" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="fr">FR</option>
+        <option value="ar">عربي</option>
+      </select>
+      <button id="sound" aria-label="Sound">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z M16 8q4 4 0 8m3-11q7 7 0 14" /></svg>
+      </button>
+      <button id="fast" aria-label="Turbo">
+        <svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-8Z" /></svg>
+      </button>
+      <button id="help" aria-label="Rules">?</button>
+    </header>
+    <section id="lobby" hidden>
+      <h1>VoltOn <i>Originals</i></h1>
+      <p id="lobbytext"></p>
+      <div id="cards"></div>
+    </section>
+    <main hidden id="room">
+      <section id="arena">
+        <div id="field">
+          <canvas id="view"></canvas>
+          <div id="notice" hidden></div>
+        </div>
+        <div id="table" hidden></div>
+        <div id="history"></div>
+      </section>
+      <aside>
+        <div class="wallet">
+          <div><small id="mode"></small><strong id="balance"></strong></div>
+          <button id="reset" aria-label="Reset">↻</button><span id="rtp"></span>
+        </div>
+        <div id="options"></div>
+        <div id="bets">
+          <div class="caption"><label id="betlabel" for="stake"></label><small id="limit"></small></div>
+          <div class="stepper">
+            <button id="minus">−</button
+            ><input inputmode="decimal" type="number" id="stake" value="1" step="0.1" /><button id="plus">
+              +
+            </button>
+          </div>
+        </div>
+        <div id="result"><small id="status" role="status"></small><b id="paid"></b></div>
+        <div class="actions">
+          <button hidden id="collect"></button><button class="primary" id="play"></button>
+        </div>
+      </aside>
+    </main>
+    <section id="intro" hidden>
+      <img id="portrait" alt="" />
+      <div>
+        <div class="tag">VOLTON ORIGINALS</div>
+        <h1 id="title"></h1>
+        <p id="hint"></p>
+        <button id="enter" class="primary"></button>
+      </div>
+    </section>
+    <dialog id="dialog">
+      <form method="dialog"><button aria-label="Close" class="close">×</button></form>
+      <h2 id="caption"></h2>
+      <div id="rules"></div>
+      <button id="ok" class="primary">OK</button>
+    </dialog>
+    <script src="engine.js"></script>
+    <script src="language.js"></script>
+    <script src="scenes.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
