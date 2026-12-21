@@ -506,6 +506,20 @@
         grid-template-columns: 1fr;
       }
     }
+    .vo-reward {display:grid;gap:11px;align-content:start;min-width:0;padding:18px;border:1px solid rgba(89,206,186,.24);border-radius:14px;background:linear-gradient(145deg,#112935,#0d151f 62%);color:#f1f7fc;overflow-wrap:anywhere;font-size:13px}
+    .vo-reward.vo-ended{background:#101923;border-color:#253544}
+    .vo-reward header,.vo-reward .vo-pair{display:flex;gap:9px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+    .vo-reward h4{font-size:16px;line-height:1.4;margin:0}
+    .vo-reward .vo-amount{color:#f0c97e;font-size:24px;font-weight:800;line-height:1.3}
+    .vo-reward .vo-state{color:#61ebc3;font-size:12px;font-weight:700}
+    .vo-reward .vo-detail,.vo-empty{color:#b4c4d3;line-height:1.6;font-size:12px}
+    .vo-reward .vo-track{background:#253644;overflow:hidden;border-radius:8px;height:7px}
+    .vo-reward .vo-track i{display:block;height:100%;background:linear-gradient(90deg,#1db69e,#79f4ce)}
+    .vo-reward .vo-expiry{border-top:1px solid #253642;padding-top:9px;font-size:12px}
+    .vo-reward a{text-align:center;text-decoration:none}
+    .vo-history,.vo-empty{grid-column:1/-1;padding-block:14px}
+    .vo-history{color:#d6e2ec;font-size:16px;margin:0}
+    #rewards-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,315px),1fr))}
   </style>
 </head>
 <body>
@@ -517,8 +531,8 @@
     <section class="rewards-hero">
       <div>
         <div class="hero-badge" data-i18n="hero_badge">مركز المكافآت والعروض</div>
-        <h1 class="hero-title" data-i18n="hero_title">مكافآت كبار الشخصيات وأكواد البونص</h1>
-        <p class="hero-sub" data-i18n="">
+        <h1 class="hero-title" data-i18n="account_rewards_title">مكافآت كبار الشخصيات وأكواد البونص</h1>
+        <p class="hero-sub" data-i18n="account_rewards_sub">
         
           قم بتفعيل أكواد الخصم واستلم المكافآت المضافة لحسابك في VoltOn بضغطة زر واحدة.
         </p>
@@ -538,19 +552,19 @@
     <!-- Promo Code Redemption Card -->
     <section class="card card-highlight">
       <h2 class="card-title" data-i18n="promo_title">تفعيل كود الخصم أو البونص</h2>
-      <p class="card-sub" data-i18n="promo_sub">أدخل كود المكافأة الخاص بك للحصول على رصيد إضافي في حسابك فوراً.</p>
+      <p class="card-sub" data-i18n="promo_sub">أدخل كود المكافأة لتفعيل العرض.</p>
       <form class="promo-form" onsubmit="redeemPromoCode(event)">
         <input type="text" class="promo-input" id="promo-code-input" data-i18n-placeholder="promo_placeholder" placeholder="أدخل كود المكافأة هنا" autocomplete="off" required />
         <button type="submit" class="btn btn-accent btn-lg" id="redeem-btn" data-i18n="redeem_btn">تفعيل الكود الآن</button>
       </form>
     </section>
 
-    <!-- Admin-Configured Rewards Card (No Hardcoded Rewards) -->
+    <!-- Account rewards -->
     <section class="card">
       <div class="card-head-row">
         <div>
           <h3 class="card-title" data-i18n="daily_title">المكافآت المتاحة لحسابك</h3>
-          <p class="card-sub" data-i18n="daily_sub">المكافآت النشطة المضافة من لوحة تحكم VoltOn.</p>
+          <p class="card-sub" data-i18n="daily_sub">تتبّع شروط المكافآت والمدة المتبقية.</p>
         </div>
         <button type="button" class="btn btn-dark btn-sm" id="btn-refresh-rewards" onclick="reloadRewards()" title="تحديث">
           <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -568,8 +582,19 @@
 
   <script>
     (function () {
-      let adminRewards = [];
-      let isLoadingRewards = false;
+      let accountRewards = [], past = [], generation=0, failed=false;
+      function promoError(code){
+        const labels={
+          ALREADY_CLAIMED: tr('Already redeemed','Code déjà utilisé','سبق لك تفعيل هذا العرض'),
+          INVALID_PROMO_CODE: tr('Invalid or inactive code','Code invalide ou inactif','الكود غير صالح أو متوقف'),
+          PROMO_EXHAUSTED: tr('All rewards have been claimed','Offre épuisée','نفدت المكافآت المتاحة'),
+          DEPOSITORS_ONLY: tr('A prior approved deposit is required','Un dépôt validé est requis','يتطلب هذا العرض إيداعاً معتمداً سابقاً'),
+          NEW_PLAYERS_ONLY: tr('Only before the first deposit','Avant le premier dépôt uniquement','هذا العرض متاح قبل أول إيداع فقط'),
+          SLOT_UNSUPPORTED: tr('Game unavailable','Jeu indisponible','اللعبة غير متاحة'),
+          INVALID_SPIN_VALUE: tr('Offer unavailable','Offre indisponible','العرض غير متاح حالياً')
+        };
+        return labels[code]||t('toast_net_err');
+      }
 
       function getToken() {
         return localStorage.getItem('volton_token') || localStorage.getItem('token') || '';
@@ -621,20 +646,20 @@
           elite_club: 'نادي النخبة',
           btn_refresh: 'تحديث',
           hero_badge: 'مركز المكافآت والعروض',
-          hero_title: 'مكافآت كبار الشخصيات وأكواد البونص',
-          hero_sub: 'قم بتفعيل أكواد الخصم واستلم المكافآت المضافة لحسابك في VoltOn بضغطة زر واحدة.',
+          account_rewards_title: 'مكافآت كبار الشخصيات وأكواد البونص',
+          account_rewards_sub: 'قم بتفعيل أكواد الخصم واستلم المكافآت المضافة لحسابك في VoltOn بضغطة زر واحدة.',
           guest_prompt: 'يرجى تسجيل الدخول إلى حسابك في VoltOn لتفعيل كود البونص أو استلام المكافآت.',
           promo_title: 'تفعيل كود الخصم أو البونص',
-          promo_sub: 'أدخل كود المكافأة الخاص بك للحصول على رصيد إضافي في حسابك فوراً.',
+          promo_sub: "أدخل الكود لعرض المكافأة وشروطها.",
           promo_placeholder: 'أدخل كود المكافأة هنا',
           redeem_btn: 'تفعيل الكود الآن',
           daily_title: 'المكافآت المتاحة لحسابك',
-          daily_sub: 'المكافآت النشطة المضافة من لوحة تحكم VoltOn.',
+          daily_sub: "تتبّع الشروط والمدة المتبقية. يُضاف البونص المستحق تلقائياً إلى رصيدك.",
           tag_reward: 'مكافأة',
           claim: 'استلام المكافأة',
           claimed_status: 'تم الاستلام',
           empty_title: 'لا توجد مكافآت نشطة حالياً',
-          empty_desc: 'لم يتم إضافة أي مكافأة بعد من لوحة التحكم. ستظهر المكافآت هنا فور إضافتها.',
+          empty_desc: "أدخل كوداً أو تفقّد العروض المتاحة.",
           back_casino: 'تصفح الكازينو',
           toast_login_req: 'يرجى تسجيل الدخول أولاً',
           toast_promo_ok: 'تم تفعيل الكود بنجاح',
@@ -648,20 +673,20 @@
           elite_club: 'Club Élite',
           btn_refresh: 'Actualiser',
           hero_badge: 'CENTRE DE RÉCOMPENSES',
-          hero_title: 'Récompenses VIP & Codes Promotionnels',
-          hero_sub: 'Activez vos codes promotionnels et réclamez les récompenses configurées pour votre compte VoltOn en un seul clic.',
+          account_rewards_title: 'Récompenses VIP & Codes Promotionnels',
+          account_rewards_sub: 'Activez vos codes promotionnels et réclamez les récompenses configurées pour votre compte VoltOn en un seul clic.',
           guest_prompt: 'Connectez-vous à votre compte VoltOn pour activer un code promo ou réclamer vos récompenses.',
           promo_title: 'Activer un Code de Réduction ou Bonus',
-          promo_sub: 'Entrez votre code promotionnel VoltOn pour recevoir instantanément votre bonus sur votre solde.',
+          promo_sub: "Saisissez votre code pour activer une offre et consulter ses conditions.",
           promo_placeholder: 'ENTREZ VOTRE CODE PROMO',
           redeem_btn: 'Réclamer le code',
           daily_title: 'Vos récompenses disponibles',
-          daily_sub: "Récompenses actives configurées depuis l'administration VoltOn.",
+          daily_sub: "Suivez les conditions et le délai. Le bonus débloqué est versé automatiquement.",
           tag_reward: 'RÉCOMPENSE',
           claim: 'Réclamer maintenant',
           claimed_status: 'Déjà réclamé',
           empty_title: 'Aucune récompense active pour le moment',
-          empty_desc: "Aucune récompense n'a encore été ajoutée depuis le panneau administrateur. Dès qu'une offre est publiée, elle apparaîtra ici.",
+          empty_desc: "Saisissez un code ou consultez les promotions.",
           back_casino: 'Explorer le Casino',
           toast_login_req: 'Veuillez vous connecter pour effectuer cette action',
           toast_promo_ok: 'Code activé avec succès',
@@ -675,20 +700,20 @@
           elite_club: 'Elite Club',
           btn_refresh: 'Refresh',
           hero_badge: 'REWARDS CENTER',
-          hero_title: 'VIP Rewards & Promo Codes',
-          hero_sub: 'Redeem your promo codes and claim rewards configured for your VoltOn account in a single click.',
+          account_rewards_title: 'VIP Rewards & Promo Codes',
+          account_rewards_sub: 'Redeem your promo codes and claim rewards configured for your VoltOn account in a single click.',
           guest_prompt: 'Sign in to your VoltOn account to redeem a promo code or claim your rewards.',
           promo_title: 'Redeem a Promo or Bonus Code',
-          promo_sub: 'Enter your VoltOn promo code to receive your bonus directly into your balance.',
+          promo_sub: "Enter your code to activate a reward and see its terms.",
           promo_placeholder: 'ENTER YOUR PROMO CODE',
           redeem_btn: 'Redeem Code',
           daily_title: 'Your Available Rewards',
-          daily_sub: 'Active rewards published from the VoltOn admin panel.',
+          daily_sub: "Track your progress and time left. Unlocked rewards go to your wallet automatically.",
           tag_reward: 'REWARD',
           claim: 'Claim Now',
           claimed_status: 'Claimed',
           empty_title: 'No active rewards right now',
-          empty_desc: 'No rewards have been added from the admin panel yet. Any reward published by the admin will appear here.',
+          empty_desc: "Enter a code or browse promotions.",
           back_casino: 'Explore Casino',
           toast_login_req: 'Please sign in first',
           toast_promo_ok: 'Promo code redeemed successfully',
@@ -769,83 +794,43 @@
         renderRewardsGrid();
       }
 
-      function getRewardTagStyle(idx, r) {
-        const color = String(r.color || '').toLowerCase();
-        if (color === 'emerald' || color === 'green') return 'emerald';
-        if (color === 'amber' || color === 'gold') return 'amber';
-        if (color === 'cyan' || color === 'blue') return 'cyan';
-        const cycle = ['emerald', 'cyan', 'amber'];
-        return cycle[idx % cycle.length];
+      const tr=(en,fr,ar)=>({en,fr,ar})[getLang()]||en;
+      const money=n=>Number(n||0).toFixed(2)+' USDT';
+      const date=x=>x?new Date(x).toLocaleString(getLang(),{dateStyle:'medium',timeStyle:'short'}):'—';
+      function remaining(seconds){
+        const n=Math.max(0,Math.ceil(seconds));
+        return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(':');
       }
-
-      function getRewardAmountText(r) {
-        if (r.reward_text) return String(r.reward_text);
-        if (r.bonus_text) return String(r.bonus_text);
-        if (Number(r.amount || 0) > 0) {
-          const cur = String(r.currency || 'USDT').toUpperCase();
-          return `+${Number(r.amount).toFixed(2)} ${cur}`;
-        }
-        return '';
+      function rewardCard(r,closed){
+        const amount=Number(r.bonus_amount||0),mult=Number(r.wagering_multiplier||0),target=Number(r.wagering_required||0);
+        const progress=Number(r.wagering_progress||0),left=Number(r.free_spins_left||0),spins=r.reward_type==='free_spins';
+        const done=r.state==='completed',waiting=r.state==='waiting_deposit',ended=r.state==='expired';
+        const pct=done?100:target?Math.min(100,100*progress/target):0;
+        const status=done?tr('Completed','Terminé','مكتمل'):ended?tr('Expired','Expiré','انتهت الصلاحية'):waiting?tr('Awaiting deposit','Dépôt en attente','بانتظار الإيداع'):closed?tr('Closed','Clôturé','مغلق'):tr('Active','Actif','نشط');
+        const spinLabel=tr('Free spins','Tours gratuits','لفات مجانية');
+        const title=waiting?Number(r.pct)+'%':spins&&left?left+' / '+Number(r.spins_total||left)+' '+spinLabel:money(amount);
+        const play=spins&&left&&!closed&&r.game_enabled&&r.held!=null;
+        return `<article class="vo-reward ${closed?'vo-ended':''}">
+          <header><h4>${esc(r.title)}</h4><span class="vo-state">${status}</span></header>
+          <div class="vo-amount"><bdi>${title}</bdi></div>
+          ${spins?`<div>${esc(r.game_name||r.game_slug)} · <bdi>${r.spins_total||left} × ${money(r.spin_value)}</bdi></div>
+            <div class="vo-detail">${tr('Spin winnings','Gains des tours','أرباح اللفات')} · ${money(amount)}</div>`:''}
+          ${waiting?`<div>${tr('Minimum deposit','Dépôt minimum','أقل إيداع')} · ${money(r.minimum)}</div>`:''}
+          <div class="vo-pair"><span>${tr('Wagering','Mises requises','شرط اللعب')} ×${mult}</span><bdi>${waiting?'—':money(progress).split(' ')[0]+' / '+money(target)}</bdi></div>
+          <div class="vo-track" role="progressbar" aria-label="${tr('Progress','Progression','التقدم')}" aria-valuenow="${Math.floor(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+          ${!closed?`<div class="vo-detail">${left?tr('Finish the spins first. The target depends on your total winnings.','Terminez les tours. Le montant dépend du total des gains.','استعمل كل اللفات أولاً. يتحدد الشرط حسب مجموع الأرباح.'):waiting?tr('The bonus starts when the deposit is approved.','Le bonus démarre après validation du dépôt.','يبدأ العرض بعد اعتماد الإيداع.'):tr('Remaining','Reste à miser','المتبقي للعب')+' · '+money(Math.max(0,target-progress))}${mult?' · '+tr('Paid USDT casino bets, oldest offer first','Mises casino payées en USDT, offre la plus ancienne en premier','رهانات الكازينو المدفوعة بعملة USDT، يبدأ الاحتساب من أقدم عرض'):''}</div>`:''}
+          ${Number(r.max_win_cap)>0?`<div class="vo-detail">${tr('Release limit','Plafond','سقف التحويل')} · ${money(r.max_win_cap)}</div>`:''}
+          ${done&&r.held!=null?`<strong class="vo-state">${tr('Transferred','Versé','تم تحويل')} · ${money(r.released)}</strong>`:''}
+          <div class="vo-pair vo-expiry"><span>${done?tr('Completed','Terminé','اكتمل'):tr('Expires','Expiration','الصلاحية')} · ${esc(date(done?r.finished_at:r.expires_at))}</span>
+          ${!closed&&r.expires_at?`<bdi data-deadline="${r.until}">${remaining((r.until-Date.now())/1000)}</bdi>`:''}</div>
+          ${play?`<a class="btn btn-accent" href="/game/${encodeURIComponent(r.game_slug)}?play=real">${tr('Use free spins','Jouer les tours gratuits','استعمال اللفات المجانية')}</a>`:''}
+        </article>`;
       }
-
-      function formatBonusSuffix(amount, currency) {
-        const amt = Number(amount || 0);
-        if (amt <= 0) return '';
-        const cur = String(currency || 'USD').toUpperCase();
-        if (cur === 'USD' || cur === 'USDT') return ` (+$${amt.toFixed(2)})`;
-        return ` (+${amt.toFixed(2)} ${cur})`;
-      }
-
-      function renderRewardsGrid() {
-        const grid = document.getElementById('rewards-grid');
-        if (!grid) return;
-
-        if (!adminRewards.length) {
-          grid.innerHTML = `
-            <div class="rew-empty">
-              <div class="rew-empty-ico">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-              </div>
-              <h4 style="font-size:15.5px;font-weight:900;color:#FFFFFF;margin-bottom:6px;">${esc(t('empty_title'))}</h4>
-              <p style="font-size:13px;color:var(--text-secondary);max-width:460px;margin:0 auto 16px;line-height:1.6;">
-                ${esc(t('empty_desc'))}
-              </p>
-              <button type="button" class="btn btn-accent" onclick="goToPage('casino')">${esc(t('back_casino'))}</button>
-            </div>
-          `;
-          return;
-        }
-
-        grid.innerHTML = adminRewards
-          .map((r, idx) => {
-            const title = r.title || r.name || 'Reward';
-            const desc = r.description || r.subtitle || r.details || '';
-            const tag = r.badge || r.tag || r.category || t('tag_reward');
-            const tagClass = getRewardTagStyle(idx, r);
-            const amountText = getRewardAmountText(r);
-            const isClaimed = Boolean(r.claimed || r.is_claimed);
-            const btnLabel = isClaimed ? t('claimed_status') : (r.btn_text || t('claim'));
-
-            return `
-              <div class="rew-card">
-                <div>
-                  <div class="rew-card-top">
-                    <span class="rew-tag ${tagClass}">${esc(tag)}</span>
-                    ${amountText ? `<span class="rew-amount-pill" dir="ltr">${esc(amountText)}</span>` : ''}
-                  </div>
-                  <h4 class="rew-title">${esc(title)}</h4>
-                  ${desc ? `<p class="rew-desc">${esc(desc)}</p>` : ''}
-                </div>
-                <button
-                  type="button"
-                  class="btn btn-cyan btn-block"
-                  ${isClaimed ? 'disabled' : ''}
-                  onclick="claimReward(${idx}, this)"
-                >${esc(btnLabel)}</button>
-              </div>
-            `;
-          })
-          .join('');
+      function renderRewardsGrid(){
+        const grid=document.getElementById('rewards-grid');
+        if(!grid)return;
+        grid.innerHTML=(failed?`<p class="vo-empty">${esc(t('toast_net_err'))}</p>`:accountRewards.length?accountRewards.map(r=>rewardCard(r,false)).join(''):`<p class="vo-empty">${esc(t('empty_title'))} · ${esc(t('empty_desc'))}</p>`)
+          +(past.length?`<h4 class="vo-history">${tr('Reward history','Historique des bonus','سجل المكافآت')}</h4>`+past.map(r=>rewardCard(r,true)).join(''):'');
       }
 
       window.redeemPromoCode = async function (e) {
@@ -875,13 +860,12 @@
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || data.error || data.success === false) {
-            showToast(data.error || data.message || t('toast_net_err'), true);
+            showToast(promoError(data.error),true);
           } else {
-            const suffix = formatBonusSuffix(data.amount, data.currency);
-            showToast(data.message || `${t('toast_promo_ok')}${suffix}`);
+            showToast(t('toast_promo_ok'));
             inputEl.value = '';
             syncParentWallets();
-            await fetchAdminRewards();
+            await fetchAccountRewards();
           }
         } catch (err) {
           showToast(t('toast_net_err'), true);
@@ -890,131 +874,34 @@
         }
       };
 
-      window.claimReward = async function (index, btnEl) {
-        const currentToken = getToken();
-        if (!currentToken) {
-          showToast(t('toast_login_req'), true);
-          window.promptLogin();
-          return;
-        }
-
-        const reward = adminRewards[index];
-        if (!reward) return;
-
-        if (btnEl) btnEl.disabled = true;
-        try {
-          const payload = {
-            id: reward.id,
-            reward_id: reward.id,
-            type: reward.type || reward.slug || reward.code || reward.id
-          };
-          const res = await fetch('/api/rewards/claim', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: 'Bearer ' + currentToken
-            },
-            body: JSON.stringify(payload)
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.error || data.success === false) {
-            showToast(data.error || data.message || t('toast_net_err'), true);
-            if (btnEl) btnEl.disabled = false;
-          } else {
-            const suffix = formatBonusSuffix(data.amount ?? reward.amount, data.currency || reward.currency);
-            showToast(data.message || `${t('toast_reward_ok')}${suffix}`);
-            syncParentWallets();
-            await fetchAdminRewards();
-          }
-        } catch (e) {
-          showToast(t('toast_net_err'), true);
-          if (btnEl) btnEl.disabled = false;
-        }
-      };
-
-      async function fetchAdminRewards() {
-        if (isLoadingRewards) return;
-        isLoadingRewards = true;
-        updateGuestBannerState();
-
-        const refBtn = document.getElementById('btn-refresh-rewards');
-        if (refBtn) {
-          refBtn.disabled = true;
-          refBtn.classList.add('spinning');
-        }
-
-        const grid = document.getElementById('rewards-grid');
-        if (grid) {
-          grid.innerHTML = `
-            <div class="rew-skeleton"></div>
-            <div class="rew-skeleton"></div>
-            <div class="rew-skeleton"></div>
-          `;
-        }
-
-        let loaded = null;
-        const currentToken = getToken();
-
-        // 1. Try authenticated/user rewards endpoint first
-        try {
-          const headers = currentToken ? { Authorization: 'Bearer ' + currentToken } : {};
-          const res = await fetch('/api/rewards', { cache: 'no-store', headers });
-          if (res.ok) {
-            const data = await res.json();
-            loaded = Array.isArray(data)
-              ? data
-              : Array.isArray(data.rewards)
-              ? data.rewards
-              : Array.isArray(data.items)
-              ? data.items
-              : null;
-          }
-        } catch (e) {}
-
-        // 2. Fallback to public rewards or bootstrap payload from Admin Panel
-        if (!loaded) {
-          try {
-            const pubRes = await fetch('/api/public/rewards', { cache: 'no-store' });
-            if (pubRes.ok) {
-              const pData = await pubRes.json();
-              loaded = Array.isArray(pData)
-                ? pData
-                : Array.isArray(pData.rewards)
-                ? pData.rewards
-                : null;
-            }
-          } catch (e) {}
-        }
-
-        if (!loaded) {
-          try {
-            const bootRes = await fetch('/api/public/bootstrap', { cache: 'no-store' });
-            if (bootRes.ok) {
-              const boot = await bootRes.json();
-              loaded = Array.isArray(boot.rewards)
-                ? boot.rewards
-                : Array.isArray(boot.bonuses)
-                ? boot.bonuses
-                : Array.isArray(boot.data?.rewards)
-                ? boot.data.rewards
-                : [];
-            }
-          } catch (e) {}
-        }
-
-        adminRewards = (Array.isArray(loaded) ? loaded : []).filter(isItemEnabled);
-
-        isLoadingRewards = false;
-        if (refBtn) {
-          refBtn.disabled = false;
-          refBtn.classList.remove('spinning');
-        }
-
-        renderRewardsGrid();
+      async function fetchAccountRewards(){
+        const token=getToken(),seq=++generation,btn=document.getElementById('btn-refresh-rewards');
+        if(!token){accountRewards=[];past=[];failed=false;renderRewardsGrid();if(btn)btn.disabled=false;return}
+        if(btn)btn.disabled=true;
+        try{
+          const response=await fetch('/api/rewards',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+          if(!response.ok)throw new Error();
+          const data=await response.json();
+          if(seq!==generation||token!==getToken())return;
+          failed=false;
+          accountRewards=data.active_rewards.map(r=>({...r,until:Date.now()+1000*Number(r.remaining_seconds)}));
+          past=data.past_rewards||[];
+        }catch{if(seq===generation){accountRewards=[];past=[];failed=true}}
+        finally{if(seq===generation){if(btn)btn.disabled=false;renderRewardsGrid()}}
       }
+      const refreshTimer=setInterval(()=>{if(!document.hidden&&getToken())fetchAccountRewards()},30000);
+      const clock=setInterval(()=>{
+        let expired=false;
+        document.querySelectorAll('#rewards-grid [data-deadline]').forEach(node=>{
+          const left=(Number(node.dataset.deadline)-Date.now())/1000;
+          node.textContent=remaining(left);
+          if(left<=0){node.removeAttribute('data-deadline');expired=true}
+        });
+        if(expired)fetchAccountRewards();
+      },1000);
 
       window.reloadRewards = function () {
-        fetchAdminRewards();
+        fetchAccountRewards();
       };
 
       function onStorageChange(e) {
@@ -1023,7 +910,7 @@
         }
         if (e.key === 'volton_token' || e.key === 'token') {
           updateGuestBannerState();
-          fetchAdminRewards();
+          fetchAccountRewards();
         }
       }
 
@@ -1033,7 +920,7 @@
 
       function onShellAuthChange() {
         updateGuestBannerState();
-        fetchAdminRewards();
+        fetchAccountRewards();
       }
 
       window.addEventListener('storage', onStorageChange);
@@ -1042,6 +929,7 @@
 
       // Cleanup hook called by index.html before leaving this subpage
       window.__voltonCleanupSubpage = function () {
+        generation++;clearInterval(refreshTimer);clearInterval(clock);
         window.removeEventListener('storage', onStorageChange);
         window.removeEventListener('volton:lang_change', onShellLangChange);
         window.removeEventListener('volton:auth_change', onShellAuthChange);
@@ -1057,7 +945,7 @@
 
       updateGuestBannerState();
       applyGlobalLang();
-      fetchAdminRewards();
+      fetchAccountRewards();
     })();
   </script>
 </body>

@@ -138,11 +138,15 @@
   function refresh() {
     if (!data) return;
     const { balance, cfg } = data;
+    const free = real && data.free;
+    if (free) stake = free.stake;
+    const freeText = lang === 'ar' ? 'لفات مجانية' : lang === 'fr' ? 'Tours gratuits' : 'Free spins';
+    $('introMode').textContent = $('mode').textContent = free ? freeText + ' · ' + free.left : mode();
     $('balance').textContent = money(balance);
     $('stake').textContent = money(stake);
     $('win').textContent = money(data.result?.paid || 0);
     $('price').textContent = money(SweetVolt.cost(stake, true));
-    $('buy').hidden = !cfg.buy;
+    $('buy').hidden = !cfg.buy || !!free;
     for (const id of ['buy', 'spin', 'auto', 'bet', 'minus', 'plus', 'replay'])
       $(id).disabled = busy || running || failed;
     $('minus').disabled ||= stake <= cfg.min;
@@ -152,6 +156,10 @@
     $('auto').classList.toggle('active', running);
     $('auto').textContent = running ? t('cancel') + ' ' + remaining : 'AUTO';
     if (running) $('auto').disabled = !remaining;
+    if (free) {
+      for (const id of ['buy', 'auto', 'bet', 'minus', 'plus']) $(id).disabled = true;
+      $('auto').textContent = 'FREE × ' + free.left;
+    }
     $('turbo').classList.toggle('active', fast);
     $('turbo').setAttribute('aria-pressed', String(fast));
     $('sound').classList.toggle('off', !audioOn);
@@ -560,6 +568,17 @@
   }
   async function run(buy = false, count = 1, replay = false) {
     if (busy || running || failed || !entered) return;
+    if (real && data.free && (buy || count > 1)) return;
+    if (!replay && real && data.result?.rewardId && !data.free) {
+      const total = money(count * SweetVolt.cost(stake, buy));
+      const question =
+        lang === 'ar'
+          ? 'انتهت اللفات المجانية. هل تؤكد خصم المبلغ من رصيدك؟'
+          : lang === 'fr'
+            ? 'Tours gratuits terminés. Débiter votre solde ?'
+            : 'Free spins finished. Charge your balance?';
+      if (!window.confirm(question + ' ' + total + ' USDT')) return;
+    }
     running = count > 1;
     remaining = count;
     busy = true;
@@ -576,14 +595,24 @@
           tone(320);
           tell(t('running'));
           if (real) {
-            const req = { previous: data.id, key: crypto.randomUUID(), stake, buy, currency: 'USDT' };
+            const req = {
+              rewardId: data.free?.id,
+              previous: data.id,
+              key: crypto.randomUUID(),
+              stake,
+              buy,
+              currency: 'USDT',
+            };
             data = await api('spin', req);
+            if (data.free || data.result.rewardId) remaining = 0;
           } else {
             const result = SweetVolt.play(random, data.cfg, stake, buy);
             data = { ...data, id: data.id + 1, result, balance: data.balance + result.paid - cost };
           }
           message(real ? 'BALANCE_SYNC' : 'DEMO_BALANCE_UPDATE');
-          $('balance').textContent = money(data.balance - data.result.paid);
+          $('balance').textContent = money(
+            data.result.rewardId ? data.balance : data.balance - data.result.paid,
+          );
         }
         $('win').textContent = '0.00';
         if (replay) $('stake').textContent = money(data.result.stake);

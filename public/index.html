@@ -1372,6 +1372,13 @@
     #betslip-clear-btn { min-width:32px; }
     @media(max-width:768px){ .topbar-right #guest-controls .btn{padding:6px 8px;font-size:10.5px;} .volton-hero{min-height:150px;} }
 
+    .main-content:has(.game-page-container) .global-footer{display:none!important}
+    #hero-banner-slot:empty {display:none!important}
+    .main-content:has(#spa-dynamic-view .game-page-container){padding:0!important;max-width:none!important}
+    #spa-dynamic-view:has(.game-page-container){padding:0!important;margin:0!important;max-width:100%!important}
+    .vo-sim-badge{display:inline-block;color:#b4cee0;background:#162736;border:1px solid #304254;border-radius:16px;padding:4px 10px;font-size:11px;font-weight:600}
+    .wins-table th,.wins-table td{white-space:nowrap}
+    .wins-table-wrap{max-width:100%}
   </style>
 <link rel="stylesheet" href="/css/volton-theme.css"></head>
 <body><div id="v-intro" dir="ltr" aria-hidden="true"><b><span>ϟ</span> Volt<span>On</span></b></div><script>try{if(sessionStorage.voSeen)document.getElementById('v-intro').remove();sessionStorage.voSeen='1'}catch{}</script>
@@ -1682,7 +1689,7 @@
             </div>
             <div class="lobby-card-info">
               <h3 data-i18n="casino">CASINO</h3>
-              <div class="lobby-playing-count"><span id="casino-playing-count">20,811</span>&nbsp;<span data-i18n="playing">En jeu</span></div>
+              <div class="lobby-playing-count"><span id="casino-playing-count">—</span>&nbsp;<span data-i18n="playing">En jeu</span></div>
             </div>
           </div>
 
@@ -1692,7 +1699,7 @@
             </div>
             <div class="lobby-card-info">
               <h3 data-i18n="sports">SPORTS</h3>
-              <div class="lobby-playing-count"><span id="sports-playing-count">7,011</span>&nbsp;<span data-i18n="playing">En jeu</span></div>
+              <div class="lobby-playing-count"><span id="sports-playing-count">—</span>&nbsp;<span data-i18n="playing">En jeu</span></div>
             </div>
           </div>
         </section>
@@ -1713,15 +1720,7 @@
           <button type="button" class="search-clear-btn" id="home-search-clear-btn" onclick="clearHomeSearch()" aria-label="Effacer">✕</button>
           <div class="search-live-dropdown" id="home-search-results-dropdown"></div>
         </div>
-        <section class="hero-banner-slot" id="hero-banner-slot">
-          <div class="banner-placeholder">
-            <div>
-              <div style="font-size:10.5px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:0.6px;" data-i18n="exclusive_bonus_tag">BONUS EXCLUSIF</div>
-              <div class="bp-title" style="font-size:14px;font-weight:900;color:#FFFFFF;" data-i18n="exclusive_bonus_title">$15 FREE BONUS + JUSQU'À $30,000</div>
-            </div>
-            <button type="button" class="btn btn-accent btn-sm" onclick="navigateWithGlass('rewards')" data-i18n="claim">Réclamer</button>
-          </div>
-        </section>
+        <section class="hero-banner-slot" id="hero-banner-slot"></section>
 
         <!-- 4. POPULAR GAMES HORIZONTAL CAROUSEL -->
         <section class="carousel-section" id="popular-games-section">
@@ -1771,7 +1770,7 @@
           <div class="section-head">
             <div class="section-title">
               <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-              <span data-i18n="recent_big_wins">Gros gains récents</span>
+              <span data-i18n="recent_big_wins">Gros gains récents</span> <span class="vo-sim-badge" data-i18n="sim_label">Simulation</span>
             </div>
           </div>
           <div class="h-scroll-row" id="recent-big-wins-row"></div>
@@ -1806,7 +1805,7 @@
           <div class="section-head" style="margin-bottom:8px;">
             <div class="section-title">
               <svg class="svg-ico" style="color:var(--accent);" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              <span data-i18n="live_wins">Paris & Classements</span>
+              <span data-i18n="live_wins">Paris & Classements</span> <span class="vo-sim-badge" data-i18n="sim_label">Simulation</span>
             </div>
           </div>
           <div class="bet-tabs">
@@ -1819,12 +1818,14 @@
               <thead>
                 <tr>
                   <th data-i18n="col_game">Jeu</th>
+                  <th data-i18n="col_person">Joueur</th>
+                  <th data-i18n="col_stake">Mise</th>
                   <th data-i18n="col_mult">Multiplicateur</th>
                   <th data-i18n="col_payout">Gain</th>
                 </tr>
               </thead>
               <tbody id="bottom-live-wins-body">
-                <tr><td colspan="3" style="color:var(--text-muted);text-align:center;">...</td></tr>
+                <tr><td colspan="5" style="color:var(--text-muted);text-align:center;">...</td></tr>
               </tbody>
             </table>
           </div>
@@ -2178,7 +2179,7 @@
         withdraw: 'Retirer', tips: 'Pourboires', vault: 'Coffre-fort', exchange_crypto: 'Échanger des cryptos',
         transactions: 'Transactions', display_currency: 'Devise affichée', settings: 'Paramètres',
         my_stats: 'Mes statistiques', logout: 'Se déconnecter', total_balance: 'Solde total',
-        explorer: 'Explorer', live_wins: 'Paris & Classements', playing: 'En jeu',
+        explorer: 'Explorer', live_wins: 'Paris & Classements', playing: 'Joueurs simulés', col_stake:'Mise', col_person:'Joueur', sim_label:'Simulation',
         popular_sports: 'Sports populaires', recent_big_wins: 'Gros gains récents',
         notifications: 'Notifications', mark_all_read: 'Tout lire', no_notifications: 'Aucune notification',
         in_game: 'En jeu', all: 'Tout', claim: 'Réclamer', search_game: 'Rechercher un jeu...',
@@ -2189,7 +2190,6 @@
         write_msg: 'Écrire un message...', bet_slip: 'Coupon de pari', total_odds: 'Cote totale',
         stake: 'Mise', potential_win: 'Gain potentiel', place_bet: 'Placer le pari',
         players_label: 'Joueurs', play_btn: 'Jouer', explore_casino: 'Explorer le Casino',
-        exclusive_bonus_tag: 'BONUS EXCLUSIF', exclusive_bonus_title: "$15 FREE BONUS + JUSQU'À $30,000",
         no_recent_wins: 'Aucun gain récent.', no_games_found: 'Aucun jeu trouvé.', no_recent_bets: 'Aucun pari récent.',
         no_betslip_items: 'Aucune sélection dans votre coupon.',
         auth_required_page: 'Veuillez vous connecter pour accéder à cette page.',
@@ -2225,7 +2225,7 @@
         withdraw: 'سحب', tips: 'إكراميات', vault: 'الخزنة', exchange_crypto: 'تبادل العملات الرقمية',
         transactions: 'المعاملات', display_currency: 'العملة المعروضة', settings: 'الإعدادات',
         my_stats: 'إحصائياتي', logout: 'تسجيل الخروج', total_balance: 'الرصيد الإجمالي',
-        explorer: 'استكشاف الألعاب', live_wins: 'الرهانات والتصنيفات', playing: 'يلعبون الآن',
+        explorer: 'استكشاف الألعاب', live_wins: 'الرهانات والتصنيفات', playing: 'لاعبون افتراضيون', col_stake:'الرهان', col_person:'اللاعب', sim_label:'محاكاة',
         popular_sports: 'الرياضات الشائعة', recent_big_wins: 'أكبر الأرباح الأخيرة',
         notifications: 'الإشعارات', mark_all_read: 'تحديد الكل كمقروء', no_notifications: 'لا توجد إشعارات',
         in_game: 'في اللعب', all: 'الكل', claim: 'مطالبة', search_game: 'ابحث عن لعبة...',
@@ -2236,7 +2236,6 @@
         write_msg: 'اكتب رسالة...', bet_slip: 'قسيمة الرهان', total_odds: 'إجمالي الاحتمالات',
         stake: 'المبلغ', potential_win: 'الربح المحتمل', place_bet: 'وضع الرهان',
         players_label: 'لاعب', play_btn: 'العب الآن', explore_casino: 'استكشاف الكازينو',
-        exclusive_bonus_tag: 'مكافأة حصرية', exclusive_bonus_title: 'بونص مجاني 15$ + حتى 30,000$',
         no_recent_wins: 'لا توجد أرباح حديثة.', no_games_found: 'لم يتم العثور على أي لعبة.', no_recent_bets: 'لا توجد رهانات حديثة.',
         no_betslip_items: 'لا توجد اختيارات في قسيمة الرهان.',
         auth_required_page: 'يرجى تسجيل الدخول للوصول إلى هذه الصفحة.',
@@ -2272,7 +2271,7 @@
         withdraw: 'Withdraw', tips: 'Tips', vault: 'Vault', exchange_crypto: 'Exchange Crypto',
         transactions: 'Transactions', display_currency: 'Display Currency', settings: 'Settings',
         my_stats: 'My Statistics', logout: 'Log Out', total_balance: 'Total Balance',
-        explorer: 'Explore', live_wins: 'Bets & Leaderboards', playing: 'Playing',
+        explorer: 'Explore', live_wins: 'Bets & Leaderboards', playing: 'Simulated players', col_stake:'Stake', col_person:'Player', sim_label:'Simulation',
         popular_sports: 'Popular Sports', recent_big_wins: 'Recent Big Wins',
         notifications: 'Notifications', mark_all_read: 'Mark all read', no_notifications: 'No notifications',
         in_game: 'In Game', all: 'All', claim: 'Claim', search_game: 'Search a game...',
@@ -3390,7 +3389,7 @@
 
       let normalizedView = (!view || view === 'index') ? 'home' : (view === 'vip' ? 'elite-club' : view);
 
-      if (PROTECTED_VIEWS.has(normalizedView) && !getAuthToken() && !(normalizedView==='game' && ['volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(param) && new URLSearchParams(extraQuery).get('play')==='demo')) {
+      if (PROTECTED_VIEWS.has(normalizedView) && !getAuthToken() && !(normalizedView==='game' && ['volt-flight','volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(param) && new URLSearchParams(extraQuery).get('play')==='demo')) {
         showVoltToast(normalizedView === 'game' ? t('auth_required_play') : t('auth_required_page'));
         openAuthModal('login');
         if (currentSpaRoute !== 'home' && PROTECTED_VIEWS.has(currentSpaRoute)) {
@@ -3545,6 +3544,7 @@
         });
 
         dynView.innerHTML = bodyClone.innerHTML;
+        if(normalizedView==='game')window.scrollTo({top:0,left:0,behavior:'instant'});
         if(!matchMedia('(prefers-reduced-motion: reduce)').matches)dynView.animate?.([{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:180});
 
         const queuedReadyCallbacks = [];
@@ -3630,7 +3630,7 @@
       if (normalizedView === 'vip') normalizedView = 'elite-club';
 
       const tok = getAuthToken();
-      if (PROTECTED_VIEWS.has(normalizedView) && !tok && !(normalizedView==='game' && ['volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(param) && new URLSearchParams(extraQuery).get('play')==='demo')) {
+      if (PROTECTED_VIEWS.has(normalizedView) && !tok && !(normalizedView==='game' && ['volt-flight','volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(param) && new URLSearchParams(extraQuery).get('play')==='demo')) {
         showVoltToast(normalizedView === 'game' ? t('auth_required_play') : t('auth_required_page'));
         openAuthModal('login');
         return;
@@ -3731,14 +3731,14 @@
                 : `<div class="search-result-thumb" style="display:flex;align-items:center;justify-content:center;font-weight:900;font-size:10px;color:var(--accent);">V</div>`}
               <div style="min-width:0;">
                 <div style="font-size:13px;font-weight:800;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(g.name)}</div>
-                <div style="font-size:11px;color:var(--text-secondary);">${escapeHtml(g.provider || 'VoltOn')} • ${['volt-flight','volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(g.slug) ? '<span style="color:var(--accent);">●</span> ' + escapeHtml(flightCountLabel(g)) : escapeHtml(g.players_online || 120) + ' ' + escapeHtml(t('players_label'))}</div>
+                <div style="font-size:11px;color:var(--text-secondary);">${escapeHtml(g.provider || 'VoltOn')} • ${flightCountLabel(g)}</div>
               </div>
             </div>
             <span class="btn btn-accent btn-sm">${escapeHtml(t('play_btn'))}</span>
           </div>
         `).join('');
       }
-      if (matches.some(g => ['volt-flight','volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(g.slug))) {
+      if (matches.length) {
         const note = document.createElement('p');
         note.style.cssText = 'font-size:12px;color:var(--text-secondary,#aab9c9);padding:8px;margin:0;';
         note.textContent = flightCountNoteText();
@@ -3781,31 +3781,25 @@
       toggleEl('popular-sports-section', sections.show_popular_sports ?? sections.sports_enabled);
       toggleEl('popular-games-section', sections.show_popular_games ?? sections.popular_enabled);
 
-      if (typeof settings.casino_playing_count === 'number' || typeof settings.casino_playing_count === 'string') {
-        const cEl = document.getElementById('casino-playing-count');
-        if (cEl) cEl.textContent = String(settings.casino_playing_count);
-      }
-      if (typeof settings.sports_playing_count === 'number' || typeof settings.sports_playing_count === 'string') {
-        const sEl = document.getElementById('sports-playing-count');
-        if (sEl) sEl.textContent = String(settings.sports_playing_count);
-      }
       if (settings.footer_about) {
         const fEl = document.getElementById('footer-about-text');
         if (fEl) fEl.textContent = settings.footer_about;
       }
     }
 
-    function flightCountLabel(game) {
-      if (game.display_players != null && Number.isFinite(Number(game.display_players))) return Math.max(0, Math.trunc(Number(game.display_players)));
-      return Math.max(0, Math.trunc(Number(game.players_online) || 0)) + Math.max(0, Math.trunc(Number(game.simulated_players) || 0));
+    function flightCountLabel(game){
+      const tick=Math.floor(Date.now()/12000);
+      let hash=tick;
+      for(const ch of String(game.slug))hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+      return 50+((hash>>>0)%51);
     }
-    function flightCountNoteText() {
-      return ({fr:'VOLT FLIGHT / VOLT MINES / SWEET VOLT : les compteurs incluent les joueurs simulés.',en:'VOLT FLIGHT / VOLT MINES / SWEET VOLT: counts include simulated players.',ar:'VOLT FLIGHT / VOLT MINES / SWEET VOLT: العدادات تشمل اللاعبين الافتراضيين.'})[localStorage.getItem('volton_lang') || 'fr'] || 'VOLT FLIGHT / VOLT MINES / SWEET VOLT: counts include simulated players.';
+    function flightCountNoteText(){
+      return ({fr:'Simulation des joueurs',en:'Simulated player counts',ar:'أعداد اللاعبين افتراضية'})[localStorage.getItem('volton_lang')||'fr']||'Simulated player counts';
     }
     function flightCountNotice(container, games) {
       const id = container.id + '-flight-count-note';
       let note = document.getElementById(id);
-      if (!games.some(g => ['volt-flight','volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(g.slug))) { note?.remove(); return; }
+      if (!games.length) { note?.remove(); return; }
       if (!note) {
         note = document.createElement('p');
         note.id = id;
@@ -3815,6 +3809,34 @@
       note.textContent = flightCountNoteText();
     }
 
+    // This illustrative feed has no connection to accounts, balances or the betting API.
+    function sampleBets(size=56){
+      if(!homeBootstrapGames.length)return [];
+      const names=['Ayoub','Nora','Sara','Amin','Jade','Eli','Hana','Kai','Rita','Luis','Yara','Noah','Sofia','Luca','Mina','Faris','Rayan','Iman','Adam','Jo','Lina','Omar','Dani','Yuki','Maya','Lara','Adil','Lea'];
+      const tick=Math.floor(Date.now()/8000);
+      return Array.from({length:size},(_,i)=>{
+        const n=tick*3-i;
+        const pick=k=>Math.floor(Math.random()*k);
+        const g=homeBootstrapGames[pick(homeBootstrapGames.length)];
+        const min=Math.max(.1,Number(g.min_bet)||.1),max=Math.min(Number(g.max_bet)||50,50);
+        const stake=Number((min+Math.max(0,max-min)*Math.random()**3).toFixed(2));
+        const multiplier=[0,0,0,0,0,1.25,1.4,1.6,2,2.2,2.5,3,4,5,8,12][pick(16)];
+        return {username:names[n%names.length]+(n%89+10),game_name:g.name,game_image:g.image_url,stake,multiplier,payout:Number((stake*multiplier).toFixed(2)),currency:'USDT'};
+      });
+    }
+    function updateSampleTotals(){
+      const c=document.getElementById('casino-playing-count'),s=document.getElementById('sports-playing-count');
+      if(c)c.textContent=homeBootstrapGames.reduce((n,g)=>n+flightCountLabel(g),0);
+      if(s)s.textContent=flightCountLabel({slug:'sport'});
+      document.querySelectorAll('#spa-home-view [data-virtual-slug]').forEach(el=>el.textContent=flightCountLabel({slug:el.dataset.virtualSlug}));
+    }
+    setInterval(()=>{
+      if(document.hidden||!homeBootstrapGames.length)return;
+      updateSampleTotals();
+      homeRecentWins=sampleBets(3).concat(homeRecentWins).slice(0,56);
+      renderSampleWins();
+      renderBetsTable(document.querySelector('.bet-tab.active')?.dataset.mode||'latest');
+    },8000);
     function renderCarousels() {
       const popRow = document.getElementById('popular-row');
       if (popRow) {
@@ -3829,14 +3851,19 @@
                 ? `<img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" loading="lazy" />`
                 : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#1E293B,#0F172A);display:flex;align-items:center;justify-content:center;font-weight:800;padding:8px;text-align:center;">${escapeHtml(g.name)}</div>`}
             </div>
-            <div class="poster-players">${['volt-flight','volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(g.slug) ? escapeHtml(flightCountLabel(g)) : escapeHtml(g.players_online || 180) + ' ' + escapeHtml(t('players_label'))}</div>
+            <div class="poster-players" data-virtual-slug="${escapeHtml(g.slug)}">${flightCountLabel(g)}</div>
           </div>
         `).join('');
       }
 
+      updateSampleTotals();
+      renderSampleWins();
+    }
+
+    function renderSampleWins(){
       const bigRow = document.getElementById('recent-big-wins-row');
       if (bigRow) {
-        const wins = homeRecentWins.slice(0, 10);
+        const wins = homeRecentWins.filter(w=>w.multiplier>=2).slice(0,10);
         bigRow.innerHTML = wins.length ? wins.map(w => `
           <div class="big-win-card">
             <div class="big-win-cover">
@@ -3844,7 +3871,7 @@
               <span>${escapeHtml(w.game_name)}</span>
             </div>
             <div class="big-win-meta">
-              <div class="big-win-user">${escapeHtml(maskWinnerName(w.username))}</div>
+              <div class="big-win-user">${escapeHtml(w.username)}</div>
               <div class="big-win-amount">${Number(w.payout).toFixed(2)} ${escapeHtml(w.currency || 'USDT')}</div>
             </div>
           </div>
@@ -3895,7 +3922,7 @@
           <div class="game-card-pro" onclick="launchNexoBetGame('${escapeHtml(g.slug)}')">
             ${imgTag}
             <div class="game-card-overlay">
-              <span class="game-live-dot">${['volt-flight','volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(g.slug) ? escapeHtml(flightCountLabel(g)) : escapeHtml(g.players_online || 120)}</span>
+              <span class="game-live-dot" data-virtual-slug="${escapeHtml(g.slug)}">${flightCountLabel(g)}</span>
               <div class="game-card-title-float">${escapeHtml(g.name)}</div>
             </div>
           </div>
@@ -3916,16 +3943,18 @@
       const winsBody = document.getElementById('bottom-live-wins-body');
       if (!winsBody) return;
       let list = [...homeRecentWins];
-      if (mode === 'big') list.sort((a, b) => Number(b.payout) - Number(a.payout));
+      if (mode === 'big') list.sort((a,b)=>b.stake-a.stake);
       if (mode === 'lucky') list.sort((a, b) => Number(b.multiplier) - Number(a.multiplier));
       if (!list.length) {
-        winsBody.innerHTML = `<tr><td colspan="3" style="color:var(--text-muted);text-align:center;">${escapeHtml(t('no_recent_bets'))}</td></tr>`;
+        winsBody.innerHTML = `<tr><td colspan="5" style="color:var(--text-muted);text-align:center;">${escapeHtml(t('no_recent_bets'))}</td></tr>`;
         return;
       }
       winsBody.innerHTML = list.slice(0, 8).map(w => `
         <tr>
           <td style="font-weight:700;">${escapeHtml(w.game_name)}</td>
-          <td><span class="mult-pill">${Number(w.multiplier || 1).toFixed(2)}x</span></td>
+          <td>${escapeHtml(w.username)}</td>
+          <td dir="ltr">${w.stake.toFixed(2)} USDT</td>
+          <td><span class="mult-pill">${Number(w.multiplier || 0).toFixed(2)}x</span></td>
           <td class="payout-emerald">${Number(w.payout || 0).toFixed(2)} ${escapeHtml(w.currency || 'USDT')}</td>
         </tr>
       `).join('');
@@ -3953,7 +3982,7 @@
         <div class="game-card-pro" onclick="closeModal('generic-modal');launchNexoBetGame('${escapeHtml(g.slug)}')">
           ${g.image_url ? `<img class="game-cover-img" src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.name)}" />` : `<div style="width:100%;height:100%;background:#1C2533;"></div>`}
           <div class="game-card-overlay">
-            <span class="game-live-dot">${['volt-flight','volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(g.slug) ? escapeHtml(flightCountLabel(g)) : escapeHtml(g.players_online || 120)}</span>
+            <span class="game-live-dot" data-virtual-slug="${escapeHtml(g.slug)}">${flightCountLabel(g)}</span>
             <div class="game-card-title-float">${escapeHtml(g.name)}</div>
           </div>
         </div>
@@ -3970,7 +3999,7 @@
     }
 
     function launchNexoBetGame(slug, mode) {
-      if(['volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(slug) && !getAuthToken()){location.assign('/game/'+slug+'?play=demo');return;}
+      if(['volt-flight','volt-mines','sweet-volt','volt-riviera','volt-nova','volt-limbo-arc','volt-sprint','volt-jelly'].includes(slug) && !getAuthToken()){location.assign('/game/'+slug+'?play=demo');return;}
       if (!slug) return;
       if (!getAuthToken()) {
         showVoltToast(t('auth_required_play'));
@@ -4370,7 +4399,7 @@
             if (data.settings.twitter_url) document.getElementById('footer-twitter').href = sanitizeSafeUrl(data.settings.twitter_url, '#');
           }
           homeBootstrapGames = data.games || [];
-          homeRecentWins = data.recentWins || [];
+          homeRecentWins = sampleBets();
           renderCarousels();
           renderHomeExplorer();
           renderBetsTable('latest');

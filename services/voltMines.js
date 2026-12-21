@@ -265,6 +265,12 @@ function mount(app, { authUser, emitUserEvent }) {
                 [uid, r.stake / 100, r.paid / r.stake, r.paid / 100, r.commitment, r.id],
               );
           }
+          if (action !== 'state' && ['won', 'lost'].includes(r?.status)) {
+            balance = (
+              await c.query("SELECT balance FROM user_wallets WHERE user_id=$1 AND currency='USDT'", [uid])
+            ).rows[0].balance;
+            changed = true;
+          }
           const history = (
             await c.query(
               `SELECT id,paid,stake,status FROM vm_rounds WHERE user_id=$1 AND status IN ('won','lost') ORDER BY id DESC LIMIT 10`,

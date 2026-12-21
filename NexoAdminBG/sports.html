@@ -948,11 +948,11 @@
         </div>
         <div class="kpi-card">
           <span class="kpi-label">المزود النشط للأودز</span>
-          <span class="kpi-val" style="font-size:15px;font-family:'Cairo',sans-serif;color:var(--info);" id="kpi-active-provider">تلقائي ذكي (الكل + ESPN)</span>
+          <span class="kpi-val" style="font-size:15px;font-family:'Cairo',sans-serif;color:var(--info);" id="kpi-active-provider">يدوي</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">حالة المزامنة التلقائية</span>
-          <span class="kpi-val" style="font-size:15px;font-family:'Cairo',sans-serif;color:var(--money-plus);" id="kpi-autosync">مفعّلة (كل 60 ثانية)</span>
+          <span class="kpi-val" style="font-size:15px;font-family:'Cairo',sans-serif;color:var(--money-plus);" id="kpi-autosync">متوقفة حالياً</span>
         </div>
       </div>
 
@@ -1019,12 +1019,20 @@
             <div style="font-size:11.5px;color:var(--muted-silver);">يقوم النظام بتحديث الأودز والنتائج الحية تلقائياً كل 60 ثانية من المزود المختار وحسم الرهانات فور نهاية المباريات.</div>
           </div>
           <label class="switch">
-            <input type="checkbox" id="auto-sync-toggle" checked onchange="toggleAutoSync(this.checked)" />
+            <input type="checkbox" id="auto-sync-toggle" onchange="toggleAutoSync(this.checked)" />
             <span class="slider"></span>
           </label>
         </div>
       </div>
 
+      <div class="panel">
+        <h3>حدود الرهانات الرياضية بالدولار</h3>
+        <div class="grid-3">
+          <label>الحد الأقصى للرهان<input type="number" id="sport-max" min="0.01" step="0.01"></label>
+          <label>أقصى مبلغ للفوز<input type="number" id="sport-win" min="0.01" step="0.01"></label>
+          <button class="btn btn-white" onclick="setSportsLimits()">حفظ الحدود</button>
+        </div>
+      </div>
       <!-- 2. إضافة مباراة جديدة أو تخصيص أسواق الرهان والأودز يدوياً -->
       <div class="panel" id="match-builder-panel">
         <h3>
@@ -1062,6 +1070,7 @@
           </div>
         </div>
 
+        <label>وقت البداية المحلي <input type="datetime-local" id="m-time"></label>
         <div class="odds-1x2-box">
           <div class="odds-1x2-title">
             <span>سوق النتيجة الأساسية (1 / X / 2)</span>
@@ -1085,7 +1094,7 @@
 
         <div class="markets-box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <strong style="font-size:13px;">أسواق الأهداف / النقاط / الأشواط الإضافية (Over / Under وغيرها)</strong>
+            <strong style="font-size:13px;">خيارات إضافية محفوظة للمراجعة فقط. الرهانات المتاحة حالياً هي 1 / X / 2</strong>
             <button type="button" class="btn btn-dark btn-sm" onclick="addMarketRow()">+ إضافة خيار رهان جديد</button>
           </div>
 
@@ -1102,7 +1111,7 @@
         </div>
 
         <div style="margin-top:14px;display:flex;gap:10px;justify-content:flex-end;">
-          <button type="button" class="btn btn-white" id="save-match-btn" onclick="saveMatch()">◆ نشر المباراة والأسواق</button>
+          <button type="button" class="btn btn-white" id="save-match-btn" onclick="saveMatch()">◆ نشر المباراة</button>
         </div>
       </div>
 
@@ -1147,6 +1156,10 @@
             </tbody>
           </table>
         </div>
+      </div>
+      <div class="panel">
+        <h3>آخر 200 رهان رياضي</h3>
+        <div style="overflow:auto;max-height:430px"><table><thead><tr><th>#</th><th>اللاعب</th><th>الاختيارات</th><th>الرهان</th><th>الحالة</th><th>المبلغ المصروف</th></tr></thead><tbody id="sport-tickets"></tbody></table></div>
       </div>
     </main>
   </div>
@@ -1370,7 +1383,7 @@
       if (typeof adminApi === 'function') {
         try {
           return await adminApi('/sports' + path, method, body, { silentError: true });
-        } catch (primaryErr) {}
+        } catch (primaryErr) { if(method!=='GET')throw primaryErr; }
       }
 
       const token = getAdminToken();
@@ -1489,12 +1502,12 @@
       let saved = 0;
       for (const m of collected.slice(0, 45)) {
         try {
-          await sportsApi('', 'POST', m);
+          await sportsApi('', 'POST', {...m,imported:true});
           saved++;
         } catch (saveErr) {}
       }
       return {
-        synced_count: saved || collected.length,
+        synced_count: saved,
         used_provider: usedProviderLabel,
       };
     }
@@ -1574,7 +1587,7 @@
 
                 // استخراج الأودز الحقيقية إن وجدت أو توليد أودز متوازنة
                 let o1 = 0;
-                let ox = sp === 'football' ? 3.35 : 0;
+                let ox = 0;
                 let o2 = 0;
                 const extraMarkets = [];
 
@@ -1589,53 +1602,10 @@
                   if (dec2 > 1.01) o2 = applyMarginToOdd(dec2, marginPct);
                   if (sp === 'football' && decX > 1.01) ox = applyMarginToOdd(decX, marginPct);
 
-                  const ouLine = parseFloat(od?.overUnder);
-                  if (ouLine && ouLine > 0) {
-                    const unit = sp === 'football' ? 'هدف' : sp === 'basketball' ? 'نقطة' : 'شوط';
-                    const grp = sp === 'football' ? `الأهداف (${ouLine})` : sp === 'basketball' ? `النقاط (${ouLine})` : `الأشواط (${ouLine})`;
-                    extraMarkets.push(
-                      { group: grp, label: `أكثر من ${ouLine} ${unit} (Over ${ouLine})`, odds: applyMarginToOdd(1.90, marginPct) },
-                      { group: grp, label: `أقل من ${ouLine} ${unit} (Under ${ouLine})`, odds: applyMarginToOdd(1.90, marginPct) }
-                    );
-                  }
                 }
-
-                // إذا لم تتوفر أودز مسبقة من المصدر، ضبط أودز متوازنة حسب الرياضة
-                if (o1 <= 1.01 || o2 <= 1.01) {
-                  if (sp === 'football') {
-                    o1 = applyMarginToOdd(2.15, marginPct);
-                    ox = applyMarginToOdd(3.30, marginPct);
-                    o2 = applyMarginToOdd(3.25, marginPct);
-                    if (!extraMarkets.length) {
-                      extraMarkets.push(
-                        { group: 'الأهداف (2.5)', label: 'أكثر من 2.5 هدف (Over 2.5)', odds: applyMarginToOdd(1.85, marginPct) },
-                        { group: 'الأهداف (2.5)', label: 'أقل من 2.5 هدف (Under 2.5)', odds: applyMarginToOdd(1.95, marginPct) }
-                      );
-                    }
-                  } else if (sp === 'basketball') {
-                    o1 = applyMarginToOdd(1.82, marginPct);
-                    ox = 0;
-                    o2 = applyMarginToOdd(1.98, marginPct);
-                    if (!extraMarkets.length) {
-                      extraMarkets.push(
-                        { group: 'النقاط (222.5)', label: 'أكثر من 222.5 نقطة (Over 222.5)', odds: applyMarginToOdd(1.90, marginPct) },
-                        { group: 'النقاط (222.5)', label: 'أقل من 222.5 نقطة (Under 222.5)', odds: applyMarginToOdd(1.90, marginPct) }
-                      );
-                    }
-                  } else {
-                    o1 = applyMarginToOdd(1.75, marginPct);
-                    ox = 0;
-                    o2 = applyMarginToOdd(2.08, marginPct);
-                    if (!extraMarkets.length) {
-                      extraMarkets.push(
-                        { group: 'الأشواط (22.5)', label: 'أكثر من 22.5 شوط (Over 22.5)', odds: applyMarginToOdd(1.88, marginPct) },
-                        { group: 'الأشواط (22.5)', label: 'أقل من 22.5 شوط (Under 22.5)', odds: applyMarginToOdd(1.92, marginPct) }
-                      );
-                    }
-                  }
-                }
-
+                if(o1<=1.01||o2<=1.01||(sp==='football'&&ox<=1.01))continue;
                 collected.push({
+                  start_time:comp.date||ev.date,
                   external_id: `espn_${sp}_${comp.id || ev.id}`,
                   sport: sp,
                   home_team: homeName,
@@ -1762,8 +1732,10 @@
                   }
 
                   if (o1 > 1.01 && o2 > 1.01) {
-                    const finalDraw = spItem.key === 'football' ? (ox > 1.01 ? ox : 3.30) : 0;
+                    if(spItem.key==='football'&&ox<=1.01)continue;
+                    const finalDraw = spItem.key==='football'?ox:0;
                     collected.push({
+                      start_time:ev.S?new Date(Number(ev.S)*1000).toISOString():null,
                       external_id: `${provKey}_${spItem.key}_${ev.I || ev.CI}`,
                       sport: spItem.key,
                       home_team: home,
@@ -1817,22 +1789,10 @@
         if (provider === 'espn') {
           res = await fetchESPNFeed(sport, mode, margin_pct);
         } else {
-          try {
-            res = await sportsApi('/sync-feed', 'POST', payload);
-          } catch (e1) {
-            try {
-              res = await sportsApi('/sync-1xbet', 'POST', payload);
-            } catch (e2) {
-              try {
-                res = await fetchDirectBetB2BFeed(provider, sport, mode, margin_pct);
-              } catch (e3) {
-                // التبديل التلقائي إلى ESPN Live API المضمون بدون حظر
-                res = await fetchESPNFeed(sport, mode, margin_pct);
-              }
-            }
-          }
+          try {res=await fetchDirectBetB2BFeed(provider,sport,mode,margin_pct)}
+          catch {res=await fetchESPNFeed(sport,mode,margin_pct)}
         }
-
+        if(!res?.synced_count&&!res?.count)throw new Error('لم يتم حفظ أي مباراة من المصدر');
         const count = res?.synced_count ?? res?.count ?? 0;
         const usedProv = res?.used_provider || (provider === 'auto' ? 'ESPN / BetB2B' : provider);
         document.getElementById('kpi-active-provider').textContent = `${usedProv} (مباشر)`;
@@ -1875,28 +1835,9 @@
         autoSyncInterval = null;
       }
 
-      try {
-        await sportsApi('/auto-sync', 'POST', {
-          enabled: enabled ? 1 : 0,
-          provider: document.getElementById('sync-provider').value,
-          sport: document.getElementById('sync-sport').value,
-          mode: document.getElementById('sync-mode').value,
-          margin_pct: parseFloat(document.getElementById('sync-margin').value) || 0,
-        });
-
-        notify(
-          enabled ? 'تم تفعيل التحديث التلقائي المستمر للأودز والنتائج' : 'تم إيقاف التحديث التلقائي',
-          enabled ? 'success' : 'warning'
-        );
-      } catch (err) {
-        notify(
-          enabled ? 'تم تفعيل التحديث التلقائي المباشر في اللوحة' : 'تم إيقاف التحديث التلقائي',
-          enabled ? 'success' : 'warning'
-        );
-      }
+      notify(enabled?'التحديث مفعّل ما دامت هذه الصفحة مفتوحة':'تم إيقاف التحديث','info');
     }
 
-    // ================= بناء الأسواق والمباريات يدوياً =================
     function addMarketRow(group = '', label = '', odds = 1.9) {
       const container = document.getElementById('custom-markets-list');
       const row = document.createElement('div');
@@ -1924,6 +1865,17 @@
       return list;
     }
 
+    async function setSportsLimits(){
+      try{
+        await sportsApi('','POST',{action:'limits',max_bet:document.getElementById('sport-max').value,max_payout:document.getElementById('sport-win').value});
+        notify('تم حفظ الحدود','success')
+      }catch(e){notify(e.message,'error')}
+    }
+    async function voidMatch(id){
+      if(!confirm('إلغاء المباراة وردّ قيمة الرهانات الفردية واستبعاد المباراة من الرهانات المجمّعة؟'))return;
+      try{await sportsApi('','POST',{action:'settle',id,winner:'VOID'});await loadMatches();notify('تم إلغاء المباراة','success')}
+      catch(e){notify(e.message,'error')}
+    }
     async function loadMatches() {
       const tbody = document.getElementById('matches-tbody');
       try {
@@ -1932,6 +1884,15 @@
           ? res
           : (res?.matches || res?.items || res?.data || []);
         allMatches = Array.isArray(extracted) ? extracted : [];
+        for(const [id,value] of [['sport-max',res.max_bet],['sport-win',res.max_payout]]){
+          const el=document.getElementById(id);
+          if(!el.value)el.value=value;
+        }
+        document.getElementById('sport-tickets').innerHTML=(res.bets||[]).map(b=>{
+          let choices=[];
+          try{choices=JSON.parse(b.selections_json)}catch{}
+          return `<tr><td>${Number(b.id)}</td><td>${esc(b.username||'—')}</td><td>${choices.map(v=>esc(v.match_name)+' · '+esc(v.pick)+' @ '+Number(v.odd)).join('<br>')}</td><td>${b.stake} ${esc(b.currency)}</td><td>${esc(b.status)}</td><td>${b.payout}</td></tr>`
+        }).join('')||'<tr><td colspan="6">لا توجد رهانات حالياً</td></tr>';
 
         document.getElementById('kpi-total').textContent = allMatches.length;
         document.getElementById('kpi-live').textContent = allMatches.filter((m) => Number(m.is_live) === 1).length;
@@ -2007,14 +1968,14 @@
             : '<span style="color:var(--muted-silver);font-size:11px;">النتيجة فقط</span>';
 
           const isLive = Number(m.is_live) === 1;
-          const statusHtml = isLive
-            ? `<span class="live-badge">LIVE • ${esc(m.score_home ?? 0)} - ${esc(m.score_away ?? 0)}</span>`
+          const statusHtml = m.status==='finished' ? `<span class="badge">${m.result==='VOID'?'ملغاة':'منتهية · '+esc(m.score)}</span>` : isLive
+            ? `<span class="live-badge">LIVE • ${esc(m.score)}</span>`
             : `<span class="badge badge-gold">قادمة</span>`;
 
           const spKey = detectMatchSport(m);
           const sportLabel = SPORT_BADGES[spKey] || SPORT_BADGES.football;
 
-          const hasDraw = Number(m.odd_x) > 1.01;
+          const hasDraw = Number(m.odd_x) >= 1.01;
           const drawChip = hasDraw
             ? `<span class="odd-chip"><span>X</span>${Number(m.odd_x).toFixed(2)}</span>`
             : `<span class="odd-chip" style="opacity:0.45;"><span>X</span>—</span>`;
@@ -2057,9 +2018,10 @@
               </td>
               <td>
                 <div class="actions-cell">
-                  <button type="button" class="btn btn-dark btn-sm" onclick="startEditMatch(${safeId})">✏️ تعديل</button>
+                  ${m.status==='finished'?'—':`<button type="button" class="btn btn-dark btn-sm" onclick="startEditMatch(${safeId})">✏️ تعديل</button>
                   <button type="button" class="btn btn-ok btn-sm" onclick="openSettleModal(${safeId})">✓ حسم النتيجة</button>
                   <button type="button" class="btn btn-danger btn-sm" onclick="openDeleteMatchModal(${safeId})">🗑️ حذف</button>
+                  <button type="button" class="btn btn-dark btn-sm" onclick="voidMatch(${safeId})">إلغاء وردّ الرهان</button>`}
                 </div>
               </td>
             </tr>
@@ -2082,12 +2044,14 @@
       btn.textContent = '✓ حفظ تعديلات المباراة والأودز';
 
       document.getElementById('m-sport').value = detectMatchSport(m);
+      const time=new Date(m.start_time);
+      document.getElementById('m-time').value=isNaN(time)?'':new Date(time-time.getTimezoneOffset()*60000).toISOString().slice(0,16);
       document.getElementById('m-home').value = m.home_team || '';
       document.getElementById('m-away').value = m.away_team || '';
       document.getElementById('m-league').value = m.league || '';
       document.getElementById('m-live').value = String(Number(m.is_live) === 1 ? 1 : 0);
       document.getElementById('m-odd-1').value = Number(m.odd_1 || 1.85).toFixed(2);
-      document.getElementById('m-odd-x').value = Number(m.odd_x) > 1.01 ? Number(m.odd_x).toFixed(2) : '0';
+      document.getElementById('m-odd-x').value = Number(m.odd_x) >= 1.01 ? Number(m.odd_x).toFixed(2) : '0';
       document.getElementById('m-odd-2').value = Number(m.odd_2 || 4.1).toFixed(2);
 
       const container = document.getElementById('custom-markets-list');
@@ -2111,10 +2075,10 @@
 
       const btn = document.getElementById('save-match-btn');
       btn.className = 'btn btn-white';
-      btn.textContent = '◆ نشر المباراة والأسواق';
+      btn.textContent = '◆ نشر المباراة';
 
       document.getElementById('m-sport').value = 'football';
-      document.getElementById('m-home').value = '';
+      document.getElementById('m-time').value='';document.getElementById('m-home').value = '';
       document.getElementById('m-away').value = '';
       document.getElementById('m-league').value = '';
       document.getElementById('m-live').value = '0';
@@ -2137,7 +2101,7 @@
       }
 
       const rawOddX = parseFloat(document.getElementById('m-odd-x').value);
-      const odd_x = Number.isNaN(rawOddX) || rawOddX <= 1.01 ? 0 : rawOddX;
+      const odd_x = Number.isNaN(rawOddX) || rawOddX < 1.01 ? 0 : rawOddX;
 
       const payload = {
         sport,
@@ -2145,11 +2109,12 @@
         away_team,
         league,
         is_live: Number(document.getElementById('m-live').value) || 0,
-        odd_1: parseFloat(document.getElementById('m-odd-1').value) || 1.85,
+        odd_1: Number(document.getElementById('m-odd-1').value),
         odd_x,
-        odd_2: parseFloat(document.getElementById('m-odd-2').value) || 4.1,
+        odd_2: Number(document.getElementById('m-odd-2').value),
+        start_time:document.getElementById('m-time').value?new Date(document.getElementById('m-time').value).toISOString():null,
         markets: collectCustomMarkets(),
-        source: 'يدوي',
+        source: allMatches.find(m=>m.id===editingMatchId)?.source||'يدوي',
       };
 
       if (editingMatchId !== null) {
@@ -2164,7 +2129,7 @@
       try {
         await sportsApi('', 'POST', payload);
         notify(
-          editingMatchId !== null ? 'تم تحديث المباراة والأودز بنجاح' : 'تمت إضافة المباراة وأسواق الرهان بنجاح',
+          editingMatchId !== null ? 'تم تحديث المباراة والأودز بنجاح' : 'تمت إضافة المباراة بنجاح',
           'success'
         );
         resetMatchForm();
@@ -2201,6 +2166,7 @@
       const score_home = Number.isNaN(parsedHome) ? 0 : parsedHome;
       const score_away = Number.isNaN(parsedAway) ? 0 : parsedAway;
 
+      if(![parsedHome,parsedAway].every(x=>Number.isSafeInteger(x)&&x>=0)||!confirm('اعتماد النتيجة النهائية '+score_home+' - '+score_away+'؟'))return;
       const btn = document.getElementById('confirm-settle-btn');
       btn.disabled = true;
 
@@ -2249,12 +2215,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      addMarketRow('الأهداف (2.5)', 'أكثر من 2.5 هدف (Over 2.5)', 1.78);
-      addMarketRow('الأهداف (3.5)', 'أكثر من 3.5 هدف (Over 3.5)', 2.75);
       loadMatches();
       syncSidebarBadges();
-      startClientAutoSyncLoop();
-
       if (typeof io === 'function') {
         try {
           const s = io();

@@ -1,4 +1,5 @@
 'use strict';
+const rewards = require('./rewardsHub');
 const { randomInt } = require('node:crypto');
 const engine = require('../public/volt-five/engine');
 const base = '/api/volt-five/:slug';
@@ -125,7 +126,13 @@ function mount(app, { authUser, emitUserEvent }) {
               [uid, slug],
             )
           ).rows[0];
-          const snapshot = { cfg, balance, id: last?.id || 0, result: last?.result || null };
+          const snapshot = {
+            free: await rewards.current(c, uid, slug),
+            cfg,
+            balance,
+            id: last?.id || 0,
+            result: last?.result || null,
+          };
           if (!Number.isSafeInteger(balance) || balance < 0) fail('ACCOUNT', 403);
           const open = !!snapshot.result?.open;
           if (!cfg.enabled && !open) fail('DISABLED', 403);
@@ -141,13 +148,20 @@ function mount(app, { authUser, emitUserEvent }) {
           if (last?.request_key === key) return snapshot;
           if (previous !== snapshot.id) fail('STALE');
           if (last?.fast) fail('SLOW', 429);
+          const free = await rewards.consume(c, uid, slug, req.body, stake, options?.buy);
+          if (free && game.i !== 4) fail('INVALID', 400);
           if (open) {
             if (move === 'play' || (!cfg.enabled && move !== 'collect')) fail('STALE');
           } else {
             if (move !== 'play' || rtp !== cfg.rtp) fail('STALE');
-            if (engine.quote(game.i, cfg, stake, options).cost > balance) fail('FUNDS');
+            if (!free && engine.quote(game.i, cfg, stake, options).cost > balance) fail('FUNDS');
           }
           const result = engine.play(randomInt, game.i, cfg, stake, options, snapshot.result, move);
+          if (free) {
+            result.rewardId = free.id;
+            result.cost = 0;
+          }
+          await rewards.finish(c, free, result.paid);
           const { cost } = result;
           const row = (
             await c.query(
@@ -161,12 +175,12 @@ function mount(app, { authUser, emitUserEvent }) {
           const updated = await c.query(
             `UPDATE user_wallets SET balance=(balance::numeric-$1::numeric+$2::numeric)::double precision
      WHERE user_id=$3 AND currency='USDT' AND balance::numeric >= $1::numeric AND balance<'Infinity'::double precision RETURNING balance`,
-            [cost / 100, result.paid / 100, uid],
+            [cost / 100, free ? 0 : result.paid / 100, uid],
           );
           if (updated.rowCount !== 1) fail('FUNDS');
           for (const [label, delta] of [
             [result.opt.buy ? 'bonus' : 'bet', -cost],
-            ['win', result.paid],
+            ['win', free ? 0 : result.paid],
           ]) {
             if (delta)
               await c.query(
@@ -180,11 +194,17 @@ function mount(app, { authUser, emitUserEvent }) {
             await c.query(
               `INSERT INTO casino_bets(user_id,game_slug,game_name,currency,bet_amount,multiplier,payout,nonce)
  VALUES($1,$2,$3,'USDT',$4,$5,$6,$7)`,
-              [uid, slug, game.name, amount / 100, result.paid / amount, result.paid / 100, id],
+              [uid, slug, game.name, amount / 100, result.paid / (amount || stake), result.paid / 100, id],
             );
           }
           changed = true;
-          return { cfg, id, result, balance: cents(updated.rows[0].balance) };
+          return {
+            cfg,
+            id,
+            result,
+            free: await rewards.current(c, uid, slug),
+            balance: await rewards.balance(c, uid),
+          };
         });
         if (changed)
           try {

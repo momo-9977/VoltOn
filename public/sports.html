@@ -775,8 +775,8 @@
     <section class="sports-hero">
       <div>
         <div class="hero-badge" data-i18n="hero_badge">المراهنات الرياضية VOLTON</div>
-        <h1 class="hero-title" data-i18n="hero_title">الرهانات الرياضية والمباريات المباشرة</h1>
-        <p class="hero-sub" data-i18n="hero_sub">
+        <h1 class="hero-title" data-i18n="sports_page_title">الرهانات الرياضية والمباريات المباشرة</h1>
+        <p class="hero-sub" data-i18n="sports_page_sub">
           أفضل الاحتمالات في الوقت الفعلي، رهانات فردية أو متعددة وتسوية فورية للأرباح فور نهاية المباراة.
         </p>
       </div>
@@ -890,8 +890,8 @@
           my_bets: 'رهاناتي',
           promotions: 'العروض',
           hero_badge: 'المراهنات الرياضية VOLTON',
-          hero_title: 'الرهانات الرياضية والمباريات المباشرة',
-          hero_sub: 'أفضل الاحتمالات في الوقت الفعلي، رهانات فردية أو متعددة وتسوية فورية للأرباح فور نهاية المباراة.',
+          sports_page_title: 'الرهانات الرياضية والمباريات المباشرة',
+          sports_page_sub: 'أفضل الاحتمالات في الوقت الفعلي، رهانات فردية أو متعددة وتسوية فورية للأرباح فور نهاية المباراة.',
           search_placeholder: 'ابحث عن فريق أو بطولة...',
           tab_all: 'الكل',
           tab_live: 'مباشر',
@@ -931,8 +931,8 @@
           my_bets: 'Mes Paris',
           promotions: 'Promotions',
           hero_badge: 'VOLTON SPORTSBOOK',
-          hero_title: 'Paris Sportifs & Événements en Direct',
-          hero_sub: 'Cotes compétitives en temps réel, paris simples ou combinés et règlement instantané dès le coup de sifflet final.',
+          sports_page_title: 'Paris Sportifs & Événements en Direct',
+          sports_page_sub: 'Cotes compétitives en temps réel, paris simples ou combinés et règlement instantané dès le coup de sifflet final.',
           search_placeholder: 'Rechercher une équipe ou ligue...',
           tab_all: 'Tous',
           tab_live: 'En Direct',
@@ -972,8 +972,8 @@
           my_bets: 'My Bets',
           promotions: 'Promotions',
           hero_badge: 'VOLTON SPORTSBOOK',
-          hero_title: 'Sports Betting & Live Events',
-          hero_sub: 'Competitive real-time odds, single or multi bets, and instant settlement right at the final whistle.',
+          sports_page_title: 'Sports Betting & Live Events',
+          sports_page_sub: 'Competitive real-time odds, single or multi bets, and instant settlement right at the final whistle.',
           search_placeholder: 'Search team or league...',
           tab_all: 'All',
           tab_live: 'Live',
@@ -1106,13 +1106,13 @@
 
         const oddsObj = raw.odds && typeof raw.odds === 'object' ? raw.odds : {};
         const oddsHome = Number(
-          raw.odds_home ?? raw.home_odds ?? raw.odd1 ?? raw.odds1 ?? oddsObj['1'] ?? oddsObj.home ?? 1.85
+          raw.odd_1 ?? raw.odds_home ?? raw.home_odds ?? raw.odd1 ?? raw.odds1 ?? oddsObj['1'] ?? oddsObj.home ?? 1.85
         );
         const oddsDraw = Number(
-          raw.odds_draw ?? raw.draw_odds ?? raw.oddX ?? raw.oddsX ?? raw.oddx ?? oddsObj['X'] ?? oddsObj.x ?? oddsObj.draw ?? 0
+          raw.odd_x ?? raw.odds_draw ?? raw.draw_odds ?? raw.oddX ?? raw.oddsX ?? raw.oddx ?? oddsObj['X'] ?? oddsObj.x ?? oddsObj.draw ?? 0
         );
         const oddsAway = Number(
-          raw.odds_away ?? raw.away_odds ?? raw.odd2 ?? raw.odds2 ?? oddsObj['2'] ?? oddsObj.away ?? 2.1
+          raw.odd_2 ?? raw.odds_away ?? raw.away_odds ?? raw.odd2 ?? raw.odds2 ?? oddsObj['2'] ?? oddsObj.away ?? 2.1
         );
 
         let scoreStr = '';
@@ -1131,7 +1131,7 @@
           odds_home: Number.isFinite(oddsHome) && oddsHome > 0 ? oddsHome : 1.85,
           odds_draw: Number.isFinite(oddsDraw) && oddsDraw > 0 ? oddsDraw : 0,
           odds_away: Number.isFinite(oddsAway) && oddsAway > 0 ? oddsAway : 2.1,
-          status: st === 'in_play' || st === 'inplay' ? 'live' : st,
+          status: Number(raw.is_live)===1 || st === 'in_play' || st === 'inplay' ? 'live' : st,
           start_time: raw.start_time || raw.kickoff || raw.match_time || raw.date || '',
           score: scoreStr
         };

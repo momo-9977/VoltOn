@@ -879,6 +879,9 @@
           <div>
             <label>قسم العرض *</label>
             <select id="cms-cat">
+              <option value="casino">كازينو</option>
+              <option value="sports">رياضة</option>
+              <option value="vip">VIP</option>
               <option value="tirage_en_cours">السحب الجاري (Tirage en cours)</option>
               <option value="tirage_mega">السحب الضخم (Tirage mégas)</option>
               <option value="gagnants">الفائزون السابقون (Gagnants)</option>
@@ -909,8 +912,15 @@
           </div>
         </div>
 
+        <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-block:16px">
+          <label>كود مرتبط بالعرض (اختياري) <input id="cms-code" placeholder="VOLT10" dir="ltr" maxlength="48"></label>
+          <label><input type="checkbox" style="width:auto" id="cms-active" checked> إظهار العرض للمستخدمين</label>
+        </div>
         <div class="filter-tabs" id="cms-filter-tabs">
           <button type="button" class="tab-btn active" data-cat="all" onclick="setPromoCmsFilter('all', this)">الكل</button>
+          <button type="button" class="tab-btn" data-cat="casino" onclick="setPromoCmsFilter('casino', this)">كازينو</button>
+          <button type="button" class="tab-btn" data-cat="sports" onclick="setPromoCmsFilter('sports', this)">رياضة</button>
+          <button type="button" class="tab-btn" data-cat="vip" onclick="setPromoCmsFilter('vip', this)">VIP</button>
           <button type="button" class="tab-btn" data-cat="tirage_en_cours" onclick="setPromoCmsFilter('tirage_en_cours', this)">السحب الجاري</button>
           <button type="button" class="tab-btn" data-cat="tirage_mega" onclick="setPromoCmsFilter('tirage_mega', this)">السحب الضخم</button>
           <button type="button" class="tab-btn" data-cat="gagnants" onclick="setPromoCmsFilter('gagnants', this)">الفائزون السابقون</button>
@@ -1138,7 +1148,7 @@
             return await adminApi(subPath, body);
           }
           return await adminApi(subPath, method, body, { silentError: true });
-        } catch (primaryErr) {}
+        } catch (primaryErr) { if(method!=='GET')throw primaryErr; }
       }
 
       const token = getAdminToken();
@@ -1174,7 +1184,7 @@
       } catch (e) {}
     }
 
-    const CAT_LABELS = {
+    const CAT_LABELS = {casino:'كازينو',sports:'رياضة',vip:'VIP',
       tirage_en_cours: 'السحب الجاري',
       tirage_mega: 'السحب الضخم',
       gagnants: 'الفائزون السابقون',
@@ -1313,7 +1323,7 @@
           return `
             <tr>
               <td><span class="cat-badge cat-${esc(p.category)}">${catLabel}</span></td>
-              <td style="font-weight:800;">${esc(p.title)}</td>
+              <td style="font-weight:800;">${esc(p.title)} ${+p.is_active?'':' · مخفي'}<br><small>${esc(p.promo_code||'')}</small></td>
               <td><span class="prize-tag">${esc(p.prize_pool || '-')}</span></td>
               <td style="color:var(--muted-silver);max-width:340px;">${esc(p.description || '—')}</td>
               <td>
@@ -1436,6 +1446,8 @@
       btn.className = 'btn btn-gold';
       btn.textContent = '✓ حفظ تعديلات العرض';
 
+      document.getElementById('cms-code').value=p.promo_code||'';
+      document.getElementById('cms-active').checked=!!Number(p.is_active);
       document.getElementById('cms-cat').value = p.category || 'tirage_en_cours';
       document.getElementById('cms-title').value = p.title || '';
       document.getElementById('cms-prize').value = p.prize_pool || '';
@@ -1454,7 +1466,9 @@
       btn.className = 'btn btn-white';
       btn.textContent = '+ إضافة عرض / سحب';
 
-      document.getElementById('cms-cat').value = 'tirage_en_cours';
+      document.getElementById('cms-code').value='';
+      document.getElementById('cms-active').checked=true;
+      document.getElementById('cms-cat').value = 'casino';
       document.getElementById('cms-title').value = '';
       document.getElementById('cms-prize').value = '';
       document.getElementById('cms-desc').value = '';
@@ -1472,7 +1486,7 @@
 
       if (!title) return notify('أدخل عنوان السحب أو العرض أولاً', 'warning');
 
-      const data = { category, title, prize_pool, description, image_url };
+      const data = { category, title, prize_pool, description, image_url,promo_code:document.getElementById('cms-code').value.trim(),is_active:Number(document.getElementById('cms-active').checked) };
       if (editingPromoCmsId !== null) data.id = editingPromoCmsId;
 
       const btn = document.getElementById('save-promo-cms-btn');

@@ -62,3 +62,8 @@ volt-mines-files/
 # Temporary files and backups
 *.vo5-tmp
 /VoltOn-Backups/
+
+# VoltOn local maintenance
+/update-volton.cjs
+/VoltOn-Update.zip
+*.voupdate-tmp

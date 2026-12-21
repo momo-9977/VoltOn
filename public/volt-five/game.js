@@ -321,6 +321,12 @@
         Math.min(100, (100 * (open ? r.offer : (stake * cfg().rtp) / 10000)) / next).toFixed(2) +
         '%';
     }
+    const free = i === 4 && real && data.free;
+    if (free) {
+      stake = free.stake;
+      $('stake').value = money(stake);
+      for (const id of ['stake', 'plus', 'minus', 'buy']) if ($(id)) $(id).disabled = true;
+    }
     const price = cost();
     $('collect').hidden = !open || fatal;
     $('collect').disabled = busy;
@@ -332,6 +338,9 @@
         : open
           ? t('step')
           : t('a' + i) + (price ? '  ·  ' + money(price) : '');
+    if (free && !fatal && !busy)
+      $('play').textContent =
+        (lang === 'ar' ? 'لفات مجانية' : lang === 'fr' ? 'Tours gratuits' : 'Free spins') + ' · ' + free.left;
     $('play').disabled = !fatal && (busy || (!price && !open) || !data.cfg.enabled);
     if (!busy && !fatal) {
       if (open) status('open', money(r.offer));
@@ -444,10 +453,10 @@
   function record(r) {
     const label = [
       () => r.number,
-      () => fmt(r.paid / r.cost),
+      () => fmt(r.paid / (r.cost || r.stake)),
       () => money(r.value) + '×',
       () => fmt(r.paid / r.stake),
-      () => fmt(r.paid / r.cost),
+      () => fmt(r.paid / (r.cost || r.stake)),
     ][i]();
     history.unshift({ label, won: r.paid >= (r.cost || r.stake) });
     history = history.slice(0, 12);
@@ -464,6 +473,7 @@
     if (fatal) return location.reload();
     if (busy || !entered) return;
     activate();
+    if (real && data.free && buy) return;
     const options = i === 4 ? { buy } : opts;
     let price = 0;
     if (move === 'play') {
@@ -473,6 +483,15 @@
         return status('INVALID');
       }
       if (!real && price > data.balance) return status('FUNDS');
+    }
+    if (real && i === 4 && data.result?.rewardId && !data.free) {
+      const question =
+        lang === 'ar'
+          ? 'انتهت اللفات المجانية. هل تؤكد خصم المبلغ من رصيدك؟'
+          : lang === 'fr'
+            ? 'Tours gratuits terminés. Débiter votre solde ?'
+            : 'Free spins finished. Charge your balance?';
+      if (!window.confirm(question + ' ' + money(price) + ' USDT')) return;
     }
     busy = true;
     notice('');
@@ -484,6 +503,7 @@
       let after;
       if (real) {
         const req = {
+          rewardId: data.free?.id,
           previous: data.id,
           key: crypto.randomUUID(),
           currency: 'USDT',
@@ -497,7 +517,9 @@
         const result = E.play(random, i, cfg(), stake, options, data.result, move);
         after = { ...data, id: data.id + 1, result, balance: data.balance - result.cost + result.paid };
       }
-      $('balance').textContent = money(after.balance - after.result.paid);
+      $('balance').textContent = money(
+        after.result.rewardId ? after.balance : after.balance - after.result.paid,
+      );
       const r = after.result;
       data = after;
       await scene.play(r, move);

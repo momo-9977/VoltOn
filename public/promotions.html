@@ -592,8 +592,8 @@
     <section class="promo-hero">
       <div>
         <div class="hero-badge" data-i18n="hero_badge">عروض ومكافآت VOLTON</div>
-        <h1 class="hero-title" data-i18n="hero_title">عروض حصرية وسحوبات كبار الشخصيات</h1>
-        <p class="hero-sub" data-i18n="hero_sub">
+        <h1 class="hero-title" data-i18n="offers_title">عروض حصرية وسحوبات كبار الشخصيات</h1>
+        <p class="hero-sub" data-i18n="offers_sub">
           استفد من مكافآت الإيداع، الكاش باك الأسبوعي، اللفات المجانية والبطولات الحصرية المخصصة للاعبينا.
         </p>
       </div>
@@ -620,7 +620,7 @@
       </div>
     </div>
 
-    <!-- Promotions Grid (Strictly populated from Admin Panel) -->
+    <!-- Promotions Grid (Strictly populated from VoltOn) -->
     <section class="promo-grid" id="promo-list">
       <div class="promo-skeleton"></div>
       <div class="promo-skeleton"></div>
@@ -688,8 +688,8 @@
           elite_club: 'نادي النخبة',
           btn_close: 'إغلاق',
           hero_badge: 'عروض ومكافآت VOLTON',
-          hero_title: 'عروض حصرية وسحوبات كبار الشخصيات',
-          hero_sub: 'استفد من مكافآت الإيداع، الكاش باك الأسبوعي، اللفات المجانية والبطولات الحصرية المخصصة للاعبينا.',
+          offers_title: 'عروض حصرية وسحوبات كبار الشخصيات',
+          offers_sub: 'استفد من مكافآت الإيداع، الكاش باك الأسبوعي، اللفات المجانية والبطولات الحصرية المخصصة للاعبينا.',
           my_rewards_btn: 'مكافآتي',
           cat_all: 'جميع العروض',
           cat_casino: 'الكازينو والسلوتس',
@@ -701,7 +701,7 @@
           btn_copy_code: 'نسخ الكود',
           promo_code_label: 'كود البونص :',
           code_copied: 'تم نسخ الكود:',
-          empty_promos: 'لا توجد عروض نشطة حالياً. أي عرض تقوم بإضافته من لوحة التحكم سيظهر هنا مباشرة.',
+          empty_promos: "لا توجد عروض نشطة حالياً.",
           back_casino: 'تصفح الكازينو',
           count_singular: 'عرض نشط',
           count_plural: 'عروض نشطة'
@@ -711,8 +711,8 @@
           elite_club: 'Club Élite',
           btn_close: 'Fermer',
           hero_badge: 'OFFRES & RÉCOMPENSES VOLTON',
-          hero_title: 'Promotions Exclusives & Tirages VIP',
-          hero_sub: 'Profitez des bonus de dépôt, cashbacks hebdomadaires, free spins et tournois exclusifs configurés pour nos joueurs.',
+          offers_title: 'Promotions Exclusives & Tirages VIP',
+          offers_sub: 'Profitez des bonus de dépôt, cashbacks hebdomadaires, free spins et tournois exclusifs configurés pour nos joueurs.',
           my_rewards_btn: 'Mes Récompenses',
           cat_all: 'Toutes les offres',
           cat_casino: 'Casino & Slots',
@@ -724,7 +724,7 @@
           btn_copy_code: 'Copier le code',
           promo_code_label: 'Code Promo :',
           code_copied: 'Code promo copié :',
-          empty_promos: 'Aucune promotion active pour le moment. Les offres ajoutées depuis le panneau administrateur apparaîtront ici.',
+          empty_promos: "Aucune promotion active pour le moment.",
           back_casino: 'Explorer le Casino',
           count_singular: 'offre active',
           count_plural: 'offres actives'
@@ -734,8 +734,8 @@
           elite_club: 'Elite Club',
           btn_close: 'Close',
           hero_badge: 'VOLTON OFFERS & REWARDS',
-          hero_title: 'Exclusive Promotions & VIP Raffles',
-          hero_sub: 'Enjoy deposit bonuses, weekly cashbacks, free spins, and exclusive tournaments tailored for our players.',
+          offers_title: 'Exclusive Promotions & VIP Raffles',
+          offers_sub: 'Enjoy deposit bonuses, weekly cashbacks, free spins, and exclusive tournaments tailored for our players.',
           my_rewards_btn: 'My Rewards',
           cat_all: 'All Offers',
           cat_casino: 'Casino & Slots',
@@ -747,7 +747,7 @@
           btn_copy_code: 'Copy Code',
           promo_code_label: 'Promo Code:',
           code_copied: 'Promo code copied:',
-          empty_promos: 'No active promotions right now. Offers published from the admin panel will appear here automatically.',
+          empty_promos: "No active promotions right now.",
           back_casino: 'Explore Casino',
           count_singular: 'active offer',
           count_plural: 'active offers'
@@ -860,11 +860,11 @@
         const p = allPromotions[index];
         if (!p) return;
         const title = p.title || p.name || 'Promotion VoltOn';
-        const desc = p.description || p.details || '';
+        const desc = [p.prize_pool,p.subtitle,p.description||p.details].filter(Boolean).join(' · ');
         const badge = p.badge || p.tag || 'VOLTON PROMO';
         const imgUrl = p.image_url || p.banner_url || '';
         const code = p.promo_code || p.code || '';
-        const rawLink = String(p.link || p.action_url || p.url || '').trim();
+        const rawLink = String(p.cta_link || p.link || p.action_url || p.url || '').trim();
         const targetUrl = rawLink || (p._isSponsor ? 'casino' : 'rewards');
 
         document.getElementById('modal-promo-badge').textContent = badge;
@@ -897,6 +897,7 @@
         claimBtn.textContent = p.btn_text || (p._isSponsor ? t('back_casino') : t('claim_now'));
         claimBtn.onclick = () => {
           window.closeModal('promo-detail-modal');
+          if(p.promo_code)return window.handlePromoClaim(index);
           goToPage(targetUrl);
         };
 
@@ -906,7 +907,8 @@
       window.handlePromoClaim = function (index) {
         const p = allPromotions[index];
         if (!p) return goToPage('rewards');
-        const rawLink = String(p.link || p.action_url || p.url || '').trim();
+        if(p.promo_code){ window.location.assign('/rewards?code='+encodeURIComponent(p.promo_code));return; }
+        const rawLink = String(p.cta_link || p.link || p.action_url || p.url || '').trim();
         if (!rawLink && p._isSponsor) {
           window.openPromoDetails(index);
           return;
@@ -948,11 +950,11 @@
         listEl.innerHTML = filtered
           .map(({ item: p, idx }) => {
             const title = p.title || p.name || 'Promotion VoltOn';
-            const desc = p.description || p.details || '';
+            const desc = [p.prize_pool,p.subtitle,p.description||p.details].filter(Boolean).join(' · ');
             const badge = p.badge || p.tag || 'VOLTON PROMO';
             const imgUrl = p.image_url || p.banner_url || '';
             const code = p.promo_code || p.code || '';
-            const ctaLabel = p.btn_text || (p._isSponsor ? t('btn_details') : t('claim_now'));
+            const ctaLabel = p.cta_text || p.btn_text || (p._isSponsor ? t('btn_details') : t('claim_now'));
 
             const mediaHtml = imgUrl
               ? `<img src="${esc(imgUrl)}" alt="${esc(title)}" loading="lazy" data-title="${esc(title)}" onerror="handlePromoImgError(this, this.dataset.title)" />`
@@ -1011,7 +1013,7 @@
           const bootRes = await fetch('/api/public/bootstrap', { cache: 'no-store' });
           const data = bootRes && bootRes.ok ? await bootRes.json() : {};
 
-          // Strictly use promotions configured in the Admin Panel (no hardcoded fallback)
+          // Strictly use promotions configured in the VoltOn (no hardcoded fallback)
           const rawPromos = Array.isArray(data.promotions) ? data.promotions : [];
           const adminPromos = rawPromos.filter(isItemEnabled);
 
@@ -1025,7 +1027,7 @@
               badge: sp.badge || 'SPONSORING',
               category: 'sponsoring',
               image_url: sp.image_url || sp.logo_url || '',
-              link: sp.link || sp.url || ''
+              link: sp.link_url || sp.link || sp.url || ''
             }));
 
           allPromotions = [...adminPromos, ...adminSponsors];

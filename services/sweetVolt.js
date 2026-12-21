@@ -1,4 +1,5 @@
 'use strict';
+const rewards = require('./rewardsHub');
 const { randomInt } = require('node:crypto');
 const engine = require('../public/sweet-volt/engine');
 const SLUG = 'sweet-volt',
@@ -106,7 +107,13 @@ function mount(app, { authUser, emitUserEvent }) {
               [uid],
             )
           ).rows[0];
-          const snapshot = { cfg, balance, id: last?.id || 0, result: last?.result || null };
+          const snapshot = {
+            free: await rewards.current(c, uid, SLUG),
+            cfg,
+            balance,
+            id: last?.id || 0,
+            result: last?.result || null,
+          };
           if (action === 'state') return snapshot;
           const { key, previous, stake, buy, currency } = req.body || {};
           if (
@@ -127,10 +134,16 @@ function mount(app, { authUser, emitUserEvent }) {
           }
           if (previous !== snapshot.id) fail('STALE');
           if (last?.fast) fail('SLOW', 429);
-          const cost = engine.cost(stake, buy);
+          const free = await rewards.consume(c, uid, SLUG, req.body, stake, buy);
+          const cost = free ? 0 : engine.cost(stake, buy);
           if (cost > cfg.max) fail('INVALID', 400);
           if (cost > balance) fail('FUNDS');
           const result = engine.play(randomInt, cfg, stake, buy);
+          if (free) {
+            result.rewardId = free.id;
+            result.cost = 0;
+          }
+          await rewards.finish(c, free, result.paid);
           const row = (
             await c.query(
               `INSERT INTO sv_rounds(user_id,request_key,stake,cost,paid,rtp,result)
@@ -143,12 +156,12 @@ function mount(app, { authUser, emitUserEvent }) {
           const updated = await c.query(
             `UPDATE user_wallets SET balance=(balance::numeric-$1::numeric+$2::numeric)::double precision
      WHERE user_id=$3 AND currency='USDT' AND balance::numeric >= $1::numeric AND balance<'Infinity'::double precision RETURNING balance`,
-            [cost / 100, result.paid / 100, uid],
+            [cost / 100, free ? 0 : result.paid / 100, uid],
           );
           if (updated.rowCount !== 1) fail('FUNDS');
           for (const [label, delta] of [
             [buy ? 'bonus' : 'bet', -cost],
-            ['win', result.paid],
+            ['win', free ? 0 : result.paid],
           ]) {
             if (delta)
               await c.query(
@@ -160,10 +173,16 @@ function mount(app, { authUser, emitUserEvent }) {
           await c.query(
             `INSERT INTO casino_bets(user_id,game_slug,game_name,currency,bet_amount,multiplier,payout,nonce)
      VALUES($1,'sweet-volt','SWEET VOLT','USDT',$2,$3,$4,$5)`,
-            [uid, cost / 100, result.paid / cost, result.paid / 100, id],
+            [uid, cost / 100, result.paid / (cost || stake), result.paid / 100, id],
           );
           changed = true;
-          return { cfg, id, result, balance: cents(updated.rows[0].balance) };
+          return {
+            cfg,
+            id,
+            result,
+            free: await rewards.current(c, uid, SLUG),
+            balance: await rewards.balance(c, uid),
+          };
         });
         if (changed)
           try {

@@ -147,7 +147,7 @@ async function settleMatch(db, matchId, winnerSelection, finalScore = null) {
       [result, nextScore, id]
     );
 
-    const openBets = await db.all("SELECT * FROM sports_bets WHERE status = 'pending'");
+    const openBets = await db.all("SELECT * FROM sports_bets WHERE status = 'pending' FOR UPDATE");
     for (const bet of openBets) {
       let selections;
       try {

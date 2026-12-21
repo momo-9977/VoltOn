@@ -1,0 +1,23 @@
+ .gitignore                      |   7 [32m+[m[31m-[m
+ NexoAdminBG/promos.html         | 139 [32m++++++++[m[31m-------[m
+ NexoAdminBG/promotions-cms.html |  24 [32m++[m[31m-[m
+ NexoAdminBG/sports.html         | 174 [32m++++++++[m[31m-----------[m
+ database.js                     |  22 [32m+[m[31m--[m
+ public/casino.html              |  40 [32m+++[m[31m--[m
+ public/deposit.html             |  26 [32m+[m[31m--[m
+ public/game.html                |  20 [32m++[m[31m-[m
+ public/index.html               | 123 [32m++++++++[m[31m-----[m
+ public/promotions.html          |  40 [32m+++[m[31m--[m
+ public/rewards.html             | 340 [32m++++++++++++[m[31m------------------------[m
+ public/sports.html              |  24 [32m+[m[31m--[m
+ public/sweet-volt/game.js       |  35 [32m+++[m[31m-[m
+ public/volt-five/game.js        |  28 [32m++[m[31m-[m
+ public/withdraw.html            |   8 [32m+[m[31m-[m
+ server.js                       | 255 [32m+++++++[m[31m--------------------[m
+ services/adminDesk.js           | 213 [32m+++++++++++++++++++++++[m
+ services/rewardsHub.js          | 372 [32m++++++++++++++++++++++++++++++++++++++++[m
+ services/sportsEngine.js        |   2 [32m+[m[31m-[m
+ services/sweetVolt.js           |  31 [32m+++[m[31m-[m
+ services/voltFive.js            |  32 [32m+++[m[31m-[m
+ services/voltMines.js           |   6 [32m+[m
+ 22 files changed, 1211 insertions(+), 750 deletions(-)

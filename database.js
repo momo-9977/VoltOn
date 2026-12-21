@@ -881,27 +881,7 @@ async function initDB() {
     }
   }
 
-  // ================= 7. أكواد البرومو الافتراضية =================
-  const promoCount = await dbInstance.get('SELECT COUNT(*) as cnt FROM promo_codes');
-  if (promoCount.cnt === 0) {
-    await dbInstance.run(
-      `INSERT INTO promo_codes (code, title, description, reward_type, game_slug, free_spins_count, bonus_amount, bonus_percent, min_deposit, wagering_multiplier, max_win_cap, target_audience, duration_hours)
-       VALUES ('VOLT5SPINS', '5 Free Spins - Gates of Volt', '5 tours gratuits sur Gates of Volt !', 'free_spins', 'gates-of-volt', 5, 0, 0, 0, 50, 25, 'all', 72)`
-    );
-    await dbInstance.run(
-      `INSERT INTO promo_codes (code, title, description, reward_type, game_slug, free_spins_count, bonus_amount, bonus_percent, min_deposit, wagering_multiplier, max_win_cap, target_audience, duration_hours)
-       VALUES ('WELCOME100', 'Bonus de Bienvenue 100%', 'Bonus de rechargement jusqu''à 500$ sur votre dépôt', 'deposit_bonus', NULL, 0, 0, 100, 10, 40, 500, 'non_depositors', 168)`
-    );
-  }
-
-  // ================= 8. العروض الترويجية CMS الافتراضية =================
-  const cmsCount = await dbInstance.get('SELECT COUNT(*) as cnt FROM promotions_cms');
-  if (cmsCount.cnt === 0) {
-    await dbInstance.run("INSERT INTO promotions_cms (category, title, subtitle, prize_pool, description, badge) VALUES ('tirage_en_cours', 'Tirage Hebdomadaire NexoBet', 'Chaque mise de 10$ vous donne 1 ticket de participation', '$50,000 USDT', 'Participez automatiquement en jouant sur les machines à sous et jeux originaux NexoBet.', 'EN COURS')");
-    await dbInstance.run("INSERT INTO promotions_cms (category, title, subtitle, prize_pool, description, badge) VALUES ('tirage_mega', 'Tirage au Sort Méga Mensuel', 'Grand tirage VIP avec 100 gagnants garantis', '$250,000 USDT', 'Plus votre niveau Elite Club est élevé, plus vous accumulez de tickets Méga.', 'MÉGA')");
-    await dbInstance.run("INSERT INTO promotions_cms (category, title, subtitle, prize_pool, description, badge) VALUES ('gagnants', 'Gagnants des Tirages Précédents', 'Liste officielle vérifiée par Provably Fair', '$50,000 Distribués', '1er: User_9482 ($15,000) • 2ème: AtlasKing ($8,500) • 3ème: CryptoLion ($5,000)', 'VÉRIFIÉ')");
-    await dbInstance.run("INSERT INTO promotions_cms (category, title, subtitle, prize_pool, description, badge) VALUES ('details', 'Détails & Règlement du Tirage', 'Transparence totale et tirage cryptographique', '100% Équitable', 'Les gagnants sont crédités instantanément en USDT sans aucune exigence de mise supplémentaire.', 'RÈGLES')");
-  }
+  // Offers are managed explicitly. Do not recreate deleted promo codes or CMS entries on restart.
 
   // ================= 9. رسائل الشات العام الافتراضية =================
   const chatCount = await dbInstance.get('SELECT COUNT(*) as cnt FROM chat_messages');

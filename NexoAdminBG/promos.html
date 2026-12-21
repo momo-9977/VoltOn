@@ -854,7 +854,11 @@
             </div>
           </div>
 
-          <input type="hidden" id="p-type" value="free_spins" />
+          <label style="display:flex;gap:8px;align-items:center;margin-block:14px">
+            <input type="checkbox" id="p-direct" style="width:auto" onchange="if(this.checked&&!document.getElementById('p-code').value)generatePromoCode()">
+            إرسال مباشر فقط · الكود مرجع داخلي لا يمكن للاعب تفعيله بنفسه
+          </label>
+          <input type="hidden" id="p-type"  value="free_spins" />
 
           <div class="row-2">
             <div>
@@ -866,7 +870,7 @@
             </div>
             <div>
               <label>عنوان العرض (يظهر للاعب) *</label>
-              <input type="text" id="p-title" placeholder="مثال: 10 لفات مجانية على Gates of Volt" oninput="updateLivePreview()" />
+              <input type="text" id="p-title" placeholder="مثال: 10 لفات مجانية على Sweet Volt" oninput="updateLivePreview()" />
             </div>
           </div>
 
@@ -874,18 +878,17 @@
             <div id="wrap-game">
               <label>لعبة السلوت المحددة (للفري سبين)</label>
               <select id="p-game" onchange="updateLivePreview()">
-                <option value="gates-of-volt">GATES OF VOLT</option>
-                <option value="sweet-volt-1000">SWEET VOLT 1000</option>
-                <option value="sugar-volt-rush">SUGAR VOLT RUSH</option>
+                <option value="">تحميل الألعاب…</option>
               </select>
             </div>
+            <div id="wrap-min" hidden><label>أقل إيداع مؤهّل (USDT)</label><input id="p-min" type="number" min="0" step=".01" value="0"></div>
             <div id="wrap-spins">
               <label>عدد الفري سبين (Free Spins)</label>
               <input type="number" id="p-spins" class="mono field-highlight" value="10" min="0" oninput="updateLivePreview()" />
             </div>
             <div id="wrap-amt">
-              <label id="lbl-amt">قيمة اللفة أو الرصيد الأساسي ($)</label>
-              <input type="number" id="p-amt" class="mono" value="10" min="0" step="0.5" oninput="updateLivePreview()" />
+              <label id="lbl-amt">قيمة اللفة (USDT، بمضاعفات 0.10)</label>
+              <input type="number" id="p-amt" class="mono" value="0.20" min="0.01" step="0.10" oninput="updateLivePreview()" />
             </div>
           </div>
 
@@ -933,7 +936,7 @@
               <span class="ticket-code" id="prev-code">VOLT10FREE</span>
               <span class="ticket-aud" id="prev-aud">جميع اللاعبين</span>
             </div>
-            <div class="ticket-title" id="prev-title">10 لفات مجانية على Gates of Volt</div>
+            <div class="ticket-title" id="prev-title">10 لفات مجانية على Sweet Volt</div>
             <div class="ticket-reward" id="prev-reward">10 Free Spins • GATES OF VOLT</div>
 
             <div class="wager-box">
@@ -959,9 +962,18 @@
         </div>
       </div>
 
+      <div class="panel" id="grant-panel">
+        <h3>إرسال مكافأة مباشرة</h3>
+        <p style="font-size:13px;color:var(--muted-silver);margin:10px 0">اختر كوداً محفوظاً. تظهر المكافأة في حساب المستفيد دون إدخال الكود. تُطبّق شروطه مرة واحدة لكل حساب. إذا تعذّر الإرسال لأحد الحسابات يُلغى الطلب بالكامل.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <select id="grant-code" aria-label="العرض" style="flex:1;min-width:180px"></select>
+          <input id="grant-targets" style="flex:2;min-width:220px" placeholder="اسم المستخدم أو Player ID، افصل الحسابات بفاصلة">
+          <button type="button" class="btn btn-white" onclick="sendGrant(this)">إرسال المكافأة</button>
+        </div>
+      </div>
       <div class="panel">
         <div class="table-toolbar">
-          <h3 style="margin:0;border:none;padding:0;">الأكواد والبونصات النشطة في المنصة</h3>
+          <h3 style="margin:0;border:none;padding:0;">الأكواد والبونصات</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <input type="text" id="search-promo" placeholder="بحث بالكود أو العنوان..." style="width:210px;padding:7px 11px;" oninput="renderPromosTable()" />
             <select id="filter-type" style="width:175px;padding:7px 11px;" onchange="renderPromosTable()">
@@ -1182,7 +1194,7 @@
             return await adminApi(subPath, body);
           }
           return await adminApi(subPath, method, body, { silentError: true });
-        } catch (primaryErr) {}
+        } catch (primaryErr) { if(method!=='GET')throw primaryErr; }
       }
 
       const token = getAdminToken();
@@ -1240,12 +1252,20 @@
       const amtInput = document.getElementById('p-amt');
       const amtLabel = document.getElementById('lbl-amt');
 
+      const free = type==='free_spins';
+      document.getElementById('wrap-game').hidden=!free;
+      document.getElementById('wrap-spins').hidden=!free;
+      document.getElementById('wrap-min').hidden=type!=='deposit_bonus';
+      amtInput.step=free?'0.10':'0.01';
+      amtInput.min=free?'0.10':'0.01';
+      if(amtInput.dataset.kind!==type)amtInput.value=free?'0.20':type==='deposit_bonus'?100:10;
+      amtInput.dataset.kind=type;
       spinsInput.classList.remove('field-highlight');
       amtInput.classList.remove('field-highlight');
 
       if (type === 'free_spins') {
         spinsInput.classList.add('field-highlight');
-        amtLabel.textContent = 'قيمة اللفة أو الرصيد الأساسي ($)';
+        amtLabel.textContent = 'قيمة اللفة (USDT، بمضاعفات 0.10)';
       } else if (type === 'bonus_cash') {
         amtInput.classList.add('field-highlight');
         amtLabel.textContent = 'قيمة الرصيد المباشر ($ Bonus Cash)';
@@ -1295,58 +1315,35 @@
       document.getElementById('prev-title').textContent = title;
       document.getElementById('prev-aud').textContent = AUD_LABELS[aud] || aud;
       document.getElementById('prev-wager').textContent = `x${wager}`;
-      document.getElementById('prev-cap').textContent = `$${cap}`;
+      document.getElementById('prev-cap').textContent = cap?`$${cap}`:'بدون سقف';
       document.getElementById('prev-hours').textContent = `${hours} ساعة`;
 
-      let baseCalc = amt > 0 ? amt : 10;
+      
       if (type === 'free_spins') {
-        document.getElementById('prev-reward').textContent = `${spins} Free Spins • ${gameName}`;
+        document.getElementById('prev-reward').textContent = `${spins} × ${amt} USDT • ${gameName}`;
       } else if (type === 'bonus_cash') {
         document.getElementById('prev-reward').textContent = `$${amt} رصيد بونص مباشر`;
       } else {
         document.getElementById('prev-reward').textContent = `+${amt}% بونص على الإيداع`;
       }
 
-      const requiredTurnOver = Math.round(baseCalc * wager * 100) / 100;
-      document.getElementById('prev-formula').innerHTML =
-        `إذا حصل اللاعب على مكافأة بقيمة <strong>$${baseCalc}</strong>، يجب عليه تدوير مبلغ <strong>$${requiredTurnOver.toLocaleString('en')}</strong> (<span dir="ltr">$${baseCalc} × ${wager}</span>) قبل السحب، بحد أقصى <strong>$${cap}</strong>.`;
+      const basis=type==='free_spins'?'مجموع أرباح اللفات بعد استعمالها كلها':type==='deposit_bonus'?'قيمة البونص بعد اعتماد الإيداع':amt+' USDT';
+      document.getElementById('prev-formula').textContent=(wager? 'شرط اللعب في الكازينو = '+basis+' × '+wager+'، بالرصيد المدفوع USDT.':'بدون شرط لعب إضافي.')+(cap?' الحد الأقصى للتحويل '+cap+' USDT.':' بدون سقف للتحويل.');
     }
-
-    async function loadPlatformGames() {
-      try {
-        let games = [];
-        try {
-          const adminRes = await promoRequest('/games', { silentError: true });
-          const extracted = Array.isArray(adminRes)
-            ? adminRes
-            : (adminRes?.games || adminRes?.items || adminRes?.data || []);
-          if (Array.isArray(extracted)) {
-            games = extracted;
-          }
-        } catch (e) {}
-
-        if (!games.length) {
-          const pubRes = await fetch('/api/public/bootstrap');
-          if (pubRes.ok) {
-            const pubData = await pubRes.json();
-            if (Array.isArray(pubData.games)) games = pubData.games;
-          }
-        }
-
-        if (games.length) {
-          const sel = document.getElementById('p-game');
-          const existing = new Set(Array.from(sel.options).map((o) => o.value));
-          games.forEach((g) => {
-            if (g.slug && !existing.has(g.slug)) {
-              const opt = document.createElement('option');
-              opt.value = g.slug;
-              opt.textContent = g.name ? g.name.toUpperCase() : g.slug;
-              sel.appendChild(opt);
-              existing.add(g.slug);
-            }
-          });
-        }
-      } catch (e) {}
+    async function sendGrant(btn){
+      const id=Number(document.getElementById('grant-code').value);
+      const field=document.getElementById('grant-targets'), targets=field.value.trim();
+      if(!id||!targets)return notify('اختر العرض وحدد المستفيدين','warning');
+      if(!confirm('إرسال العرض مباشرة إلى '+targets+'؟'))return;
+      btn.disabled=true;
+      try{
+        const {sent}=await promoRequest('/promos','POST',{action:'send',id,targets});
+        field.value='';notify('تم إرسال المكافأة إلى '+sent+' حساب','success');await loadPromos();
+      }catch(e){notify(e.message,'error')}finally{btn.disabled=false}
+    }
+    async function changePromo(id,is_active){
+      try{await promoRequest('/promos','POST',{action:'toggle_active',id,is_active});await loadPromos()}
+      catch(e){notify(e.message,'error')}
     }
 
     async function loadPromos() {
@@ -1357,6 +1354,14 @@
           ? res
           : (res?.promos || res?.items || res?.data || []);
         allPromos = Array.isArray(extracted) ? extracted : [];
+        const sel=document.getElementById('p-game'),before=sel.value;
+        sel.replaceChildren(...(res.slots||[]).map(g=>new Option(g.name+' · '+g.min_bet+' – '+g.max_bet+' USDT',g.slug)));
+        if([...sel.options].some(o=>o.value===before))sel.value=before;
+        if(!sel.options.length)sel.add(new Option('لا توجد ألعاب مفعّلة تدعم اللفات',''));
+        const grants=document.getElementById('grant-code'), old=grants.value;
+        grants.replaceChildren(new Option('اختر عرضاً نشطاً',''),...allPromos.filter(p=>+p.is_active&&p.used_count<p.max_uses).map(p=>new Option(p.code+' · '+p.title,p.id)));
+        grants.value=old;
+        updateLivePreview();
 
         document.getElementById('kpi-total').textContent = allPromos.length;
         document.getElementById('kpi-used').textContent = allPromos.reduce((acc, p) => acc + (Number(p.used_count) || 0), 0);
@@ -1394,7 +1399,7 @@
           const tInfo = TYPE_LABELS[p.reward_type] || { text: p.reward_type, cls: 'badge-aud' };
           const rewardDetail =
             p.reward_type === 'free_spins'
-              ? `<strong>${esc(p.free_spins_count ?? 0)} Spins</strong> <span style="color:var(--muted-silver);font-size:11px;">(${esc(p.game_slug || '-')})</span>`
+              ? `<strong>${esc(p.free_spins_count ?? 0)} × ${Number(p.spin_value)} USDT</strong> <span style="color:var(--muted-silver);font-size:11px;">(${esc(p.game_slug || '-')})</span>`
               : p.reward_type === 'deposit_bonus'
               ? `<strong style="color:var(--gold);">+${esc(p.bonus_percent ?? 0)}%</strong>`
               : `<strong style="color:var(--money-plus);">$${esc(p.bonus_amount ?? 0)}</strong>`;
@@ -1410,7 +1415,7 @@
                   ${esc(p.code)}
                 </span>
               </td>
-              <td style="font-weight:700;">${esc(p.title)}</td>
+              <td style="font-weight:700;">${esc(p.title)} ${+p.direct_only?' · خاص':''}</td>
               <td><span class="badge ${tInfo.cls}">${esc(tInfo.text)}</span></td>
               <td>${rewardDetail}</td>
               <td style="font-family:'JetBrains Mono',monospace;font-weight:800;">x${esc(p.wagering_multiplier ?? 0)}</td>
@@ -1422,6 +1427,7 @@
               </td>
               <td>
                 <div class="actions-cell">
+                  <button type="button" class="btn btn-dark btn-sm" onclick="changePromo(${safeId},${+p.is_active?0:1})">${+p.is_active?'إيقاف':'تفعيل'}</button>
                   <button type="button" class="btn btn-dark btn-sm" onclick="startEditPromo(${safeId})">✏️ تعديل</button>
                   <button type="button" class="btn btn-danger btn-sm" onclick="openDeletePromoModal(${safeId})">🗑️ حذف</button>
                 </div>
@@ -1472,6 +1478,7 @@
       mainBtn.textContent = sideBtn.textContent = headBtn.textContent = '✓ حفظ التعديلات';
 
       document.getElementById('p-code').value = p.code || '';
+      document.getElementById('p-direct').checked=!!Number(p.direct_only);
       document.getElementById('p-title').value = p.title || '';
       selectRewardType(p.reward_type || 'free_spins');
 
@@ -1479,16 +1486,18 @@
         const sel = document.getElementById('p-game');
         if (!Array.from(sel.options).some((o) => o.value === p.game_slug)) {
           const opt = document.createElement('option');
+          opt.disabled=true;
           opt.value = p.game_slug;
-          opt.textContent = p.game_slug.toUpperCase();
+          opt.textContent = p.game_slug.toUpperCase()+' · غير متاح';
           sel.appendChild(opt);
         }
         sel.value = p.game_slug;
       }
 
+      document.getElementById('p-min').value=p.min_deposit||0;
       document.getElementById('p-spins').value = p.free_spins_count ?? 0;
       document.getElementById('p-amt').value =
-        p.reward_type === 'deposit_bonus' ? (p.bonus_percent ?? 0) : (p.bonus_amount ?? 0);
+        p.reward_type==='free_spins'? Number(p.spin_value||.20) : p.reward_type === 'deposit_bonus' ? (p.bonus_percent ?? 0) : (p.bonus_amount ?? 0);
       document.getElementById('p-wager').value = p.wagering_multiplier ?? 50;
       document.getElementById('p-cap').value = p.max_win_cap ?? 10;
       document.getElementById('p-aud').value = p.target_audience || 'all';
@@ -1514,11 +1523,12 @@
       sideBtn.textContent = '◆ حفظ ونشر الكود';
       headBtn.textContent = '◆ نشر الكود / البونص';
 
+      document.getElementById('p-direct').checked=false;
       document.getElementById('p-code').value = '';
       document.getElementById('p-title').value = '';
       selectRewardType('free_spins');
       document.getElementById('p-spins').value = 10;
-      document.getElementById('p-amt').value = 10;
+      document.getElementById('p-amt').value = .2; document.getElementById('p-min').value=0;
       document.getElementById('p-wager').value = 50;
       document.getElementById('p-cap').value = 10;
       document.getElementById('p-aud').value = 'all';
@@ -1554,13 +1564,16 @@
       const maxUses = Number.isNaN(parsedMaxUses) ? 100 : parsedMaxUses;
 
       if (!code) return notify('أدخل كود البرومو أولاً', 'warning');
+      if(type==='free_spins'&&(!document.getElementById('p-game').value||!Number.isInteger(spins)||spins<1||val<.1||Math.abs(val*10-Math.round(val*10))>1e-6))return notify('اختر لعبة مفعّلة وعدد لفات وقيمة صحيحة بمضاعفات 0.10','warning');
       if (!title) return notify('أدخل عنوان العرض أولاً', 'warning');
 
       const payload = {
         code,
         title,
+        direct_only:Number(document.getElementById('p-direct').checked),
         reward_type: type,
         game_slug: document.getElementById('p-game').value,
+        spin_value:val,min_deposit:Number(document.getElementById('p-min').value),
         free_spins_count: spins,
         bonus_amount: type === 'bonus_cash' ? val : 0,
         bonus_percent: type === 'deposit_bonus' ? val : 0,
@@ -1578,13 +1591,17 @@
 
       isSavingPromo = true;
       try {
-        await promoRequest('/promos', 'POST', payload);
+        const saved=await promoRequest('/promos', 'POST', payload);
         notify(
           editingId !== null ? `تم تحديث الكود ${code} بنجاح` : `تم نشر الكود ${code} بنجاح`,
           'success'
         );
         resetForm();
-        loadPromos();
+        await loadPromos();
+        if(payload.direct_only){
+          document.getElementById('grant-code').value=saved.id;
+          document.getElementById('grant-panel').scrollIntoView({behavior:'smooth',block:'center'});
+        }
       } catch (err) {
         notify(err.message || 'تعذر حفظ كود البرومو', 'error');
       } finally {
@@ -1622,7 +1639,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      loadPlatformGames();
+      selectRewardType('free_spins');
       updateLivePreview();
       loadPromos();
       syncSidebarBadges();

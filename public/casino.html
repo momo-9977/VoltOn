@@ -800,7 +800,7 @@
           casino_hero_sub: 'Machines à sous exclusives, jeux instantanés et tables en direct avec équité prouvée.',
           casino_stat_games: 'Jeux disponibles',
           casino_stat_players: 'Joueurs actifs',
-          casino_stat_combined: 'Joueurs (simulés inclus)',
+          casino_stat_combined: 'Joueurs simulés',
           casino_search_ph: 'Rechercher un jeu de casino...',
           sort_featured: 'En vedette',
           sort_popular: 'Plus joués',
@@ -837,7 +837,7 @@
           casino_hero_sub: 'ماكينات سلوتس حصرية، ألعاب فورية وطاولات مباشرة بعدالة مثبتة.',
           casino_stat_games: 'الألعاب المتاحة',
           casino_stat_players: 'اللاعبون النشطون',
-          casino_stat_combined: 'اللاعبون مع الافتراضيين',
+          casino_stat_combined: 'لاعبون افتراضيون',
           casino_search_ph: 'ابحث عن لعبة كازينو...',
           sort_featured: 'المميزة',
           sort_popular: 'الأكثر لعباً',
@@ -874,7 +874,7 @@
           casino_hero_sub: 'Exclusive slots, instant games and live dealer tables with provable fairness.',
           casino_stat_games: 'Available Games',
           casino_stat_players: 'Active Players',
-          casino_stat_combined: 'Players incl. simulated',
+          casino_stat_combined: 'Simulated players',
           casino_search_ph: 'Search a casino game...',
           sort_featured: 'Featured',
           sort_popular: 'Most Played',
@@ -961,17 +961,19 @@
         });
       }
 
-      function flightCountLabel(game) {
-        if (game.display_players != null && Number.isFinite(Number(game.display_players))) return Math.max(0, Math.trunc(Number(game.display_players)));
-        return Math.max(0, Math.trunc(Number(game.players_online) || 0)) + Math.max(0, Math.trunc(Number(game.simulated_players) || 0));
-      }
-      function flightCountNoteText() {
-        return ({fr:'VOLT FLIGHT / VOLT MINES / SWEET VOLT : les compteurs incluent les joueurs simulés.',en:'VOLT FLIGHT / VOLT MINES / SWEET VOLT: counts include simulated players.',ar:'VOLT FLIGHT / VOLT MINES / SWEET VOLT: العدادات تشمل اللاعبين الافتراضيين.'})[localStorage.getItem('volton_lang') || 'fr'] || 'VOLT FLIGHT / VOLT MINES / SWEET VOLT: counts include simulated players.';
-      }
-      function flightCountNotice(container, games) {
+      function flightCountLabel(game){
+      const tick=Math.floor(Date.now()/12000);
+      let hash=tick;
+      for(const ch of String(game.slug))hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+      return 50+((hash>>>0)%51);
+    }
+    function flightCountNoteText(){
+      return ({fr:'Simulation des joueurs',en:'Simulated player counts',ar:'أعداد اللاعبين افتراضية'})[localStorage.getItem('volton_lang')||'fr']||'Simulated player counts';
+    }
+    function flightCountNotice(container, games) {
         const id = container.id + '-flight-count-note';
         let note = document.getElementById(id);
-        if (!games.some(g => ['volt-flight','volt-mines','sweet-volt'].includes(g.slug))) { note?.remove(); return; }
+        if (!games.length) { note?.remove(); return; }
         if (!note) {
           note = document.createElement('p');
           note.id = id;
@@ -1114,7 +1116,7 @@
               <div class="game-overlay">
                 <div class="game-top-badges">
                   ${g.is_new === 1 ? `<span class="tag-new">NEW</span>` : ''}
-                  <span class="live-badge">${getGamePlayers(g)}</span>
+                  <span class="live-badge" data-virtual-slug="${esc(g.slug)}">${getGamePlayers(g)}</span>
                 </div>
                 <div class="game-meta">
                   <div class="game-name">${esc(g.name)}</div>
@@ -1159,11 +1161,11 @@
                 {
                   type: 'volton:init',
                   currency: currentCur,
-                  token: currentToken,
+                  token: !externalUrl || new URL(externalUrl,location.href).origin===location.origin ? currentToken : '',
                   lang: currentLang,
                   game_slug: g.slug
                 },
-                '*'
+                externalUrl ? new URL(externalUrl,location.href).origin : location.origin
               );
             } catch (e) {}
           };
@@ -1294,7 +1296,13 @@
       };
 
       // Cleanup hook called by index.html before leaving this subpage
+      const countRefresh=setInterval(()=>{
+        const el=document.getElementById('stat-live-players');
+        if(el)el.textContent=allGames.reduce((n,g)=>n+getGamePlayers(g),0).toLocaleString('en-US');
+        document.querySelectorAll('.live-badge[data-virtual-slug]').forEach(el=>el.textContent=getGamePlayers({slug:el.dataset.virtualSlug}));
+      },3000);
       window.__voltonCleanupSubpage = function () {
+        clearInterval(countRefresh);
         window.removeEventListener('message', onGameMessage);
         window.removeEventListener('storage', onStorageOrShellSync);
         window.removeEventListener('volton:lang_change', onStorageOrShellSync);
@@ -1387,7 +1395,7 @@
           if (totalEl) totalEl.textContent = allGames.length;
 
           const totalOnline = allGames.reduce((sum, g) => sum + getGamePlayers(g), 0);
-          const includesSimulated = allGames.some(g => Number(g.simulated_players) > 0);
+          const includesSimulated = true;
           const statLabel = document.querySelector('.stat-pill.cyan [data-i18n="casino_stat_players"], .stat-pill.cyan [data-i18n="casino_stat_combined"]');
           if (statLabel) {
             const key = includesSimulated ? 'casino_stat_combined' : 'casino_stat_players';
