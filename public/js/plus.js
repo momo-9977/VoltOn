@@ -115,7 +115,7 @@
     try {
       await fn(f);
     } catch (e) {
-      toast(e.message);
+      toast(e.message==='REFRESH_BANK_RATE'?t('Rate changed. Refresh the bank list.','Taux modifié. Actualisez la liste.','تغيّر السعر، حدّث لائحة البنوك.'): e.message==='QUOTE_UNAVAILABLE'?noRate():e.message);
     } finally {
       delete f.dataset.busy;
     }
@@ -307,19 +307,26 @@
       t('Amount', 'Montant', 'المبلغ') + ' ' + esc(symbol),
       'type="number" min=".00000001" step="any" required',
     );
+  const fxDate = ts => esc(new Date(ts).toLocaleString(({fr:'fr-FR',ar:'ar-MA',en:'en-GB'})[lang()]||'fr-FR',
+    {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}));
+  const fxLine = (rate,ts) => `<p dir="ltr">1 USD ≈ ${money(rate)} MAD · ${fxDate(ts)}<br><small><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" style="color:inherit">Rates By Exchange Rate API</a> · ${t('Daily reference','Référence quotidienne','سعر مرجعي يومي')}</small></p>`;
+  const noRate = () => t('Rate unavailable. Refresh later.','Cours indisponible. Réessayez plus tard.','السعر غير متوفر. حدّث الصفحة لاحقاً.');
   async function exchange(ctx) {
     const { root, $ } = ctx;
     const state = await api('wallet/exchange/pending'),
-      me = await api('me'),
-      names = me.wallets.map((w) => w.currency);
-    const src = names.includes(cur()) ? cur() : names[0],
-      dst = names.includes('BNB') && src !== 'BNB' ? 'BNB' : names.find((x) => x !== src);
+      me = await api('me');
+    if (me.mad_wallet) me.wallets.push(me.mad_wallet);
+    const names = me.wallets.map(w=>w.currency);
+    const preferred = new URLSearchParams(location.search).get('from')==='MAD'?'MAD':cur();
+    const src = names.includes(preferred)?preferred:names[0];
+    const dest = src==='MAD'?'USDT':'MAD';
+    const dst = names.includes(dest)?dest:names.find(x=>x!==src);
     const title = hero(
       t('Exchange', 'Échanger', 'تبديل العملات'),
       t(
-        'The net amount must be wagered once before withdrawal.',
-        'Le montant net est à miser une fois avant retrait.',
-        'شرط اللعب مرة واحدة على المبلغ الصافي قبل السحب.',
+        'This swap adds 1× the net amount to any existing wagering requirement before withdrawal.',
+        'Le montant net s’ajoute une fois au montant déjà requis pour le retrait.',
+        'كيضاف شرط لعب مرة على صافي التحويل فوق شرط الإيداع اللي باقي قبل السحب.',
       ) +
         ' · ' +
         state.fee_percent +
@@ -357,6 +364,8 @@
       const v = form(f),
         n = ++seq;
       clearTimeout(delay);
+      f.elements.amount.step=v.from==='MAD'?'0.01':'any';
+      f.elements.amount.min=v.from==='MAD'?'0.01':'0.00000001';
       btn.disabled = true;
       quote = null;
       $('#vp-funds').textContent =
@@ -374,23 +383,38 @@
           quote = q;
           id = crypto.randomUUID();
           $('#vp-quote').innerHTML =
-            row('1 ' + esc(v.from), money(q.exchange_rate) + ' ' + esc(v.to)) +
+            (q.fx_at ? fxLine(q.mad_per_usd,q.fx_at) + `<small dir="ltr"><a style="color:inherit" href="https://www.coingecko.com/" target="_blank" rel="noopener noreferrer">CoinGecko</a> · ${fxDate(q.crypto_at)}</small>` : '') +
+            row('1 ' + esc(v.from), Number(q.exchange_rate.toPrecision(10)) + ' ' + esc(v.to)) +
             row(
-              t('Fee', 'Frais', 'الرسوم') + ' · ' + q.fee_percent + '%',
+              t('Fee + rounding', 'Frais + arrondi', 'الرسوم والتقريب') + ' · ' + q.fee_percent + '%',
               money(q.fee_amount) + ' ' + esc(v.to),
             ) +
             row(t('You receive', 'Vous recevez', 'تستلم'), money(q.received_amount) + ' ' + esc(v.to));
           btn.disabled = false;
+          if(q.fx_at)delay=setTimeout(()=>{
+            if(n!==seq || !root.isConnected || f.dataset.busy) return;
+            btn.disabled=true;
+            quote=null;
+            $('#vp-quote').innerHTML='<button type="button" id="vp-refresh-rate">'+t('Refresh price','Actualiser le cours','تحديث السعر')+'</button>';
+            $('#vp-refresh-rate').onclick=prepare;
+          },60000);
         } catch (e) {
           if (n === seq)
             $('#vp-quote').textContent =
               e.message === 'QUOTE_UNAVAILABLE'
-                ? t('No current quote', 'Cours indisponible', 'سعر الصرف غير متوفر حالياً')
+                ? noRate()
                 : e.message;
         }
       }, 400);
     }
-    f.oninput = prepare;
+    f.oninput = e=>{
+      const {from,to}=f.elements;
+      if (from.value===to.value && names.length>1 && [from,to].includes(e.target)){
+        const other=e.target===from?to:from;
+        other.value=names.find(c=>c!==e.target.value && (c==='MAD'||c==='USDT')) || names.find(c=>c!==e.target.value);
+      }
+      prepare();
+    };
     $('#vp-invert').onclick = () => {
       const { from, to } = f.elements;
       [from.value, to.value] = [to.value, from.value];
@@ -401,10 +425,13 @@
       if (!quote) return;
       btn.disabled = true;
       try {
-        pending(await api('wallet/exchange', { ...form(f), expected: quote.received_amount, id }));
+        pending(await api('wallet/exchange', { ...form(f), expected: quote.received_amount, expected_rate:quote.exchange_rate, expected_fee:quote.fee_percent, id }));
       } catch (e) {
         btn.disabled = false;
-        if (e.message === 'QUOTE_CHANGED') prepare();
+        if (['QUOTE_CHANGED','QUOTE_UNAVAILABLE'].includes(e.message)) {
+          prepare();
+          return toast(e.message==='QUOTE_CHANGED'?t('Price changed. Check again.','Le cours a changé. Vérifiez à nouveau.','تغيّر السعر. راجع المبلغ من جديد.'):noRate());
+        }
         throw e;
       }
     });
@@ -505,7 +532,7 @@
       const b = s.bank;
       root.innerHTML =
         title +
-        `<div class="vp-split"><div class="vp-box"><small>02 / 03 · ${esc(b.method_name || b.bank_name)}</small><h2>${t('Bank transfer', 'Virement bancaire', 'التحويل البنكي')}</h2>${row(t('Bank', 'Banque', 'البنك'), esc(b.bank_name))}${row('USD', money(s.usd))}${row('MAD', money(s.mad))}${row(t('Recipient', 'Bénéficiaire', 'المستفيد'), esc(b.beneficiary_name))}<p>RIB</p><button type="button" id="rib" dir="ltr">${esc(b.rib_number)} ⧉</button><p>${esc(b.vo_instructions)}</p></div><form class="vp-box"><small>03 / 03</small><strong class="vp-clock">15:00</strong><p>${t('Submit before the timer ends.', 'Envoyez avant la fin du délai.', 'أرسل الطلب قبل انتهاء المهلة.')}</p>${input('reference', t('Reference', 'Référence', 'مرجع التحويل'), 'maxlength="100"')}${proof(true)}${submit(t('Submit for review', 'Soumettre', 'إرسال للمراجعة'))}<button type="button" id="vp-cancel">${t('Cancel', 'Annuler', 'إلغاء')}</button></form></div>`;
+        `<div class="vp-split"><div class="vp-box"><small>02 / 03 · ${esc(b.method_name || b.bank_name)}</small><h2>${t('Bank transfer', 'Virement bancaire', 'التحويل البنكي')}</h2>${row(t('Bank', 'Banque', 'البنك'), esc(b.bank_name))}${row('MAD', money(s.mad))}${row('≈ USD', money(+s.usd.toFixed(2)))}${b.credit_currency==='MAD'?fxLine(s.rate,b.fx_at):''}${row(t('Credit after approval','Crédit après validation','الرصيد بعد الموافقة'),b.credit_currency==='MAD'?money(s.mad)+' MAD':money(s.usd)+' USDT')}${row(t('Recipient', 'Bénéficiaire', 'المستفيد'), esc(b.beneficiary_name))}<p>RIB</p><button type="button" id="rib" dir="ltr">${esc(b.rib_number)} ⧉</button><p>${esc(b.vo_instructions)}</p></div><form class="vp-box"><small>03 / 03</small><strong class="vp-clock">15:00</strong><p>${t('Submit before the timer ends.', 'Envoyez avant la fin du délai.', 'أرسل الطلب قبل انتهاء المهلة.')}</p>${input('reference', t('Reference', 'Référence', 'مرجع التحويل'), 'maxlength="100"')}${proof(true)}${submit(t('Submit for review', 'Soumettre', 'إرسال للمراجعة'))}<button type="button" id="vp-cancel">${t('Cancel', 'Annuler', 'إلغاء')}</button></form></div>`;
       $('#rib').onclick = () => copy(b.rib_number);
       $('#vp-cancel').onclick = handle(async () => {
         await api('wallet/checkout/cancel', { id: s.id });
@@ -534,7 +561,7 @@
           ],
           mode,
         ) +
-        `<div class="vp-split"><section class="vp-box"><button type="button" id="dp-reload">↻ ${t('Refresh', 'Actualiser', 'تحديث')}</button><small>01 / 03</small><h2>${t('Choose a method', 'Choisir un moyen', 'اختر طريقة الدفع')}</h2><div class="vp-cards">${items.map((m, i) => `<button data-i="${i}">${m.vo_image ? `<img src="${esc(m.vo_image)}" alt="">` : `<b style="--h:${(i * 77 + 163) % 360}">${esc((m.currency || m.logo_text || m.bank_name).slice(0, 2))}</b>`}${esc(m.currency || m.bank_name)}<small>${bank ? money(m.vo_min) + ' – ' + money(m.vo_max) + ' USD' : esc(m.name)}</small></button>`).join('') || t('No active method', 'Aucune méthode active', 'لا توجد وسيلة مفعلة')}</div></section><form id="vp-payment" class="vp-box"><p>${t('Select a method to continue', 'Sélectionnez un moyen pour continuer', 'اختر وسيلة للمتابعة')}</p></form></div>`;
+        `<div class="vp-split"><section class="vp-box"><button type="button" id="dp-reload">↻ ${t('Refresh', 'Actualiser', 'تحديث')}</button><small>01 / 03</small><h2>${t('Choose a method', 'Choisir un moyen', 'اختر طريقة الدفع')}</h2><div class="vp-cards">${items.map((m, i) => `<button data-i="${i}">${m.vo_image ? `<img src="${esc(m.vo_image)}" alt="">` : `<b style="--h:${(i * 77 + 163) % 360}">${esc((m.currency || m.logo_text || m.bank_name).slice(0, 2))}</b>`}${esc(m.currency || m.bank_name)}<small>${bank ? (o.rate ? money(m.min_mad) + ' – ' + money(m.max_mad) + ' MAD' : 'MAD · —') : esc(m.name)}</small></button>`).join('') || t('No active method', 'Aucune méthode active', 'لا توجد وسيلة مفعلة')}</div></section><form id="vp-payment" class="vp-box"><p>${t('Select a method to continue', 'Sélectionnez un moyen pour continuer', 'اختر وسيلة للمتابعة')}</p></form></div>`;
       $('#dp-reload').onclick = handle(async () => {
         const latest = await api('wallet/checkout');
         Object.assign(o, latest);
@@ -554,6 +581,11 @@
             root.querySelectorAll('[data-i]').forEach((x) => x.classList.toggle('on', x === b));
             const m = items[+b.dataset.i],
               f = $('#vp-payment');
+            if(bank && !o.rate) {
+              f.textContent=noRate();
+              f.onsubmit = e=>e.preventDefault();
+              return;
+            }
             if (!bank && !m.networks.length) {
               f.innerHTML = t(
                 'No receiving address active',
@@ -562,12 +594,14 @@
               );
               return;
             }
-            f.innerHTML = `<h2>${esc(m.bank_name || m.name)}</h2>${bank ? '' : `<label>${t('Network', 'Réseau', 'الشبكة')}<select name="network">${m.networks.map((n) => `<option value="${esc(n)}">${esc({ TRON: 'TRON · TRC20', 'BNB SmartChain': 'BNB Smart Chain · BEP20', Ethereum: 'Ethereum · ERC20', Solana: 'Solana · SPL', Polygon: 'Polygon · PoS' }[n] || n)}</option>`).join('')}</select></label><section class="dp-address"><small>${t('Deposit address', 'Adresse de dépôt', 'عنوان الإيداع')}</small><code id="vp-address" dir="ltr"></code><button type="button" id="dp-copy">⧉ ${t('Copy address', 'Copier l’adresse', 'نسخ العنوان')}</button></section><p id="dp-network"></p>`}${amount(bank ? 'USD' : m.currency)}<p id="vp-equiv"></p>${bank ? input('phone', t('Phone', 'Téléphone', 'الهاتف'), 'type="tel" required') : input('tx_id', 'TX ID') + proof(false)}${bonus}${submit(bank ? t('Continue', 'Continuer', 'متابعة') : t('Submit', 'Envoyer', 'إرسال'))}`;
-            if (bank) Object.assign(f.elements.amount, { min: m.vo_min, max: m.vo_max, step: '.01' });
+            f.innerHTML = `<h2>${esc(m.bank_name || m.name)}</h2>${bank ? '' : `<label>${t('Network', 'Réseau', 'الشبكة')}<select name="network">${m.networks.map((n) => `<option value="${esc(n)}">${esc({ TRON: 'TRON · TRC20', 'BNB SmartChain': 'BNB Smart Chain · BEP20', Ethereum: 'Ethereum · ERC20', Solana: 'Solana · SPL', Polygon: 'Polygon · PoS' }[n] || n)}</option>`).join('')}</select></label><section class="dp-address"><small>${t('Deposit address', 'Adresse de dépôt', 'عنوان الإيداع')}</small><code id="vp-address" dir="ltr"></code><button type="button" id="dp-copy">⧉ ${t('Copy address', 'Copier l’adresse', 'نسخ العنوان')}</button></section><p id="dp-network"></p>`}${amount(bank ? 'MAD' : m.currency)}${bank ? fxLine(o.rate,o.fx_at) + '<small>'+ t('Credit after approval in MAD. To play, exchange first. Deposit and swap wagering requirements add up.','Crédit en MAD après validation. Échange requis avant de jouer. Les conditions de mise du dépôt et de l’échange se cumulent.','بعد الموافقة كيتزاد الرصيد فمحفظة MAD. خاصك تصرفو قبل اللعب. شرط اللعب ديال الإيداع والتحويل كيتجمعو.') +'</small>':(o.rate?fxLine(o.rate,o.fx_at):'')}<p id="vp-equiv"></p>${bank ? input('phone', t('Phone', 'Téléphone', 'الهاتف'), 'type="tel" required') : input('tx_id', 'TX ID') + proof(false)}${bonus}${submit(bank ? t('Continue', 'Continuer', 'متابعة') : t('Submit', 'Envoyer', 'إرسال'))}`;
+            if (bank) Object.assign(f.elements.amount, { min: m.min_mad, max: m.max_mad, step: '.01' });
             function update() {
               const v = form(f),
-                usd = Number(v.amount) * (bank ? 1 : m.rate);
-              $('#vp-equiv').textContent = money(usd) + ' USD · ' + money(usd * o.rate) + ' MAD';
+                usd = bank ? Number(v.amount)/o.rate : Number(v.amount)*m.rate;
+              $('#vp-equiv').textContent = bank
+                ? money(v.amount)+' MAD ≈ '+money(+usd.toFixed(2))+' USD'
+                : '≈ '+money(usd)+' USD' + (o.rate ? ' · ≈ '+money(+(usd*o.rate).toFixed(2))+' MAD' : '');
               if (!bank) {
                 const addr = m.addresses[v.network];
                 const chain = f.elements.network.selectedOptions[0].textContent;
@@ -591,7 +625,7 @@
                   await api('wallet/checkout', {
                     bank_id: m.id,
                     method_id: m.method_id,
-                    usd: v.amount,
+                    mad: v.amount, rate:o.rate,
                     phone: v.phone.replace(/\s/g, ''),
                     bonus_id: v.bonus_id,
                   }),

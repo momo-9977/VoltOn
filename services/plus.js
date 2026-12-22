@@ -3,6 +3,7 @@ const { randomUUID, randomInt } = require('node:crypto');
 const feed = require('./sportsFeed');
 const options = require('./depositOptions');
 const { addresses } = options;
+const madFx = require('./madFx');
 let db, env;
 function check(value, error = 'INVALID_INPUT', status = 400) {
   if (!value) throw Object.assign(Error(error), { error, status });
@@ -47,8 +48,12 @@ async function confirmBank(uid, id) {
   return db.get(sessionSQL + ' AND a.id=$2 FOR UPDATE OF a', [uid, id]);
 }
 async function checkout(req, b, uid) {
+  const fx = await madFx.daily();
+  check(fx, 'QUOTE_UNAVAILABLE',503);
+  check(b.usd == null && Number(b.rate)===fx.rate,'REFRESH_BANK_RATE',409);
   return db.transaction(async () => {
-    const bank = await db.get('SELECT * FROM fiat_banks WHERE id=$1 AND is_active=1 AND vo_enabled', [
+    await db.get('SELECT id FROM users WHERE id=$1 FOR UPDATE',[uid]);
+    const bank = await db.get('SELECT * FROM fiat_banks WHERE id=$1 AND is_active=1 AND vo_enabled FOR SHARE', [
       num(b.bank_id, 1),
     ]);
     check(options.bankReady(bank), 'BANK_DISABLED');
@@ -65,19 +70,21 @@ async function checkout(req, b, uid) {
         vo_max: m.max_amount,
       });
     }
-    const usd = num(b.usd, +bank.vo_min, +bank.vo_max),
-      phone = text(b.phone, 25);
-    check(
-      Math.abs(usd * 100 - Math.round(usd * 100)) < 1e-6 && /^\+?\d{8,15}$/.test(phone),
-      'AMOUNT_OR_PHONE',
-    );
-    const rate = +(await settings()).mad_rate;
+    const rate = fx.rate;
+    const {min_mad,max_mad} = madFx.limits(bank,rate);
+    const mad = num(b.mad,Math.max(min_mad,0.01),max_mad);
+    const phone = text(b.phone,25);
+    check(+mad.toFixed(2)===mad && /^\+?\d{8,15}$/.test(phone),'AMOUNT_OR_PHONE');
+    const usd = +(mad / rate).toFixed(8);
+    check(usd>0, 'INVALID_AMOUNT');
+    bank.credit_currency = 'MAD';
+    bank.fx_at = fx.at;
     const exists = await lastSession(uid);
     if (exists) {
       check(
         exists.bank.id === bank.id &&
           exists.bank.method_id === bank.method_id &&
-          exists.usd === usd &&
+          exists.bank.credit_currency === 'MAD' && exists.mad === mad &&
           exists.phone === phone &&
           Number(exists.bonus_id || 0) === Number(b.bonus_id || 0),
         'SESSION_IN_PROGRESS',
@@ -93,7 +100,7 @@ async function checkout(req, b, uid) {
         JSON.stringify(bank),
         phone,
         usd,
-        +(usd * rate).toFixed(2),
+        mad,
         rate,
         b.bonus_id ? num(b.bonus_id, 1) : null,
       ],
@@ -105,7 +112,23 @@ async function quote(input) {
   const from = text(input.from || input.from_currency, 12).toUpperCase(),
     to = text(input.to || input.to_currency, 12).toUpperCase();
   const amount = num(input.amount, 1e-8);
-  const { rates, cryptos, quoted } = await env.getLiveCryptoRates();
+  const { rates, cryptos, quoted, timestamps } = await env.getLiveCryptoRates();
+  if(from==='MAD'||to==='MAD'){
+    check(from!==to,'INVALID_CURRENCY');
+    const coin = from==='MAD'?to:from;
+    check(cryptos.some(c=>c.currency===coin),'INVALID_CURRENCY');
+    const fx = await madFx.daily();
+    const age = Date.now()-timestamps?.[coin];
+    check(fx && quoted.includes(coin) && Number.isFinite(rates[coin]) && rates[coin]>0 &&
+       age>=-60000 && age<300000,'QUOTE_UNAVAILABLE',503);
+    check(+amount.toFixed(from==='MAD'?2:8)===amount,'INVALID_AMOUNT');
+    const fee = +(await settings()).fee_percent;
+    check(Number.isFinite(fee)&&fee>=0&&fee<=5,'INVALID_FEE');
+    const q = await madFx.cross(db,from,to,amount,rates[coin],fee,fx);
+    check(q.source_usd>=0.01 && q.source_usd<1e10 && q.received_amount>0 &&
+       Number.isSafeInteger(Math.round(q.received_amount*(to==='MAD'?100:1e8))),'INVALID_AMOUNT');
+    return {...q, crypto_at: timestamps[coin]};
+  }
   check(quoted?.includes(from) && quoted.includes(to), 'QUOTE_UNAVAILABLE', 503);
   check(
     from !== to &&
@@ -150,7 +173,9 @@ async function swap(req, b, uid) {
       );
       return row;
     }
-    check(q.received_amount === Number(b.expected), 'QUOTE_CHANGED', 409);
+    check(q.received_amount === Number(b.expected) && (!q.fx_at ||
+      (q.exchange_rate===Number(b.expected_rate) && q.fee_percent===Number(b.expected_fee))), 'QUOTE_CHANGED', 409);
+    await db.get('SELECT id FROM users WHERE id=$1 FOR UPDATE',[uid]);
     check(
       !(await db.get('SELECT id FROM vo_swaps WHERE user_id=$1 AND done IS NULL', [uid])),
       'SWAP_PENDING',
@@ -310,8 +335,8 @@ async function adminSave(req, b) {
     if (b.auto_import || b.auto_scores)
       check(process.env.ODDS_API_KEY?.trim() && leagues.length, 'ODDS_API_KEY_AND_LEAGUE_REQUIRED');
     await db.run(
-      'UPDATE vo_preferences SET fee_percent=$1,mad_rate=$2,auto_import=$3,auto_scores=$4,leagues=$5 WHERE id=1',
-      [num(b.fee_percent, 0, 5), num(b.mad_rate, 0.01, 10000), !!b.auto_import, !!b.auto_scores, leagues],
+      'UPDATE vo_preferences SET fee_percent=$1,auto_import=$2,auto_scores=$3,leagues=$4 WHERE id=1',
+      [num(b.fee_percent, 0, 5), !!b.auto_import, !!b.auto_scores, leagues],
     );
   } else if (b.action === 'bank') {
     const min = num(b.vo_min, 0.01),
@@ -360,7 +385,7 @@ async function adjust(req, b) {
     check(
       Number.isInteger(uid) &&
         delta !== 0 &&
-        +delta.toFixed(8) === delta &&
+        +delta.toFixed(cur==='MAD'?2:8) === delta &&
         b.operation === (delta > 0 ? 'plus' : 'minus'),
       'INVALID_AMOUNT',
     );
@@ -371,7 +396,7 @@ async function adjust(req, b) {
     );
     check(account && String(b.public_user_id) === String(account.public_user_id), 'ACCOUNT_CHANGED', 409);
     check(
-      await db.get('SELECT currency FROM crypto_settings WHERE currency=$1 AND is_active=1 FOR SHARE', [cur]),
+      cur==='MAD' || await db.get('SELECT currency FROM crypto_settings WHERE currency=$1 AND is_active=1 FOR SHARE', [cur]),
       'INACTIVE_CURRENCY',
     );
     const ref = 'ADJ-' + b.request_id.toLowerCase();
@@ -420,6 +445,7 @@ function mount(config) {
     '/plus',
     wrap(async () => ({
       config: await settings(),
+      fx: await madFx.daily(),
       banks: await db.all('SELECT * FROM fiat_banks ORDER BY id'),
       leagues: feed.leagues,
       key: !!process.env.ODDS_API_KEY?.trim(),
@@ -431,9 +457,9 @@ function mount(config) {
     authUser,
     wrap(async (req, b, uid) => ({
       policy: await env.getStoredReceiptPolicy(),
-      rate: (await settings()).mad_rate,
+      ...(await madFx.bankOptions(db,options)),
       session: await lastSession(uid),
-      banks: await options.cards(db),
+
       crypto: (
         await db.all(
           'SELECT currency,name,networks_json,addresses_json,usd_rate FROM crypto_settings WHERE is_active=1 ORDER BY id',

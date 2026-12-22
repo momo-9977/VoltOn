@@ -1380,7 +1380,7 @@
     .wins-table th,.wins-table td{white-space:nowrap}
     .wins-table-wrap{max-width:100%}
   </style>
-<link rel="stylesheet" href="/css/volton-theme.css"><link rel="stylesheet" href="/css/plus.css"><link rel="manifest" href="/volton.webmanifest"><script src="/js/plus.js"></script></head>
+<link rel="stylesheet" href="/css/volton-theme.css"><link rel="stylesheet" href="/css/plus.css"><link rel="manifest" href="/volton.webmanifest"><script src="/js/plus.js?v=mad1"></script></head>
 <body><div id="v-intro" dir="ltr" aria-hidden="true"><b><span>ϟ</span> Volt<span>On</span></b></div><script>try{if(sessionStorage.voSeen)document.getElementById('v-intro').remove();sessionStorage.voSeen='1'}catch{}</script>
 
   <!-- TOP SLIDE BAR -->
@@ -2679,10 +2679,12 @@
       if (!merged.length) {
         merged.push({ currency: 'USDT', balance: 0 });
       }
+      merged.sort((a,b)=>Number(b.currency==='MAD')-Number(a.currency==='MAD'));
       listEl.innerHTML = merged.map(w => {
         const bal = Number(w.balance || 0);
         const code = String(w.currency || 'USDT').toUpperCase();
         const dec = ['BTC', 'ETH', 'SOL'].includes(code) ? 5 : 2;
+        if (code==='MAD') return `<button type="button" class="wallet-currency-option ${bal>0?'has-balance':''}" onclick="location.assign('/exchange?from=MAD')"><span class="cur-code">MAD</span><span class="cur-bal">${fmtBal(bal,2)} <small> ⇄ ${VoltPlus.t('Exchange','Échanger','تبديل')}</small></span></button>`;
         const isActive = code === cur;
         return `
           <button type="button" class="wallet-currency-option ${isActive ? 'active' : ''} ${bal > 0 ? 'has-balance' : ''}" onclick="selectWalletCurrency('${escapeHtml(code)}')">
@@ -2734,7 +2736,7 @@
         if (meRes.ok) {
           const me=await meRes.json();
           if(rev!==walletRevision||getAuthToken()!==tok)return;
-          userWalletsList=Array.isArray(me.wallets)?me.wallets:[];
+          userWalletsList=[...(me.wallets||[]), me.mad_wallet].filter(Boolean);
           applyActiveWalletDisplay();
           const frame=document.getElementById('game-frame');
           if(frame?.dataset.playMode==='real'&&!frame.hasAttribute('srcdoc')){
@@ -4342,7 +4344,7 @@
         if (meRes && meRes.ok) {
           const me = await meRes.json();
           currentUserData = me.user || null;
-          userWalletsList = Array.isArray(me.wallets) ? me.wallets : [];
+          userWalletsList = [...(me.wallets||[]), me.mad_wallet].filter(Boolean);
           saveAuthSession(tok, currentUserData);
           applyGuestOrAuthUI(true);
 

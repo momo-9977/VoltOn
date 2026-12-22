@@ -195,9 +195,10 @@
                 min="0"
                 max="5"
                 step=".001" /></label
-            ><label
-              >الدرهم مقابل 1 دولار<input name="mad_rate" required type="number" min=".01" step=".00001"
-            /></label>
+            >
+            <p>الإيداع البنكي يضاف إلى محفظة MAD. تتحول حدود البنوك بالدولار إلى دراهم حسب السعر المرجعي اليومي.</p>
+            <b dir="ltr" id="mad-price"></b>
+            <p><a href="https://www.exchangerate-api.com" style="color:inherit" rel="noopener noreferrer" target="_blank">Rates By Exchange Rate API</a></p>
             <p>التحويل بعد 10 ثوانٍ على الأقل. يضاف صافي التحويل إلى شرط اللعب مرة واحدة قبل السحب.</p>
             <h2 id="feed">الدوريات الخمسة · The Odds API</h2>
             <p id="status"></p>
@@ -262,7 +263,7 @@
         data = await adminApi('plus');
         const c = data.config;
         o.fee_percent.value = c.fee_percent;
-        o.mad_rate.value = c.mad_rate;
+        $('mad-price').textContent = data.fx ? '1 USD ≈ '+ data.fx.rate +' MAD · '+new Date(data.fx.at).toLocaleString('fr-FR') : 'سعر الدرهم غير متاح حالياً';
         o.auto_scores.checked = c.auto_scores;
         o.auto_import.checked = c.auto_import;
         $('leagues').replaceChildren();
@@ -329,7 +330,6 @@
         save(o.querySelector('button'), {
           action: 'settings',
           fee_percent: o.fee_percent.value,
-          mad_rate: o.mad_rate.value,
           auto_import: o.auto_import.checked,
           auto_scores: o.auto_scores.checked,
           leagues: new FormData(o).getAll('leagues'),

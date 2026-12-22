@@ -406,7 +406,7 @@ async function runAutoMigrations() {
 }
 
 async function ensureUserWallets(userId) {
-  const cryptos = await db.all("SELECT currency FROM crypto_settings WHERE is_active = 1");
+  const cryptos = await db.all("SELECT currency FROM crypto_settings WHERE is_active = 1 UNION SELECT 'MAD'");
   for (const c of cryptos) {
     await db.run(
       "INSERT INTO user_wallets (user_id, currency, balance, bonus_balance, vault_balance) VALUES ($1, $2, 0, 0, 0) ON CONFLICT (user_id, currency) DO NOTHING",
@@ -424,6 +424,7 @@ function computeVipTier(wagered) {
   return { tier: 'Bronze', next: 1000, pct: Math.min(100, (wagered / 1000) * 100) };
 }
 
+const madFx = require('./services/madFx');
 let cachedCryptoRates = {
   updatedAt: 0,
   rates: { USDT: 1, USD: 1, BTC: 95000, ETH: 3200, SOL: 150, TRX: 0.25, BNB: 620, LTC: 85, DOGE: 0.35 },
@@ -433,7 +434,7 @@ let cachedCryptoRates = {
 async function getLiveCryptoRates() {
   const cryptos = await db.all("SELECT currency, name, usd_rate, min_withdraw, withdraw_fee, networks_json FROM crypto_settings WHERE is_active = 1");
   if(Date.now()-cachedCryptoRates.updatedAt<60000)return {...cachedCryptoRates,cryptos};
-  const mergedRates={}, quoted=[];
+  const mergedRates={}, quoted=[], timestamps={};
   for (const c of cryptos) {
     if (c.usd_rate && Number(c.usd_rate) > 0) {
       mergedRates[c.currency.toUpperCase()] = Number(c.usd_rate);
@@ -443,8 +444,8 @@ async function getLiveCryptoRates() {
   if (now - cachedCryptoRates.updatedAt > 60 * 1000) {
     try {
       const resp = await fetch(
-        'https://api.coingecko.com/api/v3/simple/price?ids=tether,bitcoin,ethereum,solana,tron,binancecoin,litecoin,dogecoin,usd-coin,euro-coin&vs_currencies=usd&include_24hr_change=true',
-        { signal: AbortSignal.timeout(3500) }
+        'https://api.coingecko.com/api/v3/simple/price?ids=tether,bitcoin,ethereum,solana,tron,binancecoin,litecoin,dogecoin,usd-coin,euro-coin&vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true',
+        { redirect:'error', headers:process.env.COINGECKO_DEMO_KEY?.trim() ? {'x-cg-demo-api-key':process.env.COINGECKO_DEMO_KEY.trim()} : {}, signal: AbortSignal.timeout(3500) }
       );
       if (resp.ok) {
         const data = await resp.json();
@@ -461,15 +462,16 @@ async function getLiveCryptoRates() {
         for (const [sym, info] of Object.entries(map)) {
           if (info && typeof info.usd === 'number' && info.usd > 0) {
             quoted.push(sym);mergedRates[sym] = info.usd;
+            timestamps[sym]=info.last_updated_at*1000;
             cachedCryptoRates.changes24h[sym] = Number((info.usd_24h_change || 0).toFixed(2));
           }
         }
-        cachedCryptoRates.quoted=quoted;cachedCryptoRates.rates = mergedRates;
+        cachedCryptoRates.timestamps=timestamps;cachedCryptoRates.quoted=quoted;cachedCryptoRates.rates = mergedRates;
         cachedCryptoRates.updatedAt = now;
       }
     } catch (e) {}
   }
-  return { rates: mergedRates, quoted, changes24h: cachedCryptoRates.changes24h, cryptos, updatedAt: cachedCryptoRates.updatedAt || now };
+  return { rates: mergedRates, quoted, timestamps, changes24h: cachedCryptoRates.changes24h, cryptos, updatedAt: cachedCryptoRates.updatedAt || now };
 }
 
 async function buildUnifiedPaymentMethods() {
@@ -803,6 +805,7 @@ app.get('/api/me', authUser, async (req, res) => {
     res.json({
       user: { ...safeUser, total_wagered: Number(totalWagered.toFixed(2)), vip_tier: vip.tier, vip_pct: vip.pct, vip_next: vip.next },
       wallets,
+      mad_wallet: await db.get("SELECT currency,balance FROM user_wallets WHERE user_id=$1 AND currency='MAD'",[user.id]),
       activeRewards,
       availableDepositBonuses: filteredBonuses
     });
@@ -1034,7 +1037,7 @@ app.post('/api/wallet/deposit/fiat', authUser,guard.limit,proofUpload, atomic(as
 
     await db.run("UPDATE vo_bank_checkout SET deposit_id=$1 WHERE id=$2",[result.lastID,session.id])
     await db.run("UPDATE deposits SET tx_id=$1 WHERE id=$2",[sender_rib,result.lastID])
-    emitLiveEvent('new_deposit', { username: req.user.username, amount: usdEq, currency: 'USD' });
+    emitLiveEvent('new_deposit', { username: req.user.username, amount: numAmount, currency: 'MAD' });
     emitLiveEvent('nexoadmin:update', await getOverviewPayload().catch(() => null));
     res.json({ success: true, deposit_id: result.lastID });
   } catch (err) {
@@ -1049,6 +1052,7 @@ app.post(['/api/wallet/deposit/crypto','/api/wallet/deposit'], authUser,guard.li
     const numAmount=Number(amount);
     if (!Number.isFinite(numAmount) || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
     const cur = String(currency || 'USDT').trim().toUpperCase();
+    if(cur==='MAD') return res.status(400).json({error:'EXCHANGE_MAD_FIRST'});
 
     const cryptoInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [cur]);
     if(!cryptoInfo?.is_active||!Object.hasOwn(plus.addresses(cryptoInfo),network)||!/^[a-zA-Z0-9_.:-]{4,150}$/.test(String(tx_id||txid||''))) return res.status(400).json({ error: 'UNSUPPORTED_CRYPTO' });
@@ -1180,6 +1184,7 @@ app.post('/api/wallet/withdraw', authUser, atomic(async (req, res) => {
     if(!Number(user.email_verified)&&method_name!=='NexoBet Vault')return res.status(403).json({error:'EMAIL_VERIFICATION_REQUIRED'});
     if(!['fiat','crypto'].includes(inferredType))return res.status(400).json({error:'INVALID_METHOD'});
     const walletCurrency = inferredType === 'fiat' ? 'USDT' : String(configured?.currency || currency || 'USDT').trim().toUpperCase();
+    if(walletCurrency==='MAD') return res.status(400).json({error:'EXCHANGE_MAD_FIRST'});
     await ensureUserWallets(user.id);
     const wallet = await db.get("SELECT * FROM user_wallets WHERE user_id = $1 AND currency = $2", [user.id, walletCurrency]);
     if (!wallet || Number(wallet.balance) < numAmount) {
@@ -1263,6 +1268,7 @@ app.post('/api/wallet/vault', authUser,guard.limit,plus.vaultCheck, atomic(async
   try {
     const { action, currency, amount } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
+    if(cur==='MAD') return res.status(400).json({error:'EXCHANGE_MAD_FIRST'});
     const numAmount = parseFloat(amount);
     if (!Number.isFinite(numAmount) || numAmount <= 0) return res.status(400).json({ error: 'INVALID_AMOUNT' });
     if (!['deposit', 'withdraw'].includes(action)) return res.status(400).json({ error: 'INVALID_ACTION' });
@@ -1330,6 +1336,7 @@ app.post('/api/wallet/tip', authUser, atomic(async (req, res) => {
     const body = req.body || {};
     const rawTarget = String(body.recipient || body.recipient_username || '').replace(/^#/, '').trim();
     const cur = String(body.currency || 'USDT').trim().toUpperCase();
+    if(cur==='MAD') return res.status(400).json({error:'EXCHANGE_MAD_FIRST'});
     const numAmount = parseFloat(body.amount);
     const announceChat = Boolean(body.announce_chat);
     if (!rawTarget) return res.status(400).json({ error: 'RECIPIENT_REQUIRED' });
@@ -1400,7 +1407,9 @@ app.get('/api/wallet/exchange/rates', optionalAuthUser, async (req, res) => {
       usd_rate: rates[c.currency.toUpperCase()] || Number(c.usd_rate || 1),
       change_24h: changes24h[c.currency.toUpperCase()] || 0
     }));
-    res.json({ spread_pct: Number((await plus.settings()).fee_percent), rates, changes24h, coins, wallets, history, updated_at: updatedAt });
+    const fx=await madFx.daily();
+    if(fx)coins.push({currency:'MAD',name:'Moroccan dirham',usd_rate:1/fx.rate,change_24h:null});
+    res.set('Cache-Control','no-store').json({ spread_pct: Number((await plus.settings()).fee_percent), rates:fx?{...rates,MAD:1/fx.rate}:rates, changes24h, coins, wallets, history, updated_at: updatedAt,fx_at:fx?.at??null });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1788,6 +1797,7 @@ app.post('/api/games/play/slot', authUser, atomic(async (req, res) => {
   try {
     const { game_slug, currency, bet_amount, bonus_buy, client_seed } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
+    if(cur==='MAD') return res.status(400).json({error:'EXCHANGE_MAD_FIRST'});
     const game = await db.get("SELECT * FROM games_catalog WHERE slug = $1 AND is_active = 1", [game_slug || 'gates-of-volt']);
     if (!game) return res.status(404).json({ error: 'GAME_NOT_FOUND' });
 
@@ -1912,6 +1922,7 @@ app.post('/api/games/play/crash', authUser, atomic(async (req, res) => {
   try {
     const { currency, bet_amount, target_multiplier, client_seed } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
+    if(cur==='MAD') return res.status(400).json({error:'EXCHANGE_MAD_FIRST'});
     const bet = parseFloat(bet_amount);
     const target = parseFloat(target_multiplier);
     if (!Number.isFinite(bet) || bet <= 0 || !Number.isFinite(target) || target < 1.01 || target > 1000) return res.status(400).json({ error: 'INVALID_PARAMS' });
@@ -1946,6 +1957,7 @@ app.post('/api/games/play/mines', authUser, atomic(async (req, res) => {
   try {
     const { currency, bet_amount, mines_count, revealed_tiles, client_seed } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
+    if(cur==='MAD') return res.status(400).json({error:'EXCHANGE_MAD_FIRST'});
     const bet = parseFloat(bet_amount);
     const mines = Math.min(24, Math.max(1, parseInt(mines_count) || 3));
     const picks = Array.isArray(revealed_tiles) ? revealed_tiles : [];
@@ -1987,6 +1999,7 @@ app.post('/api/games/play/dice', authUser, atomic(async (req, res) => {
   try {
     const { currency, bet_amount, target_under, client_seed } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
+    if(cur==='MAD') return res.status(400).json({error:'EXCHANGE_MAD_FIRST'});
     const bet = parseFloat(bet_amount);
     const chance = Math.min(98, Math.max(2, parseFloat(target_under) || 50));
     if (!Number.isFinite(bet) || bet <= 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
@@ -2023,6 +2036,7 @@ app.post('/api/games/play/plinko', authUser, atomic(async (req, res) => {
   try {
     const { currency, bet_amount, risk } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
+    if(cur==='MAD') return res.status(400).json({error:'EXCHANGE_MAD_FIRST'});
     const bet = parseFloat(bet_amount);
     if (!Number.isFinite(bet) || bet <= 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
 
@@ -2068,6 +2082,7 @@ app.post('/api/games/play/roulette', authUser, atomic(async (req, res) => {
   try {
     const { currency, bet_amount, bet_choice } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
+    if(cur==='MAD') return res.status(400).json({error:'EXCHANGE_MAD_FIRST'});
     const bet = parseFloat(bet_amount);
     if (!Number.isFinite(bet) || bet <= 0) return res.status(400).json({ error: 'INVALID_PARAMS' });
 
@@ -2139,6 +2154,7 @@ app.post('/api/sports/bet', authUser, atomic(async (req, res) => {
   try {
     const { selections, currency, stake } = req.body || {};
     const cur = String(currency || 'USDT').trim().toUpperCase();
+    if(cur==='MAD') return res.status(400).json({error:'EXCHANGE_MAD_FIRST'});
     const numStake = Number(stake);
     if (!Array.isArray(selections) || selections.length === 0 || !Number.isFinite(numStake) || numStake <= 0) {
       return res.status(400).json({ error: 'INVALID_BET_SLIP' });
@@ -3185,7 +3201,7 @@ adminRouter.get('/users', authAdmin, async (req, res) => {
         COALESCE(u.bonus_wager_required, 0) as bonus_wager_required
       FROM users u ORDER BY u.id DESC
     `);
-    const active=await db.all("SELECT currency FROM crypto_settings WHERE is_active=1 ORDER BY (currency='USDT') DESC,currency");res.set('Cache-Control','no-store').json({users,currencies:active.map(c=>c.currency)});
+    const active=await db.all("SELECT currency FROM crypto_settings WHERE is_active=1 ORDER BY (currency='USDT') DESC,currency");res.set('Cache-Control','no-store').json({users,currencies:[...new Set([...active.map(c=>c.currency),'MAD'])]});
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -3213,6 +3229,7 @@ adminRouter.post('/users/create-custom', authAdmin, atomic(async (req, res) => {
     await ensureUserWallets(userId);
     const initBal = parseFloat(balance) || 0;
     const targetCur = String(currency || 'USDT').trim().toUpperCase();
+    if(targetCur==='MAD' && (!Number.isFinite(initBal)||+initBal.toFixed(2)!==initBal))return res.status(400).json({error:'INVALID_AMOUNT'});
     if (initBal > 0) {
       await db.run(
         "INSERT INTO user_wallets (user_id, currency, balance, bonus_balance, vault_balance) VALUES ($1, $2, $3, 0, 0) ON CONFLICT (user_id, currency) DO UPDATE SET balance = $3",
@@ -3303,11 +3320,15 @@ async function processDepositReview(deposit_id, action) {
 
   if (action === 'approved') {
     await ensureUserWallets(dep.user_id);
-    const creditCurrency = dep.method_type === 'fiat' ? 'USDT' : String(dep.currency || 'USDT').toUpperCase();
-    const creditAmount = Number(dep.method_type === 'fiat' ? dep.usd_equivalent : dep.amount) || 0;
+    // Preserve the original credit currency of checkouts created before MAD wallets.
+    const legacy = dep.method_type === 'fiat' && !(dep.currency==='MAD' && await db.get(
+      "SELECT 1 FROM vo_bank_checkout WHERE deposit_id=$1 AND user_id=$2 AND bank->>'credit_currency'='MAD'",
+      [depId,dep.user_id]));
+    const creditCurrency = legacy ? 'USDT' : String(dep.currency || 'USDT').toUpperCase();
+    const creditAmount = Number(legacy ? dep.usd_equivalent : dep.amount);
 
     await db.run(
-      "INSERT INTO user_wallets (user_id, currency, balance, bonus_balance, vault_balance) VALUES ($1, $2, $3, 0, 0) ON CONFLICT (user_id, currency) DO UPDATE SET balance = user_wallets.balance + $3",
+      "INSERT INTO user_wallets (user_id, currency, balance, bonus_balance, vault_balance) VALUES ($1, $2, $3, 0, 0) ON CONFLICT (user_id, currency) DO UPDATE SET balance = (user_wallets.balance::numeric + EXCLUDED.balance::numeric)::float8",
       [dep.user_id, creditCurrency, creditAmount]
     );
     await db.run("UPDATE users SET deposit_wagered=LEAST(deposit_wagered,deposit_wager_required+bonus_wager_required),deposit_wager_required = COALESCE(deposit_wager_required, 0) + $1 WHERE id = $2", [dep.usd_equivalent, dep.user_id]);
