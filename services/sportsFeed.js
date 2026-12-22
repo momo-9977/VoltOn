@@ -119,6 +119,8 @@ async function sync(db, key, type) {
     });
     if (!response.ok) fail('ODDS_HTTP_' + response.status);
     const result = await ingest(db, key, type, await response.json());
+    const remaining = response.headers?.get?.('x-requests-remaining');
+    const quota = /^\d+(?:\.\d+)?$/.test(remaining || '') ? ' · المتبقي من الحصة ' + remaining : '';
     await db.run('UPDATE vo_preferences SET feed_status=$1 WHERE id=1', [
       new Date().toISOString() +
         ' · ' +
@@ -128,7 +130,7 @@ async function sync(db, key, type) {
         ' · ' +
         result.updated +
         ' / ' +
-        result.settled,
+        result.settled + quota,
     ]);
     return result;
   } catch (e) {
@@ -142,8 +144,8 @@ async function tick(db) {
   for (const type of ['scores', 'odds']) {
     const [flag, stamp, delay] =
       type === 'scores'
-        ? ['auto_scores', 'last_check', '15 minutes']
-        : ['auto_import', 'last_import', '6 hours'];
+        ? ['auto_scores', 'last_check', '24 hours']
+        : ['auto_import', 'last_import', '24 hours'];
     const cfg = await db.get(
       `UPDATE vo_preferences SET ${stamp}=now() WHERE id=1 AND ${flag} AND (${stamp} IS NULL OR ${stamp}<now()-interval '${delay}') RETURNING leagues`,
     );
