@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const plus=require('./services/plus')
+const depositOptions=require('./services/depositOptions')
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
@@ -473,18 +474,16 @@ async function getLiveCryptoRates() {
 
 async function buildUnifiedPaymentMethods() {
   const cryptos = await db.all("SELECT currency, name, networks_json, addresses_json, min_withdraw, withdraw_fee, usd_rate FROM crypto_settings WHERE is_active = 1");
-  const fiatMethods = await db.all("SELECT * FROM fiat_methods WHERE is_active = 1 ORDER BY id ASC");
-  const fiatBanks = await db.all("SELECT * FROM fiat_banks WHERE is_active = 1 AND vo_enabled ORDER BY id ASC");
-  const parsedCryptos = cryptos.map(c => ({
-    ...c,
-    networks: JSON.parse(c.networks_json || '[]'),
-    addresses: plus.addresses(c)
-  }));
+  const {banks:fiatBanks, methods:fiatMethods}=await depositOptions.available(db);
+  const parsedCryptos = cryptos.map(c => {
+    const addresses=plus.addresses(c);
+    return {...c,addresses_json:JSON.stringify(addresses),networks:depositOptions.networks(c),addresses};
+  });
 
   const paymentMethods = [];
   let pmIdx = 1;
   for (const c of parsedCryptos) {
-    const nets = c.networks.length ? c.networks : [c.currency];
+    const nets = c.networks.filter(n=>Object.hasOwn(c.addresses,n));
     for (const net of nets) {
       paymentMethods.push({
         id: `crypto_${pmIdx++}`,
@@ -496,13 +495,13 @@ async function buildUnifiedPaymentMethods() {
         usd_rate: Number(c.usd_rate || 1),
         min_amount: Number(c.min_withdraw || 5),
         max_amount: 100000,
-        address: (c.addresses && c.addresses[net]) || Object.values(c.addresses || {})[0] || '',
+        address: c.addresses[net],
         instructions: `Envoyez uniquement ${c.currency} via le réseau ${net}.`
       });
     }
   }
   for (const f of fiatMethods) {
-    const matchingBanks = fiatBanks.length ? fiatBanks : [];
+    const matchingBanks = fiatBanks.filter(b=>b.id===f.vo_bank_id);
     const primaryBank = matchingBanks[0] || null;
     paymentMethods.push({
       id: `fiat_${f.id || pmIdx++}`,
@@ -1015,7 +1014,7 @@ app.post('/api/wallet/deposit/fiat', authUser,guard.limit,proofUpload, atomic(as
     if((await getStoredReceiptPolicy()).bank_required&&!req.file)return res.status(400).json({error:'RECEIPT_REQUIRED'})
     const session=await plus.confirmBank(req.user.id,req.body.session_id);
     if(!session)return res.status(409).json({error:'BANK_SESSION_EXPIRED'});
-    const {phone,bonus_id}=session,bank_selected=session.bank.bank_name,method_name=bank_selected,
+    const {phone,bonus_id}=session,bank_selected=session.bank.bank_name,method_name=session.bank.method_name||bank_selected,
       sender_name=String(req.body.sender_name||'').trim().slice(0,80),sender_rib=String(req.body.reference||'').trim().slice(0,100),
       numAmount=session.mad,usdEq=session.usd,cur='MAD';
     if(!/^[a-zA-Z0-9 ./_-]{4,100}$/.test(sender_rib)&&!req.file)return res.status(400).json({error:'REFERENCE_REQUIRED'});
@@ -1052,7 +1051,7 @@ app.post(['/api/wallet/deposit/crypto','/api/wallet/deposit'], authUser,guard.li
     const cur = String(currency || 'USDT').trim().toUpperCase();
 
     const cryptoInfo = await db.get("SELECT * FROM crypto_settings WHERE currency = $1", [cur]);
-    if(!cryptoInfo?.is_active||!JSON.parse(cryptoInfo.networks_json).includes(network)||!plus.addresses(cryptoInfo)[network]||!/^[a-zA-Z0-9_.:-]{4,150}$/.test(String(tx_id||txid||''))) return res.status(400).json({ error: 'UNSUPPORTED_CRYPTO' });
+    if(!cryptoInfo?.is_active||!Object.hasOwn(plus.addresses(cryptoInfo),network)||!/^[a-zA-Z0-9_.:-]{4,150}$/.test(String(tx_id||txid||''))) return res.status(400).json({ error: 'UNSUPPORTED_CRYPTO' });
 
     const usdEq = Number((numAmount * cryptoInfo.usd_rate).toFixed(2));
     if(!(usdEq>=.01&&usdEq<=1e9))return res.status(400).json({error:'INVALID_AMOUNT'})
@@ -3478,8 +3477,8 @@ adminRouter.get('/payments-config', authAdmin, async (req, res) => {
     res.json({
       withdrawMethods,
       fiatMethods,
-      fiatBanks,
-      cryptos,
+      fiatBanks:fiatBanks.map(b=>({...b,ready:depositOptions.bankReady(b)})),
+      cryptos:cryptos.map(c=>({...c,deposit:depositOptions.resolve(c)})),
       min_tip_usd: minTip ? minTip.value : '10',
       receipt_policy
     });
@@ -3550,15 +3549,21 @@ adminRouter.post('/payments-config', authAdmin, async (req, res) => {
         return res.json({ success: true, withdrawMethods: list });
       }
     } else if (entity === 'fiat_method') {
+      if(['create','update'].includes(action)){
+        if(!String(data.name||'').trim() || !(Number(data.min_amount)>0 && Number(data.max_amount)>=Number(data.min_amount) && Number(data.max_amount)<=1e9))
+          return res.status(400).json({error:'راجع الاسم والحد الأدنى والأقصى بالدولار'});
+        if(data.vo_bank_id!=null && !depositOptions.bankReady(await db.get('SELECT * FROM fiat_banks WHERE id=$1 AND is_active=1 AND vo_enabled',[data.vo_bank_id])))
+          return res.status(400).json({error:'اختر حساب استلام مفعلا'});
+      }
       if (action === 'create') {
         await db.run(
-          "INSERT INTO fiat_methods (name, logo_text, currencies, min_amount, max_amount, instructions) VALUES ($1, $2, $3, $4, $5, $6)",
-          [data.name, data.logo_text || data.name, data.currencies || 'MAD,TND,DZD,USD', data.min_amount || 10, data.max_amount || 50000, data.instructions || '']
+          "INSERT INTO fiat_methods (name, logo_text, currencies, min_amount, max_amount, instructions, vo_bank_id) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          [data.name, data.logo_text || data.name, data.currencies || 'MAD,TND,DZD,USD', data.min_amount || 10, data.max_amount || 50000, data.instructions || '',data.vo_bank_id??null]
         );
       } else if (action === 'update') {
         await db.run(
-          "UPDATE fiat_methods SET name = $1, logo_text = $2, min_amount = $3, max_amount = $4 WHERE id = $5",
-          [data.name, data.logo_text, data.min_amount || 0, data.max_amount || 0, data.id]
+          "UPDATE fiat_methods SET name = $1, logo_text = $2, min_amount = $3, max_amount = $4, vo_bank_id=CASE WHEN $6 THEN $7 ELSE vo_bank_id END WHERE id = $5",
+          [data.name, data.logo_text, data.min_amount || 0, data.max_amount || 0, data.id,Object.hasOwn(data,"vo_bank_id"),data.vo_bank_id??null]
         );
       } else if (action === 'toggle_active') {
         await db.run("UPDATE fiat_methods SET is_active = $1 WHERE id = $2", [data.is_active ? 1 : 0, data.id]).catch(() => {});
@@ -3566,26 +3571,35 @@ adminRouter.post('/payments-config', authAdmin, async (req, res) => {
         await db.run("DELETE FROM fiat_methods WHERE id = $1", [data.id]);
       }
     } else if (entity === 'fiat_bank') {
-      if (action === 'create') {
-        await db.run(
-          "INSERT INTO fiat_banks (bank_name, beneficiary_name, rib_number, currency, instructions) VALUES ($1, $2, $3, $4, $5)",
-          [data.bank_name, data.beneficiary_name, data.rib_number, data.currency || 'MAD', data.instructions || '']
-        );
-      } else if (action === 'update') {
-        await db.run(
-          "UPDATE fiat_banks SET bank_name = $1, beneficiary_name = $2, rib_number = $3 WHERE id = $4",
-          [data.bank_name, data.beneficiary_name, data.rib_number, data.id]
-        );
+      if (['create','update'].includes(action)) {
+        if(![data.bank_name,data.beneficiary_name,data.rib_number].every(v=>typeof v==='string' && v.trim() && v.length<=150 && !/[<>\x00-\x1f]/.test(v)) || !depositOptions.bankReady(data))
+          return res.status(400).json({error:'راجع معلومات البنك وعوّض رقم الحساب التجريبي'});
+        const fields=[data.bank_name.trim(),data.beneficiary_name.trim(),data.rib_number.trim()];
+        if(action==='create')await db.run("INSERT INTO fiat_banks(bank_name,beneficiary_name,rib_number,vo_enabled) VALUES($1,$2,$3,true)",fields);
+        else await db.run("UPDATE fiat_banks SET bank_name=$1,beneficiary_name=$2,rib_number=$3 WHERE id=$4",[...fields,data.id]);
       } else if (action === 'toggle_active') {
-        await db.run("UPDATE fiat_banks SET is_active = $1 WHERE id = $2", [data.is_active ? 1 : 0, data.id]).catch(() => {});
+        const enabled=Number(data.is_active)===1;
+        if(enabled && !depositOptions.bankReady(await db.get('SELECT * FROM fiat_banks WHERE id=$1',[data.id])))
+          return res.status(400).json({error:'عدّل بيانات الحساب التجريبي قبل التفعيل'});
+        await db.run('UPDATE fiat_banks SET is_active=$1,vo_enabled=$2 WHERE id=$3',[enabled?1:0,enabled,data.id]);
       } else if (action === 'delete') {
         await db.run("DELETE FROM fiat_banks WHERE id = $1", [data.id]);
       }
     } else if (entity === 'crypto') {
-      await db.run(
-        "UPDATE crypto_settings SET min_withdraw = $1, withdraw_fee = $2, addresses_json = $3, usd_rate = COALESCE($4, usd_rate) WHERE currency = $5",
-        [parseFloat(data.min_withdraw) || 0, parseFloat(data.withdraw_fee) || 0, JSON.stringify(data.addresses || {}), data.usd_rate ? parseFloat(data.usd_rate) : null, String(data.currency || '').toUpperCase()]
-      );
+      const cur=String(data.currency||'').trim().toUpperCase();
+      const coin=await db.get('SELECT * FROM crypto_settings WHERE currency=$1',[cur]);
+      if(!coin||!data.addresses||typeof data.addresses!=='object'||Array.isArray(data.addresses))
+        return res.status(400).json({error:'اختر العملة والشبكة'});
+      const result=depositOptions.resolve(coin,data.addresses);
+      if(result.issues.length||Object.values(data.addresses).filter(v=>v).length!==Object.keys(result.values).length)
+        return res.status(400).json({error:'راجع العنوان واسم الشبكة. العناوين التجريبية غير مقبولة.'});
+      const min=Number(data.min_withdraw),fee=Number(data.withdraw_fee);
+      if(![min,fee].every(v=>Number.isFinite(v)&&v>=0))
+        return res.status(400).json({error:'راجع الحد الأدنى والرسوم'});
+      const write=await db.run("UPDATE crypto_settings SET min_withdraw=$1,withdraw_fee=$2,addresses_json=$3,usd_rate=COALESCE($4, usd_rate) WHERE currency=$5 AND addresses_json=$6",
+        [min,fee,JSON.stringify(result.values),data.usd_rate ? parseFloat(data.usd_rate) : null,cur,data.previous??coin.addresses_json]);
+      if(!write.changes)return res.status(409).json({error:'تغير العنوان. حدّث الصفحة وراجعه قبل الحفظ'});
+      return res.json({success:true,addresses:result.values});
     } else if (entity === 'crypto_toggle') {
       await db.run("UPDATE crypto_settings SET is_active = $1 WHERE currency = $2", [data.is_active ? 1 : 0, String(data.currency || '').toUpperCase()]).catch(() => {});
     } else if (entity === 'min_tip') {

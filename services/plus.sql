@@ -58,3 +58,5 @@ DROP TRIGGER IF EXISTS vo_turnover ON casino_bets;
 CREATE TRIGGER vo_turnover AFTER INSERT ON casino_bets FOR EACH ROW WHEN(NEW.bet_amount>0) EXECUTE FUNCTION vo_track_turnover();
 DROP TRIGGER IF EXISTS vo_ticket ON sports_bets;
 CREATE TRIGGER vo_ticket AFTER UPDATE OF status ON sports_bets FOR EACH ROW WHEN(OLD.status='pending' AND NEW.status IN ('won','lost')) EXECUTE FUNCTION vo_track_turnover();
+
+ALTER TABLE fiat_methods ADD COLUMN IF NOT EXISTS vo_bank_id integer REFERENCES fiat_banks(id) ON DELETE SET NULL;

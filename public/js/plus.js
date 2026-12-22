@@ -477,7 +477,7 @@
   async function deposit(ctx) {
     const { root, $ } = ctx,
       [o, me] = await Promise.all([api('wallet/checkout'), api('me')]);
-    let mode = o.session ? 'bank' : 'crypto';
+    let mode = o.session || (!o.crypto.length && o.banks.length) ? 'bank' : 'crypto';
     const title = hero(
       t('Deposit', 'Dépôt', 'إيداع'),
       t(
@@ -505,7 +505,7 @@
       const b = s.bank;
       root.innerHTML =
         title +
-        `<div class="vp-split"><div class="vp-box"><small>02 / 03 · ${esc(b.bank_name)}</small><h2>${t('Bank transfer', 'Virement bancaire', 'التحويل البنكي')}</h2>${row('USD', money(s.usd))}${row('MAD', money(s.mad))}${row(t('Recipient', 'Bénéficiaire', 'المستفيد'), esc(b.beneficiary_name))}<p>RIB</p><button type="button" id="rib" dir="ltr">${esc(b.rib_number)} ⧉</button><p>${esc(b.vo_instructions)}</p></div><form class="vp-box"><small>03 / 03</small><strong class="vp-clock">15:00</strong><p>${t('Submit before the timer ends.', 'Envoyez avant la fin du délai.', 'أرسل الطلب قبل انتهاء المهلة.')}</p>${input('reference', t('Reference', 'Référence', 'مرجع التحويل'), 'maxlength="100"')}${proof(true)}${submit(t('Submit for review', 'Soumettre', 'إرسال للمراجعة'))}<button type="button" id="vp-cancel">${t('Cancel', 'Annuler', 'إلغاء')}</button></form></div>`;
+        `<div class="vp-split"><div class="vp-box"><small>02 / 03 · ${esc(b.method_name || b.bank_name)}</small><h2>${t('Bank transfer', 'Virement bancaire', 'التحويل البنكي')}</h2>${row(t('Bank', 'Banque', 'البنك'), esc(b.bank_name))}${row('USD', money(s.usd))}${row('MAD', money(s.mad))}${row(t('Recipient', 'Bénéficiaire', 'المستفيد'), esc(b.beneficiary_name))}<p>RIB</p><button type="button" id="rib" dir="ltr">${esc(b.rib_number)} ⧉</button><p>${esc(b.vo_instructions)}</p></div><form class="vp-box"><small>03 / 03</small><strong class="vp-clock">15:00</strong><p>${t('Submit before the timer ends.', 'Envoyez avant la fin du délai.', 'أرسل الطلب قبل انتهاء المهلة.')}</p>${input('reference', t('Reference', 'Référence', 'مرجع التحويل'), 'maxlength="100"')}${proof(true)}${submit(t('Submit for review', 'Soumettre', 'إرسال للمراجعة'))}<button type="button" id="vp-cancel">${t('Cancel', 'Annuler', 'إلغاء')}</button></form></div>`;
       $('#rib').onclick = () => copy(b.rib_number);
       $('#vp-cancel').onclick = handle(async () => {
         await api('wallet/checkout/cancel', { id: s.id });
@@ -534,7 +534,13 @@
           ],
           mode,
         ) +
-        `<div class="vp-split"><section class="vp-box"><small>01 / 03</small><h2>${t('Choose a method', 'Choisir un moyen', 'اختر طريقة الدفع')}</h2><div class="vp-cards">${items.map((m, i) => `<button data-i="${i}">${m.vo_image ? `<img src="${esc(m.vo_image)}" alt="">` : `<b style="--h:${(i * 77 + 163) % 360}">${esc((m.currency || m.bank_name).slice(0, 2))}</b>`}${esc(m.currency || m.bank_name)}<small>${bank ? money(m.vo_min) + ' – ' + money(m.vo_max) + ' USD' : esc(m.name)}</small></button>`).join('') || t('No active method', 'Aucune méthode active', 'لا توجد وسيلة مفعلة')}</div></section><form id="vp-payment" class="vp-box"><p>${t('Select a method to continue', 'Sélectionnez un moyen pour continuer', 'اختر وسيلة للمتابعة')}</p></form></div>`;
+        `<div class="vp-split"><section class="vp-box"><button type="button" id="dp-reload">↻ ${t('Refresh', 'Actualiser', 'تحديث')}</button><small>01 / 03</small><h2>${t('Choose a method', 'Choisir un moyen', 'اختر طريقة الدفع')}</h2><div class="vp-cards">${items.map((m, i) => `<button data-i="${i}">${m.vo_image ? `<img src="${esc(m.vo_image)}" alt="">` : `<b style="--h:${(i * 77 + 163) % 360}">${esc((m.currency || m.logo_text || m.bank_name).slice(0, 2))}</b>`}${esc(m.currency || m.bank_name)}<small>${bank ? money(m.vo_min) + ' – ' + money(m.vo_max) + ' USD' : esc(m.name)}</small></button>`).join('') || t('No active method', 'Aucune méthode active', 'لا توجد وسيلة مفعلة')}</div></section><form id="vp-payment" class="vp-box"><p>${t('Select a method to continue', 'Sélectionnez un moyen pour continuer', 'اختر وسيلة للمتابعة')}</p></form></div>`;
+      $('#dp-reload').onclick = handle(async () => {
+        const latest = await api('wallet/checkout');
+        Object.assign(o, latest);
+        if (o.session) checkout(o.session);
+        else draw();
+      });
       root.querySelectorAll('[data-mode]').forEach(
         (b) =>
           (b.onclick = () => {
@@ -547,7 +553,7 @@
           (b.onclick = () => {
             root.querySelectorAll('[data-i]').forEach((x) => x.classList.toggle('on', x === b));
             const m = items[+b.dataset.i],
-              f = $('form');
+              f = $('#vp-payment');
             if (!bank && !m.networks.length) {
               f.innerHTML = t(
                 'No receiving address active',
@@ -556,25 +562,35 @@
               );
               return;
             }
-            f.innerHTML = `<h2>${esc(m.bank_name || m.name)}</h2>${bank ? '' : select('network', t('Network', 'Réseau', 'الشبكة'), m.networks) + '<button type="button" id="vp-address"></button>'}${amount(bank ? 'USD' : m.currency)}<p id="vp-equiv"></p>${bank ? input('phone', t('Phone', 'Téléphone', 'الهاتف'), 'type="tel" required') : input('tx_id', 'TX ID') + proof(false)}${bonus}${submit(bank ? t('Continue', 'Continuer', 'متابعة') : t('Submit', 'Envoyer', 'إرسال'))}`;
+            f.innerHTML = `<h2>${esc(m.bank_name || m.name)}</h2>${bank ? '' : `<label>${t('Network', 'Réseau', 'الشبكة')}<select name="network">${m.networks.map((n) => `<option value="${esc(n)}">${esc({ TRON: 'TRON · TRC20', 'BNB SmartChain': 'BNB Smart Chain · BEP20', Ethereum: 'Ethereum · ERC20', Solana: 'Solana · SPL', Polygon: 'Polygon · PoS' }[n] || n)}</option>`).join('')}</select></label><section class="dp-address"><small>${t('Deposit address', 'Adresse de dépôt', 'عنوان الإيداع')}</small><code id="vp-address" dir="ltr"></code><button type="button" id="dp-copy">⧉ ${t('Copy address', 'Copier l’adresse', 'نسخ العنوان')}</button></section><p id="dp-network"></p>`}${amount(bank ? 'USD' : m.currency)}<p id="vp-equiv"></p>${bank ? input('phone', t('Phone', 'Téléphone', 'الهاتف'), 'type="tel" required') : input('tx_id', 'TX ID') + proof(false)}${bonus}${submit(bank ? t('Continue', 'Continuer', 'متابعة') : t('Submit', 'Envoyer', 'إرسال'))}`;
             if (bank) Object.assign(f.elements.amount, { min: m.vo_min, max: m.vo_max, step: '.01' });
             function update() {
               const v = form(f),
                 usd = Number(v.amount) * (bank ? 1 : m.rate);
               $('#vp-equiv').textContent = money(usd) + ' USD · ' + money(usd * o.rate) + ' MAD';
               if (!bank) {
-                $('#vp-address').textContent = m.addresses[v.network] + ' ⧉';
-                $('#vp-address').onclick = () => copy(m.addresses[v.network]);
+                const addr = m.addresses[v.network];
+                const chain = f.elements.network.selectedOptions[0].textContent;
+                $('#vp-address').textContent = addr;
+                $('#dp-copy').onclick = () => copy(addr);
+                $('#dp-network').textContent = t(
+                  `Send only ${m.currency} via ${chain}.`,
+                  `Envoyez uniquement ${m.currency} via ${chain}.`,
+                  `أرسل ${m.currency} فقط عبر شبكة ${chain}.`,
+                );
               }
             }
-            f.oninput = update;
+            f.oninput = f.onchange = update;
             update();
+            if (matchMedia('(max-width: 900px)').matches)
+              f.scrollIntoView({ block: 'start', behavior: 'smooth' });
             f.onsubmit = handle(async () => {
               const v = form(f);
               if (bank)
                 return checkout(
                   await api('wallet/checkout', {
                     bank_id: m.id,
+                    method_id: m.method_id,
                     usd: v.amount,
                     phone: v.phone.replace(/\s/g, ''),
                     bonus_id: v.bonus_id,

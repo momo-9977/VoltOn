@@ -747,6 +747,23 @@
       }
       .sidebar-brand-box { border-bottom: none; margin-bottom: 0; padding: 4px 8px; }
     }
+      .dp-net {display:grid;gap:6px;margin:8px 0;text-align:start;white-space:normal;}
+    .dp-net span {color:#7cebc9;font:600 12px system-ui;text-align:left}
+    .dp-net input,#fm-bank,#ed-fm-bank {width:100%;min-height:41px;box-sizing:border-box;color:#f2f6fd;background:#101b29;border:1px solid #354357;border-radius:8px;padding:9px;font:13px monospace;}
+    .dp-net input:focus{outline:2px solid #67e9c9;outline-offset:1px}
+    #fm-bank,#ed-fm-bank {font-family:inherit}
+    .dp-note {padding:12px 15px;margin-bottom:16px;background:#10232c;color:#c7edf4;border-radius:12px;font-size:13px;line-height:1.9}
+    .dp-coin {min-width:310px;max-width:570px;white-space:normal}
+    @media(max-width:760px){
+    #sec-crypto .table-wrap,#sec-crypto table,#sec-crypto tbody{min-width:0!important;width:100%!important;display:block}
+    #sec-crypto thead{display:none}
+    #sec-crypto tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #334051;margin-bottom:12px;border-radius:13px}
+    #sec-crypto td{min-width:0!important;width:auto!important;white-space:normal!important;padding:10px}
+    #sec-crypto td:first-child,#sec-crypto td.dp-coin{grid-column:1/-1}
+    #sec-crypto td:nth-child(2):before,#sec-crypto td:nth-child(3):before{display:block;font-size:11px;margin-bottom:5px;content:'الحد الأدنى للسحب'}
+    #sec-crypto td:nth-child(3):before{content:'رسوم السحب'}
+    #sec-crypto .num-inp{max-width:100%}
+    }
   </style>
   <link rel="stylesheet" href="/NexoAdminBG/css/nexobet-admin.css" />
 </head>
@@ -913,6 +930,7 @@
           <span class="receipt-pill-mandatory">🧾 إيصال الدفع إجباري عند الإيداع</span>
         </div>
         <div class="section-body" id="body-banks">
+          <p class="dp-note">تظهر الحسابات الجديدة مباشرة في الإيداع بعد الإضافة. لتفعيل حساب قديم راجع المستفيد ورقم الحساب ثم شغّل مفتاح النشر. <a href="plus.html#banks" style="color:#7cebc9">تعديل الصور والحدود بالدولار</a></p>
           <div class="receipt-policy-box">
             <div>
               <strong style="font-size:13px;">🧾 إلزامية رفع إيصال الدفع البنكي (Reçu de virement)</strong>
@@ -939,7 +957,7 @@
               <input type="text" id="bank-rib" placeholder="230 810 ... RIB" dir="ltr" />
             </div>
             <div>
-              <button type="button" class="btn btn-white" style="width:100%;" onclick="addBank()">+ إضافة بنك</button>
+              <button type="button" class="btn btn-white" style="width:100%;" onclick="addBank()">+ إضافة ونشر البنك</button>
             </div>
           </div>
 
@@ -970,6 +988,7 @@
           <span class="receipt-pill-mandatory">🧾 إيصال الدفع إجباري</span>
         </div>
         <div class="section-body" id="body-fiat">
+          <p class="dp-note">أضف حساباً بنكياً وفعّله أولاً، ثم اربط كل وسيلة بحساب استلامها. للوسائل القديمة اضغط تعديل واختر الحساب. حدود الإيداع بالدولار.</p>
           <div class="form-grid">
             <div class="field-box">
               <label>اسم الوسيلة</label>
@@ -980,11 +999,13 @@
               <input type="text" id="fm-logo" placeholder="CASHPLUS" dir="ltr" />
             </div>
             <div class="field-box">
-              <label>الحد الأدنى</label>
+              <label>حساب الاستلام</label><select id="fm-bank"></select>
+            </div><div class="field-box">
+              <label>الحد الأدنى (USD)</label>
               <input type="number" id="fm-min" placeholder="100" min="0" />
             </div>
             <div class="field-box">
-              <label>الحد الأقصى</label>
+              <label>الحد الأقصى (USD)</label>
               <input type="number" id="fm-max" placeholder="20000" min="1" />
             </div>
             <div>
@@ -1019,6 +1040,7 @@
           <span class="receipt-pill-mandatory">🧾 إيصال التحويل إجباري عند الإيداع</span>
         </div>
         <div class="section-body" id="body-crypto">
+          <p class="dp-note">الصق عنوان الاستلام فقط في خانة الشبكة الصحيحة ثم اضغط حفظ بجانب العملة. تأكد من العنوان والشبكة في محفظتك. الشبكة الفارغة لا تظهر للاعب. لا تُدخل مفتاحاً خاصاً أو كلمات الاسترداد.</p>
           <div class="receipt-policy-box">
             <div>
               <strong style="font-size:13px;">🧾 إلزامية إرفاق إيصال التحويل للعملات الرقمية (Crypto Receipt / TXID Proof)</strong>
@@ -1038,7 +1060,7 @@
                   <th>العملة</th>
                   <th>الحد الأدنى للسحب</th>
                   <th>رسوم السحب (0 = مجانا)</th>
-                  <th>عناوين الشبكات (JSON)</th>
+                  <th>عنوان الاستلام لكل شبكة</th>
                   <th>تشغيل / إيقاف</th>
                   <th>حفظ</th>
                 </tr>
@@ -1145,21 +1167,24 @@
       return [];
     }
 
-    function formatAddressesJson(c) {
-      const raw = c?.addresses_json ?? c?.addresses;
-      if (raw && typeof raw === 'object') {
-        try {
-          return JSON.stringify(raw, null, 2);
-        } catch (e) {
-          return '{}';
-        }
-      }
-      if (typeof raw === 'string' && raw.trim()) {
-        return raw;
-      }
-      return '{}';
+    function bankOptions(id) {
+      const banks=payState.fiatBanks.filter(b=>b.is_active&&b.vo_enabled&&b.ready);
+      return '<option value="">اختر حساب الاستلام</option>'+banks.map(b=>`<option value="${Number(b.id)}" ${Number(id)===Number(b.id)?'selected':''}>${esc(b.bank_name)} · ${esc(b.beneficiary_name)} · ${esc(b.rib_number.slice(-4))}</option>`).join('');
     }
-
+    function networkLabel(n) {
+      const alias={TRON:'TRON · TRC20','BNB SmartChain':'BNB Smart Chain · BEP20',Ethereum:'Ethereum · ERC20',Solana:'Solana · SPL',Polygon:'Polygon · PoS'};
+      return Object.hasOwn(alias,n)?alias[n]:n;
+    }
+    function addressFields(c,idx) {
+      const {list,values,issues}=c.deposit;
+      const inputs=list.map((name,i)=>`<label class="dp-net"><span dir="ltr">${esc(networkLabel(name))}</span>
+        <input type="text" id="caddr-${idx}-${i}" data-net="${esc(name)}" value="${esc(values[name]||'')}" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="160" placeholder="عنوان الاستلام فقط" /></label>`);
+      return inputs.join('')+(issues.length?`<small style="color:#ffca80">بيانات قديمة غير منشورة تحتاج مراجعة. الشبكات المعنية ${esc(issues.join('، '))}</small>`:'');
+    }
+    function addressSummary(c){
+      const count=Object.keys(c.deposit.values).length;
+      return !c.is_active?'العملة موقوفة':count?'شبكات منشورة للإيداع · '+count:'لن تظهر للإيداع حتى تحفظ عنواناً';
+    }
     // ================= القائمة الجانبية الموحدة بنفس الترتيب =================
     const ALL_ADMIN_PAGES = [
       { href: 'dashboard.html', label: 'لوحة القيادة', icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>' },
@@ -1294,7 +1319,7 @@
       if (typeof adminApi === 'function') {
         try {
           return await adminApi(subPath, method, body, { silentError: true });
-        } catch (primaryErr) {}
+        } catch (primaryErr) { if(method!=='GET')throw primaryErr; }
       }
 
       const token = getAdminToken();
@@ -1752,9 +1777,11 @@
 
         renderWithdrawMethods();
         renderBanks();
+        document.getElementById('fm-bank').innerHTML=bankOptions();
         renderFiatMethods();
         renderCryptos();
       } catch (err) {
+        notify(err.message||'تعذر تحميل إعدادات الدفع','error');
         payState.withdrawMethods = getLocalWithdrawMethods();
         renderWithdrawMethods();
       }
@@ -1799,14 +1826,14 @@
       }
 
       tbody.innerHTML = payState.fiatBanks.map(b => {
-        const active = Number(b.is_active ?? 1) === 1;
+        const active = !!(b.is_active && b.vo_enabled && b.ready);
         const safeId = Number(b.id);
         return `
           <tr>
             <td><strong>${esc(b.bank_name)}</strong></td>
             <td>${esc(b.beneficiary_name)}</td>
             <td><code style="direction:ltr;display:inline-block;">${esc(b.rib_number)}</code></td>
-            <td><span class="receipt-pill-mandatory">🧾 إيصال إجباري</span></td>
+            <td><span class="receipt-pill-mandatory">${payState.receipt_policy.bank_required?'إيصال إجباري':'إيصال اختياري'}</span></td>
             <td>
               <label class="switch-wrap">
                 <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleItemActive('fiat_bank', ${safeId}, this.checked)" />
@@ -1837,7 +1864,7 @@
         const safeId = Number(m.id);
         return `
           <tr>
-            <td><strong>${esc(m.name)}</strong></td>
+            <td><strong>${esc(m.name)}</strong><br><small>${esc(payState.fiatBanks.find(b=>b.id===m.vo_bank_id&&b.ready&&b.vo_enabled&&b.is_active)?.bank_name||'غير منشورة · اختر حساباً مفعّلاً')}</small></td>
             <td><span style="background:var(--bg-card);border:1px solid var(--diamond-border);padding:2px 8px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px;">${esc(m.logo_text || '-')}</span></td>
             <td style="font-family:'JetBrains Mono',monospace;">${esc(m.min_amount)}</td>
             <td style="font-family:'JetBrains Mono',monospace;">${esc(m.max_amount)}</td>
@@ -1869,13 +1896,13 @@
       tbody.innerHTML = payState.cryptos.map((c, idx) => {
         const active = Number(c.is_active ?? 1) === 1;
         const currSafe = esc(c.currency);
-        const formattedJson = formatAddressesJson(c);
+        const fields = addressFields(c,idx);
         return `
           <tr>
             <td><strong style="font-size:13.5px;">${currSafe}</strong><br/><small style="color:var(--muted-silver);">${esc(c.name || '')}</small></td>
             <td><input type="number" step="0.0001" class="num-inp" id="cmin-${idx}" value="${Number(c.min_withdraw ?? 0)}" style="width:105px;" /></td>
             <td><input type="number" step="0.0001" class="num-inp" id="cfee-${idx}" value="${Number(c.withdraw_fee ?? 0)}" style="width:105px;" /></td>
-            <td style="min-width:250px;"><textarea class="json-area" id="caddr-${idx}">${esc(formattedJson)}</textarea></td>
+            <td class="dp-coin">${fields}<small id="dp-coin-${idx}" style="color:#a8c4df">${esc(addressSummary(c))}</small></td>
             <td>
               <label class="switch-wrap">
                 <input type="checkbox" class="switch-input" ${active ? 'checked' : ''} onchange="toggleCryptoActive(${idx}, this.checked)" />
@@ -1883,7 +1910,7 @@
                 <span class="switch-txt" style="color:${active ? 'var(--money-plus)' : 'var(--money-minus)'};">${active ? 'مفعّل' : 'متوقف'}</span>
               </label>
             </td>
-            <td><button type="button" class="btn btn-white" onclick="saveCrypto(${idx})">حفظ</button></td>
+            <td><button type="button" class="btn btn-white" onclick="saveCrypto(${idx},this)">حفظ</button></td>
           </tr>
         `;
       }).join('');
@@ -1920,7 +1947,7 @@
         document.getElementById('bank-name').value = '';
         document.getElementById('bank-ben').value = '';
         document.getElementById('bank-rib').value = '';
-        notify('تمت إضافة الحساب البنكي بنجاح (مع إلزامية الإيصال)', 'success');
+        notify('تم نشر البنك في صفحة الإيداع', 'success');
         loadPayConfig();
       } catch (err) {
         notify(err.message || 'تعذر إضافة البنك', 'error');
@@ -1933,12 +1960,14 @@
       const min_amount = parseFloat(document.getElementById('fm-min').value) || 10;
       const max_amount = parseFloat(document.getElementById('fm-max').value) || 10000;
       if (!name) return notify('يرجى إدخال اسم الوسيلة', 'warning');
+      const vo_bank_id=Number(document.getElementById('fm-bank').value);
+      if(!vo_bank_id)return notify('اختر حساب الاستلام أولاً','warning');
 
       try {
         await payRequest('/payments-config', 'POST', {
           entity: 'fiat_method',
           action: 'create',
-          data: { name, logo_text, min_amount, max_amount, receipt_required: 1 }
+          data: { name, logo_text, min_amount, max_amount, vo_bank_id, receipt_required: 1 }
         });
         document.getElementById('fm-name').value = '';
         document.getElementById('fm-logo').value = '';
@@ -1981,9 +2010,10 @@
         <input type="text" id="ed-fm-name" value="${esc(m.name)}" />
         <label>نص الشعار</label>
         <input type="text" id="ed-fm-logo" value="${esc(m.logo_text || '')}" dir="ltr" />
-        <label>الحد الأدنى</label>
+        <label>حساب الاستلام</label><select id="ed-fm-bank">${bankOptions(m.vo_bank_id)}</select>
+        <label>الحد الأدنى (USD)</label>
         <input type="number" id="ed-fm-min" value="${Number(m.min_amount ?? 0)}" />
-        <label>الحد الأقصى</label>
+        <label>الحد الأقصى (USD)</label>
         <input type="number" id="ed-fm-max" value="${Number(m.max_amount ?? 0)}" />
         <div style="display:flex;gap:10px;margin-top:16px;">
           <button type="button" class="btn btn-white" style="flex:1;" onclick="submitEditItem()">💾 حفظ التعديلات</button>
@@ -2034,6 +2064,8 @@
         data.beneficiary_name = document.getElementById('ed-bank-ben').value.trim();
         data.rib_number = document.getElementById('ed-bank-rib').value.trim();
       } else if (editingTarget.entity === 'fiat_method') {
+        data.vo_bank_id=Number(document.getElementById('ed-fm-bank').value);
+        if(!data.vo_bank_id)return notify('اختر حساب الاستلام أولاً','warning');
         data.name = document.getElementById('ed-fm-name').value.trim();
         data.logo_text = document.getElementById('ed-fm-logo').value.trim();
         data.min_amount = parseFloat(document.getElementById('ed-fm-min').value) || 0;
@@ -2079,8 +2111,13 @@
           entity: 'crypto_toggle',
           data: { currency, is_active: isChecked ? 1 : 0 }
         });
-        notify(isChecked ? `تم تشغيل عملة ${currency}` : `تم إيقاف عملة ${currency}`, isChecked ? 'success' : 'warning');
-        loadPayConfig();
+        c.is_active=isChecked?1:0;
+        const summary=document.getElementById('dp-coin-'+idx);
+        summary.textContent=addressSummary(c);
+        const txt=summary.closest('tr').querySelector('.switch-txt');
+        txt.textContent=isChecked?'مفعّل':'متوقف';
+        txt.style.color=isChecked?'var(--money-plus)':'var(--money-minus)';
+        notify(currency+' · '+addressSummary(c),'success');
       } catch (err) {
         notify(err.message || 'تعذر تحديث حالة العملة', 'error');
         loadPayConfig();
@@ -2101,36 +2138,28 @@
       }
     }
 
-    async function saveCrypto(idx) {
-      const c = payState.cryptos[idx];
-      if (!c) return;
-      const currency = c.currency;
-
-      let parsedAddresses;
-      try {
-        parsedAddresses = JSON.parse(document.getElementById('caddr-' + idx).value);
-      } catch (e) {
-        return notify('صيغة JSON لعناوين الشبكات غير صحيحة', 'error');
-      }
-
-      const minWithdrawVal = parseFloat(document.getElementById('cmin-' + idx).value);
-      const withdrawFeeVal = parseFloat(document.getElementById('cfee-' + idx).value);
-
-      try {
-        await payRequest('/payments-config', 'POST', {
-          entity: 'crypto',
-          data: {
-            currency,
-            min_withdraw: Number.isNaN(minWithdrawVal) ? 0 : minWithdrawVal,
-            withdraw_fee: Number.isNaN(withdrawFeeVal) ? 0 : withdrawFeeVal,
-            addresses: parsedAddresses,
-            receipt_required: 1
-          }
-        });
-        notify(`تم حفظ إعدادات ${currency} بنجاح`, 'success');
-      } catch (err) {
-        notify(err.message || 'تعذر حفظ إعدادات العملة', 'error');
-      }
+    async function saveCrypto(idx,btn) {
+      const c=payState.cryptos[idx];
+      if(!c||btn.disabled)return;
+      const fields=Array.from(btn.closest('tr').querySelectorAll('input[data-net]'));
+      const addresses=Object.fromEntries(fields.map(f=>[f.dataset.net,f.value.trim()]).filter(([,v])=>v));
+      const missing=Object.keys(c.deposit.values).filter(n=>!addresses[n]);
+      if(missing.length&&!confirm('سيتم إلغاء عنوان الاستلام المحفوظ للشبكات التالية. هل تريد المتابعة؟ '+missing.join('، ')))return;
+      if(c.deposit.issues.length&&!confirm('يوجد إعداد قديم غير معروف. هل تؤكد استبداله بالعناوين الظاهرة فقط؟'))return;
+      const min=document.getElementById('cmin-'+idx).value,fee=document.getElementById('cfee-'+idx).value;
+      if(!min||!fee)return notify('تحقق من الحد الأدنى ورسوم السحب','error');
+      btn.disabled=true;
+      try{
+        const v=await payRequest('/payments-config','POST',{entity:'crypto',data:{currency:c.currency,min_withdraw:min,withdraw_fee:fee,addresses,previous:c.addresses_json}});
+        if(!v.success||!v.addresses)throw Error('حدّث الصفحة وتحقق من الحفظ');
+        c.addresses_json=JSON.stringify(v.addresses);
+        c.deposit.values=v.addresses;
+        c.deposit.issues=[];
+        document.getElementById('dp-coin-'+idx).textContent=addressSummary(c);
+        btn.closest('tr').querySelector('.dp-coin>small:not([id])')?.remove();
+        notify(c.currency+' · '+addressSummary(c),'success');
+      }catch(e){notify(e.message||'تعذر حفظ العنوان','error')}
+      finally{btn.disabled=false}
     }
 
     document.addEventListener('DOMContentLoaded', () => {

@@ -1,24 +1,8 @@
 'use strict';
 const { randomUUID, randomInt } = require('node:crypto');
 const feed = require('./sportsFeed');
-const examples = new Set([
-  '0x71c7656ec7ab88b098defb751b7401b5f6d8976f',
-  '0x8f4a91c2eb773a109dd4e31902bc7a1109ef4412',
-  '7xkxtg2cw87d97txjsdpbd5jbkhetqa83tzrujosgasu',
-  'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
-  'd8vfz4p1l37jdg9xyq2sk1mn8pq4rt6wxy',
-  'ltc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el',
-  'tqn9y2khesljw1chvwfmsmerdow5kcblse',
-  'ty3hk7alguj2apu4bepx9reds2hbkstsdb',
-]);
-function addresses(c) {
-  const raw = JSON.parse(c.addresses_json || '{}');
-  return Object.fromEntries(
-    Object.entries(raw).filter(
-      ([, v]) => typeof v === 'string' && v.trim() && !examples.has(v.trim().toLowerCase()),
-    ),
-  );
-}
+const options = require('./depositOptions');
+const { addresses } = options;
 let db, env;
 function check(value, error = 'INVALID_INPUT', status = 400) {
   if (!value) throw Object.assign(Error(error), { error, status });
@@ -48,25 +32,39 @@ const text = (v, max = 100) => {
 };
 const idOK = (x) => typeof x === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(x);
 const changed = (id, currency) => env.emitUserEvent(id, 'balance_updated', { currency });
-const lastSession = (uid) =>
-  db.get(
-    'SELECT *,clock_timestamp() AS server_time FROM vo_bank_checkout WHERE user_id=$1 AND expires>clock_timestamp() AND deposit_id IS NULL ORDER BY expires DESC LIMIT 1',
-    [uid],
-  );
+// An old open form must not keep displaying a replaced recipient.
+const sessionSQL = `SELECT a.*,clock_timestamp() AS server_time
+ FROM vo_bank_checkout a JOIN fiat_banks b ON b.id=(a.bank->>'id')::int
+ WHERE a.user_id=$1 AND a.expires>clock_timestamp() AND a.deposit_id IS NULL
+ AND b.vo_enabled AND b.is_active=1 AND b.rib_number=a.bank->>'rib_number'
+ AND b.beneficiary_name=a.bank->>'beneficiary_name'
+ AND (a.bank->>'method_id' IS NULL OR EXISTS(
+ SELECT 1 FROM fiat_methods m WHERE m.id=(a.bank->>'method_id')::int AND m.is_active=1
+ AND m.vo_bank_id=b.id AND COALESCE(m.method_direction,'both') IN ('deposit','both')))`;
+const lastSession = (uid) => db.get(sessionSQL + ' ORDER BY a.expires DESC LIMIT 1', [uid]);
 async function confirmBank(uid, id) {
   if (!idOK(id)) return null;
-  return db.get(
-    `SELECT a.* FROM vo_bank_checkout a JOIN fiat_banks b ON b.id=(a.bank->>'id')::int
- WHERE a.user_id=$1 AND a.id=$2 AND a.expires>clock_timestamp() AND a.deposit_id IS NULL AND b.vo_enabled AND b.is_active=1 FOR UPDATE OF a`,
-    [uid, id],
-  );
+  return db.get(sessionSQL + ' AND a.id=$2 FOR UPDATE OF a', [uid, id]);
 }
 async function checkout(req, b, uid) {
   return db.transaction(async () => {
     const bank = await db.get('SELECT * FROM fiat_banks WHERE id=$1 AND is_active=1 AND vo_enabled', [
       num(b.bank_id, 1),
     ]);
-    check(bank, 'BANK_DISABLED');
+    check(options.bankReady(bank), 'BANK_DISABLED');
+    if (b.method_id != null) {
+      const m = await db.get(
+        "SELECT * FROM fiat_methods WHERE id=$1 AND vo_bank_id=$2 AND is_active=1 AND COALESCE(method_direction,'both') IN ('both','deposit') FOR SHARE",
+        [num(b.method_id, 1), bank.id],
+      );
+      check(m && m.min_amount > 0 && m.max_amount >= m.min_amount, 'METHOD_DISABLED');
+      Object.assign(bank, {
+        method_id: m.id,
+        method_name: m.name,
+        vo_min: m.min_amount,
+        vo_max: m.max_amount,
+      });
+    }
     const usd = num(b.usd, +bank.vo_min, +bank.vo_max),
       phone = text(b.phone, 25);
     check(
@@ -78,6 +76,7 @@ async function checkout(req, b, uid) {
     if (exists) {
       check(
         exists.bank.id === bank.id &&
+          exists.bank.method_id === bank.method_id &&
           exists.usd === usd &&
           exists.phone === phone &&
           Number(exists.bonus_id || 0) === Number(b.bonus_id || 0),
@@ -414,8 +413,8 @@ async function adjust(req, b) {
     };
   });
 }
-function mount(options) {
-  env = options;
+function mount(config) {
+  env = config;
   const { app, adminRouter, authUser, guard } = env;
   adminRouter.get(
     '/plus',
@@ -434,20 +433,23 @@ function mount(options) {
       policy: await env.getStoredReceiptPolicy(),
       rate: (await settings()).mad_rate,
       session: await lastSession(uid),
-      banks: await db.all(
-        'SELECT id,bank_name,vo_min,vo_max,vo_image FROM fiat_banks WHERE is_active=1 AND vo_enabled ORDER BY id',
-      ),
+      banks: await options.cards(db),
       crypto: (
         await db.all(
           'SELECT currency,name,networks_json,addresses_json,usd_rate FROM crypto_settings WHERE is_active=1 ORDER BY id',
         )
-      ).map((c) => ({
-        currency: c.currency,
-        name: c.name,
-        rate: c.usd_rate,
-        networks: JSON.parse(c.networks_json).filter((n) => addresses(c)[n]),
-        addresses: addresses(c),
-      })),
+      )
+        .map((c) => {
+          const active = addresses(c);
+          return {
+            currency: c.currency,
+            name: c.name,
+            rate: c.usd_rate,
+            networks: options.networks(c).filter((n) => Object.hasOwn(active, n)),
+            addresses: active,
+          };
+        })
+        .filter((c) => c.networks.length > 0),
     })),
   );
   app.post('/api/wallet/checkout', authUser, guard.limit, wrap(checkout));

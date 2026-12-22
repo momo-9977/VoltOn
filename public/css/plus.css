@@ -420,16 +420,84 @@ body.vp-gaming #spa-dynamic-view .game-page-container {
   }
 }
 
-@media(max-width:440px){
-  header.topbar:has(.wallet-pill:not([style*="display: none"]):not([style*="display:none"])) .wallet-deposit-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  header.topbar .wallet-deposit-btn{padding:6px!important}
-  header.topbar .topbar-left{gap:5px!important}
-  header.topbar .logo{font-size:15px!important}
-  header.topbar .topbar-right{gap:4px!important}
-  header.topbar .wallet-balance-btn .vp-funds {max-width:23vw;overflow-x:auto;scrollbar-width:none}
+@media (max-width: 440px) {
+  header.topbar:has(.wallet-pill:not([style*='display: none']):not([style*='display:none']))
+    .wallet-deposit-btn
+    span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  header.topbar .wallet-deposit-btn {
+    padding: 6px !important;
+  }
+  header.topbar .topbar-left {
+    gap: 5px !important;
+  }
+  header.topbar .logo {
+    font-size: 15px !important;
+  }
+  header.topbar .topbar-right {
+    gap: 4px !important;
+  }
+  header.topbar .wallet-balance-btn .vp-funds {
+    max-width: 23vw;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
 }
-@media(max-width:370px){
-  header.topbar:has(.wallet-pill:not([style*="display: none"]):not([style*="display:none"])) .logo{display:none}
-  header.topbar .icon-btn{width:28px;height:28px}
+@media (max-width: 370px) {
+  header.topbar:has(.wallet-pill:not([style*='display: none']):not([style*='display:none'])) .logo {
+    display: none;
+  }
+  header.topbar .icon-btn {
+    width: 28px;
+    height: 28px;
+  }
 }
 
+#vp-page #vp-payment {
+  scroll-margin-top: 84px;
+}
+#vp-page #dp-reload {
+  float: right;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+#vp-page[dir='rtl'] #dp-reload {
+  float: left;
+}
+#vp-page .dp-address {
+  padding: 15px 14px;
+  border-radius: 13px;
+  border: 1px solid #2f645f;
+  background: linear-gradient(130deg, #123537, #0d2233);
+  margin: 16px 0 6px;
+}
+#vp-page .dp-address small {
+  color: #82ebcd;
+  font-size: 12px;
+}
+#vp-page #vp-address {
+  display: block;
+  margin: 10px 0 14px;
+  word-break: break-all;
+  white-space: normal;
+  font: 600 15px/1.65 monospace;
+  color: #f3faff;
+  user-select: all;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+#vp-page #dp-copy {
+  background: #1d4e4b;
+  color: #b3fbe8;
+  border-color: #337c70;
+  padding: 9px 14px;
+}
+#vp-page #dp-network {
+  color: #f6d592;
+  font-size: 12px;
+}
