@@ -1023,6 +1023,8 @@
       }
 
       function onGameMessage(event) {
+        const sourceFrame=document.getElementById('custom-game-frame');
+        if(!sourceFrame||event.source!==sourceFrame.contentWindow||event.origin!==location.origin)return;
         const data = event?.data;
         if (!data) return;
         const msgType = typeof data === 'string' ? data : data.type || data.action;
@@ -1038,7 +1040,7 @@
                 lang: getActiveLang(),
                 game_slug: frame.dataset.slug || ''
               },
-              '*'
+              location.origin
             );
           }
           return;
@@ -1107,11 +1109,11 @@
 
         grid.innerHTML = list
           .map((g) => `
-            <div class="game-card" onclick="openGame('${esc(g.slug)}')">
+            <div class="vp-tile"><div class="game-card" onclick="openGame('${esc(g.slug)}')">
               ${
                 g.image_url
-                  ? `<img src="${esc(g.image_url)}" alt="${esc(g.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="game-fallback" style="display:none;background:${esc(g.image_color || 'linear-gradient(135deg,#1C2533,#0F141C)')}">${esc(String(g.name || 'V').slice(0, 2).toUpperCase())}</div>`
-                  : `<div class="game-fallback" style="background:${esc(g.image_color || 'linear-gradient(135deg,#1C2533,#0F141C)')}">${esc(String(g.name || 'V').slice(0, 2).toUpperCase())}</div>`
+                  ? `<img src="${esc(g.image_url)}" alt="${esc(g.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="game-fallback" style="display:none;--base:${esc(g.image_color || 'linear-gradient(135deg,#1C2533,#0F141C)')}">${esc(g.icon||'ϟ')}</div>`
+                  : `<div class="game-fallback" style="--base:${esc(g.image_color || 'linear-gradient(135deg,#1C2533,#0F141C)')}">${esc(g.icon||'ϟ')}</div>`
               }
               <div class="game-overlay">
                 <div class="game-top-badges">
@@ -1123,7 +1125,7 @@
                   <div class="play-pill" data-i18n="btn_play">${esc(t('btn_play'))}</div>
                 </div>
               </div>
-            </div>
+            </div><strong>${esc(g.name)}</strong><small>${esc(String(g.provider||'VoltOn').replace('NexoBet','VoltOn'))}</small></div>
           `)
           .join('');
       };
@@ -1387,7 +1389,7 @@
               ? data.casino_games
               : [];
 
-          allGames = rawGames.filter(
+          allGames = rawGames.slice().sort((a,b)=>Number(!!b.image_url)-Number(!!a.image_url)).filter(
             (g) => g && g.is_active !== 0 && g.status !== 'inactive'
           );
 

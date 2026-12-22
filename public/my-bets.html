@@ -662,10 +662,10 @@
 
               return `
                 <tr>
-                  <td><strong>${esc(matchTitle)}</strong> <span style="color:var(--accent);font-size:11.5px;font-weight:800;">(${esc(selectionLabel)})</span></td>
-                  <td class="mono" dir="ltr">${formatMoney(s.stake ?? s.amount, cur)}</td>
-                  <td class="mono" dir="ltr" style="font-weight:800;">${Number(s.odds ?? s.total_odds ?? 1).toFixed(2)}</td>
-                  <td class="mono" dir="ltr" style="color:var(--accent);font-weight:800;">${formatMoney(s.potential_win ?? s.payout, cur)}</td>
+                  <td><strong>#${Number(s.id)} · ${selectionsCount}</strong>${(s.selections||[]).map(p=>`<div>${esc(p.match_name)}　<b>${esc(p.pick)} × ${Number(p.odd||p.odds||1).toFixed(2)}</b></div>`).join('')||esc(matchTitle)}</td>
+                  <td data-label="${VoltPlus.t('Stake','Mise','المبلغ')}" class="mono"  dir="ltr">${formatMoney(s.stake ?? s.amount, cur)}</td>
+                  <td data-label="${VoltPlus.t('Odds','Cote','الأودز')}" class="mono"  dir="ltr" style="font-weight:800;">${Number(s.odds ?? s.total_odds ?? 1).toFixed(2)}</td>
+                  <td data-label="${VoltPlus.t('Return','Gain','العائد')}" class="mono"  dir="ltr" style="color:var(--accent);font-weight:800;">${formatMoney(s.status==='pending'?s.potential_win:s.payout, cur)}</td>
                   <td><span class="badge ${stInfo.css}">${esc(stInfo.label)}</span></td>
                   <td style="color:var(--text-secondary);font-size:11.5px;">${esc(formatDate(s.created_at))}</td>
                 </tr>`;

@@ -21,7 +21,6 @@
       '8 symboles identiques ou plus, partout sur la grille',
       '8 رموز متطابقة أو أكثر في أي مكان',
     ],
-    buy: ['Buy bonus', 'Bonus', 'شراء بونص'],
     multi: ['Multiplier', 'Multiplicateur', 'المضاعف'],
     credit: ['Balance', 'Solde', 'الرصيد'],
     bet: ['Bet', 'Mise', 'الرهان'],
@@ -135,6 +134,14 @@
       refresh();
     }
   }
+  window.addEventListener('message',event=>{
+    if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='VOLTON_USDT_REFRESH')return;
+    if(!real||!session||token()!==session||!data?.cfg||busy)return;
+    const {cents}=event.data;
+    if(!Number.isSafeInteger(cents)||cents<0)return;
+    data.balance=cents;
+    $('balance').textContent=money(cents);
+  });
   function refresh() {
     if (!data) return;
     const { balance, cfg } = data;
@@ -145,9 +152,7 @@
     $('balance').textContent = money(balance);
     $('stake').textContent = money(stake);
     $('win').textContent = money(data.result?.paid || 0);
-    $('price').textContent = money(SweetVolt.cost(stake, true));
-    $('buy').hidden = !cfg.buy || !!free;
-    for (const id of ['buy', 'spin', 'auto', 'bet', 'minus', 'plus', 'replay'])
+    for (const id of ['spin', 'auto', 'bet', 'minus', 'plus', 'replay'])
       $(id).disabled = busy || running || failed;
     $('minus').disabled ||= stake <= cfg.min;
     $('plus').disabled ||= stake >= cfg.max;
@@ -157,7 +162,7 @@
     $('auto').textContent = running ? t('cancel') + ' ' + remaining : 'AUTO';
     if (running) $('auto').disabled = !remaining;
     if (free) {
-      for (const id of ['buy', 'auto', 'bet', 'minus', 'plus']) $(id).disabled = true;
+      for (const id of ['auto', 'bet', 'minus', 'plus']) $(id).disabled = true;
       $('auto').textContent = 'FREE × ' + free.left;
     }
     $('turbo').classList.toggle('active', fast);
@@ -293,22 +298,6 @@
     tone(760);
     refresh();
   };
-  $('buy').onclick = () => {
-    const cost = SweetVolt.cost(stake, true);
-    if (cost > data.cfg.max)
-      return show(
-        t('buy'),
-        para(t('INVALID')),
-        para(t('bet') + ' ≤ ' + money(Math.floor(data.cfg.max / 96) * 10)),
-      );
-    show(
-      t('buy'),
-      para(mode()),
-      para(t('trigger')),
-      para(t('cost') + ' · ' + money(cost)),
-      button(t('confirm'), () => run(true)),
-    );
-  };
   $('auto').onclick = () => {
     if (running) {
       remaining = 0;
@@ -376,7 +365,7 @@
       tracks.push({ el, start, flight, impact, stop, dy, out, twist });
       if (!out) {
         pose(el, -dy);
-        notes.set(col, Math.min(notes.get(col) ?? Infinity, impact));
+        notes.set(row, Math.min(notes.get(row) ?? Infinity, impact));
       }
       el.style.willChange = 'transform';
     }
@@ -388,7 +377,7 @@
         if (clearing && !reduce) {
           // The bottom candy leaves first. Higher rows travel farther.
           const d = 5.12 - row;
-          track(old[k], col, row, col * 63 + (4 - row) * 46, 176 * Math.sqrt(d), d, true);
+          track(old[k], col, row, col * 18 + (4 - row) * 80, 176 * Math.sqrt(d), d, true);
         }
       }
       const gaps = 5 - kept.length;
@@ -407,7 +396,7 @@
           if (d > 0) track(el, col, row, col * 34 + (existing ? 0 : 45), 194 * Math.sqrt(d), d);
         } else {
           const d = row + 1.08;
-          const start = (clearing ? 650 : 15) + col * 64 + (4 - row) * 119;
+          const start = (clearing ? 650 : 15) + col * 15 + (4 - row) * 247;
           track(el, col, row, start, 100 * d + 42, d);
         }
       }

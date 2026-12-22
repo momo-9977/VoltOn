@@ -190,6 +190,14 @@
     if (!response.ok) throw Error(v.error || 'ACCOUNT');
     return v;
   }
+  window.addEventListener('message',event=>{
+    if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='VOLTON_USDT_REFRESH')return;
+    if(!real||!session||token()!==session||!data?.cfg||busy)return;
+    const {cents}=event.data;
+    if(!Number.isSafeInteger(cents)||cents<0)return;
+    data.balance=cents;
+    $('balance').textContent=money(cents);
+  });
   function apply() {
     const r = data.result;
     if (r?.open) {

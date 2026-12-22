@@ -269,16 +269,17 @@ function updateAuthUI() {
     setText('menu-vip-pct', `${Math.round(state.user.vip_pct || 0)}% vers le niveau suivant`);
 
     const activeWallet =
-      state.wallets.find((w) => w.currency === state.activeCurrency) ||
+      state.wallets.find((w) => w.currency === (localStorage.volton_currency||state.activeCurrency)) ||
       state.wallets[0] || { currency: 'USDT', balance: 0, bonus_balance: 0, usd_rate: 1 };
 
     state.activeCurrency = activeWallet.currency;
     localStorage.setItem('volton_active_cur', activeWallet.currency);
     setText('active-currency-badge', activeWallet.currency);
 
-    const activeRaw = Number(activeWallet.balance || 0) + Number(activeWallet.bonus_balance || 0);
+    const activeRaw = Number(activeWallet.balance || 0);
+    setText('vp-bonus', Number(activeWallet.bonus_balance||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:8,useGrouping:false}));
     const activeUsd = activeRaw * Number(activeWallet.usd_rate || 1);
-    setText('active-balance-display', formatMoney(activeUsd, activeRaw, activeWallet.currency));
+    setText('active-balance-display',Number(activeRaw).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:8}));
 
     const totalUsd = state.wallets.reduce(
       (sum, w) => sum + ((Number(w.balance || 0) + Number(w.bonus_balance || 0)) * Number(w.usd_rate || 1)),

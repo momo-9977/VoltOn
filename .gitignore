@@ -67,3 +67,6 @@ volt-mines-files/
 /update-volton.cjs
 /VoltOn-Update.zip
 *.voupdate-tmp
+
+/install-volton-plus.cjs
+/VoltOn-Plus.zip

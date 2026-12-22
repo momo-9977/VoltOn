@@ -1761,44 +1761,14 @@
 
       function checkAccountKycStatus(userObj) {
         const u = userObj || {};
-        if (
-          u.kyc_verified === 1 ||
-          u.kyc_verified === true ||
-          String(u.kyc_status || '').toLowerCase() === 'verified' ||
-          String(u.kyc_status || '').toLowerCase() === 'approved'
-        ) {
-          verifiedFullName = String(u.full_name || '').trim();
-          return true;
-        }
-
-        const uid = String(u.id || '');
-        let cached = {};
-        try {
-          const raw = localStorage.getItem('volton_kyc_user_' + uid) || localStorage.getItem('volton_withdrawal_kyc');
-          if (raw) cached = JSON.parse(raw);
-        } catch (e) {}
-
-        const hasFullName = Boolean(
-          String(u.full_name || '').trim() ||
-          (cached.userId === uid && cached.fullNameLocked && String(cached.fullName || '').trim())
-        );
-        const hasVerifiedEmail = Boolean(
-          u.email_verified === 1 ||
-          u.email_verified === true ||
-          (cached.userId === uid && cached.emailVerified)
-        );
-
-        verifiedFullName = String(u.full_name || cached.fullName || '').trim();
-        return hasFullName && hasVerifiedEmail;
+        verifiedFullName=String(u.full_name||'').trim();
+        return Boolean(verifiedFullName&&Number(u.email_verified)===1);
       }
-
       function applyWithdrawalGates(playedAmount, requiredAmount, totalBalance, kycVerified) {
         const req = Math.max(0, Number(requiredAmount || 0));
         let played = Math.max(0, Number(playedAmount || 0));
 
-        if (req > 0 && totalBalance <= 0.009) {
-          played = req;
-        }
+
 
         const remaining = Math.max(0, req - played);
         const hasActiveCondition = req > 0;
@@ -1922,49 +1892,9 @@
         const headers = currentToken ? { Authorization: 'Bearer ' + currentToken } : {};
 
         try {
-          const bootRes = await fetch('/api/public/bootstrap', { cache: 'no-store', headers });
-          if (bootRes && bootRes.ok) {
-            const boot = await bootRes.json();
-            all.push(...extractAllMethods(boot));
-            if (boot.settings) all.push(...extractAllMethods(boot.settings));
-          }
-        } catch (e) {}
-
-        if (!all.length) {
-          const endpoints = [
-            '/api/withdraw/methods',
-            '/api/wallet/withdraw-methods',
-            '/api/wallet/methods',
-            '/api/public/payments-config',
-            '/api/payments-config'
-          ];
-          for (const ep of endpoints) {
-            try {
-              const r = await fetch(ep, { cache: 'no-store', headers });
-              if (r && r.ok) {
-                const json = await r.json();
-                const parsed = Array.isArray(json)
-                  ? json.filter(isMethodEnabled).map((item, idx) => classifyAndNormalizeMethod(item, idx))
-                  : extractAllMethods(json);
-                if (parsed.length) {
-                  all.push(...parsed);
-                  break;
-                }
-              }
-            } catch (e) {}
-          }
-        }
-
-        if (!all.length) {
-          const cachedAdminList = getCachedAdminWithdrawMethods();
-          if (cachedAdminList.length) {
-            cachedAdminList.forEach((item, idx) => {
-              if (isMethodEnabled(item)) {
-                all.push(classifyAndNormalizeMethod(item, idx));
-              }
-            });
-          }
-        }
+          const response = await fetch('/api/withdraw/methods', {cache:'no-store',headers});
+          if (response.ok) all.push(...extractAllMethods(await response.json()));
+        } catch (_) { /* Leave unavailable methods disabled until refreshed. */ }
 
         cryptoMethods = all.filter((m) => m.category === 'crypto');
         bankMethods = all.filter((m) => m.category === 'bank');

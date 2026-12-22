@@ -328,6 +328,14 @@
     el.hidden = false;
     timer = setTimeout(dismiss, batch ? 650 : 1650);
   }
+  window.addEventListener('message',event=>{
+    if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='VOLTON_USDT_REFRESH')return;
+    if(!account||!session||getToken()!==session||!data?.cfg||busy)return;
+    const {cents}=event.data;
+    if(!Number.isSafeInteger(cents)||cents<0)return;
+    data.balance=cents;
+    $('balance').textContent=money(cents) + ' USDT';
+  });
   function render() {
     const r = data.round,
       live = active(),

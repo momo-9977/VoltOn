@@ -431,6 +431,7 @@
       { slug: 'sports', href: '/NexoAdminBG/sports.html', icon: '⚽', label: 'الرهانات الرياضية' },
       { slug: 'deposits', href: '/NexoAdminBG/deposits.html', icon: '💰', label: 'الإيداعات', badgeId: 'badge-deposits' },
       { slug: 'withdrawals', href: '/NexoAdminBG/withdrawals.html', icon: '🏧', label: 'السحوبات', badgeId: 'badge-withdrawals' },
+      { slug:'plus',href:'/NexoAdminBG/plus.html',icon:'◎',label:'إعدادات المنصة' },
       { slug: 'payments', href: '/NexoAdminBG/payment-methods.html', icon: '🏦', label: 'طرق الدفع' },
       { slug: 'promotions-cms', href: '/NexoAdminBG/promotions-cms.html', icon: '⭐', label: 'إدارة العروض CMS' },
       { slug: 'promos', href: '/NexoAdminBG/promos.html', icon: '🎁', label: 'أكواد البرومو' },
@@ -540,3 +541,4 @@
     }
   });
 })(window);
+document.addEventListener('DOMContentLoaded',()=>{const p=document.querySelector('a[href$="payment-methods.html"]');if(p&&!document.querySelector('a[href$="plus.html"]')){const a=p.cloneNode(false);a.removeAttribute('onclick');a.removeAttribute('id');a.href='/NexoAdminBG/plus.html';a.textContent='إعدادات المنصة';p.after(a)}})

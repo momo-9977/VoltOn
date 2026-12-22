@@ -117,7 +117,7 @@ async function sports(db, b) {
     return { success: true };
   }
   if (action === 'sync') {
-    await syncFreeSportsFeed(db);
+    check(false,'USE_SPORTS_FEED');
     return { success: true };
   }
   check(['create', 'update', 'delete', 'settle'].includes(action), 'INVALID_ACTION');
@@ -183,7 +183,7 @@ async function sports(db, b) {
       m = old;
     }
   }
-  const time = new Date(b.start_time || m?.start_time || Date.now());
+  const time = new Date(b.start_time || m?.start_time || Date.now()+3600000);
   check(Number.isFinite(time.getTime()), 'INVALID_DATE');
   const markets = Array.isArray(b.markets)
     ? JSON.stringify(b.markets).slice(0, 20001)

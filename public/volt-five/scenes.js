@@ -540,9 +540,12 @@ window.makeScene = function ({ canvas, imgs, i, t, opts, cfg, stake, tone, speed
         rect(ox + x * d, oy + y * d, d - 1, d - 1, (x + y) % 2 ? '#7ac1fb70' : '#bfe3ff80', 5);
     for (const q of grid) {
       const x = ox + (q.x + 0.5) * d;
-      let f = clamp((fall - q.x * 0.039 - (6 - q.y) * 0.013) / 0.685);
-      let h = f < 0.8 ? (f / 0.8) ** 2 : 1 - 0.09 * Math.sin(Math.PI * (f - 0.8) * 5);
-      let y = oy + (q.from + (q.y - q.from) * h + 0.5 + 9 * clamp(leave * 1.5 - q.x * 0.07) ** 2) * d;
+      const phase=clamp((fall-(6-q.y)*.095-q.x*.006)/.394);
+      const flight=Math.min(1,phase/.78);
+      const bounce=Math.sin(Math.PI*clamp((phase-.78)/.22));
+      const moving=q.from!==q.y,exit=clamp((leave-(6-q.y)*.062-q.x*.009)/.57);
+      const y=oy+(q.from+(q.y-q.from)*(.22*flight+.78*flight**2)+.5-(moving?.105*bounce:0)+8*exit**2)*d;
+      const squash=moving?.115*bounce-.055*Math.sin(Math.PI*flight):0;
       let scale =
         q.win && pop ? Math.max(0, 1 + Math.sin(pop * Math.PI) * 0.24 - clamp((pop - 0.54) / 0.43)) : 1;
       if (q.win && pop) {
@@ -553,8 +556,8 @@ window.makeScene = function ({ canvas, imgs, i, t, opts, cfg, stake, tone, speed
         's' + q.s,
         x,
         y,
-        d * 0.98 * scale,
-        d * 0.98 * scale,
+        d*.98*scale*(1+squash),
+        d*.98*scale*(1-squash),
         (q.win ? pop * 0.32 : 0) + Math.sin(now / 450 + q.x + q.y) * 0.022,
       );
     }
@@ -724,14 +727,14 @@ window.makeScene = function ({ canvas, imgs, i, t, opts, cfg, stake, tone, speed
         }
         if (free) notice(t('free') + '  ' + (r.spins.length - j) + '   ·   ' + (total / 100).toFixed(2));
         const all = boards(k);
-        await tween(340, (u) => (leave = u));
+        await tween(495, (u) => (leave = u));
         leave = 0;
         for (const [index, frame] of all.entries()) {
           grid = frame;
           let sounds = 0;
-          await tween(index ? 740 : 950, (u) => {
+          await tween(index ? 1260 : 2200, (u) => {
             fall = u;
-            if (u > 0.5 + sounds * 0.06) {
+            if (sounds<7 && u > .31 + sounds*.095) {
               tone(210 + sounds * 37, 0.074);
               sounds++;
             }

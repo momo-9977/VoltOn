@@ -273,9 +273,9 @@
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.45; transform: scale(0.8); }
     }
-    .wallet-pill.in-game-mode .wallet-balance-btn,
+    .wallet-pill.in-game-mode .wallet-balance-btn {display:inline-flex;}
     .wallet-pill.in-game-mode .wallet-deposit-btn { display: none; }
-    .wallet-pill.in-game-mode .wallet-in-game-badge { display: inline-flex; }
+    .wallet-pill.in-game-mode .wallet-in-game-badge { display: none; }
 
     .wallet-currencies-menu {
       position: absolute;
@@ -1380,7 +1380,7 @@
     .wins-table th,.wins-table td{white-space:nowrap}
     .wins-table-wrap{max-width:100%}
   </style>
-<link rel="stylesheet" href="/css/volton-theme.css"></head>
+<link rel="stylesheet" href="/css/volton-theme.css"><link rel="stylesheet" href="/css/plus.css"><link rel="manifest" href="/volton.webmanifest"><script src="/js/plus.js"></script></head>
 <body><div id="v-intro" dir="ltr" aria-hidden="true"><b><span>ϟ</span> Volt<span>On</span></b></div><script>try{if(sessionStorage.voSeen)document.getElementById('v-intro').remove();sessionStorage.voSeen='1'}catch{}</script>
 
   <!-- TOP SLIDE BAR -->
@@ -1412,7 +1412,7 @@
         <span class="wallet-in-game-badge" id="wallet-in-game-badge" data-i18n="in_game">En jeu</span>
         <button type="button" class="wallet-balance-btn" id="wallet-dropdown-btn" onclick="toggleWalletCurrenciesMenu(event)">
           <span id="active-currency-badge" style="color:var(--accent);font-weight:900;">USDT</span>
-          <span id="active-balance-display">0.00</span>
+          <span class="vp-funds"><span><small id="vp-real">Real</small> <b id="active-balance-display">0.00</b></span><span><small id="vp-b-label">Bonus</small> <b id="vp-bonus">0.00</b></span></span>
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <button type="button" class="wallet-deposit-btn" onclick="navigateWithGlass('deposit')">
@@ -1426,7 +1426,6 @@
               <span class="cur-bal">0.00</span>
             </button>
           </div>
-          <div class="wallet-manage-link" onclick="navigateWithGlass('currency')" data-i18n="display_currency">Devise affichée</div>
         </div>
       </div>
     </div>
@@ -1491,7 +1490,6 @@
             <div class="menu-link" onclick="navigateWithGlass('exchange')"><span data-i18n="exchange_crypto">Échanger des cryptos</span></div>
             <div class="menu-link" onclick="navigateWithGlass('transactions')"><span data-i18n="transactions">Transactions</span></div>
             <div class="menu-link" onclick="navigateWithGlass('my-bets')"><span data-i18n="my_bets">Mes mises</span></div>
-            <div class="menu-link" onclick="navigateWithGlass('currency')"><span data-i18n="display_currency">Devise affichée</span></div>
             <div class="menu-link" onclick="navigateWithGlass('settings')"><span data-i18n="settings">Paramètres</span></div>
             <div class="menu-link" onclick="navigateWithGlass('stats')"><span data-i18n="my_stats">Mes statistiques</span></div>
             <hr style="border-color:var(--border-color);margin:6px 0;" />
@@ -1972,13 +1970,13 @@
       </div>
       <div style="margin-bottom:8px;">
         <label><span data-i18n="stake">Mise</span> (<span id="betslip-cur">USDT</span>)</label>
-        <input type="number" step="0.1" id="betslip-stake" value="5" oninput="if(typeof renderBetSlip==='function') renderBetSlip()" />
+        <input type="number" step="0.1" id="betslip-stake" value="5" oninput="renderHomeBetSlip()" />
       </div>
       <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:10px;">
         <span data-i18n="potential_win">Gain potentiel</span>
         <strong id="betslip-potential" style="color:var(--accent);">5.00 USDT</strong>
       </div>
-      <button type="button" class="btn btn-accent btn-block" onclick="handleProtectedSportsBet()" data-i18n="place_bet">Placer le pari</button>
+      <button type="button" class="btn btn-accent btn-block" onclick="VoltPlus.place()" data-i18n="place_bet">Placer le pari</button>
     </div>
   </aside>
 
@@ -2146,7 +2144,10 @@
     let homeRecentWins = [];
     let activeExplorerCategory = 'all';
     let currentUserData = null;
-    let userWalletsList = [];
+    let userWalletsList = [],walletRevision=0;
+    const fmtBal=(n,d=2)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:8,useGrouping:false});
+    window.addEventListener('focus',()=>{if(!document.hidden)refreshUserWalletsOnly()});
+    setInterval(()=>{if(!document.hidden&&getAuthToken())refreshUserWalletsOnly()},30000)
     let activeChatRoom = 'Global';
     let chatPollInterval = null;
     let supportPollInterval = null;
@@ -2526,7 +2527,7 @@
       if (typeof io !== 'function') return;
       if (!voltSocket) {
         voltSocket = io();
-        voltSocket.on('connect',()=>voltSocket.emit('join_user',getAuthToken()));
+        voltSocket.on('connect',()=>{voltSocket.emit('join_user',getAuthToken());refreshUserWalletsOnly()});
         voltSocket.on('balance_updated', () => {
           refreshUserWalletsOnly();
         });
@@ -2686,7 +2687,7 @@
         return `
           <button type="button" class="wallet-currency-option ${isActive ? 'active' : ''} ${bal > 0 ? 'has-balance' : ''}" onclick="selectWalletCurrency('${escapeHtml(code)}')">
             <span class="cur-code">${escapeHtml(code)}</span>
-            <span class="cur-bal">${bal.toFixed(dec)}</span>
+            <span class="cur-bal">${fmtBal(bal,dec)} <small> · ${VoltPlus.t("Bonus","Bonus","بونيس")} ${fmtBal(w.bonus_balance,dec)}</small></span>
           </button>`;
       }).join('');
     }
@@ -2694,7 +2695,7 @@
     function selectWalletCurrency(currencyCode) {
       if (!currencyCode) return;
       const upper = String(currencyCode).toUpperCase();
-      localStorage.setItem('volton_currency', upper);
+      localStorage.setItem('volton_currency', upper);localStorage.volton_active_cur=upper;window.dispatchEvent(new Event('vp-slip'));
       document.getElementById('wallet-currencies-menu')?.classList.remove('open');
       applyActiveWalletDisplay();
       if (typeof window.setCurrency === 'function') {
@@ -2707,7 +2708,7 @@
       const w = userWalletsList.find(x => String(x.currency).toUpperCase() === cur);
       const dec = ['BTC', 'ETH', 'SOL'].includes(cur) ? 5 : 2;
       const balNum = w ? Number(w.balance || 0) : 0;
-      const balStr = balNum.toFixed(dec);
+      const balStr = fmtBal(balNum,dec);
 
       const badgeEl = document.getElementById('active-currency-badge');
       const dispEl = document.getElementById('active-balance-display');
@@ -2715,21 +2716,34 @@
       const betCurEl = document.getElementById('betslip-cur');
 
       if (badgeEl) badgeEl.textContent = cur;
-      if (dispEl) dispEl.textContent = balStr;
+      if(dispEl)dispEl.textContent=balStr;
+      document.getElementById('vp-bonus').textContent=fmtBal(w?.bonus_balance);
+      document.getElementById('vp-real').textContent=VoltPlus.t('Real','Réel','فعلي');
+      document.getElementById('vp-b-label').textContent=VoltPlus.t('Bonus','Bonus','بونيس');
       if (menuTotEl) menuTotEl.textContent = `${balStr} ${cur}`;
       if (betCurEl) betCurEl.textContent = cur;
       renderWalletCurrenciesMenu();
     }
 
     async function refreshUserWalletsOnly() {
+      const rev=++walletRevision;
       const tok = getAuthToken();
       if (!tok) return;
       try {
         const meRes = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + tok } });
         if (meRes.ok) {
-          const me = await meRes.json();
-          userWalletsList = Array.isArray(me.wallets) ? me.wallets : [];
+          const me=await meRes.json();
+          if(rev!==walletRevision||getAuthToken()!==tok)return;
+          userWalletsList=Array.isArray(me.wallets)?me.wallets:[];
           applyActiveWalletDisplay();
+          const frame=document.getElementById('game-frame');
+          if(frame?.dataset.playMode==='real'&&!frame.hasAttribute('srcdoc')){
+            const url=new URL(frame.src,location.origin);
+            if(url.origin===location.origin&&['/volt-mines/index.html','/volt-five/index.html','/sweet-volt/index.html'].includes(url.pathname)){
+              const usd=userWalletsList.find(w=>w.currency==='USDT');
+              if(usd)frame.contentWindow?.postMessage({type:'VOLTON_USDT_REFRESH',cents:Math.floor(Number(usd.balance)*100+1e-7)},location.origin)
+            }
+          }
         }
       } catch (e) {}
     }
@@ -3399,6 +3413,8 @@
         }
       }
 
+      window.__voltonCleanupSubpage?.();
+      window.__voltonCleanupSubpage = null;
       const reqId = ++navRequestCounter;
       if (activeNavController) {
         try { activeNavController.abort(); } catch (e) {}
@@ -3408,7 +3424,7 @@
 
       currentSpaRoute = normalizedView;
       updateActiveNavIndicators(normalizedView);
-      setWalletInGameState(normalizedView === 'game');
+      document.body.classList.toggle('vp-gaming',normalizedView==='game');setWalletInGameState(normalizedView === 'game');
 
       if (normalizedView === 'home') {
         dynView.style.display = 'none';
@@ -3680,7 +3696,7 @@
       const href = document.getElementById('sidebar-app')?.getAttribute('href');
       if (!href || href === '#download-app') {
         e.preventDefault();
-        showVoltToast(t('app_not_configured'));
+        VoltPlus.install();
       }
     }
 
@@ -4265,9 +4281,9 @@
         </article>`;
       }).join('');
       const oddsEl = document.getElementById('betslip-total-odds'); if (oddsEl) oddsEl.textContent = totalOdds.toFixed(2);
-      const stake = Math.max(0, Number(document.getElementById('betslip-stake')?.value || 5));
+      const stake = Math.max(0, Number(document.getElementById('betslip-stake')?.value||0));
       const cur = (localStorage.getItem('volton_currency') || 'USDT').toUpperCase();
-      const potentialEl = document.getElementById('betslip-potential'); if (potentialEl) potentialEl.textContent = `${(stake * totalOdds).toFixed(2)} ${cur}`;
+      const potentialEl = document.getElementById('betslip-potential'); if (potentialEl) potentialEl.textContent = `${Number((stake*Number(totalOdds.toFixed(2))).toFixed(4)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})} ${cur}`;
       syncBetslipBadge();
     }
 
@@ -4276,6 +4292,7 @@
       localStorage.setItem('volton_betslip', value);
       localStorage.setItem('betslip', value);
       renderHomeBetSlip();
+      window.dispatchEvent(new Event('vp-slip'));
     }
 
     function removeHomeBetSlipItem(index) {

@@ -354,7 +354,7 @@
           <div class="player-avatar" id="stat-avatar">V</div>
           <div>
             <h1 class="player-name" id="stat-username">Statistiques du joueur</h1>
-            <div class="player-joined" id="stat-joined">Membre VoltOn</div>
+            <button id="stat-player-id" type="button" style="padding:4px 8px;background:#102531;color:#67eed2;border:1px solid #28514e;border-radius:6px;cursor:pointer;margin:5px 0;font:inherit;font-size:12px" hidden></button><div class="player-joined" id="stat-joined">Membre VoltOn</div>
           </div>
         </div>
 
@@ -532,6 +532,14 @@
         if (avatarEl) avatarEl.textContent = uname.charAt(0).toUpperCase();
         if (badgeEl) badgeEl.textContent = cachedUser.vip_tier || 'Bronze I';
 
+        const copy = document.getElementById('stat-player-id');
+        if (copy && cachedUser.public_user_id) {
+          const code = String(cachedUser.public_user_id);
+          const name = 'ID  ' + code + '  ⧉';
+          copy.hidden=false;
+          copy.textContent=name;
+          copy.onclick=async()=>{try{await navigator.clipboard.writeText(code);copy.textContent='✓ '+code;setTimeout(()=>copy.textContent=name,1700)}catch{window.prompt('Player ID',code)}};
+        }
         if (joinedEl) {
           if (cachedUser.created_at) {
             const localeMap = { ar: 'ar-MA', en: 'en-US', fr: 'fr-FR' };

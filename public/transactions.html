@@ -593,14 +593,7 @@
   <!-- MAIN CONTENT (Injected inside index.html shell) -->
   <main class="main-container">
     <!-- Wallet Sub-Pills -->
-    <nav class="nav-pills">
-      <button type="button" onclick="goToPage('deposit')" class="nav-pill" data-i18n="deposit">Dépôt</button>
-      <button type="button" onclick="goToPage('withdraw')" class="nav-pill" data-i18n="withdraw">Retirer</button>
-      <button type="button" onclick="goToPage('tip')" class="nav-pill" data-i18n="tips">Pourboires</button>
-      <button type="button" onclick="goToPage('vault')" class="nav-pill" data-i18n="vault">Coffre-fort</button>
-      <button type="button" onclick="goToPage('exchange')" class="nav-pill" data-i18n="exchange">Échanger</button>
-      <button type="button" class="nav-pill active" data-i18n="transactions">Transactions</button>
-    </nav>
+
 
     <section class="card">
       <div class="card-header-row">
@@ -635,7 +628,8 @@
           <span data-i18n="sport_tab">Sport</span>
           <span class="tab-cnt" id="cnt-sport">0</span>
         </button>
-        <button type="button" class="f-tab" data-cat="bonus" onclick="setTxFilter('bonus')">
+        <button type="button" class="f-tab" data-cat="tip" onclick="setTxFilter('tip')"><span data-i18n="tips">Tips</span><span class="tab-cnt" id="cnt-tip">0</span></button>
+        <button type="button" class="f-tab" data-cat="bonus"  onclick="setTxFilter('bonus')">
           <span data-i18n="bonus">Bonus</span>
           <span class="tab-cnt" id="cnt-bonus">0</span>
         </button>
@@ -856,7 +850,7 @@
           withdraw: t('cat_lbl_withdraw'),
           casino: t('cat_lbl_casino'),
           sport: t('cat_lbl_sport'),
-          bonus: t('cat_lbl_bonus'),
+          tip:t('tips'),bonus:t('cat_lbl_bonus'),
           other: t('cat_lbl_other')
         };
         return map[cat] || cat;
@@ -869,7 +863,7 @@
           withdraw: 0,
           casino: 0,
           sport: 0,
-          bonus: 0,
+          tip:0,bonus: 0,
           other: 0
         };
         allRecords.forEach((r) => {
@@ -1139,7 +1133,9 @@
               const desc = String(tx.description || '').toLowerCase();
               let cat = 'other';
 
-              if (tp.includes('deposit')) {
+              if((txData.deposits||[]).some(d=>tx.reference_id==='DEP-'+d.id)||(txData.withdrawals||[]).some(d=>tx.reference_id==='WDR-'+d.id))return;
+              if(tp.includes('tip'))cat='tip';
+              else if (tp.includes('deposit')) {
                 cat = 'deposit';
               } else if (tp.includes('withdraw')) {
                 cat = 'withdraw';
@@ -1164,7 +1160,7 @@
               pushUnique({
                 id: 'T-' + tx.id,
                 category: cat,
-                details: tx.description || tx.type || t('default_tx'),
+                details: tx.description || tx.details || tx.type || t('default_tx'),
                 amount: Number(tx.amount || 0),
                 currency: tx.currency || 'USDT',
                 status: tx.status || 'completed',

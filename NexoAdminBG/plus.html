@@ -1,0 +1,349 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>VoltOn · إعدادات المنصة</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #081421;
+        color: #edf7ff;
+        font:
+          15px/1.7 Tahoma,
+          Arial,
+          sans-serif;
+        margin: auto;
+        max-width: 1150px;
+        padding: 20px;
+      }
+      header,
+      nav,
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header b {
+        font: 900 24px Arial;
+      }
+      b span,
+      a {
+        color: #65eccd;
+        text-decoration: none;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        gap: 20px;
+      }
+      section {
+        border: 1px solid #294057;
+        background: #102031;
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 16px;
+      }
+      p,
+      small,
+      label {
+        color: #b0c3d8;
+      }
+      label {
+        display: block;
+        margin-top: 13px;
+      }
+      input,
+      select,
+      textarea,
+      button {
+        font: inherit;
+        border-radius: 9px;
+        background: #071522;
+        color: #eef8ff;
+        border: 1px solid #2f4c66;
+        padding: 9px 12px;
+      }
+      input:not([type='checkbox']),
+      select,
+      textarea {
+        display: block;
+        width: 100%;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #4cdcc3;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin-bottom: 14px;
+      }
+      .primary {
+        background: #62edc8;
+        color: #082729;
+        font-weight: bold;
+        width: 100%;
+        margin: 12px 0;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      #leagues label {
+        display: inline-block;
+        margin-inline: 4px;
+      }
+      .bar {
+        padding: 10px 0;
+        border-bottom: 1px solid #274059;
+      }
+      .on {
+        color: #60e4ca;
+      }
+      output {
+        display: block;
+        position: sticky;
+        top: 10px;
+        z-index: 4;
+        background: #123b44;
+        padding: 8px;
+        border-radius: 8px;
+      }
+      output:empty {
+        display: none;
+      }
+      @media (max-width: 790px) {
+        main {
+          display: block;
+        }
+        body {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b dir="ltr">Volt<span>On</span></b>
+      <nav>
+        <a href="dashboard.html">الرئيسية</a><a href="payment-methods.html">طرق الدفع</a
+        ><a href="sports.html">الرياضة</a><a href="promos.html">المكافآت</a>
+      </nav>
+    </header>
+    <h1>إعدادات المنصة</h1>
+    <output id="message"></output>
+    <main>
+      <section id="banks">
+        <div class="bar">
+          <h2>بطاقات الإيداع البنكي</h2>
+          <button id="add">+ بنك جديد</button>
+        </div>
+        <p>راجع بيانات المستفيد قبل النشر. لا تعتمد حسابات الأمثلة.</p>
+        <form id="bank" novalidate>
+          <div class="bar" id="steps"><b>١ · البنك</b><b>٢ · التحويل</b><b>٣ · النشر</b></div>
+          <input type="hidden" name="id" />
+          <fieldset>
+            <label>اسم البنك<input name="bank_name" maxlength="100" required /></label
+            ><label
+              >رابط الشعار أو مسار الصورة<input name="vo_image" dir="ltr" placeholder="https://" /></label
+            ><label
+              >الحد الأدنى USD<input
+                type="number"
+                name="vo_min"
+                step=".01"
+                min=".01"
+                required
+                value="10" /></label
+            ><label
+              >الحد الأقصى USD<input type="number" name="vo_max" step=".01" min=".01" required value="2000"
+            /></label>
+          </fieldset>
+          <fieldset hidden>
+            <label>المستفيد<input name="beneficiary_name" required /></label
+            ><label>رقم الحساب RIB<input name="rib_number" required dir="ltr" /></label
+            ><label>تعليمات إضافية<textarea name="vo_instructions" maxlength="600"></textarea></label>
+          </fieldset>
+          <fieldset hidden>
+            <p id="review"></p>
+            <label><input type="checkbox" name="vo_enabled" />نشر بطاقة الإيداع البنكي بالدرهم</label
+            ><small>مدة الطلب 15 دقيقة. تأكد من التحويل قبل الموافقة.</small>
+          </fieldset>
+          <button id="prev" type="button">السابق</button
+          ><button id="next" type="submit" class="primary">متابعة</button>
+        </form>
+        <div id="bank-list"></div>
+      </section>
+      <div>
+        <section>
+          <form id="options">
+            <h2>الصرف والمحفظة</h2>
+            <label
+              >رسوم الصرف %<input
+                type="number"
+                name="fee_percent"
+                required
+                min="0"
+                max="5"
+                step=".001" /></label
+            ><label
+              >الدرهم مقابل 1 دولار<input name="mad_rate" required type="number" min=".01" step=".00001"
+            /></label>
+            <p>التحويل بعد 10 ثوانٍ على الأقل. يضاف صافي التحويل إلى شرط اللعب مرة واحدة قبل السحب.</p>
+            <h2 id="feed">الدوريات الخمسة · The Odds API</h2>
+            <p id="status"></p>
+            <div id="leagues" dir="ltr"></div>
+            <label><input type="checkbox" name="auto_import" />جلب المباريات والأودز كل 6 ساعات</label>
+            <label
+              ><input type="checkbox" name="auto_scores" />فحص النتائج كل 15 دقيقة وتسوية التذاكر
+              المطابقة</label
+            >
+            <p>
+              الجلب يستهلك من حصة الحساب. التسوية مرتبطة بالنتيجة النهائية لمباريات هذا المصدر فقط. راجع
+              المباريات المؤجلة أو التي لم تصل نتيجتها يدوياً.
+            </p>
+            <button class="primary">حفظ إعدادات الصرف والرياضة</button>
+          </form>
+        </section>
+        <section>
+          <h2>الجلب اليدوي</h2>
+          <select id="single"></select>
+          <div class="bar">
+            <button data-feed="odds">جلب المباريات</button
+            ><button data-feed="scores">تحديث النتائج والتسوية</button>
+          </div>
+          <p id="report"></p>
+        </section>
+      </div>
+    </main>
+    <script src="/NexoAdminBG/js/admin-common.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        f = $('bank'),
+        o = $('options');
+      let step = 0,
+        data;
+      function show(n) {
+        step = n;
+        [...f.querySelectorAll('fieldset')].forEach((el, i) => {
+          el.hidden = i !== step;
+          $('steps').children[i].classList.toggle('on', i === step);
+        });
+        $('prev').hidden = !n;
+        $('next').textContent = n === 2 ? 'حفظ البطاقة' : 'متابعة';
+        $('review').textContent = [
+          f.bank_name.value,
+          f.vo_min.value + ' – ' + f.vo_max.value + ' USD',
+          f.beneficiary_name.value,
+          f.rib_number.value,
+        ].join(' · ');
+      }
+      function edit(b) {
+        f.reset();
+        f.elements.id.value = b.id || '';
+        for (const [key, x] of Object.entries(b)) {
+          if (f.elements[key] && key !== 'vo_enabled') f.elements[key].value = x ?? '';
+        }
+        f.vo_enabled.checked = !!b.vo_enabled;
+        show(0);
+      }
+      $('prev').onclick = () => show(step - 1);
+      $('add').onclick = () => edit({});
+      async function load() {
+        data = await adminApi('plus');
+        const c = data.config;
+        o.fee_percent.value = c.fee_percent;
+        o.mad_rate.value = c.mad_rate;
+        o.auto_scores.checked = c.auto_scores;
+        o.auto_import.checked = c.auto_import;
+        $('leagues').replaceChildren();
+        $('single').replaceChildren();
+        for (const [k, v] of Object.entries(data.leagues)) {
+          const label = document.createElement('label'),
+            i = document.createElement('input');
+          i.type = 'checkbox';
+          i.name = 'leagues';
+          i.value = k;
+          i.checked = c.leagues.includes(k);
+          label.append(i, v);
+          $('leagues').append(label);
+          $('single').add(new Option(v, k));
+        }
+        $('status').textContent = data.key
+          ? 'المفتاح مسجل في الخادم'
+          : 'أضف ODDS_API_KEY في Render لتفعيل الجلب';
+        $('report').textContent = c.feed_status;
+        $('bank-list').replaceChildren();
+        for (const b of data.banks) {
+          const el = document.createElement('div'),
+            btn = document.createElement('button');
+          el.className = 'bar';
+          btn.textContent = 'تعديل';
+          btn.onclick = () => {
+            edit(b);
+            f.scrollIntoView();
+          };
+          el.append(b.bank_name + ' · ' + (b.vo_enabled && b.is_active ? 'منشور' : 'غير منشور'), btn);
+          $('bank-list').append(el);
+        }
+      }
+      async function save(btn, b) {
+        btn.disabled = true;
+        try {
+          const v = await adminApi('plus', 'POST', b);
+          if (b.action === 'bank') edit({});
+          await load();
+          $('message').textContent =
+            b.action === 'feed' ? 'تحديث ' + v.updated + ' · تسوية ' + v.settled : 'تم الحفظ';
+        } catch (e) {
+          $('message').textContent = e.message;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        for (const el of f.querySelectorAll('fieldset:not([hidden]) input')) if (!el.reportValidity()) return;
+        if (+f.vo_min.value > +f.vo_max.value) {
+          $('message').textContent = 'راجع الحد الأدنى والأقصى';
+          return;
+        }
+        if (step < 2) return show(step + 1);
+        save($('next'), {
+          ...Object.fromEntries(new FormData(f)),
+          vo_enabled: f.vo_enabled.checked,
+          action: 'bank',
+        });
+      };
+      o.onsubmit = (e) => {
+        e.preventDefault();
+        save(o.querySelector('button'), {
+          action: 'settings',
+          fee_percent: o.fee_percent.value,
+          mad_rate: o.mad_rate.value,
+          auto_import: o.auto_import.checked,
+          auto_scores: o.auto_scores.checked,
+          leagues: new FormData(o).getAll('leagues'),
+        });
+      };
+      document
+        .querySelectorAll('[data-feed]')
+        .forEach(
+          (btn) =>
+            (btn.onclick = () =>
+              save(btn, { action: 'feed', type: btn.dataset.feed, league: $('single').value })),
+        );
+      show(0);
+      load().catch((e) => ($('message').textContent = e.message));
+    </script>
+  </body>
+</html>

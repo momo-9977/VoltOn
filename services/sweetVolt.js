@@ -26,7 +26,7 @@ function config(g) {
     rtp = Math.round(Number(g.rtp) * 100);
   if (![min, max, cap, rtp].every(Number.isSafeInteger) || min > max || cap < 1 || rtp < 1 || rtp > 10000)
     fail('DISABLED', 403);
-  return { min, max, cap, rtp, buy: !!Number(g.has_bonus_buy) };
+  return { min, max, cap, rtp, buy: false };
 }
 function mount(app, { authUser, emitUserEvent }) {
   let pool,
@@ -67,6 +67,7 @@ function mount(app, { authUser, emitUserEvent }) {
   }
   async function decorate(g) {
     if (!ready || g?.slug !== SLUG) return;
+    g.has_bonus_buy=0;g.categories=String(g.categories||'slots').split(',').filter(c=>c!=='bonus_buy').join(',');
     g.game_url = '/sweet-volt/index.html';
     g.custom_html = '';
     g.simulated_players = Math.max(0, Number(g.players_online) || 0);

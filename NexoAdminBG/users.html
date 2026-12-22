@@ -806,7 +806,9 @@
       animation: popIn 0.16s ease;
     }
 
+    .inline-adjust-box select { width:auto;color:#eee;background:#172232;border:1px solid #365369;padding:5px;border-radius:6px;font:600 12px monospace; }
     .inline-adjust-box.open {
+      flex-wrap:wrap;
       display: flex;
     }
 
@@ -1241,11 +1243,8 @@
 
     async function usersRequest(subPath, method = 'GET', body = null) {
       if (typeof adminApi === 'function') {
-        try {
-          return await adminApi('/users' + subPath, method, body, { silentError: true });
-        } catch (primaryErr) {}
+        return adminApi('/users'+subPath,method,body,{silentError:true});
       }
-
       const token = getAdminToken();
       const opts = {
         method,
@@ -1321,10 +1320,15 @@
       return Number(u.is_partner || 0) === 1 || u.role === 'partner' || u.partner_status === 'approved';
     }
 
-    async function loadUsers() {
+    let seq=0, currencies=[];
+    async function loadUsers(force=false) {
+      if(!force && document.querySelector('.inline-adjust-box.open'))return;
+      const current=++seq;
       const tbody = document.getElementById('users-tbody');
       try {
         const res = await usersRequest('');
+        if(current!==seq||(!force&&document.querySelector('.inline-adjust-box.open')))return;
+        currencies=(res.currencies||[]).filter(c=>/^[A-Z0-9]{2,16}$/.test(c));
         allUsers = Array.isArray(res?.users) ? res.users : Array.isArray(res) ? res : [];
 
         const totalBal = allUsers.reduce((sum, u) => sum + (Number(u.usdt_balance ?? u.balance) || 0), 0);
@@ -1362,7 +1366,7 @@
         const partner = isUserPartner(u);
         const bal = Number(u.usdt_balance ?? u.balance) || 0;
 
-        if (currentFilter === 'balance' && bal <= 0) return false;
+        if (currentFilter === 'balance' && bal <= 0 && !Object.values(u.wallet_balances||{}).some(v=>Number(v)>0)) return false;
         if (currentFilter === 'verified' && !isVerified) return false;
         if (currentFilter === 'unverified' && isVerified) return false;
         if (currentFilter === 'no_withdraw' && canWd) return false;
@@ -1404,15 +1408,12 @@
           const lastIp = String(u.last_ip || u.ip_address || u.register_ip || '').trim();
           const joinedDate = u.created_at ? new Date(u.created_at).toLocaleDateString('en-GB') : '';
 
-          const mainCur = String(u.currency || 'USDT').toUpperCase();
-          const bal = Number(u.usdt_balance ?? u.balance ?? 0).toFixed(2);
+          const mainCur = 'USDT';
+          const bal = Number(u.usdt_balance ?? 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:8});
           const bonus = Number(u.usdt_bonus ?? u.bonus_balance ?? 0).toFixed(2);
 
-          const secondaryBals = [];
-          if (Number(u.mad_balance) > 0) secondaryBals.push(`${Number(u.mad_balance).toFixed(2)} MAD`);
-          if (Number(u.eur_balance) > 0) secondaryBals.push(`${Number(u.eur_balance).toFixed(2)} EUR`);
-          if (Number(u.btc_balance) > 0) secondaryBals.push(`${Number(u.btc_balance).toFixed(6)} BTC`);
-
+          const secondaryBals = Object.entries(u.wallet_balances||{}).filter(([c,b])=>c!=='USDT' && Number(b)>0)
+            .map(([c,b])=>Number(b).toLocaleString('en-US',{maximumFractionDigits:8})+' '+c);
           const refCode = String(u.referral_code || u.ref_code || '').trim();
           const referredBy = u.referred_by ? `#${esc(u.referred_by)}` : '';
           const refEarn = Number(u.referral_earnings || u.commission_balance || 0);
@@ -1463,8 +1464,9 @@
                     <button type="button" class="pm-btn pm-minus" onclick="openInlineAdjust(${uid}, 'minus')" title="خصم رصيد">-</button>
                   </div>
                   ${secondaryBals.length ? `<div class="extra-bals">${esc(secondaryBals.join(' | '))}</div>` : ''}
-                  <div class="inline-adjust-box" id="adj-box-${uid}" data-currency="${esc(mainCur)}">
-                    <input type="number" id="adj-input-${uid}" class="mono" placeholder="المبلغ" min="0.01" step="0.01" onkeydown="if(event.key==='Enter') confirmInlineAdjust(${uid})" />
+                  <div class="inline-adjust-box" id="adj-box-${uid}" data-public-id="${esc(u.public_user_id||'')}">
+ <select dir="ltr" aria-label="عملة الحساب" id="adj-currency-${uid}">${currencies.map(c=>`<option>${c}</option>`).join('')}</select>
+                    <input type="number" id="adj-input-${uid}" class="mono" placeholder="المبلغ" min="0.00000001" step="0.00000001" onkeydown="if(event.key==='Enter') confirmInlineAdjust(${uid})" />
                     <button type="button" class="btn btn-sm" id="adj-confirm-${uid}" onclick="confirmInlineAdjust(${uid})">✓</button>
                     <button type="button" class="btn btn-dark btn-sm" style="padding:4px 7px;" onclick="closeInlineAdjust(${uid})">✕</button>
                   </div>
@@ -1571,18 +1573,25 @@
       const box = document.getElementById(`adj-box-${uid}`);
       const inp = document.getElementById(`adj-input-${uid}`);
       const btn = document.getElementById(`adj-confirm-${uid}`);
-      const rawVal = parseFloat(inp.value);
+      if(btn.disabled||isRunningAction)return;
+      const rawVal=Number(inp.value);
       if (!Number.isFinite(rawVal) || rawVal <= 0) {
         return notify('أدخل مبلغاً صحيحاً أكبر من 0', 'warning');
       }
 
       const mode = box.dataset.mode || 'plus';
-      const currency = box.dataset.currency || 'USDT';
+      const currency=document.getElementById(`adj-currency-${uid}`).value;
+      if(!currency)return notify('يجب تفعيل العملة أولا','warning');
+      const fingerprint=JSON.stringify([mode,uid,rawVal,currency]);
+      if(box.dataset.fingerprint!==fingerprint) {
+        box.dataset.request=crypto.randomUUID();
+        box.dataset.fingerprint=fingerprint;
+      }
       const signedAmount = mode === 'plus' ? Math.abs(rawVal) : -Math.abs(rawVal);
 
       btn.disabled = true;
       try {
-        const ok = await userAction('adjust_balance', uid, signedAmount, { operation: mode, currency });
+        const ok = await userAction('adjust_balance', uid, signedAmount, {operation:mode,currency,request_id:box.dataset.request,public_user_id:box.dataset.publicId});
         if (ok) closeInlineAdjust(uid);
       } finally {
         btn.disabled = false;
@@ -1593,14 +1602,16 @@
       if (isRunningAction) return false;
       isRunningAction = true;
       try {
-        await usersRequest('/action', 'POST', {
+        const result=await usersRequest('/action','POST',{
           action,
           user_id,
           amount,
           ...extra,
         });
+        if(action==='adjust_balance' && (!result.success||result.user_id!==user_id||!Number.isFinite(result.balance)
+           ||result.currency!==extra.currency||result.amount!==amount)) throw Error('تعذر التأكد من الرصيد. راجع سجل المعاملات قبل التكرار.');
         const messages = {
-          adjust_balance: amount >= 0 ? `تمت إضافة $${Math.abs(amount)} للرصيد بنجاح` : `تم خصم $${Math.abs(amount)} من الرصيد بنجاح`,
+          adjust_balance: `${result.replayed?'العملية مسجلة سابقاً':'تم تحديث الرصيد'} #${Number(result.public_user_id||user_id)} · ${Number(result.balance).toLocaleString('en-US',{maximumFractionDigits:8})} ${extra.currency||''}`,
           reset_wager: 'تم تصفير شرط الويجر عن الحساب بنجاح',
           reset_bonus: 'تم تصفير البونص عن الحساب بنجاح',
           ban_toggle: 'تم تحديث حالة الحظر للحساب بنجاح',
@@ -1609,10 +1620,10 @@
         };
         const isWarn = amount < 0 || (action === 'toggle_withdraw' && !extra.withdraw_enabled);
         notify(messages[action] || 'تم تنفيذ الإجراء بنجاح', isWarn ? 'warning' : 'success');
-        loadUsers();
+        await loadUsers(true);
         return true;
       } catch (err) {
-        notify(err.message || 'تعذر تنفيذ الإجراء', 'error');
+        notify(({BALANCE_NOT_CHANGED:'لم يتغير الرصيد، تحقق من المبلغ والرصيد المتاح',ACCOUNT_CHANGED:'تغير الحساب، حدّث القائمة', INACTIVE_CURRENCY:'العملة غير مفعّلة',INVALID_AMOUNT:'تحقق من المبلغ ودقة الأرقام', REFRESH_ADMIN_PAGE:'حدّث صفحة الإدارة أولا'})[err.message]||err.message || 'تعذر تنفيذ الإجراء', 'error');
         return false;
       } finally {
         isRunningAction = false;

@@ -933,7 +933,7 @@
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button type="button" class="btn btn-dark" onclick="loadMatches()">↻ تحديث القائمة</button>
-          <button type="button" class="btn btn-info" id="top-sync-btn" onclick="syncFromProvider()">⚡ جلب المباريات والأودز الآن</button>
+          <button type="button" class="btn btn-info" id="top-sync-btn" onclick="location.assign('plus.html#feed')">⚡ جلب المباريات والأودز الآن</button>
         </div>
       </div>
 
@@ -1059,7 +1059,7 @@
           </div>
           <div>
             <label>البطولة / الدوري *</label>
-            <input type="text" id="m-league" placeholder="مثال: La Liga / NBA / ATP" />
+            <select id="big-five" onchange="if(this.value){document.getElementById('m-league').value=this.value;document.getElementById('m-sport').value='football'}"><option value="">الدوريات الخمسة</option><option>Premier League</option><option>La Liga</option><option>Serie A</option><option>Bundesliga</option><option>Ligue 1</option></select><input type="text" id="m-league"  placeholder="مثال: La Liga / NBA / ATP" />
           </div>
           <div>
             <label>حالة المباراة</label>
@@ -2100,6 +2100,7 @@
         return notify('أدخل اسم الفريق / اللاعب الأول والثاني أولاً', 'warning');
       }
 
+      if(!document.getElementById('m-time').value)return notify('حدد وقت البداية','warning');
       const rawOddX = parseFloat(document.getElementById('m-odd-x').value);
       const odd_x = Number.isNaN(rawOddX) || rawOddX < 1.01 ? 0 : rawOddX;
 
